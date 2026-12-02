@@ -13,19 +13,27 @@ Prioridade do projeto: **metodologia > velocidade > aparência**. Cada decisão 
 | **Codificação dupla** | Palavras + representação visual formam duas rotas de memória (Paivio; Mayer, multimídia). | Mapas mentais e simulações com diagramas lado a lado com números. |
 | **Organizador prévio** | Mostrar a estrutura antes dos detalhes dá "ganchos" para o novo conteúdo (Ausubel). | Mapa mental vem **antes** da teoria. |
 | **Feedback imediato e explicativo** | Feedback que explica o porquê (não só certo/errado) corrige concepções erradas. | Toda questão mostra a explicação, inclusive do erro típico por trás de cada distrator. |
-| **Aprendizagem ativa / transferência** | Aplicar o conceito numa tarefa nova (aqui: algoritmo) exige compreensão, não memorização. | Problemas de programação por tópico, com testes ocultos. |
+| **Prática deliberada com conferência** | Resolver sozinho e só depois conferir mantém a geração ativa; a resolução aberta um passo por vez evita ficar travado sem entregar tudo (Sweller, exemplos resolvidos; Dunlosky et al., 2013, prática de recuperação). | Aba Exercícios: 3 por tópico, resposta numérica com tolerância relativa; a resolução abre passo a passo. Não entram na revisão espaçada. |
+| **Problemas de Parsons** (montar o código a partir de blocos embaralhados) | Para iniciantes, montar blocos costuma ser mais eficiente do que escrever o código equivalente — exceto quando a solução é incomum (Haynes & Ericson, 2021; comparação com consertar e escrever código em Ericson, Margulieux & Rick, 2017). Menos digitação também ajuda no celular. | Lua Lab (sub-categoria opcional, aba Lua de cada tópico): **Blocos** (com armadilhas que ensinam erros comuns), **Ideia** (pseudocódigo em português) e **Editor** livre; testes ocultos corrigidos pela API. |
 
 ## O que foi deliberadamente evitado
 
-- **Releitura e destaque** como estratégia principal: baixa utilidade (Dunlosky et al., 2013). Por isso a teoria é curta e o tempo vai para quiz/simulação/código.
+- **Releitura e destaque** como estratégia principal: baixa utilidade (Dunlosky et al., 2013). Por isso a teoria é curta e o tempo vai para quiz, simulação e exercícios.
 - **"Estilos de aprendizagem"**: sem evidência de que adaptar o conteúdo ao "estilo" do aluno ajude (Pashler et al., 2008).
 - **Gamificação vazia** (pontos, streaks): o único "placar" é domínio — quiz ≥ 80% e problemas resolvidos.
 
 ## Sequência fixa de um tópico
 
-1. Preveja (pergunta-gatilho) → 2. Mapa mental → 3. Teoria curta → 4. Exemplos resolvidos + erros comuns → 5. Simulação (POE) → aplicações e curiosidades → quiz → código.
+O tópico é uma página com abas, na mesma ordem em todas as matérias:
 
-A ordem é a mesma em todas as matérias para que a estrutura não consuma atenção.
+1. **Ler** — preveja (pergunta-gatilho) → mapa mental → teoria curta → exemplos resolvidos + erros comuns.
+2. **Simular** — simulação no formato prever–observar–explicar.
+3. **Quiz** — com feedback explicativo; alimenta a revisão espaçada.
+4. **Exercícios** — papel e lápis, resolução aberta por etapas.
+5. **Curiosidades** — aplicações reais e curiosidades.
+6. **Lua** (opcional, só nos tópicos que têm) — programar a conta; é uma sub-categoria, não o modelo do site.
+
+As abas são navegação, não trava: dá para ir direto a qualquer uma (o `#hash` da URL guarda a aba), e o botão "Próxima etapa" no fim de cada aba mantém a sequência sem obrigar. A ordem é a mesma em todas as matérias para que a estrutura não consuma atenção.
 
 ## Referências
 
@@ -36,3 +44,5 @@ A ordem é a mesma em todas as matérias para que a estrutura não consuma aten�
 - Richland, L. E., Kornell, N. & Kao, L. S. (2009). The pretesting effect. *Journal of Experimental Psychology: Applied*, 15(3).
 - Sweller, J. (1988). Cognitive load during problem solving. *Cognitive Science*, 12(2).
 - Pashler, H. et al. (2008). Learning styles: concepts and evidence. *Psychological Science in the Public Interest*, 9(3).
+- Haynes, C. C. & Ericson, B. J. (2021). Problem-solving efficiency and cognitive load for adaptive Parsons problems vs. writing the equivalent code. *CHI '21*. doi:10.1145/3411764.3445292
+- Ericson, B. J., Margulieux, L. E. & Rick, J. (2017). Solving Parsons problems versus fixing and writing code. *Koli Calling '17*. doi:10.1145/3141880.3141895

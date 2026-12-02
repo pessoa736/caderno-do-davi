@@ -6,20 +6,27 @@ Prioridades, nessa ordem: **metodologia > velocidade > aparência**. Veja [docs/
 
 ## O que tem
 
-Cada tópico segue a mesma trilha didática:
+Cada tópico é uma página com abas, na mesma ordem em todas as matérias:
 
-1. **Preveja** — pergunta-gatilho antes da teoria (efeito de pré-teste).
-2. **Mapa mental** interativo (SVG, colapsável, rola no celular).
-3. **Teoria curta** em blocos.
-4. **Exemplos resolvidos** revelados passo a passo + erros comuns.
-5. **Simulação** com tarefa prever–observar–explicar.
-6. **Aplicações e curiosidades**.
-7. **Quiz** com feedback explicativo → alimenta a **revisão espaçada** (Leitner, localStorage).
-8. **Problemas de programação** (JavaScript) no playground, com testes ocultos corrigidos pela API.
+- **Ler** — pergunta-gatilho antes da teoria (efeito de pré-teste), **mapa mental** interativo (SVG, colapsável, rola no celular), teoria curta, exemplos resolvidos passo a passo + erros comuns.
+- **Simular** — simulação com tarefa prever–observar–explicar.
+- **Quiz** — feedback explicativo; alimenta a **revisão espaçada** (Leitner, localStorage).
+- **Exercícios** — papel e lápis: resolve, digita o número, confere; a resolução abre por etapas.
+- **Curiosidades** — aplicações reais e curiosidades.
+- **Lua** (opcional) — o **Lua Lab**: a conta vira algoritmo. Monta o programa tocando em blocos (alguns são armadilhas), lê a ideia em pseudocódigo ou escreve no editor. Programar é uma sub-categoria, não o modelo do site.
+
+As abas são navegação (o `#hash` guarda a aba); "Próxima etapa" no fim de cada uma sugere a ordem sem obrigar.
+
+## Conteúdo hoje
+
+- **Química Geral** (4 tópicos): estrutura atômica · ligações químicas · estequiometria · gases ideais.
+- **Estática** (8 tópicos): vetores de força · equilíbrio da partícula · momento · equilíbrio do corpo rígido · centro geométrico e momento estático · centroide por integração e formas irregulares · momento de inércia de área · produto de inércia e eixos principais (círculo de Mohr).
+
+Os quatro últimos de Estática cobrem as propriedades geométricas de seções: centroide e momento estático (figuras compostas e com furo), formas dadas por função (integração) e formas irregulares (método das faixas, com a regra dos trapézios), momento de inércia (Steiner, perfis compostos) e produto de inércia (eixos principais). Contagens por matéria e o que falta: [ROADMAP.md](ROADMAP.md).
 
 ## Stack
 
-Next.js 16 (App Router) · React 19 · TypeScript · Tailwind v4 · shadcn/ui. Sem banco, sem login: progresso fica no `localStorage`.
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind v4 · shadcn/ui · Lua 5.3 via [fengari](https://github.com/fengari-lua/fengari) (VM em JS, num Web Worker). Sem banco, sem login: progresso fica no `localStorage`.
 
 ## Rodar
 
@@ -27,21 +34,27 @@ Next.js 16 (App Router) · React 19 · TypeScript · Tailwind v4 · shadcn/ui. S
 npm install
 npm run dev        # http://localhost:3000 (escuta em 0.0.0.0 — dá pra abrir de outro aparelho na rede)
 npm run build && npm start
-npm test           # valida conteúdo: ids, gabaritos, solution == reference em todos os testes
+npm run serve      # produção em segundo plano na :3123 (PID file; `npm run serve:stop` derruba sem deixar órfão)
+npm test           # valida conteúdo: ids, gabaritos, exercícios, solution == reference (JS e Lua) em todos os testes
 npm run typecheck
+npm run e2e        # ponta a ponta no celular (exige build recente); ver abaixo
 ```
 
 No Termux/Android os scripts chamam `node node_modules/...` direto (o shebang `/usr/bin/env` não existe) e usam `--webpack` (Turbopack não tem binário para android-arm64). TypeScript fica fixado em 5.x porque o 7.x é nativo e não tem build Android.
 
-## API do playground
+### E2E (`npm run e2e`)
+
+`scripts/e2e/run.sh` sobe `next start` e **um** Chromium headless (viewport 412×892, toque real via CDP), roda `scripts/e2e/e2e.mjs` e derruba tudo ao sair, mesmo se o teste quebrar. Recusa rodar se a porta já responde (processo órfão) ou se o build é mais velho que o código — sem isso o teste passa contra o build antigo sem avisar. Capturas de tela em `.e2e/shots/`. `ONLY=lua npm run e2e` roda uma seção (`rotas`, `exercicios`, `lua`, `sims`). Precisa de Chromium (no Termux: `chromium-browser`, do tur-repo; outro binário via `CHROME=`).
+
+## API de correção (Lua Lab)
 
 | Método | Rota | Resposta |
 |---|---|---|
 | GET | `/api/problems?subject=&topic=` | lista resumida |
-| GET | `/api/problems/:id` | enunciado, starter, exemplos (com esperado), **entradas** dos testes ocultos |
+| GET | `/api/problems/:id` | enunciado, `starter` (JavaScript, legado: a interface Lua não usa), exemplos (com esperado), **entradas** dos testes ocultos |
 | POST | `/api/problems/:id/submit` | body `{ "results": [ {"value": ...} \| {"error": "..."} ] }` (um por teste oculto) → `{ passed, total, cases, solution? }` |
 
-O código do aluno **nunca roda no servidor**: executa num Web Worker no navegador (timeout de 3 s). O servidor só recebe as saídas, recalcula o esperado com o gabarito (`reference`) e compara com tolerância relativa. A solução de referência só é devolvida quando todos os testes passam.
+O código do aluno **nunca roda no servidor**: executa num Web Worker no navegador (o motor tem 8 s para carregar e o programa 4 s para terminar; laço infinito é morto). O servidor só recebe as saídas, recalcula o esperado com o gabarito (`reference`) e compara com tolerância relativa. A solução de referência só é devolvida quando todos os testes passam.
 
 ```bash
 curl localhost:3000/api/problems?subject=estatica
@@ -53,18 +66,26 @@ curl localhost:3000/api/problems/<id>
 ```
 src/content/types.ts          esquema de conteúdo (leia antes de escrever conteúdo)
 src/content/<materia>/*.ts    um arquivo por tópico
+src/content/exercises.ts      exercícios de papel e lápis, por tópico (resposta numérica + resolução)
 src/content/problems/*.ts     problemas (server-only: contêm gabarito)
+src/content/problems/lua.ts   versão Lua de cada problema: blocos, armadilhas, pseudocódigo, dicas
 src/components/sims/*.tsx     simulações (cada uma é um chunk carregado sob demanda)
-src/components/topic/*        hook, mapa mental, exemplo resolvido, quiz
+src/components/topic/*        abas, hook, mapa mental, exemplo resolvido, quiz, exercício
+src/components/playground/*   Lua Lab (blocos / ideia / editor)
 src/lib/progress.ts           repetição espaçada / progresso
-src/lib/runner.ts             execução isolada do código do aluno
+src/lib/lua-harness.ts        executa Lua (fengari) contra os casos; usado pelo worker e pelo `npm test`
+src/lib/runner.ts             roda o harness num Web Worker com dois relógios (carga / execução)
+src/lib/node-stub.cjs         stub de módulos de node que o fengari cita (ver next.config.ts)
+src/workers/lua.worker.ts     worker do Lua
 scripts/check-content.ts      validador do conteúdo (npm test)
+scripts/e2e/                  E2E no celular (npm run e2e)
 ```
 
 ## Adicionar um tópico
 
 1. Crie `src/content/<materia>/<slug>.ts` exportando `topic: Topic`.
 2. Registre no `index.ts` da matéria.
-3. Adicione problemas em `src/content/problems/<materia>.ts` e liste os ids em `topic.problemIds`.
-4. (Opcional) nova simulação: componente em `src/components/sims/`, id em `SimulationId` e no `slot.tsx`.
-5. `npm test && npm run typecheck && npm run build`.
+3. Exercícios do tópico em `src/content/exercises.ts` (chave `"<materia>/<slug>"`).
+4. Problema com versão Lua: adicione em `src/content/problems/<materia>.ts` (com `reference` e testes ocultos), liste o id em `topic.problemIds` e crie a entrada em `src/content/problems/lua.ts`. Problema sem entrada em `lua.ts` não aparece na interface.
+5. (Opcional) nova simulação: componente em `src/components/sims/`, id em `SimulationId` e no `slot.tsx`.
+6. `npm test && npm run typecheck && npm run build && npm run e2e`.

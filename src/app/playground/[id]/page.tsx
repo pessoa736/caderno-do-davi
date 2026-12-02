@@ -4,11 +4,12 @@ import type { Metadata } from "next";
 import { getProblem, problems, toPublic } from "@/content/problems";
 import { getTopic } from "@/content/registry";
 import { Md } from "@/lib/md";
-import { ProblemRunner } from "@/components/playground/problem-runner";
+import { LuaLab } from "@/components/playground/lua-lab";
+import { luaSpecs } from "@/content/problems/lua";
 import { Badge } from "@/components/ui/badge";
 
 export function generateStaticParams() {
-  return problems.map((p) => ({ id: p.id }));
+  return problems.filter((p) => luaSpecs[p.id]).map((p) => ({ id: p.id }));
 }
 
 type P = { params: Promise<{ id: string }> };
@@ -19,7 +20,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 
 export default async function ProblemPage({ params }: P) {
   const p = getProblem((await params).id);
-  if (!p) notFound();
+  const spec = p && luaSpecs[p.id];
+  if (!p || !spec) notFound();
   const pub = toPublic(p);
   const t = getTopic(p.subject, p.topic);
   return (
@@ -35,7 +37,7 @@ export default async function ProblemPage({ params }: P) {
         </h1>
       </div>
       <Md text={p.statement} className="text-[15px]" />
-      <ProblemRunner p={pub} />
+      <LuaLab p={pub} spec={spec} />
     </div>
   );
 }

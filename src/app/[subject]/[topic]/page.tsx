@@ -7,13 +7,17 @@ import { MindMap } from "@/components/topic/mind-map";
 import { Hook } from "@/components/topic/hook";
 import { WorkedExampleView } from "@/components/topic/worked-example";
 import { Quiz } from "@/components/topic/quiz";
+import { ExerciseCard } from "@/components/topic/exercise-card";
 import { SimulationSlot } from "@/components/sims/slot";
-import { SectionNav } from "@/components/topic/section-nav";
+import { TopicTabs, NextTab, type TabDef } from "@/components/topic/topic-tabs";
 import { VisitMarker } from "@/components/topic/visit-marker";
+import { SolvedMark } from "@/components/playground/solved-mark";
+import { TabsContent } from "@/components/ui/tabs";
 import { problems } from "@/content/problems";
+import { luaSpecs } from "@/content/problems/lua";
+import { exercises } from "@/content/exercises";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { AlertTriangle, Code2, Lightbulb, Wrench, ChevronLeft, ChevronRight } from "lucide-react";
+import { AlertTriangle, BookOpen, Brain, ChevronLeft, ChevronRight, Code2, Lightbulb, PencilLine, SlidersHorizontal, Wrench } from "lucide-react";
 
 export function generateStaticParams() {
   return subjects.flatMap((s) => s.topics.map((t) => ({ subject: s.id, topic: t.slug })));
@@ -27,13 +31,12 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   return { title: r ? `${r.topic.title} — ${r.subject.short}` : undefined, description: r?.topic.summary };
 }
 
-function H2({ id, children }: { id: string; children: React.ReactNode }) {
-  return (
-    <h2 id={id} className="scroll-mt-28 text-lg font-semibold">
-      {children}
-    </h2>
-  );
+function H2({ children }: { children: React.ReactNode }) {
+  return <h2 className="text-lg font-semibold">{children}</h2>;
 }
+
+// Abas que guardam estado (respostas) ficam montadas e só escondidas.
+const keep = "data-[state=inactive]:hidden space-y-4";
 
 export default async function TopicPage({ params }: P) {
   const { subject, topic } = await params;
@@ -43,152 +46,171 @@ export default async function TopicPage({ params }: P) {
   const key = `${s.id}/${t.slug}`;
   const prev = s.topics[index - 1];
   const next = s.topics[index + 1];
-  const probs = t.problemIds.map((id) => problems.find((p) => p.id === id)).filter((p) => !!p);
+  const luaProbs = t.problemIds.filter((id) => luaSpecs[id]).map((id) => problems.find((p) => p.id === id)!);
+  const exs = exercises[key] ?? [];
 
-  const nav = [
-    { id: "prever", label: "1 Prever" },
-    { id: "mapa", label: "2 Mapa" },
-    { id: "teoria", label: "3 Teoria" },
-    { id: "exemplos", label: "4 Exemplos" },
-    ...(t.simulation ? [{ id: "simulacao", label: "5 Simular" }] : []),
-    { id: "aplicacoes", label: "Aplicações" },
-    { id: "quiz", label: "Quiz" },
-    ...(probs.length ? [{ id: "codigo", label: "Código" }] : []),
+  const tabs: TabDef[] = [
+    { id: "ler", label: "Ler", icon: <BookOpen className="size-4" /> },
+    ...(t.simulation ? [{ id: "simular", label: "Simular", icon: <SlidersHorizontal className="size-4" /> }] : []),
+    { id: "quiz", label: "Quiz", icon: <Brain className="size-4" /> },
+    ...(exs.length ? [{ id: "exercicios", label: "Exercícios", icon: <PencilLine className="size-4" /> }] : []),
+    { id: "curiosidades", label: "Curiosidades", icon: <Lightbulb className="size-4" /> },
+    ...(luaProbs.length ? [{ id: "lua", label: "Lua", icon: <Code2 className="size-4" /> }] : []),
   ];
 
   return (
-    <article className="space-y-8">
+    <article className="space-y-4">
       <VisitMarker k={key} />
-      <header className="space-y-2">
+      <header className="space-y-1">
         <Link href={`/${s.id}`} className={`text-xs font-medium ${subjectColor[s.id]}`}>
           {s.title} · tópico {index + 1}/{s.topics.length}
         </Link>
         <h1 className="text-2xl font-bold leading-tight">{t.title}</h1>
         <p className="text-sm text-muted-foreground">{t.summary}</p>
-        <details className="rounded-lg border px-3 py-2 text-sm">
-          <summary className="cursor-pointer font-medium">Ao final você deve conseguir…</summary>
-          <ul className="mt-2 list-disc space-y-1 pl-5">
-            {t.objectives.map((o) => (
-              <li key={o}>{o}</li>
-            ))}
-          </ul>
-          {t.prerequisites?.length ? <p className="mt-2 text-xs text-muted-foreground">Pré-requisitos: {t.prerequisites.join(", ")}</p> : null}
-        </details>
       </header>
 
-      <SectionNav items={nav} />
-
-      <section className="space-y-2">
-        <H2 id="prever">1. Antes de estudar: preveja</H2>
-        <Hook question={t.hook.question} answer={t.hook.answer} />
-      </section>
-
-      <section className="space-y-2">
-        <H2 id="mapa">2. Mapa mental</H2>
-        <p className="text-xs text-muted-foreground">Toque num nó para ver a nota; toque em ± para abrir/fechar ramos.</p>
-        <MindMap root={t.mindmap} />
-      </section>
-
-      <section className="space-y-4">
-        <H2 id="teoria">3. Teoria</H2>
-        {t.sections.map((sec) => (
-          <div key={sec.title}>
-            <h3 className="font-semibold">{sec.title}</h3>
-            <Md text={sec.body} className="text-[15px]" />
-          </div>
-        ))}
-      </section>
-
-      <section className="space-y-3">
-        <H2 id="exemplos">4. Exemplos resolvidos</H2>
-        <p className="text-xs text-muted-foreground">Tente o próximo passo de cabeça antes de revelar.</p>
-        {t.workedExamples.map((ex, i) => (
-          <WorkedExampleView key={i} n={i + 1} ex={ex} />
-        ))}
-        {t.commonMistakes.length > 0 && (
-          <div className="rounded-xl border border-bad/40 bg-bad/5 p-3">
-            <h3 className="mb-1 flex items-center gap-2 font-semibold">
-              <AlertTriangle className="size-4 text-bad" /> Erros comuns
-            </h3>
-            <ul className="list-disc space-y-1 pl-5 text-sm">
-              {t.commonMistakes.map((m) => (
-                <li key={m}>{m}</li>
+      <TopicTabs tabs={tabs}>
+        <TabsContent value="ler" forceMount className={keep}>
+          <details className="rounded-lg border px-3 py-2 text-sm">
+            <summary className="cursor-pointer font-medium">Ao final você deve conseguir…</summary>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              {t.objectives.map((o) => (
+                <li key={o}>{o}</li>
               ))}
             </ul>
-          </div>
-        )}
-      </section>
-
-      {t.simulation && (
-        <section className="space-y-2">
-          <H2 id="simulacao">5. Simulação</H2>
-          <Md text={t.simulation.prompt} className="text-sm" />
-          <SimulationSlot id={t.simulation.id} />
-        </section>
-      )}
-
-      <section className="space-y-3">
-        <H2 id="aplicacoes">Onde isso aparece</H2>
-        <div className="grid gap-2">
-          {t.applications.map((a) => (
-            <div key={a.title} className="rounded-xl border p-3">
-              <h3 className="flex items-center gap-2 font-medium">
-                <Wrench className="size-4 text-muted-foreground" />
-                {a.title}
-              </h3>
-              <Md text={a.text} className="text-sm" />
-            </div>
-          ))}
-        </div>
-        <div className="rounded-xl border border-dashed p-3">
-          <h3 className="mb-1 flex items-center gap-2 font-medium">
-            <Lightbulb className="size-4 text-yellow-500" /> Curiosidades
-          </h3>
-          <ul className="list-disc space-y-1 pl-5 text-sm">
-            {t.curiosities.map((c) => (
-              <li key={c}>{c}</li>
+            {t.prerequisites?.length ? <p className="mt-2 text-xs text-muted-foreground">Pré-requisitos: {t.prerequisites.join(", ")}</p> : null}
+          </details>
+          <section className="space-y-2">
+            <H2>Antes de ler: preveja</H2>
+            <Hook question={t.hook.question} answer={t.hook.answer} />
+          </section>
+          <section className="space-y-2">
+            <H2>Mapa mental</H2>
+            <p className="text-xs text-muted-foreground">Toque num nó para ver a nota; ± abre e fecha ramos.</p>
+            <MindMap root={t.mindmap} />
+          </section>
+          <section className="space-y-4">
+            <H2>Conteúdo</H2>
+            {t.sections.map((sec) => (
+              <div key={sec.title}>
+                <h3 className="font-semibold">{sec.title}</h3>
+                <Md text={sec.body} className="text-[15px]" />
+              </div>
             ))}
-          </ul>
-        </div>
-      </section>
+          </section>
+          <section className="space-y-3">
+            <H2>Exemplos resolvidos</H2>
+            <p className="text-xs text-muted-foreground">Tente o próximo passo de cabeça antes de revelar.</p>
+            {t.workedExamples.map((ex, i) => (
+              <WorkedExampleView key={i} n={i + 1} ex={ex} />
+            ))}
+            {t.commonMistakes.length > 0 && (
+              <div className="rounded-xl border border-bad/40 bg-bad/5 p-3">
+                <h3 className="mb-1 flex items-center gap-2 font-semibold">
+                  <AlertTriangle className="size-4 text-bad" /> Erros comuns
+                </h3>
+                <ul className="list-disc space-y-1 pl-5 text-sm">
+                  {t.commonMistakes.map((m) => (
+                    <li key={m}>{m}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </section>
+          <NextTab from="ler" />
+        </TabsContent>
 
-      <section className="space-y-2">
-        <H2 id="quiz">Quiz (prática de recuperação)</H2>
-        <p className="text-xs text-muted-foreground">Responda sem olhar a teoria. Erros entram na sua fila de revisão.</p>
-        <Quiz questions={t.quiz} quizKey={key} />
-      </section>
+        {t.simulation && (
+          <TabsContent value="simular" className="space-y-3">
+            <div className="rounded-xl border-l-4 border-yellow-500 bg-yellow-500/10 px-3 py-2">
+              <div className="text-xs font-semibold uppercase text-muted-foreground">Desafio: preveja antes de mexer</div>
+              <Md text={t.simulation.prompt} className="text-sm [&>p]:my-1" />
+            </div>
+            <SimulationSlot id={t.simulation.id} />
+            {t.moreSimulations?.map((m) => (
+              <div key={m.id} className="space-y-3 pt-3">
+                <div className="rounded-xl border-l-4 border-yellow-500 bg-yellow-500/10 px-3 py-2">
+                  <div className="text-xs font-semibold uppercase text-muted-foreground">Outra simulação: preveja antes de mexer</div>
+                  <Md text={m.prompt} className="text-sm [&>p]:my-1" />
+                </div>
+                <SimulationSlot id={m.id} />
+              </div>
+            ))}
+            <NextTab from="simular" />
+          </TabsContent>
+        )}
 
-      {probs.length > 0 && (
-        <section className="space-y-2">
-          <H2 id="codigo">Problemas de programação</H2>
-          <div className="grid gap-2">
-            {probs.map((p) => (
-              <Link key={p.id} href={`/playground/${p.id}`} className="flex items-center gap-3 rounded-xl border p-3 hover:bg-accent/50">
-                <Code2 className="size-5 text-muted-foreground" />
+        <TabsContent value="quiz" forceMount className={keep}>
+          <p className="text-xs text-muted-foreground">Responda sem olhar o conteúdo — lembrar é o que fixa. Erros voltam na Revisão.</p>
+          <Quiz questions={t.quiz} quizKey={key} />
+          <NextTab from="quiz" />
+        </TabsContent>
+
+        {exs.length > 0 && (
+          <TabsContent value="exercicios" forceMount className={keep}>
+            <p className="text-xs text-muted-foreground">Resolva no caderno, digite o resultado e confira. A resolução abre passo a passo.</p>
+            {exs.map((ex, i) => (
+              <ExerciseCard key={ex.id} ex={ex} n={i + 1} />
+            ))}
+            <NextTab from="exercicios" />
+          </TabsContent>
+        )}
+
+        <TabsContent value="curiosidades" className="space-y-4">
+          <section className="space-y-2">
+            <H2>Você sabia?</H2>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {t.curiosities.map((c, i) => (
+                <div key={c} className="relative overflow-hidden rounded-xl border bg-gradient-to-br from-yellow-500/10 to-transparent p-3 pl-12 text-sm">
+                  <span className="absolute left-3 top-2.5 text-2xl font-black text-yellow-500/60">{i + 1}</span>
+                  {c}
+                </div>
+              ))}
+            </div>
+          </section>
+          <section className="space-y-2">
+            <H2>Onde isso aparece</H2>
+            {t.applications.map((a) => (
+              <div key={a.title} className="rounded-xl border p-3">
+                <h3 className="flex items-center gap-2 font-medium">
+                  <Wrench className="size-4 text-muted-foreground" />
+                  {a.title}
+                </h3>
+                <Md text={a.text} className="text-sm" />
+              </div>
+            ))}
+          </section>
+          <NextTab from="curiosidades" />
+        </TabsContent>
+
+        {luaProbs.length > 0 && (
+          <TabsContent value="lua" className="space-y-2">
+            <p className="text-xs text-muted-foreground">Extra: transforme a conta em algoritmo. Monte com blocos (toque), veja a ideia em pseudocódigo ou escreva no editor.</p>
+            {luaProbs.map((p) => (
+              <Link key={p.id} href={`/playground/${p.id}`} className="flex min-h-12 items-center gap-3 rounded-xl border p-3 hover:bg-accent/50">
+                <SolvedMark id={p.id} />
                 <span className="mr-auto text-sm font-medium">{p.title}</span>
                 <Badge variant="outline">{"●".repeat(p.difficulty)}</Badge>
               </Link>
             ))}
-          </div>
-        </section>
-      )}
+          </TabsContent>
+        )}
+      </TopicTabs>
 
-      <nav className="flex justify-between gap-2 border-t pt-4">
+      <nav className="grid grid-cols-2 gap-2 border-t pt-4">
         {prev ? (
-          <Button asChild variant="ghost" size="sm">
-            <Link href={`/${s.id}/${prev.slug}`}>
-              <ChevronLeft /> {prev.title}
-            </Link>
-          </Button>
+          <Link href={`/${s.id}/${prev.slug}`} className="flex min-h-11 items-center gap-1 rounded-md px-2 py-1.5 text-left text-sm font-medium hover:bg-accent">
+            <ChevronLeft className="size-4 shrink-0" />
+            <span>{prev.title}</span>
+          </Link>
         ) : (
           <span />
         )}
         {next && (
-          <Button asChild variant="ghost" size="sm">
-            <Link href={`/${s.id}/${next.slug}`}>
-              {next.title} <ChevronRight />
-            </Link>
-          </Button>
+          <Link href={`/${s.id}/${next.slug}`} className="col-start-2 flex min-h-11 items-center justify-end gap-1 rounded-md px-2 py-1.5 text-right text-sm font-medium hover:bg-accent">
+            <span>{next.title}</span>
+            <ChevronRight className="size-4 shrink-0" />
+          </Link>
         )}
       </nav>
     </article>

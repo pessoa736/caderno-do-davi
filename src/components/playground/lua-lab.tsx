@@ -1,0 +1,301 @@
+"use client";
+import { useEffect, useMemo, useState } from "react";
+import type { PublicProblem } from "@/content/problems";
+import type { LuaSpec } from "@/content/problems/lua";
+import type { LuaCaseResult } from "@/lib/lua-harness";
+import { runLuaCases, luaShow } from "@/lib/runner";
+import { close } from "@/lib/compare";
+import { markSolved } from "@/lib/progress";
+import { Md } from "@/lib/md";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { ArrowUp, CheckCircle2, Eraser, ListOrdered, Play, Puzzle, Send, SquarePen, XCircle } from "lucide-react";
+
+type Mode = "blocos" | "pseudo" | "editor";
+
+interface Verdict {
+  passed: number;
+  total: number;
+  cases: { ok: boolean; note?: string; error?: string }[];
+}
+
+function shuffled<T>(arr: T[], seedStr: string): T[] {
+  let s = [...seedStr].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const r = [...arr];
+  for (let i = r.length - 1; i > 0; i--) {
+    s = (s * 1103515245 + 12345) >>> 0;
+    const j = s % (i + 1);
+    [r[i], r[j]] = [r[j], r[i]];
+  }
+  return r;
+}
+
+export function LuaLab({ p, spec }: { p: PublicProblem; spec: LuaSpec }) {
+  const pool = useMemo(() => shuffled([...spec.blocks, ...spec.distractors], p.id), [spec, p.id]);
+  const key = `lua:${p.id}`;
+  const [mode, setMode] = useState<Mode>("blocos");
+  const [placed, setPlaced] = useState<number[]>([]);
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [fatal, setFatal] = useState<string | null>(null);
+  const [ex, setEx] = useState<LuaCaseResult[] | null>(null);
+  const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const [hints, setHints] = useState(0);
+  const hintList = spec.hints ?? p.hints;
+
+  useEffect(() => {
+    try {
+      const s = JSON.parse(localStorage.getItem(key) ?? "null");
+      if (s) {
+        setMode(s.mode ?? "blocos");
+        setPlaced((s.placed ?? []).filter((i: number) => i < pool.length));
+        setCode(s.code ?? "");
+      }
+    } catch {}
+  }, [key, pool.length]);
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify({ mode, placed, code }));
+  }, [key, mode, placed, code]);
+
+  const assembled = [spec.signature, ...placed.map((i) => pool[i]), "end"].join("\n");
+  const program = mode === "editor" ? code : assembled;
+
+  function switchMode(m: Mode) {
+    if (m === "editor" && !code.trim()) setCode(placed.length ? assembled : `${spec.signature}\n  \nend`);
+    setMode(m);
+  }
+
+  async function runExamples() {
+    setBusy(true);
+    setVerdict(null);
+    const r = await runLuaCases(program, p.functionName, p.examples.map((e) => e.args));
+    setFatal(r.fatal ?? null);
+    setEx(r.results ?? null);
+    setBusy(false);
+  }
+
+  async function submit() {
+    setBusy(true);
+    setFatal(null);
+    const r = await runLuaCases(program, p.functionName, p.hidden.map((h) => h.args));
+    if (r.fatal || !r.results) {
+      setFatal(r.fatal ?? "falha ao executar");
+      setBusy(false);
+      return;
+    }
+    try {
+      const res = await fetch(`/api/problems/${p.id}/submit`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ results: r.results.map((c) => (c.error !== undefined ? { error: c.error } : { value: c.value ?? null })) }),
+      });
+      if (!res.ok || !res.headers.get("content-type")?.includes("json")) throw new Error(`HTTP ${res.status}`);
+      const v: Verdict = await res.json();
+      setVerdict(v);
+      if (v.passed === v.total) markSolved(p.id);
+    } catch (e) {
+      setFatal("Não consegui falar com a API de correção: " + (e as Error).message);
+    }
+    setBusy(false);
+  }
+
+  const solved = verdict && verdict.passed === verdict.total;
+
+  return (
+    <div className="space-y-4">
+      {spec.note && (
+        <div className="rounded-lg border-l-4 border-stat bg-stat/5 px-3 py-2 text-sm">
+          <Md text={spec.note} className="[&>p]:my-0" />
+        </div>
+      )}
+
+      <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
+        {(
+          [
+            ["blocos", "Blocos", <Puzzle key="i" className="size-4" />],
+            ["pseudo", "Ideia", <ListOrdered key="i" className="size-4" />],
+            ["editor", "Editor", <SquarePen key="i" className="size-4" />],
+          ] as const
+        ).map(([m, label, icon]) => (
+          <button
+            key={m}
+            onClick={() => switchMode(m)}
+            className={cn("flex h-10 items-center justify-center gap-1.5 rounded-md text-sm", mode === m ? "bg-background font-medium shadow-sm" : "text-muted-foreground")}
+          >
+            {icon}
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {mode === "pseudo" && (
+        <div className="space-y-2 rounded-xl border p-3">
+          <p className="text-xs text-muted-foreground">O plano, em português. Entenda a ideia antes de montar o código.</p>
+          <ol className="space-y-1.5">
+            {spec.pseudo.map((s, i) => (
+              <li key={i} className="flex gap-2 text-sm">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-stat/15 text-xs font-bold">{i + 1}</span>
+                <span className="pt-0.5">{s}</span>
+              </li>
+            ))}
+          </ol>
+          <Button size="sm" className="h-10" onClick={() => switchMode("blocos")}>
+            <Puzzle /> Montar com blocos
+          </Button>
+        </div>
+      )}
+
+      {mode === "blocos" && (
+        <div className="space-y-3">
+          <div className="space-y-1.5 rounded-xl border bg-muted/30 p-2 font-mono text-[12.5px]">
+            <div className="px-2 py-1 text-stat">{spec.signature}</div>
+            {placed.length === 0 && <div className="rounded-lg border-2 border-dashed p-4 text-center font-sans text-xs text-muted-foreground">Toque nos blocos abaixo, na ordem certa. Cuidado: alguns são armadilhas.</div>}
+            {placed.map((pi, k) => (
+              <div key={pi} className="flex items-stretch gap-1 animate-in fade-in slide-in-from-bottom-1">
+                <button
+                  onClick={() => setPlaced(placed.filter((x) => x !== pi))}
+                  className="min-h-11 flex-1 overflow-x-auto rounded-lg border border-stat/40 bg-background px-2 py-2 text-left whitespace-pre active:scale-[0.98]"
+                  aria-label="remover bloco"
+                >
+                  {pool[pi]}
+                </button>
+                {k > 0 && (
+                  <button
+                    aria-label="subir bloco"
+                    onClick={() => {
+                      const n = [...placed];
+                      [n[k - 1], n[k]] = [n[k], n[k - 1]];
+                      setPlaced(n);
+                    }}
+                    className="flex w-10 shrink-0 items-center justify-center rounded-lg border bg-background active:bg-accent"
+                  >
+                    <ArrowUp className="size-4" />
+                  </button>
+                )}
+              </div>
+            ))}
+            <div className="px-2 py-1 text-stat">end</div>
+          </div>
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-semibold uppercase text-muted-foreground">Blocos disponíveis</h3>
+            {placed.length > 0 && (
+              <button onClick={() => setPlaced([])} className="flex items-center gap-1 text-xs text-muted-foreground">
+                <Eraser className="size-3" /> limpar
+              </button>
+            )}
+          </div>
+          <div className="space-y-1.5 font-mono text-[12.5px]">
+            {pool.map((b, i) =>
+              placed.includes(i) ? null : (
+                <button
+                  key={i}
+                  onClick={() => setPlaced([...placed, i])}
+                  className="block min-h-11 w-full overflow-x-auto rounded-lg border bg-card px-2 py-2 text-left whitespace-pre shadow-sm active:scale-[0.98] active:bg-accent"
+                >
+                  {b}
+                </button>
+              ),
+            )}
+            {placed.length === pool.length && <p className="font-sans text-xs text-muted-foreground">Você usou todos os blocos — inclusive as armadilhas?</p>}
+          </div>
+        </div>
+      )}
+
+      {mode === "editor" && (
+        <textarea
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          spellCheck={false}
+          autoCapitalize="off"
+          autoCorrect="off"
+          rows={Math.min(22, Math.max(8, code.split("\n").length + 1))}
+          className="block w-full resize-y rounded-xl border bg-muted/30 p-3 font-mono text-[13px] leading-5 outline-none"
+        />
+      )}
+
+      {mode !== "pseudo" && (
+        <div className="sticky bottom-2 z-20 flex gap-2 rounded-xl border bg-background/95 p-2 shadow-lg backdrop-blur">
+          <Button onClick={runExamples} disabled={busy} variant="secondary" className="h-11 flex-1">
+            <Play /> Testar
+          </Button>
+          <Button onClick={submit} disabled={busy} className="h-11 flex-1">
+            <Send /> Enviar
+          </Button>
+          {hints < hintList.length && (
+            <Button onClick={() => setHints(hints + 1)} variant="ghost" className="h-11">
+              Dica
+            </Button>
+          )}
+        </div>
+      )}
+
+      {hints > 0 && (
+        <div className="space-y-1 rounded-lg border border-dashed p-3 text-sm">
+          {hintList.slice(0, hints).map((h, i) => (
+            <div key={i} className="flex gap-2">
+              <span className="font-bold text-muted-foreground">{i + 1}.</span>
+              <Md text={h} className="[&>p]:my-0" />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {fatal && <pre className="overflow-x-auto rounded-lg bg-bad/10 p-3 text-xs whitespace-pre-wrap">{fatal}</pre>}
+
+      {verdict && (
+        <div className={cn("space-y-2 rounded-xl border p-3", solved ? "border-ok bg-ok/5" : "border-bad bg-bad/5")}>
+          <div className="flex items-center gap-2 font-semibold">
+            {solved ? <CheckCircle2 className="size-5 text-ok" /> : <XCircle className="size-5 text-bad" />}
+            Testes ocultos: {verdict.passed}/{verdict.total}
+          </div>
+          <div className="flex flex-wrap gap-1">
+            {verdict.cases.map((c, i) => (
+              <span key={i} className={cn("rounded px-2 py-0.5 text-xs", c.ok ? "bg-ok/20" : "bg-bad/20")}>
+                #{i + 1} {c.ok ? "ok" : c.error ? `erro: ${c.error.slice(0, 60)}` : "resultado errado"}
+                {!c.ok && c.note ? ` — ${c.note}` : ""}
+              </span>
+            ))}
+          </div>
+          {solved && (
+            <details>
+              <summary className="cursor-pointer text-sm">Solução de referência</summary>
+              <pre className="mt-2 overflow-x-auto rounded-lg bg-muted p-3 text-xs">{[spec.signature, ...spec.blocks, "end"].join("\n")}</pre>
+            </details>
+          )}
+        </div>
+      )}
+
+      <div className="space-y-2">
+        <h2 className="text-sm font-semibold">Exemplos</h2>
+        {p.examples.map((e, i) => {
+          const r = ex?.[i];
+          const ok = r && r.error === undefined && close(r.value ?? null, e.expected, p.tolerance);
+          return (
+            <div key={i} className={cn("space-y-0.5 rounded-lg border p-2 font-mono text-xs break-all", r && (ok ? "border-ok/60" : "border-bad/60"))}>
+              <div className="flex items-start gap-2">
+                {r ? ok ? <CheckCircle2 className="size-4 shrink-0 text-ok" /> : <XCircle className="size-4 shrink-0 text-bad" /> : null}
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <div>
+                    {p.functionName}({e.args.map(luaShow).join(", ")})
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">esperado: </span>
+                    {luaShow(e.expected)}
+                  </div>
+                  {r && (
+                    <div>
+                      <span className="text-muted-foreground">obtido: </span>
+                      {r.error !== undefined ? <span className="text-bad">erro: {r.error}</span> : luaShow(r.value)}
+                    </div>
+                  )}
+                  {e.note && <div className="font-sans text-muted-foreground">{e.note}</div>}
+                  {r?.logs.length ? <pre className="mt-1 rounded bg-muted p-1 whitespace-pre-wrap">{r.logs.join("\n")}</pre> : null}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

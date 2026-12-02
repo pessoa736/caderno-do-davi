@@ -99,6 +99,64 @@ function momentoFletorMax(L: number, cargas: Carga[], w: number): number {
   return best;
 }
 
+// ---------- seções planas: centroide, inércia, eixos principais ----------
+type Parte = { A: number; x: number; y: number };
+type Retangulo = { b: number; h: number; y: number; furo?: boolean };
+
+function centroideComposto(partes: Parte[]): { A: number; x: number; y: number } | null {
+  let A = 0;
+  let Qx = 0;
+  let Qy = 0;
+  for (const p of partes) {
+    A += p.A;
+    Qx += p.A * p.y;
+    Qy += p.A * p.x;
+  }
+  if (A <= 1e-12) return null;
+  return { A, x: Qy / A, y: Qx / A };
+}
+
+// Faixas entre pontos consecutivos: retângulo de altura média, centroide a meia largura e meia altura.
+function formaIrregular(xs: number[], ys: number[]): { A: number; x: number; y: number } | null {
+  let A = 0;
+  let Qx = 0;
+  let Qy = 0;
+  for (let i = 0; i + 1 < xs.length; i++) {
+    const dx = xs[i + 1] - xs[i];
+    const h = (ys[i] + ys[i + 1]) / 2;
+    const dA = h * dx;
+    A += dA;
+    Qy += (dA * (xs[i] + xs[i + 1])) / 2;
+    Qx += (dA * h) / 2;
+  }
+  if (A <= 1e-12) return null;
+  return { A, x: Qy / A, y: Qx / A };
+}
+
+// Steiner duas vezes: sobe até a base (Ī + A·y²) e desce ao centroide (− A·yC²).
+function inerciaComposta(partes: Retangulo[]): { A: number; yC: number; Ix: number } | null {
+  let A = 0;
+  let Q = 0;
+  let Ib = 0;
+  for (const p of partes) {
+    const s = p.furo ? -1 : 1;
+    const a = s * p.b * p.h;
+    A += a;
+    Q += a * p.y;
+    Ib += (s * p.b * p.h ** 3) / 12 + a * p.y ** 2;
+  }
+  if (A <= 1e-12) return null;
+  const yC = Q / A;
+  return { A, yC, Ix: Ib - A * yC ** 2 };
+}
+
+function eixosPrincipais(Ix: number, Iy: number, Ixy: number): { I1: number; I2: number; thetaDeg: number } {
+  const media = (Ix + Iy) / 2;
+  const R = Math.sqrt(((Ix - Iy) / 2) ** 2 + Ixy ** 2);
+  const theta = (0.5 * Math.atan2(-2 * Ixy, Ix - Iy)) / RAD;
+  return { I1: media + R, I2: media - R, thetaDeg: theta + 0 };
+}
+
 // ---------- problemas ----------
 export const estaticaProblems: Problem[] = [
   {
@@ -568,6 +626,249 @@ function momentoFletorMax(L, cargas, w) {
   let best = 0;
   for (const x of xs) best = Math.max(best, M(x));
   return best;
+}
+`,
+  },
+  {
+    id: "estatica-centroide-composto",
+    subject: "estatica",
+    topic: "centroide",
+    title: "Centroide de uma figura composta",
+    difficulty: 1,
+    statement: `Uma figura plana foi dividida em partes simples. Cada parte é { A, x, y }: a **área** (cm², **negativa se a parte for um furo**) e as coordenadas do **centroide da parte** (cm), todas no mesmo par de eixos.
+
+Escreva **centroideComposto(partes)**, que retorna o objeto:
+
+$$ { A, x, y }
+
+- **A**: área total da figura, em cm².
+- **x** e **y**: coordenadas do centroide da figura composta, em cm.
+- Se a área total for ≤ 1e-12 (lista vazia, ou furo que cancela tudo), retorne **null**.
+
+É o método da tabela: x = Σ(A_i·x_i) / ΣA_i e y = Σ(A_i·y_i) / ΣA_i.`,
+    functionName: "centroideComposto",
+    starter: `/**
+ * Centroide de uma figura composta (método da tabela).
+ * @param {{A: number, x: number, y: number}[]} partes  área (cm², negativa = furo) e centroide da parte (cm)
+ * @returns {{A: number, x: number, y: number} | null}  área total e centroide, ou null se A <= 1e-12
+ */
+function centroideComposto(partes) {
+  // TODO
+}
+`,
+    examples: [
+      { args: [[{ A: 20, x: 5, y: 1 }, { A: 16, x: 1, y: 6 }]], note: "exemplo resolvido: perfil em L, (3,22; 3,22) cm" },
+      { args: [[{ A: 1200, x: 20, y: 15 }, { A: -Math.PI * 25, x: 30, y: 15 }]], note: "exemplo resolvido: placa com furo, x ≈ 19,30 cm" },
+    ],
+    hidden: [
+      { args: [[]], note: "lista vazia" },
+      { args: [[{ A: 10, x: 3, y: 2 }, { A: -10, x: 3, y: 2 }]], note: "o furo apaga a figura inteira" },
+      { args: [[{ A: 24, x: 6, y: 1 }, { A: 16, x: 1, y: 6 }, { A: 16, x: 11, y: 6 }]], note: "perfil em U: y ≈ 3,86 cm" },
+      { args: [[{ A: 5, x: -2, y: 3 }, { A: 5, x: 2, y: -3 }]], note: "coordenadas negativas: centroide na origem" },
+      { args: [[{ A: 600, x: 15, y: 10 }, { A: -50.27, x: 10, y: 10 }, { A: -36, x: 22, y: 10 }]], note: "dois furos" },
+      { args: [[{ A: 2400, x: 30, y: 20 }, { A: -353.43, x: 30, y: 33.63 }, { A: 600, x: 30, y: -6.67 }]], note: "retângulo, corte semicircular e triângulo" },
+      { args: [[{ A: 7, x: 1.5, y: 2.5 }]], note: "uma parte só" },
+    ],
+    tolerance: 1e-9,
+    hints: [
+      `Cada parte contribui com A·x para Q_y e com A·y para Q_x (cuidado: Q_x usa y).`,
+      `Furo é só uma parte com área negativa: a mesma conta serve. Não use valor absoluto.`,
+      `Divida por A só no fim, depois de checar se a área total é positiva.`,
+    ],
+    reference: (partes: Parte[]) => centroideComposto(partes),
+    solution: `function centroideComposto(partes) {
+  let A = 0, Qx = 0, Qy = 0;
+  for (const p of partes) {
+    A += p.A;
+    Qx += p.A * p.y;
+    Qy += p.A * p.x;
+  }
+  if (A <= 1e-12) return null;
+  return { A, x: Qy / A, y: Qx / A };
+}
+`,
+  },
+  {
+    id: "estatica-centroide-faixas",
+    subject: "estatica",
+    topic: "centroide-integracao",
+    title: "Centroide de uma forma irregular por faixas",
+    difficulty: 2,
+    statement: `A borda superior de uma chapa fina foi medida em pontos **xs[i]** (m, em ordem crescente) com ordenadas **ys[i]** (m); a borda inferior é o eixo x (y = 0). A chapa é cortada em **faixas** entre pontos consecutivos. Cada faixa é aproximada por um **retângulo de altura igual à média das duas ordenadas**; o centroide da faixa fica a meia largura e a meia altura.
+
+Escreva **formaIrregular(xs, ys)**, que retorna o objeto:
+
+$$ { A, x, y }
+
+- **A**: área da chapa, em m² (soma das faixas).
+- **x** e **y**: centroide da chapa, em m, pela soma das faixas.
+- Se a área for ≤ 1e-12 (inclui menos de 2 pontos), retorne **null**.
+
+As faixas podem ter larguras diferentes.`,
+    functionName: "formaIrregular",
+    starter: `/**
+ * Área e centroide de uma chapa irregular por faixas (altura média entre pontos consecutivos).
+ * @param {number[]} xs  abscissas em m, crescentes
+ * @param {number[]} ys  ordenadas em m (mesmo tamanho de xs)
+ * @returns {{A: number, x: number, y: number} | null}
+ */
+function formaIrregular(xs, ys) {
+  // TODO
+}
+`,
+    examples: [
+      { args: [[0, 1, 2, 3, 4, 5, 6], [0, 2, 3, 3.5, 3, 2, 0]], note: "A = 13,5 m²; x = 3 m; y ≈ 1,319 m" },
+      { args: [[0, 1, 2, 3, 4, 5, 6], [0, 1.5, 2.598, 3, 2.598, 1.5, 0]], note: "ordenadas de 3·sen(πx/6): soma 11,196 (o exato seria 11,459)" },
+    ],
+    hidden: [
+      { args: [[0, 5], [2, 2]], note: "retângulo: x = 2,5; y = 1" },
+      { args: [[0, 1, 3, 4], [1, 2, 2, 1]], note: "faixas de larguras diferentes" },
+      { args: [[0, 4], [0, 3]], note: "uma faixa só (triângulo aproximado por retângulo de altura média)" },
+      { args: [[3], [5]], note: "um ponto só: nenhuma faixa" },
+      { args: [[0, 1, 2], [0, 0, 0]], note: "ordenadas nulas" },
+      { args: [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [0, 1, 4, 9, 16, 25, 36, 49, 64, 81, 100]], note: "y = x² com 10 faixas" },
+      { args: [[1, 2, 4, 7], [3, 1, 4, 2]], note: "contorno qualquer, larguras diferentes" },
+    ],
+    tolerance: 1e-9,
+    hints: [
+      `Para cada faixa: dx = xs[i+1] − xs[i], altura média h = (ys[i] + ys[i+1])/2, área dA = h·dx.`,
+      `O centroide da faixa está em x = (xs[i] + xs[i+1])/2 e y = h/2: acumule dA·x e dA·y.`,
+      `A conta tem N − 1 faixas para N pontos. Só divida por A depois de checar se ele é positivo.`,
+    ],
+    reference: (xs: number[], ys: number[]) => formaIrregular(xs, ys),
+    solution: `function formaIrregular(xs, ys) {
+  let A = 0, Qx = 0, Qy = 0;
+  for (let i = 0; i + 1 < xs.length; i++) {
+    const dx = xs[i + 1] - xs[i];
+    const h = (ys[i] + ys[i + 1]) / 2;
+    const dA = h * dx;
+    A += dA;
+    Qy += dA * (xs[i] + xs[i + 1]) / 2;
+    Qx += dA * h / 2;
+  }
+  if (A <= 1e-12) return null;
+  return { A, x: Qy / A, y: Qx / A };
+}
+`,
+  },
+  {
+    id: "estatica-inercia-composta",
+    subject: "estatica",
+    topic: "momento-inercia",
+    title: "Momento de inércia de uma seção composta",
+    difficulty: 2,
+    statement: `Uma seção é formada por **retângulos de lados paralelos aos eixos**. Cada retângulo é { b, h, y, furo }: largura **b** (paralela ao eixo x), altura **h**, **y** = altura do **centro** do retângulo medida a partir de uma base comum (tudo em cm) e **furo** = true quando for um vazio (se omitido, é material).
+
+Escreva **inerciaComposta(partes)**, que retorna o objeto:
+
+$$ { A, yC, Ix }
+
+- **A**: área da seção, em cm² (os furos subtraem).
+- **yC**: altura do centroide da seção a partir da base, em cm.
+- **Ix**: momento de inércia, em cm⁴, em relação ao **eixo horizontal que passa pelo centroide** da seção.
+- Se a área for ≤ 1e-12 (inclui lista vazia), retorne **null**.`,
+    functionName: "inerciaComposta",
+    starter: `/**
+ * Centroide e momento de inércia (eixo horizontal centroidal) de uma seção de retângulos.
+ * @param {{b: number, h: number, y: number, furo?: boolean}[]} partes  cm; y = altura do centro do retângulo
+ * @returns {{A: number, yC: number, Ix: number} | null}
+ */
+function inerciaComposta(partes) {
+  // TODO
+}
+`,
+    examples: [
+      { args: [[{ b: 2, h: 10, y: 5 }, { b: 12, h: 2, y: 11 }]], note: "seção T: yC = 8,27 cm; Ix ≈ 567,4 cm⁴" },
+      { args: [[{ b: 10, h: 1, y: 0.5 }, { b: 1, h: 8, y: 5 }, { b: 10, h: 1, y: 9.5 }]], note: "perfil I (duas abas + alma): Ix ≈ 449,3 cm⁴" },
+      { args: [[{ b: 10, h: 10, y: 5 }, { b: 4.5, h: 8, y: 5, furo: true }, { b: 4.5, h: 8, y: 5, furo: true }]], note: "o mesmo perfil I, como retângulo menos dois vazios: o mesmo Ix" },
+    ],
+    hidden: [
+      { args: [[{ b: 4, h: 8, y: 4 }]], note: "retângulo: bh³/12" },
+      { args: [[{ b: 12, h: 2, y: 1 }, { b: 2, h: 8, y: 6 }, { b: 2, h: 8, y: 6 }]], note: "perfil em U" },
+      { args: [[{ b: 12, h: 20, y: 10 }, { b: 8, h: 16, y: 10, furo: true }]], note: "caixão: 12×20 menos 8×16" },
+      { args: [[{ b: 20, h: 30, y: 15 }, { b: 6, h: 6, y: 22, furo: true }]], note: "vazio fora do centro" },
+      { args: [[]], note: "lista vazia" },
+      { args: [[{ b: 5, h: 5, y: 3 }, { b: 5, h: 5, y: 3, furo: true }]], note: "o vazio apaga tudo" },
+      { args: [[{ b: 3, h: 1, y: 0.5 }, { b: 1, h: 6, y: 4 }, { b: 5, h: 1, y: 7.5 }]], note: "partes sem simetria vertical" },
+    ],
+    tolerance: 1e-9,
+    hints: [
+      `Ī de um retângulo em relação ao eixo horizontal pelo próprio centro: b·h³/12.`,
+      `Steiner até a base: I_base = Σ(Ī + A·y²), com o sinal negativo nos furos (A e Ī do furo subtraem).`,
+      `Da base para o eixo do centroide, Steiner ao contrário: Ix = I_base − A·yC².`,
+    ],
+    reference: (partes: Retangulo[]) => inerciaComposta(partes),
+    solution: `function inerciaComposta(partes) {
+  let A = 0, Q = 0, Ib = 0;
+  for (const p of partes) {
+    const s = p.furo ? -1 : 1;
+    const a = s * p.b * p.h;
+    A += a;
+    Q += a * p.y;
+    Ib += s * p.b * p.h ** 3 / 12 + a * p.y ** 2;
+  }
+  if (A <= 1e-12) return null;
+  const yC = Q / A;
+  return { A, yC, Ix: Ib - A * yC ** 2 };
+}
+`,
+  },
+  {
+    id: "estatica-eixos-principais",
+    subject: "estatica",
+    topic: "produto-inercia",
+    title: "Eixos principais de inércia",
+    difficulty: 2,
+    statement: `Dados os momentos de inércia **Ix** e **Iy** e o produto de inércia **Ixy** de uma área (mesma unidade, por exemplo cm⁴) em relação a eixos x, y que passam pelo centroide, escreva **eixosPrincipais(Ix, Iy, Ixy)**, que retorna o objeto:
+
+$$ { I1, I2, thetaDeg }
+
+- **I1**: o momento de inércia máximo; **I2**: o mínimo (I1 ≥ I2).
+- **thetaDeg**: ângulo, em graus, do **eixo de I1** em relação ao eixo x, positivo no sentido anti-horário, no intervalo (−90°, 90°].
+
+Fórmulas (θ medido do eixo x para o eixo u):
+
+$$ I1,2 = (Ix+Iy)/2 ± √[((Ix−Iy)/2)² + Ixy²]
+
+$$ 2θ = atan2(−2·Ixy, Ix − Iy)
+
+Nos testes, quando Ixy = 0 só aparece Ix ≥ Iy.`,
+    functionName: "eixosPrincipais",
+    starter: `/**
+ * Momentos principais de inércia e a direção do eixo de maior I.
+ * @param {number} Ix
+ * @param {number} Iy
+ * @param {number} Ixy  produto de inércia (com sinal)
+ * @returns {{I1: number, I2: number, thetaDeg: number}}
+ */
+function eixosPrincipais(Ix, Iy, Ixy) {
+  // TODO
+}
+`,
+    examples: [
+      { args: [80, 20, 30], note: "exemplo resolvido: 92,43; 7,57; θ = −22,5°" },
+      { args: [314.22, 314.22, -177.78], note: "cantoneira de abas iguais: eixo de I máximo a 45°" },
+    ],
+    hidden: [
+      { args: [20, 80, 30], note: "Ix < Iy: o quadrante importa" },
+      { args: [100, 40, 0], note: "Ixy = 0: os eixos já são principais" },
+      { args: [50, 50, 0], note: "círculo de Mohr degenerado (um ponto)" },
+      { args: [60, 60, 25], note: "Ix = Iy com Ixy ≠ 0: eixo a −45°" },
+      { args: [500, 100, -120], note: "Ixy negativo, Ix > Iy" },
+      { args: [12.5, 7.5, 3], note: "valores pequenos" },
+    ],
+    tolerance: 1e-9,
+    hints: [
+      `O raio do círculo de Mohr é R = √[((Ix − Iy)/2)² + Ixy²] e o centro é (Ix + Iy)/2.`,
+      `Cuidado com a precedência: ((Ix − Iy)/2)² não é o mesmo que (Ix − Iy)/2².`,
+      `Use atan2 (dois argumentos): com atan(y/x) o quadrante se perde e Ix = Iy divide por zero. E não esqueça o 1/2: o ângulo da equação é 2θ.`,
+    ],
+    reference: (Ix: number, Iy: number, Ixy: number) => eixosPrincipais(Ix, Iy, Ixy),
+    solution: `function eixosPrincipais(Ix, Iy, Ixy) {
+  const media = (Ix + Iy) / 2;
+  const R = Math.sqrt(((Ix - Iy) / 2) ** 2 + Ixy ** 2);
+  const theta = 0.5 * Math.atan2(-2 * Ixy, Ix - Iy) * 180 / Math.PI;
+  return { I1: media + R, I2: media - R, thetaDeg: theta + 0 };
 }
 `,
   },

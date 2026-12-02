@@ -13,7 +13,7 @@ export function TopicProgress({ k, problemIds }: { k: string; problemIds: string
       {q !== undefined && <span>quiz {Math.round(q * 100)}%</span>}
       {problemIds.length > 0 && (
         <span>
-          código {solved}/{problemIds.length}
+          Lua {solved}/{problemIds.length}
         </span>
       )}
       {done ? <CheckCircle2 className="size-4 text-ok" /> : <Circle className="size-4 opacity-40" />}

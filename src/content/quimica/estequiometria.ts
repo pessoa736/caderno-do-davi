@@ -262,5 +262,5 @@ Em processos em várias etapas, os rendimentos se multiplicam: três etapas de 9
         "C: 3 CO₂; H: 8 H → 4 H₂O; O à direita: 3·2 + 4 = 10 átomos → 5 O₂. Logo 1, 5, 3, 4. '1, 10, 3, 4' conta átomos de O como se fossem moléculas de O₂. '1, 3, 3, 4' balanceia o O só pelo CO₂ e esquece a água. '1, 5, 3, 8' iguala o número de moléculas de H₂O ao número de átomos de H, esquecendo que cada H₂O tem 2 H.",
     },
   ],
-  problemIds: ["quimica-reagente-limitante", "quimica-parser-formula"],
+  problemIds: ["quimica-massa-molar", "quimica-reagente-limitante", "quimica-parser-formula"],
 };

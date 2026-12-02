@@ -1,65 +1,39 @@
 "use client";
 import type { Json } from "@/content/types";
+import type { LuaRun } from "@/lib/lua-harness";
 
-// Executa o código do aluno num Web Worker isolado (sem DOM, sem acesso ao app),
-// com timeout. Cada chamada cria e destrói o worker — loop infinito não trava a aba.
-export interface CaseResult {
-  value?: Json;
-  error?: string;
-  logs: string[];
-  ms: number;
+// Roda Lua num Web Worker (VM fengari). Worker novo a cada execução: loop infinito
+// é morto pelo timeout sem travar a aba. Dois relógios separados: o motor tem `bootMs` para
+// carregar (e avisar com {ready}); só então o programa do aluno ganha `timeoutMs` para terminar.
+export function runLuaCases(code: string, fn: string, cases: Json[][], timeoutMs = 4000, bootMs = 8000): Promise<LuaRun> {
+  return new Promise((resolve) => {
+    const w = new Worker(new URL("../workers/lua.worker.ts", import.meta.url));
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const done = (r: LuaRun) => {
+      clearTimeout(timer);
+      w.terminate();
+      resolve(r);
+    };
+    timer = setTimeout(() => done({ fatal: "O motor Lua não carregou. Recarregue a página; se persistir o problema é do site, não do seu código." }), bootMs);
+    w.onmessage = (e) => {
+      if (e.data?.ready) {
+        clearTimeout(timer);
+        timer = setTimeout(() => done({ fatal: `Tempo esgotado (${timeoutMs / 1000}s). Tem um laço que nunca termina?` }), timeoutMs);
+        w.postMessage({ code, fn, cases });
+        return;
+      }
+      done(e.data);
+    };
+    w.onerror = (e) => done({ fatal: e.message || "erro no worker" });
+  });
 }
 
-const WORKER_SRC = `
-self.onmessage = (e) => {
-  const { code, fn, cases } = e.data;
-  let f;
-  try {
-    f = new Function(code + "\\n;return typeof " + fn + " === 'function' ? " + fn + " : undefined;")();
-  } catch (err) {
-    self.postMessage({ fatal: "Erro de sintaxe: " + (err && err.message) });
-    return;
-  }
-  if (!f) { self.postMessage({ fatal: "Função " + fn + " não encontrada. Não renomeie a função do starter." }); return; }
-  const results = [];
-  for (const args of cases) {
-    const logs = [];
-    console.log = (...a) => logs.push(a.map((x) => typeof x === "string" ? x : JSON.stringify(x)).join(" "));
-    const t0 = performance.now();
-    try {
-      const v = f(...structuredClone(args));
-      let value;
-      try { value = v === undefined ? null : JSON.parse(JSON.stringify(v)); } catch { value = String(v); }
-      results.push({ value, logs, ms: performance.now() - t0 });
-    } catch (err) {
-      results.push({ error: String(err && err.message || err), logs, ms: performance.now() - t0 });
-    }
-  }
-  self.postMessage({ results });
-};
-`;
-
-export function runCases(code: string, fn: string, cases: Json[][], timeoutMs = 3000): Promise<{ results?: CaseResult[]; fatal?: string }> {
-  return new Promise((resolve) => {
-    const url = URL.createObjectURL(new Blob([WORKER_SRC], { type: "text/javascript" }));
-    const w = new Worker(url);
-    const timer = setTimeout(() => {
-      w.terminate();
-      URL.revokeObjectURL(url);
-      resolve({ fatal: `Tempo esgotado (${timeoutMs / 1000}s). Loop infinito?` });
-    }, timeoutMs);
-    w.onmessage = (e) => {
-      clearTimeout(timer);
-      w.terminate();
-      URL.revokeObjectURL(url);
-      resolve(e.data);
-    };
-    w.onerror = (e) => {
-      clearTimeout(timer);
-      w.terminate();
-      URL.revokeObjectURL(url);
-      resolve({ fatal: e.message });
-    };
-    w.postMessage({ code, fn, cases });
-  });
+/** Mostra um valor JSON como literal Lua legível, com números arredondados. */
+export function luaShow(v: Json | undefined): string {
+  if (v === undefined || v === null) return "nil";
+  if (typeof v === "number") return Number.isInteger(v) ? String(v) : String(Number(v.toPrecision(6)));
+  if (typeof v === "string") return JSON.stringify(v);
+  if (typeof v === "boolean") return String(v);
+  if (Array.isArray(v)) return "{ " + v.map(luaShow).join(", ") + " }";
+  return "{ " + Object.entries(v).map(([k, x]) => `${/^[A-Za-z_]\w*$/.test(k) ? k : `[${JSON.stringify(k)}]`} = ${luaShow(x)}`).join(", ") + " }";
 }

@@ -16,10 +16,19 @@ export type SimulationId =
   | "eletronegatividade"
   | "reagente-limitante"
   | "gas-ideal"
+  | "espectro-hidrogenio"
+  | "vsepr"
+  | "balanceamento"
+  | "mistura-gases"
+  | "van-der-waals"
   | "soma-vetores"
   | "equilibrio-cabos"
   | "momento-forca"
-  | "viga-biapoiada";
+  | "viga-biapoiada"
+  | "centroide-composto"
+  | "faixas-centroide"
+  | "perfil-i"
+  | "mohr-inercia";
 
 export interface MindNode {
   label: string; // curto (≤ 28 caracteres) — cabe no celular
@@ -62,6 +71,7 @@ export interface Topic {
   sections: { title: string; body: Md }[]; // teoria em blocos curtos
   workedExamples: WorkedExample[]; // 1-2
   simulation?: { id: SimulationId; prompt: Md }; // prompt = "preveja X, depois mexa e observe"
+  moreSimulations?: { id: SimulationId; prompt: Md }[]; // simulações extras, mostradas depois da principal na aba Simular
   mindmap: MindNode;
   commonMistakes: string[];
   curiosities: string[];

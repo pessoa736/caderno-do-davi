@@ -79,8 +79,86 @@ for (const p of problems) {
   if (p.hidden.length < 3) err(`${p.id}: precisa de >= 3 testes ocultos`);
 }
 
+// Exercícios (papel e lápis): chave = tópico existente, ids únicos, resposta finita, tolerância > 0, resolução não vazia
+let nEx = 0;
+{
+  const { exercises } = await import("../src/content/exercises.ts");
+  const topicKeys = new Set(subjects.flatMap((s) => s.topics.map((t) => `${s.id}/${t.slug}`)));
+  const exIds = new Set<string>();
+  for (const [key, list] of Object.entries(exercises)) {
+    if (!topicKeys.has(key)) err(`exercícios: tópico inexistente ${key}`);
+    for (const ex of list) {
+      if (exIds.has(ex.id)) err(`exercício com id repetido ${ex.id}`);
+      exIds.add(ex.id);
+      if (!Number.isFinite(ex.answer)) err(`${ex.id}: answer não é finito`);
+      if (!(ex.tolerance > 0)) err(`${ex.id}: tolerance deve ser > 0`);
+      if (!ex.solution.length) err(`${ex.id}: resolução vazia`);
+    }
+  }
+  for (const k of topicKeys) if (!exercises[k]?.length) err(`${k}: tópico sem exercícios (a aba Exercícios some)`);
+  nEx = exIds.size;
+}
+
+// Equações da simulação de balanceamento: a resposta fecha o balanço, na menor proporção
+{
+  const { reacoes } = await import("../src/content/quimica/reacoes.ts");
+  const { countSide, gcd } = await import("../src/lib/formula.ts");
+  const rids = new Set<string>();
+  for (const r of reacoes) {
+    if (rids.has(r.id)) err(`reação com id repetido ${r.id}`);
+    rids.add(r.id);
+    if (r.resposta.length !== r.esq.length + r.dir.length) { err(`${r.id}: nº de coeficientes != nº de espécies`); continue; }
+    if (r.resposta.some((c: number) => !Number.isInteger(c) || c < 1)) err(`${r.id}: coeficiente inválido`);
+    if (r.resposta.reduce(gcd, 0) !== 1) err(`${r.id}: resposta não está na menor proporção`);
+    const L = countSide(r.esq, r.resposta.slice(0, r.esq.length));
+    const Rr = countSide(r.dir, r.resposta.slice(r.esq.length));
+    for (const el of new Set([...Object.keys(L), ...Object.keys(Rr)])) if ((L[el] ?? 0) !== (Rr[el] ?? 0)) err(`${r.id}: ${el} não fecha (${L[el] ?? 0} ≠ ${Rr[el] ?? 0})`);
+  }
+}
+
+// Lua: monta a solução dos blocos e roda no fengari contra o gabarito
+{
+  const { luaSpecs } = await import("../src/content/problems/lua.ts");
+  const { runLua } = await import("../src/lib/lua-harness.ts");
+  const fengari = (await import("fengari")).default;
+  for (const [pid, spec] of Object.entries(luaSpecs)) {
+    const p = problems.find((x) => x.id === pid);
+    if (!p) {
+      err(`lua: problema inexistente ${pid}`);
+      continue;
+    }
+    const code = [spec.signature, ...spec.blocks, "end"].join("\n");
+    const tests = [...p.examples, ...p.hidden];
+    const r = runLua(fengari, code, p.functionName, tests.map((t) => t.args));
+    if (r.fatal) {
+      err(`lua ${pid}: ${r.fatal}`);
+      continue;
+    }
+    r.results!.forEach((res, i) => {
+      const exp = p.reference(...structuredClone(tests[i].args));
+      if (res.error !== undefined || !close(res.value ?? null, exp, p.tolerance))
+        err(`lua ${pid}: caso ${JSON.stringify(tests[i].args)} → ${res.error ?? JSON.stringify(res.value)} ≠ ${JSON.stringify(exp)}`);
+    });
+    // cada distrator, trocado pelo bloco mais parecido, precisa quebrar algum teste
+    for (const d of spec.distractors) {
+      const firstWord = d.trim().split(/[ (=]/).slice(0, 3).join(" ");
+      let k = spec.blocks.findIndex((b) => b.trim().split(/[ (=]/).slice(0, 3).join(" ") === firstWord);
+      if (k < 0) k = spec.blocks.findIndex((b) => b.trim().slice(0, 8) === d.trim().slice(0, 8));
+      if (k < 0) k = spec.blocks.findLastIndex((b) => b.trim().split(/\s/)[0] === d.trim().split(/\s/)[0]); // mesma palavra-chave (ex.: return)
+      if (k < 0) {
+        err(`lua ${pid}: distrator sem bloco correspondente para testar: ${d.trim()}`);
+        continue;
+      }
+      const bad = [spec.signature, ...spec.blocks.map((b, i) => (i === k ? d : b)), "end"].join("\n");
+      const rb = runLua(fengari, bad, p.functionName, tests.map((t) => t.args));
+      const allOk = !rb.fatal && rb.results!.every((res, i) => res.error === undefined && close(res.value ?? null, p.reference(...structuredClone(tests[i].args)), p.tolerance));
+      if (allOk) err(`lua ${pid}: distrator não é pego pelos testes: ${d.trim()}`);
+    }
+  }
+}
+
 const nt = subjects.reduce((a, s) => a + s.topics.length, 0);
-console.log(`matérias=${subjects.length} tópicos=${nt} questões=${[...ids].length - problems.length} problemas=${problems.length}`);
+console.log(`matérias=${subjects.length} tópicos=${nt} questões=${[...ids].length - problems.length} exercícios=${nEx} problemas=${problems.length}`);
 if (errors.length) {
   console.error(errors.map((e) => "✗ " + e).join("\n"));
   process.exit(1);

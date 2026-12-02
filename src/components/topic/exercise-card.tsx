@@ -1,0 +1,81 @@
+"use client";
+import { useState } from "react";
+import type { Exercise } from "@/content/exercises";
+import { Md } from "@/lib/md";
+import { close, parseNum } from "@/lib/compare";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { CheckCircle2, XCircle } from "lucide-react";
+
+export function ExerciseCard({ ex, n }: { ex: Exercise; n: number }) {
+  const [val, setVal] = useState("");
+  const [state, setState] = useState<"idle" | "ok" | "bad">("idle");
+  const [tries, setTries] = useState(0);
+  const [hint, setHint] = useState(false);
+  const [sol, setSol] = useState(0);
+  const check = () => {
+    const x = parseNum(val);
+    if (Number.isNaN(x)) return;
+    const ok = close(x, ex.answer, ex.tolerance);
+    setState(ok ? "ok" : "bad");
+    setTries(tries + 1);
+    if (ok) setSol(ex.solution.length);
+  };
+  return (
+    <div className={cn("space-y-3 rounded-xl border p-3", state === "ok" && "border-ok/60")}>
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <span className="font-semibold">Exercício {n}</span>
+        <span>{"●".repeat(ex.level) + "○".repeat(3 - ex.level)}</span>
+      </div>
+      <Md text={ex.statement} className="text-[15px]" />
+      <form
+        className="flex flex-wrap items-center gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          check();
+        }}
+      >
+        <input
+          inputMode="decimal"
+          value={val}
+          onChange={(e) => {
+            setVal(e.target.value);
+            setState("idle");
+          }}
+          placeholder="resultado"
+          className="h-10 w-32 rounded-md border bg-background px-2 font-mono"
+        />
+        <span className="text-sm text-muted-foreground">{ex.unit}</span>
+        <Button type="submit" size="sm" disabled={!val.trim()}>
+          Conferir
+        </Button>
+        {state === "ok" && <CheckCircle2 className="size-5 text-ok" />}
+        {state === "bad" && <XCircle className="size-5 text-bad" />}
+      </form>
+      {state === "bad" && <p className="text-xs text-bad">Ainda não. Confira unidades e sinais{ex.hint && !hint ? " — ou peça uma dica" : ""}.</p>}
+      <div className="flex flex-wrap gap-2">
+        {ex.hint && !hint && state !== "ok" && (
+          <Button size="sm" variant="ghost" onClick={() => setHint(true)}>
+            Dica
+          </Button>
+        )}
+        {sol < ex.solution.length && (tries > 0 || hint) && (
+          <Button size="sm" variant="ghost" onClick={() => setSol(sol + 1)}>
+            {sol === 0 ? "Ver 1º passo da resolução" : `Próximo passo (${sol + 1}/${ex.solution.length})`}
+          </Button>
+        )}
+      </div>
+      {hint && ex.hint && <Md text={"> " + ex.hint} className="text-sm" />}
+      {sol > 0 && (
+        <ol className="space-y-1.5 rounded-lg bg-muted/40 p-3 text-sm">
+          {ex.solution.slice(0, sol).map((s, i) => (
+            <li key={i} className="flex gap-2">
+              <span className="font-bold text-muted-foreground">{i + 1}.</span>
+              <Md text={s} className="[&>p]:my-0" />
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}

@@ -3,6 +3,7 @@ import { subjects, upcoming, subjectColor } from "@/content/registry";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { TopicProgress } from "@/components/topic-progress";
+import { luaSpecs } from "@/content/problems/lua";
 import { HomeReview } from "@/components/home-review";
 
 export default function Home() {
@@ -39,7 +40,7 @@ export default function Home() {
                         <span className="mr-2 text-muted-foreground">{i + 1}.</span>
                         {t.title}
                       </span>
-                      <TopicProgress k={`${s.id}/${t.slug}`} problemIds={t.problemIds} />
+                      <TopicProgress k={`${s.id}/${t.slug}`} problemIds={t.problemIds.filter((id) => luaSpecs[id])} />
                     </CardTitle>
                     <CardDescription>{t.summary}</CardDescription>
                   </CardHeader>

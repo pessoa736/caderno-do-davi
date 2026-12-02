@@ -633,4 +633,51 @@ function misturaDalton(mols, T, V) {
   return { total, parciais };
 }`,
   },
+  {
+    id: "quimica-massa-molar",
+    subject: "quimica",
+    topic: "estequiometria",
+    title: "Massa molar a partir da contagem de átomos",
+    difficulty: 1,
+    statement: `Toda conta de estequiometria passa por massa molar. Escreva \`massaMolar(formula)\` que recebe a contagem de átomos (ex.: H₂O → \`{ H = 2, O = 1 }\`) e retorna a massa molar em **g/mol**.
+
+Use exatamente estas massas atômicas (g/mol): H 1,008 · C 12,011 · N 14,007 · O 15,999 · Na 22,990 · S 32,06 · Cl 35,45 · Ca 40,078 · Fe 55,845.
+
+- Elemento fora da tabela → retorne \`nil\` (não dá pra calcular).
+- Fórmula vazia → 0.`,
+    functionName: "massaMolar",
+    starter: "function massaMolar(formula) {\n  // TODO\n}",
+    examples: [{ args: [{ H: 2, O: 1 }], note: "água" }, { args: [{ C: 1, O: 2 }], note: "CO₂" }],
+    hidden: [
+      { args: [{ C: 6, H: 12, O: 6 }], note: "glicose" },
+      { args: [{ Na: 1, Cl: 1 }] },
+      { args: [{ Ca: 1, C: 1, O: 3 }] },
+      { args: [{ Fe: 2, O: 3 }] },
+      { args: [{ Xx: 1, O: 1 }], note: "elemento desconhecido → nil" },
+      { args: [{}], note: "fórmula vazia" },
+    ],
+    tolerance: 1e-6,
+    hints: [
+      "Guarde as massas numa tabela indexada pelo símbolo: `M.O` ou `M[\"O\"]`.",
+      "Percorra a fórmula com `pairs` (chaves são strings, então `ipairs` não serve) e acumule `M[el] * qtd`.",
+    ],
+    reference: (formula: Record<string, number>) => {
+      const M: Record<string, number> = { H: 1.008, C: 12.011, N: 14.007, O: 15.999, Na: 22.99, S: 32.06, Cl: 35.45, Ca: 40.078, Fe: 55.845 };
+      let total = 0;
+      for (const el in formula) {
+        if (!(el in M)) return null;
+        total += M[el] * formula[el];
+      }
+      return total;
+    },
+    solution: `function massaMolar(formula) {
+  const M = { H: 1.008, C: 12.011, N: 14.007, O: 15.999, Na: 22.99, S: 32.06, Cl: 35.45, Ca: 40.078, Fe: 55.845 };
+  let total = 0;
+  for (const el in formula) {
+    if (!(el in M)) return null;
+    total += M[el] * formula[el];
+  }
+  return total;
+}`,
+  },
 ];

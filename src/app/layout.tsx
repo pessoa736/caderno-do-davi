@@ -38,7 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <ReviewBadge />
             </Link>
             <Link href="/playground" className="rounded-md px-2 py-1.5 hover:bg-accent">
-              Playground
+              Lua
             </Link>
             <ThemeToggle />
           </nav>

@@ -1,27 +1,28 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { problems } from "@/content/problems";
+import { luaSpecs } from "@/content/problems/lua";
 import { subjects, subjectColor } from "@/content/registry";
 import { Badge } from "@/components/ui/badge";
 import { SolvedMark } from "@/components/playground/solved-mark";
 
-export const metadata: Metadata = { title: "Playground" };
+export const metadata: Metadata = { title: "Lua Lab" };
 
 export default function PlaygroundIndex() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Playground</h1>
+        <h1 className="text-2xl font-bold">Lua Lab</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Problemas em JavaScript que transformam a teoria em algoritmo. Seu código roda no seu navegador; o servidor só confere as respostas dos testes ocultos. API pública
-          em <code className="rounded bg-muted px-1">/api/problems</code>.
+          Extra de cada tópico: transformar a conta em algoritmo, em Lua. Monte o programa tocando em blocos (alguns são armadilhas), leia a ideia em pseudocódigo ou
+          escreva no editor. Roda no seu navegador; o servidor só confere os testes ocultos.
         </p>
       </div>
       {subjects.map((s) => (
         <section key={s.id} className="space-y-3">
           <h2 className={`text-lg font-semibold ${subjectColor[s.id]}`}>{s.title}</h2>
           {s.topics.map((t) => {
-            const ps = problems.filter((p) => p.subject === s.id && p.topic === t.slug);
+            const ps = problems.filter((p) => p.subject === s.id && p.topic === t.slug && luaSpecs[p.id]);
             if (!ps.length) return null;
             return (
               <div key={t.slug} className="space-y-1.5">
