@@ -1,0 +1,28 @@
+import type { Json } from "@/content/types";
+
+/** Igualdade estrutural com tolerância relativa para números (mínimo absoluto = tol). */
+export function close(a: Json | undefined, b: Json, tol: number): boolean {
+  if (typeof a === "number" && typeof b === "number") {
+    if (!Number.isFinite(a) || !Number.isFinite(b)) return a === b;
+    return Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
+  }
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((x, i) => close(x, b[i], tol));
+  if (a && b && typeof a === "object" && typeof b === "object" && !Array.isArray(a) && !Array.isArray(b)) {
+    const ka = Object.keys(a).sort();
+    const kb = Object.keys(b).sort();
+    return ka.join() === kb.join() && ka.every((k) => close(a[k], b[k], tol));
+  }
+  return a === b;
+}
+
+/** Aceita "1,5" e "1.5" e notação científica "1,2e-3". */
+export function parseNum(s: string): number {
+  return Number(s.trim().replace(/\s/g, "").replace(",", "."));
+}
+
+export function fmt(n: number, digits = 3): string {
+  if (!Number.isFinite(n)) return "∞";
+  const a = Math.abs(n);
+  if (a !== 0 && (a >= 1e5 || a < 1e-3)) return n.toExponential(digits - 1).replace(".", ",");
+  return Number(n.toPrecision(digits + 1)).toLocaleString("pt-BR", { maximumFractionDigits: 4 });
+}
