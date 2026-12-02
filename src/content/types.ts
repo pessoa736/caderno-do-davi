@@ -1,0 +1,108 @@
+// Esquema de conteúdo. Toda matéria/tópico segue a MESMA sequência didática
+// (ver docs/METODOLOGIA.md): prever → aprender → ver resolvido → manipular → recuperar → aplicar em código.
+//
+// Formato de texto ("md-lite") usado nos campos marcados como `Md`:
+//   - blocos separados por linha em branco
+//   - bloco com linhas "- " = lista; "1. " = lista numerada
+//   - bloco começando com "$$" = fórmula em destaque (Unicode puro, ex: "$$ PV = nRT")
+//   - bloco começando com "> " = destaque/dica
+//   - inline: **negrito**, *itálico*, `código`
+export type Md = string;
+
+export type SubjectId = "quimica" | "estatica";
+
+export type SimulationId =
+  | "configuracao-eletronica"
+  | "eletronegatividade"
+  | "reagente-limitante"
+  | "gas-ideal"
+  | "soma-vetores"
+  | "equilibrio-cabos"
+  | "momento-forca"
+  | "viga-biapoiada";
+
+export interface MindNode {
+  label: string; // curto (≤ 28 caracteres) — cabe no celular
+  note?: string; // 1 frase que aparece ao tocar no nó
+  children?: MindNode[];
+}
+
+export type Question =
+  | {
+      id: string; // único globalmente: "<topico>-q<n>"
+      kind: "mcq";
+      prompt: Md;
+      options: string[]; // 4 alternativas, distratores = erros conceituais reais
+      correct: number; // índice
+      explanation: Md; // POR QUE a certa é certa e o erro típico por trás dos distratores
+    }
+  | {
+      id: string;
+      kind: "num";
+      prompt: Md;
+      answer: number;
+      tolerance: number; // relativa, ex: 0.02 = 2%
+      unit?: string;
+      explanation: Md;
+    };
+
+export interface WorkedExample {
+  statement: Md;
+  steps: Md[]; // cada passo = 1 ideia; o aluno revela um por vez
+  answer: Md;
+}
+
+export interface Topic {
+  slug: string;
+  title: string;
+  summary: string; // 1 frase
+  objectives: string[]; // verbos observáveis: "calcular", "prever", "explicar"
+  prerequisites?: string[];
+  hook: { question: Md; answer: Md }; // pergunta de previsão ANTES da teoria
+  sections: { title: string; body: Md }[]; // teoria em blocos curtos
+  workedExamples: WorkedExample[]; // 1-2
+  simulation?: { id: SimulationId; prompt: Md }; // prompt = "preveja X, depois mexa e observe"
+  mindmap: MindNode;
+  commonMistakes: string[];
+  curiosities: string[];
+  applications: { title: string; text: Md }[];
+  quiz: Question[]; // 6-8, mistura conceitual e numérica
+  problemIds: string[]; // ids em src/content/problems
+}
+
+export interface Subject {
+  id: SubjectId;
+  title: string;
+  short: string;
+  description: string;
+  reference: string; // bibliografia base
+  topics: Topic[];
+}
+
+// ---------- Problemas de programação (playground) ----------
+// O código do aluno roda no navegador (Web Worker). O servidor só envia as ENTRADAS
+// dos testes ocultos; as saídas esperadas são calculadas no servidor pela função
+// `reference`, nunca enviadas ao cliente.
+export type Json = number | string | boolean | null | Json[] | { [k: string]: Json };
+
+export interface ProblemTest {
+  args: Json[];
+  note?: string;
+}
+
+export interface Problem {
+  id: string; // "<subject>-<slug>"
+  subject: SubjectId;
+  topic: string; // slug do tópico
+  title: string;
+  difficulty: 1 | 2 | 3;
+  statement: Md; // contexto de engenharia + o que a função deve retornar + unidades
+  functionName: string;
+  starter: string; // JS com assinatura e JSDoc, corpo vazio/TODO
+  examples: ProblemTest[]; // públicos (o esperado é mostrado)
+  hidden: ProblemTest[]; // ocultos (só as entradas vão ao cliente)
+  tolerance: number; // relativa para números
+  hints: Md[];
+  reference: (...args: any[]) => Json; // gabarito executável (server-only)
+  solution: string; // mesmo gabarito em JS, mostrado depois de passar
+}
