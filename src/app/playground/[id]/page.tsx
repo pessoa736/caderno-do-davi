@@ -37,7 +37,7 @@ export default async function ProblemPage({ params }: P) {
         </h1>
       </div>
       <Md text={p.statement} className="text-[15px]" />
-      <LuaLab p={pub} spec={spec} />
+      <LuaLab p={pub} spec={spec} submissionEnabled={process.env.GITHUB_PAGES !== "true"} />
     </div>
   );
 }

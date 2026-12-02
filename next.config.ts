@@ -2,10 +2,21 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 const nodeStub = path.resolve(process.cwd(), "src/lib/node-stub.cjs");
+const isGithubPages = process.env.GITHUB_PAGES === "true";
+const repository = process.env.GITHUB_REPOSITORY?.split("/")[1];
+const basePath = isGithubPages && repository && !repository.endsWith(".github.io") ? `/${repository}` : "";
 
 // Termux/Android não tem binário nativo do Turbopack/SWC: scripts usam --webpack (SWC via WASM).
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  ...(isGithubPages
+    ? {
+        output: "export" as const,
+        pageExtensions: ["tsx", "jsx"],
+        images: { unoptimized: true },
+        ...(basePath ? { basePath, assetPrefix: `${basePath}/` } : {}),
+      }
+    : {}),
   webpack(config, { isServer }) {
     if (!isServer) {
       // fengari (Lua em JS) cita módulos de node em ramos que só rodam no node, mas no bundle do

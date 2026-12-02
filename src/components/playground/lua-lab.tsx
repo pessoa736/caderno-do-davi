@@ -30,7 +30,7 @@ function shuffled<T>(arr: T[], seedStr: string): T[] {
   return r;
 }
 
-export function LuaLab({ p, spec }: { p: PublicProblem; spec: LuaSpec }) {
+export function LuaLab({ p, spec, submissionEnabled = true }: { p: PublicProblem; spec: LuaSpec; submissionEnabled?: boolean }) {
   const pool = useMemo(() => shuffled([...spec.blocks, ...spec.distractors], p.id), [spec, p.id]);
   const key = `lua:${p.id}`;
   const [mode, setMode] = useState<Mode>("blocos");
@@ -218,9 +218,13 @@ export function LuaLab({ p, spec }: { p: PublicProblem; spec: LuaSpec }) {
           <Button onClick={runExamples} disabled={busy} variant="secondary" className="h-11 flex-1">
             <Play /> Testar
           </Button>
-          <Button onClick={submit} disabled={busy} className="h-11 flex-1">
-            <Send /> Enviar
-          </Button>
+          {submissionEnabled ? (
+            <Button onClick={submit} disabled={busy} className="h-11 flex-1">
+              <Send /> Enviar
+            </Button>
+          ) : (
+            <p className="self-center text-xs text-muted-foreground">O envio e a correção precisam de servidor e não estão disponíveis no GitHub Pages.</p>
+          )}
           {hints < hintList.length && (
             <Button onClick={() => setHints(hints + 1)} variant="ghost" className="h-11">
               Dica
