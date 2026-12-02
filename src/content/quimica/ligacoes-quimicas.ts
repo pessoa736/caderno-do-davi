@@ -1,0 +1,273 @@
+import type { Topic } from "../types.ts";
+
+export const topic: Topic = {
+  slug: "ligacoes-quimicas",
+  title: "Ligações Químicas e Geometria Molecular",
+  summary:
+    "Como a diferença de eletronegatividade, as estruturas de Lewis e a repulsão entre pares de elétrons determinam o tipo de ligação, a forma e a polaridade das moléculas.",
+  objectives: [
+    "Classificar uma ligação como covalente apolar, covalente polar ou iônica a partir da diferença de eletronegatividade, reconhecendo os limites da classificação.",
+    "Desenhar estruturas de Lewis e calcular cargas formais.",
+    "Prever a geometria molecular e os ângulos aproximados pelo modelo VSEPR.",
+    "Determinar se uma molécula é polar somando vetorialmente os dipolos de ligação.",
+    "Atribuir hibridização (sp, sp², sp³) e contar ligações σ e π.",
+    "Explicar diferenças de ponto de ebulição usando forças intermoleculares.",
+  ],
+  prerequisites: ["estrutura-atomica"],
+  hook: {
+    question:
+      "CO₂ e H₂O têm três átomos cada, e as ligações C=O e O–H são bastante polares. Qual das duas moléculas é polar: as duas, só uma ou nenhuma?",
+    answer:
+      "Só a **H₂O**. O CO₂ é linear (O=C=O, 180°): os dois dipolos de ligação têm o mesmo módulo e sentidos opostos, e a soma vetorial é zero. A água é angular (≈ 104,5°) por causa dos dois pares de elétrons não ligantes no O; os dipolos não se cancelam e o momento de dipolo resultante é de cerca de 1,85 D. Ligações polares não garantem molécula polar: a geometria decide.",
+  },
+  sections: [
+    {
+      title: "Por que os átomos se ligam",
+      body: `Uma ligação se forma quando o arranjo ligado tem energia menor que os átomos separados. Três modelos limite:
+
+- **Iônica:** transferência de elétrons e atração eletrostática entre íons em um retículo cristalino. A estabilidade vem da **energia reticular** (≈ 787 kJ/mol para o NaCl), que compensa o custo de ionizar o Na e supera com folga a energia liberada pela afinidade eletrônica do Cl (ciclo de Born–Haber).
+- **Covalente:** compartilhamento de pares de elétrons entre núcleos; há uma distância de equilíbrio onde atração e repulsão se balanceiam (comprimento de ligação).
+- **Metálica:** cátions em um "mar" de elétrons deslocalizados, o que explica condutividade e ductilidade.
+
+Ligações reais ficam entre esses extremos. A grandeza que posiciona uma ligação nesse espectro é a eletronegatividade.`,
+    },
+    {
+      title: "Eletronegatividade: um contínuo",
+      body: `Eletronegatividade (χ) é a tendência de um átomo atrair o par de elétrons de uma ligação. Na escala de Pauling: F 3,98; O 3,44; N 3,04; Cl 3,16; C 2,55; H 2,20; Na 0,93.
+
+Classificação usual pela diferença Δχ:
+
+- Δχ < 0,4: covalente apolar (C–H: 0,35)
+- 0,4 ≤ Δχ ≤ 1,7: covalente polar (H–Cl: 0,96)
+- Δχ > 1,7: predominantemente iônica (Na–Cl: 2,23)
+
+> Os cortes são convenções, não leis. O caráter iônico cresce de forma contínua com Δχ. O HF tem Δχ = 1,78, mas é uma substância molecular (líquido que ferve a 19,5 °C), não um sólido iônico. Já compostos com metais e Δχ < 1,7, como o AlCl₃, mostram comportamento intermediário.
+
+A ligação polar tem cargas parciais δ+ e δ− e um momento de dipolo μ = q·d, medido em debye (D).`,
+    },
+    {
+      title: "Estruturas de Lewis e carga formal",
+      body: `Roteiro para moléculas simples:
+
+1. Some os elétrons de valência (some 1 por carga negativa, subtraia 1 por carga positiva).
+2. Coloque o átomo menos eletronegativo no centro (H nunca é central) e ligue os demais por ligações simples.
+3. Complete os octetos dos átomos externos e coloque os elétrons restantes no átomo central.
+4. Se o central ficar sem octeto, converta pares não ligantes vizinhos em ligações múltiplas.
+
+A **carga formal** escolhe entre estruturas possíveis:
+
+$$ CF = V − L − B/2
+
+(V = elétrons de valência do átomo livre, L = elétrons não ligantes, B = elétrons nas ligações). Prefira a estrutura com cargas formais mais próximas de zero e com carga negativa no átomo mais eletronegativo.
+
+Exceções ao octeto: BF₃ (B com 6 elétrons), radicais como NO (número ímpar) e espécies como SF₆, com mais de 8 elétrons em torno do central.`,
+    },
+    {
+      title: "VSEPR: geometria a partir da repulsão",
+      body: `Pares de elétrons em torno do átomo central (ligações e pares livres) se afastam ao máximo. Conte **domínios eletrônicos**: cada ligação, simples ou múltipla, conta 1; cada par livre conta 1.
+
+- 2 domínios: linear, 180° (CO₂)
+- 3 domínios: trigonal plana, 120° (BF₃); com 1 par livre, angular (SO₂)
+- 4 domínios: tetraédrica, 109,5° (CH₄); com 1 par livre, piramidal trigonal (NH₃, 107°); com 2 pares livres, angular (H₂O, 104,5°)
+- 5 domínios: bipirâmide trigonal (PCl₅); 6 domínios: octaédrica (SF₆)
+
+Distinga **geometria eletrônica** (todos os domínios) de **geometria molecular** (só as posições dos átomos). Pares livres ocupam mais espaço que pares ligantes e comprimem os ângulos, por isso 109,5° → 107° → 104,5° de CH₄ para H₂O.`,
+    },
+    {
+      title: "Polaridade e forças intermoleculares",
+      body: `O momento de dipolo da molécula é a **soma vetorial** dos dipolos de ligação. Moléculas simétricas com ligantes iguais (CO₂, BF₃, CCl₄) são apolares; trocar um ligante quebra a simetria (CHCl₃ é polar).
+
+A polaridade define as forças entre moléculas, que controlam ponto de ebulição e solubilidade:
+
+- **London (dispersão):** presentes em todas; crescem com o número de elétrons e a área de contato.
+- **Dipolo–dipolo:** entre moléculas polares.
+- **Ligação de hidrogênio:** H ligado a N, O ou F interagindo com um par livre de N, O ou F vizinho; é a mais forte das três.
+
+Exemplo: H₂O (18 g/mol) ferve a 100 °C e H₂S (34 g/mol) a cerca de −60 °C. A água forma ligações de hidrogênio; o H₂S não forma de modo significativo.
+
+> Ferver separa moléculas, não quebra ligações covalentes internas.`,
+    },
+    {
+      title: "Hibridização e ligações σ e π",
+      body: `Para descrever as geometrias do VSEPR com orbitais, combinam-se orbitais atômicos do átomo central em **orbitais híbridos** equivalentes:
+
+- 4 domínios → sp³ (109,5°)
+- 3 domínios → sp² (120°), sobra 1 orbital p puro
+- 2 domínios → sp (180°), sobram 2 orbitais p puros
+
+A sobreposição frontal (no eixo internuclear) forma a ligação **σ**; a sobreposição lateral de orbitais p forma a ligação **π**. Ligação simples = 1σ; dupla = 1σ + 1π; tripla = 1σ + 2π.
+
+Exemplos: no etano (C₂H₆) os C são sp³; no eteno (C₂H₄), sp², molécula plana; no etino (C₂H₂), sp, molécula linear. A ligação π impede a rotação em torno da ligação dupla, o que dá origem à isomeria cis/trans.`,
+    },
+  ],
+  workedExamples: [
+    {
+      statement:
+        "Determine a estrutura de Lewis, as cargas formais, a geometria, o ângulo aproximado, a hibridização do carbono e a polaridade do formaldeído, H₂CO.",
+      steps: [
+        "Elétrons de valência: C 4 + 2 × H 1 + O 6 = 12 elétrons (6 pares).",
+        "Esqueleto: C no centro (H não é central; C é menos eletronegativo que O). Ligações simples C–H, C–H, C–O usam 3 pares; sobram 3 pares.",
+        "Os 3 pares restantes vão para o O, que fica com octeto; o C fica com só 6 elétrons.",
+        "Converta um par livre do O em ligação: C=O. Agora C e O têm octeto. Estrutura: H₂C=O com 2 pares livres no O.",
+        "Cargas formais: C = 4 − 0 − 8/2 = 0; O = 6 − 4 − 4/2 = 0; H = 1 − 0 − 2/2 = 0. Estrutura adequada.",
+        "Domínios no C: 3 (duas C–H e uma C=O; a dupla conta 1) e nenhum par livre → trigonal plana, ≈ 120°, C sp².",
+        "Polaridade: o dipolo C=O (Δχ = 3,44 − 2,55 = 0,89) não é cancelado pelos dipolos C–H, pequenos e em outra direção → molécula polar.",
+      ],
+      answer:
+        "H₂C=O: trigonal plana, ≈ 120°, C sp² (3 ligações σ e 1 π), todas as cargas formais nulas, molécula polar.",
+    },
+    {
+      statement:
+        "Classifique pela diferença de eletronegatividade (Pauling) as ligações em NaCl, HCl, CH₄ e HF. Dados: Na 0,93; H 2,20; C 2,55; Cl 3,16; F 3,98.",
+      steps: [
+        "Na–Cl: Δχ = 3,16 − 0,93 = 2,23 > 1,7 → iônica. De fato, o NaCl é um sólido cristalino que conduz quando fundido.",
+        "H–Cl: Δχ = 3,16 − 2,20 = 0,96 → covalente polar.",
+        "C–H: Δχ = 2,55 − 2,20 = 0,35 < 0,4 → covalente apolar (praticamente).",
+        "H–F: Δχ = 3,98 − 2,20 = 1,78 > 1,7 → o critério diria 'iônica'.",
+        "Confronte com o experimento: o HF é molecular (gás à temperatura ambiente, ferve a 19,5 °C) e não forma retículo iônico. A ligação é covalente muito polar.",
+      ],
+      answer:
+        "NaCl iônica (2,23); HCl covalente polar (0,96); C–H covalente apolar (0,35); H–F covalente fortemente polar (1,78), um caso que mostra que o corte em 1,7 é só uma convenção.",
+    },
+  ],
+  simulation: {
+    id: "eletronegatividade",
+    prompt:
+      "Antes de mexer, preveja a classificação de C–O, de H–F e de Na–Cl e anote. Agora selecione cada par e compare. Depois procure um par com Δχ perto de 1,7 e responda: faz sentido uma ligação mudar de 'polar' para 'iônica' quando Δχ passa de 1,69 para 1,71? Explique por que o HF, classificado como iônico pelo número, é uma substância molecular.",
+  },
+  mindmap: {
+    label: "Ligações Químicas",
+    note: "Tipo de ligação, forma e polaridade decidem as propriedades das substâncias.",
+    children: [
+      {
+        label: "Tipos de ligação",
+        note: "Iônica, covalente e metálica são extremos de um contínuo.",
+        children: [
+          { label: "Δχ e caráter iônico", note: "Quanto maior Δχ, maior o caráter iônico." },
+          { label: "Energia reticular", note: "Estabiliza os sólidos iônicos." },
+        ],
+      },
+      {
+        label: "Lewis e carga formal",
+        note: "CF = V − L − B/2 escolhe a melhor estrutura.",
+      },
+      {
+        label: "VSEPR",
+        note: "Domínios eletrônicos se afastam ao máximo.",
+        children: [
+          { label: "Geometria eletrônica", note: "Conta ligações e pares livres." },
+          { label: "Geometria molecular", note: "Considera só a posição dos átomos." },
+        ],
+      },
+      {
+        label: "Polaridade",
+        note: "Soma vetorial dos dipolos de ligação.",
+        children: [
+          { label: "Forças intermoleculares", note: "London, dipolo–dipolo e ligação de H." },
+        ],
+      },
+      {
+        label: "Hibridização",
+        note: "sp, sp² e sp³ explicam ângulos e ligações σ e π.",
+      },
+    ],
+  },
+  commonMistakes: [
+    "Concluir que uma molécula é polar só porque tem ligações polares. CO₂, BF₃ e CCl₄ têm ligações polares e são apolares.",
+    "Esquecer os pares livres do átomo central no VSEPR, o que leva a chamar a H₂O de linear e a NH₃ de trigonal plana.",
+    "Contar uma ligação dupla ou tripla como dois ou três domínios eletrônicos. Cada ligação múltipla conta como um domínio.",
+    "Tratar os cortes 0,4 e 1,7 de Δχ como fronteiras rígidas. A transição do caráter covalente para o iônico é contínua.",
+    "Explicar ponto de ebulição pela força das ligações covalentes internas. Na ebulição, quem é vencido são as forças intermoleculares.",
+  ],
+  curiosities: [
+    "Linus Pauling, que propôs a escala de eletronegatividade, recebeu o Nobel de Química em 1954 (natureza da ligação química) e o Nobel da Paz em 1962. É a única pessoa a ganhar dois prêmios Nobel não compartilhados.",
+    "Diamante e grafite são carbono puro. No diamante, cada C é sp³ e forma uma rede tridimensional rígida e isolante. No grafite, os C são sp² em camadas, e os elétrons π deslocalizados tornam o material condutor ao longo das camadas.",
+    "Até 1962 acreditava-se que gases nobres não formavam compostos. Neil Bartlett sintetizou naquele ano o primeiro deles, um composto de xenônio com PtF₆; pouco depois foi obtido o XeF₄.",
+    "As lagartixas sobem por paredes lisas graças a forças de van der Waals entre milhões de cerdas microscópicas nas patas e a superfície, sem cola nem sucção (Autumn et al., PNAS, 2002).",
+  ],
+  applications: [
+    {
+      title: "Forno de micro-ondas",
+      text: "A água é polar. O campo elétrico de cerca de 2,45 GHz faz os dipolos tentarem se alinhar com o campo, que inverte de sentido continuamente. A energia é dissipada como calor por atrito molecular. Por isso, alimentos com mais água aquecem mais rápido, e o gelo, com as moléculas presas no retículo, aquece pouco.",
+    },
+    {
+      title: "Detergentes e surfactantes",
+      text: "Um surfactante tem uma cauda apolar (hidrocarboneto) e uma cabeça polar ou iônica. As caudas envolvem a gordura e as cabeças ficam voltadas para a água, formando micelas que permitem remover óleo com água. O mesmo princípio aparece em emulsões industriais, fluidos de corte e na recuperação de petróleo.",
+    },
+    {
+      title: "Materiais de carbono em engenharia",
+      text: "A hibridização define o material. Diamante (sp³) é usado em ferramentas de corte e como dissipador térmico. Grafite (sp²) serve de lubrificante sólido, eletrodo e ânodo das baterias de íon-lítio, onde os íons Li⁺ se intercalam entre as camadas. Grafeno e nanotubos (sp²) combinam alta resistência mecânica e alta condutividade.",
+    },
+  ],
+  quiz: [
+    {
+      id: "ligacoes-quimicas-q1",
+      kind: "mcq",
+      prompt: "Qual é a geometria molecular da água, H₂O?",
+      options: ["Linear", "Angular", "Tetraédrica", "Trigonal plana"],
+      correct: 1,
+      explanation:
+        "O O tem 4 domínios (2 ligações e 2 pares livres): a geometria eletrônica é tetraédrica e a molecular, considerando só os átomos, é angular (≈ 104,5°). 'Linear' vem de ignorar os pares livres. 'Tetraédrica' confunde geometria eletrônica com molecular. 'Trigonal plana' conta só 3 domínios.",
+    },
+    {
+      id: "ligacoes-quimicas-q2",
+      kind: "num",
+      prompt: "Calcule a diferença de eletronegatividade (Pauling) da ligação C–O. Dados: χ(C) = 2,55; χ(O) = 3,44.",
+      answer: 0.89,
+      tolerance: 0.01,
+      explanation:
+        "Δχ = |3,44 − 2,55| = 0,89, na faixa covalente polar (0,4 a 1,7), com δ− no O. Somar os valores (5,99) ou usar a razão (1,35) não tem significado na escala de Pauling: o que importa é a diferença.",
+    },
+    {
+      id: "ligacoes-quimicas-q3",
+      kind: "mcq",
+      prompt: "Qual molécula tem ligações polares, mas é **apolar**?",
+      options: ["CHCl₃", "NH₃", "CCl₄", "H₂O"],
+      correct: 2,
+      explanation:
+        "No CCl₄ tetraédrico, os quatro dipolos C–Cl iguais se cancelam por simetria. No CHCl₃, um ligante diferente (H) quebra a simetria e há dipolo resultante; quem marca CHCl₃ supõe que 'tetraédrico' basta. NH₃ (piramidal) e H₂O (angular) são polares porque os pares livres tornam a geometria assimétrica.",
+    },
+    {
+      id: "ligacoes-quimicas-q4",
+      kind: "num",
+      prompt: "Qual é a carga formal do átomo de nitrogênio no íon amônio, NH₄⁺?",
+      answer: 1,
+      tolerance: 0.001,
+      explanation:
+        "CF = V − L − B/2 = 5 − 0 − 8/2 = +1. O N faz 4 ligações e não tem pares livres. Quem responde 0 confunde com a NH₃ (5 − 2 − 3 = 0). Quem responde −3 usa o número de oxidação, que é outra contabilidade: atribui todos os elétrons de ligação ao átomo mais eletronegativo.",
+    },
+    {
+      id: "ligacoes-quimicas-q5",
+      kind: "mcq",
+      prompt: "Qual é a hibridização do carbono no CO₂?",
+      options: ["sp³", "sp²", "sp", "sp³d"],
+      correct: 2,
+      explanation:
+        "O C do CO₂ tem 2 domínios (duas ligações duplas, cada uma conta 1) e nenhum par livre → linear, 180°, sp. Os dois orbitais p restantes formam as duas ligações π. 'sp²' vem de pensar nas ligações duplas (como no eteno) sem contar domínios. 'sp³' vem de contar os 4 pares ligantes como 4 domínios.",
+    },
+    {
+      id: "ligacoes-quimicas-q6",
+      kind: "num",
+      prompt: "Quantas ligações π há na molécula de vinilacetileno, HC≡C–CH=CH₂?",
+      answer: 3,
+      tolerance: 0.001,
+      explanation:
+        "A tripla C≡C tem 1σ + 2π e a dupla C=C tem 1σ + 1π: total de 3 π. As ligações simples (C–H e C–C) são só σ. Quem responde 2 esquece que a tripla tem duas π. Quem responde 5 conta as ligações múltiplas inteiras (3 + 2) como π.",
+    },
+    {
+      id: "ligacoes-quimicas-q7",
+      kind: "mcq",
+      prompt: "Por que a água (18 g/mol) ferve a 100 °C e o H₂S (34 g/mol) a cerca de −60 °C?",
+      options: [
+        "A ligação covalente O–H é mais forte que a S–H",
+        "A água forma ligações de hidrogênio entre as moléculas",
+        "O H₂S tem massa molar maior e por isso forças de London mais fracas",
+        "A água é um composto iônico",
+      ],
+      correct: 1,
+      explanation:
+        "As ligações de hidrogênio O–H···O exigem muito mais energia para separar as moléculas. A primeira alternativa é falsa como explicação: na ebulição, as ligações O–H não se rompem. A terceira inverte a relação: massa maior aumenta as forças de London (por isso, se não fosse a ligação de H, a água ferveria abaixo do H₂S). A água é molecular, não iônica.",
+    },
+  ],
+  problemIds: ["quimica-classificar-ligacao", "quimica-geometria-vsepr"],
+};

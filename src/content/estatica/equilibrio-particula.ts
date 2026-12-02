@@ -1,0 +1,267 @@
+import type { Topic } from "../types.ts";
+
+export const topic: Topic = {
+  slug: "equilibrio-particula",
+  title: "Equilíbrio de uma partícula",
+  summary: "Uma partícula está em equilíbrio quando a soma vetorial das forças sobre ela é nula; o diagrama de corpo livre transforma isso em equações.",
+  objectives: [
+    "Desenhar o diagrama de corpo livre (DCL) de uma partícula isolando-a de cabos, molas e apoios",
+    "Escrever e resolver ΣFx = 0 e ΣFy = 0 para até duas incógnitas",
+    "Calcular a força em molas lineares a partir da deformação (F = k·s)",
+    "Explicar por que a tração em cabos quase horizontais cresce sem limite",
+    "Montar ΣF = 0 em 3D usando vetores unitários dos cabos",
+  ],
+  prerequisites: ["vetores-forca"],
+  hook: {
+    question: `Um quadro de 50 N está pendurado por um fio que passa por um prego. Você estica o fio até que os dois lados fiquem quase horizontais, a 5° da horizontal. A tração no fio fica **maior ou menor que 50 N**? Quanto, aproximadamente?`,
+    answer: `Muito maior: cerca de **287 N**, quase 6 vezes o peso. Só as componentes verticais das trações seguram o quadro:
+
+$$ 2·T·sen 5° = 50 N  ⇒  T = 50/(2·0,0872) ≈ 287 N
+
+Quando o ângulo tende a zero, sen θ → 0 e T → ∞. Por isso nenhum varal, cabo de energia ou corda de alpinismo pode ficar perfeitamente reto sob carga.`,
+  },
+  sections: [
+    {
+      title: "Condição de equilíbrio",
+      body: `**Partícula** é um modelo: todas as forças atuam no mesmo ponto (forças concorrentes), então o corpo não tende a girar e só a translação importa. Pela 1ª lei de Newton, ela está em equilíbrio (em repouso ou em MRU) se e somente se:
+
+$$ ΣF = 0
+
+Em componentes:
+
+$$ 2D: ΣFx = 0, ΣFy = 0      3D: ΣFx = 0, ΣFy = 0, ΣFz = 0
+
+Cada equação escalar resolve no máximo **uma** incógnita. Logo, uma partícula em 2D admite até 2 incógnitas; em 3D, até 3. Se houver mais, o problema não é resolúvel só com estática.
+
+> O modelo serve para nós de cabos, anéis, ganchos e qualquer corpo cujas forças passem por um único ponto.`,
+    },
+    {
+      title: "Diagrama de corpo livre (DCL)",
+      body: `O DCL é o passo que decide se o problema dá certo. Procedimento:
+
+1. **Isole** a partícula: desenhe-a solta, sem cabos, apoios ou vizinhos.
+2. **Substitua** cada vínculo cortado pela força que ele exerce **sobre** a partícula.
+3. Inclua o **peso** (W = m·g, vertical para baixo) e cargas conhecidas com valor.
+4. Incógnitas recebem letra e um sentido arbitrado; se a resposta sair negativa, o sentido real é o oposto.
+5. Desenhe os **eixos** e anote os ângulos com o eixo de referência.
+
+Entram só forças **externas que atuam sobre** o corpo isolado. Forças que a partícula exerce nos outros (reações de Newton) ficam no DCL do outro corpo.
+
+> Sem DCL, sem equação. Em prova, o DCL costuma valer parte dos pontos.`,
+    },
+    {
+      title: "Cabos, polias e molas",
+      body: `**Cabo (ou fio) ideal:** sem massa e inextensível. Só **puxa** (tração T ≥ 0), sempre ao longo do próprio cabo, afastando-se da partícula.
+
+**Polia ideal** (sem atrito, sem massa): só muda a direção do cabo; a tração é a **mesma** dos dois lados. Um mesmo cabo contínuo tem uma única incógnita T.
+
+**Mola linear:** a força é proporcional à **deformação** s, medida em relação ao comprimento natural l₀:
+
+$$ F = k·s      s = l − l₀
+
+- k é a rigidez, em N/m.
+- s > 0: mola esticada, puxa; s < 0: comprimida, empurra.
+
+> O erro comum com molas é usar o comprimento total l no lugar da deformação l − l₀.`,
+    },
+    {
+      title: "Resolvendo em 2D",
+      body: `Com o DCL pronto, projete cada força nos eixos e escreva:
+
+$$ ΣFx = 0      ΣFy = 0
+
+Para um peso W pendurado por dois cabos que formam θ₁ e θ₂ **com a horizontal** (um de cada lado):
+
+$$ T₁·cos θ₁ = T₂·cos θ₂      T₁·sen θ₁ + T₂·sen θ₂ = W
+
+Resolvendo:
+
+$$ T₁ = W·cos θ₂ / sen(θ₁ + θ₂)      T₂ = W·cos θ₁ / sen(θ₁ + θ₂)
+
+Leituras importantes:
+
+- O cabo mais **inclinado** (mais perto da vertical) carrega **mais** carga.
+- Se θ₁ + θ₂ → 0 (cabos horizontais), o denominador → 0 e as trações explodem.
+- Escolha eixos alinhados com incógnitas para que cada equação tenha só uma delas, quando possível.`,
+    },
+    {
+      title: "Equilíbrio em 3D",
+      body: `Em 3D, escreva cada força como vetor cartesiano. Para um cabo de A até B com tração desconhecida T:
+
+$$ **F** = T · u_AB = T · r_AB / |r_AB|
+
+Some tudo e iguale cada componente a zero:
+
+$$ ΣFx = 0    ΣFy = 0    ΣFz = 0
+
+Isso dá um sistema linear 3×3 nas trações. Resolva por substituição, Cramer ou matriz.
+
+- Use vetores posição com coordenadas dos pontos; evite ângulos 3D sempre que possível.
+- Uma força vertical conhecida (o peso) entra só em z: W = −m·g **k**.
+- Se a solução de uma tração sair negativa, o cabo teria que empurrar: a geometria não é viável com cabos.
+
+> Verificação rápida: a soma dos módulos das trações nunca é menor que o peso sustentado.`,
+    },
+  ],
+  workedExamples: [
+    {
+      statement: `Uma carga de massa 100 kg está pendurada no nó A por dois cabos: AB faz 30° com a horizontal (à esquerda) e AC faz 60° com a horizontal (à direita). Determine as trações. Use g = 9,81 m/s².`,
+      steps: [
+        `Peso: W = 100·9,81 = 981 N.`,
+        `**DCL do nó A:** W para baixo; T_AB apontando para cima e para a esquerda a 30° da horizontal; T_AC para cima e para a direita a 60° da horizontal. Eixos x para a direita, y para cima.`,
+        `ΣFx = 0: −T_AB·cos 30° + T_AC·cos 60° = 0 ⇒ T_AC = T_AB·cos 30°/cos 60° = 1,732·T_AB.`,
+        `ΣFy = 0: T_AB·sen 30° + T_AC·sen 60° − 981 = 0.`,
+        `Substituindo: 0,5·T_AB + 1,732·0,866·T_AB = 981 ⇒ 2,0·T_AB = 981 ⇒ T_AB = 490,5 N.`,
+        `T_AC = 1,732·490,5 = 849,6 N. Confere com a fórmula T₂ = W·cos 30°/sen 90° = 849,6 N.`,
+        `Interpretação: o cabo a 60° (mais vertical) leva a maior parte da carga.`,
+      ],
+      answer: `T_AB = 490,5 N e T_AC ≈ 849,6 N.`,
+    },
+    {
+      statement: `Uma luminária de 10 kg está presa ao nó A. Do nó sai um cabo AC a 30° acima da horizontal, para a esquerda, e uma mola AB horizontal, para a direita, com k = 500 N/m e comprimento natural 0,40 m. Determine a tração no cabo e o comprimento esticado da mola.`,
+      steps: [
+        `Peso: W = 10·9,81 = 98,1 N.`,
+        `**DCL do nó A:** W para baixo; T_AC para cima e para a esquerda a 30°; F_mola horizontal para a direita (mola esticada puxa).`,
+        `ΣFy = 0: T_AC·sen 30° − 98,1 = 0 ⇒ T_AC = 196,2 N.`,
+        `ΣFx = 0: F_mola − T_AC·cos 30° = 0 ⇒ F_mola = 196,2·0,866 = 169,9 N.`,
+        `Deformação: s = F/k = 169,9/500 = 0,340 m.`,
+        `Comprimento esticado: l = l₀ + s = 0,40 + 0,34 = 0,74 m.`,
+      ],
+      answer: `T_AC = 196,2 N; a mola fica com aproximadamente 0,74 m (deformação de 0,34 m).`,
+    },
+  ],
+  simulation: {
+    id: "equilibrio-cabos",
+    prompt: `Antes de mexer: com os dois cabos quase horizontais (θ₁ = θ₂ = 5°), a tração fica maior ou menor que o peso? E se um cabo estiver a 80° e o outro a 20°, qual carrega mais? Anote as previsões, teste na simulação e explique com ΣFy = 0 por que T cresce sem limite quando os ângulos → 0.`,
+  },
+  mindmap: {
+    label: "Equilíbrio de partícula",
+    note: "Forças concorrentes: basta ΣF = 0.",
+    children: [
+      {
+        label: "ΣF = 0",
+        note: "Uma equação escalar por eixo.",
+        children: [
+          { label: "2D: 2 equações", note: "Até 2 incógnitas." },
+          { label: "3D: 3 equações", note: "Até 3 incógnitas." },
+        ],
+      },
+      {
+        label: "DCL",
+        note: "Isolar, substituir vínculos por forças, incluir peso e eixos.",
+        children: [{ label: "Só forças sobre o corpo", note: "A reação de Newton vai no DCL do outro corpo." }],
+      },
+      {
+        label: "Elementos",
+        note: "Modelos ideais de cabos, polias e molas.",
+        children: [
+          { label: "Cabo só puxa", note: "Tração ao longo do cabo, T ≥ 0." },
+          { label: "Polia ideal: T igual", note: "Mesma tração dos dois lados." },
+          { label: "Mola F = k·s", note: "s é a deformação, não o comprimento." },
+        ],
+      },
+      {
+        label: "Cabos rasos",
+        note: "T = W/(2 sen θ) cresce quando θ → 0.",
+      },
+    ],
+  },
+  commonMistakes: [
+    "Dividir o peso igualmente entre os cabos (W/2 cada) sem considerar os ângulos.",
+    "Trocar seno e cosseno porque o ângulo foi dado em relação à vertical e não à horizontal.",
+    "Usar o comprimento total da mola no lugar da deformação s = l − l₀.",
+    "Colocar no DCL a força que a partícula faz no cabo, em vez da força que o cabo faz na partícula.",
+    "Atribuir trações diferentes aos dois lados de uma polia ideal.",
+  ],
+  curiosities: [
+    "Galileu sugeriu que um fio pendurado pelas pontas formaria uma parábola; em 1690 Jakob Bernoulli lançou o desafio e, em 1691, Leibniz, Huygens e Johann Bernoulli mostraram que a curva é a catenária (cosseno hiperbólico).",
+    "Segundo Plutarco, Arquimedes teria movido sozinho um navio carregado usando um sistema de polias compostas, para demonstrar ao rei Hierão o ganho de força das polias.",
+    "Em 1981, as passarelas suspensas do hotel Hyatt Regency, em Kansas City, desabaram matando 114 pessoas. Uma alteração no detalhe dos tirantes fez a porca de uma ligação suportar o dobro da carga prevista — um erro que um DCL do nó teria revelado.",
+  ],
+  applications: [
+    {
+      title: "Içamento com guindaste e lingas",
+      text: `Ao içar uma viga com duas lingas presas ao gancho, a tração em cada linga é T = W/(2·sen θ), com θ medido da horizontal. Boas práticas de içamento evitam lingas com menos de 30° em relação à horizontal porque a tração dispara com lingas abertas.`,
+    },
+    {
+      title: "Linhas de transmissão",
+      text: `Cabos de energia são instalados com uma flecha (sag) calculada. Esticar demais reduz a flecha mas aumenta muito a tração nas torres e no próprio cabo, sobretudo no frio, quando o cabo encurta.`,
+    },
+    {
+      title: "Sistemas de polias e talhas",
+      text: `Uma talha com n trechos de cabo sustentando a carga (polias ideais) tem tração T = W/n em cada trecho. É o equilíbrio de partícula aplicado ao bloco móvel, base de elevadores de obra e equipamentos de resgate.`,
+    },
+  ],
+  quiz: [
+    {
+      id: "equilibrio-particula-q1",
+      kind: "mcq",
+      prompt: `Um peso W é sustentado por dois cabos simétricos, cada um a **30° com a horizontal**. Qual a tração em cada cabo?`,
+      options: ["W/2", "W", "0,577·W", "2·W"],
+      correct: 1,
+      explanation: `ΣFy = 0: 2·T·sen 30° = W ⇒ T = W/(2·0,5) = W. **W/2** ignora os ângulos (só valeria com cabos verticais). **0,577·W** = W/(2·cos 30°) é o erro de trocar seno por cosseno. **2·W** inverte a razão.`,
+    },
+    {
+      id: "equilibrio-particula-q2",
+      kind: "num",
+      prompt: `Uma caixa de 200 N é sustentada por dois cabos simétricos, cada um a 45° da horizontal. Qual a tração em cada cabo?`,
+      answer: 141.42,
+      tolerance: 0.01,
+      unit: "N",
+      explanation: `2·T·sen 45° = 200 ⇒ T = 200/(2·0,7071) ≈ 141,4 N. Responder 100 N é dividir o peso sem considerar o ângulo. Note que a soma das trações (282,8 N) é maior que o peso: parte delas se cancela na horizontal.`,
+    },
+    {
+      id: "equilibrio-particula-q3",
+      kind: "mcq",
+      prompt: `Um cabo passa por uma polia ideal (sem atrito e sem massa). Um lado do cabo é vertical e o outro forma 60° com a horizontal. Sobre as trações nos dois lados:`,
+      options: [
+        "São iguais",
+        "O lado vertical tem tração maior",
+        "O lado inclinado tem tração maior",
+        "Dependem do raio da polia",
+      ],
+      correct: 0,
+      explanation: `Polia ideal só muda a direção do cabo; somando momentos no eixo da polia sem atrito, T₁·r = T₂·r ⇒ T₁ = T₂. O ângulo altera a força **no eixo da polia**, não a tração. O raio cancela na equação.`,
+    },
+    {
+      id: "equilibrio-particula-q4",
+      kind: "num",
+      prompt: `Uma mola de rigidez k = 800 N/m e comprimento natural 0,25 m está presa ao teto e sustenta, na vertical, uma massa de 4 kg em repouso. Qual o comprimento da mola? (g = 9,81 m/s²)`,
+      answer: 0.299,
+      tolerance: 0.01,
+      unit: "m",
+      explanation: `F = m·g = 39,24 N; s = F/k = 39,24/800 = 0,049 m; l = l₀ + s = 0,25 + 0,049 ≈ 0,299 m. Responder 0,049 m é dar só a deformação; responder 0,201 m é subtrair (mola sendo comprimida, mas ela está esticada).`,
+    },
+    {
+      id: "equilibrio-particula-q5",
+      kind: "mcq",
+      prompt: `Quantas equações escalares de equilíbrio independentes existem para uma **partícula em 3D**?`,
+      options: ["2", "3", "6", "1"],
+      correct: 1,
+      explanation: `ΣFx = ΣFy = ΣFz = 0: três. Seis é o número para **corpo rígido** em 3D (forças + momentos); para partícula os momentos são automaticamente nulos porque todas as forças passam pelo mesmo ponto. Dois é o caso plano.`,
+    },
+    {
+      id: "equilibrio-particula-q6",
+      kind: "num",
+      prompt: `Um peso de 500 N pende de dois cabos: o cabo 1 a 30° da horizontal (à esquerda) e o cabo 2 a 60° da horizontal (à direita). Qual a tração **no cabo 1**?`,
+      answer: 250,
+      tolerance: 0.01,
+      unit: "N",
+      explanation: `T₁ = W·cos θ₂/sen(θ₁ + θ₂) = 500·cos 60°/sen 90° = 250 N. O cabo 2, mais vertical, leva T₂ = 500·cos 30° ≈ 433 N. Responder 433 N é trocar os cabos (achar que o cabo de ângulo menor carrega mais); 250 N vem de ΣFx e ΣFy juntos.`,
+    },
+    {
+      id: "equilibrio-particula-q7",
+      kind: "mcq",
+      prompt: `No DCL de um anel que sustenta um peso por meio de três cabos, quais forças devem aparecer?`,
+      options: [
+        "As forças que o anel exerce sobre os três cabos",
+        "As trações dos três cabos atuando sobre o anel, saindo do anel ao longo de cada cabo",
+        "As trações dos cabos e também as forças internas do metal do anel",
+        "Só o peso, porque as trações são incógnitas",
+      ],
+      correct: 1,
+      explanation: `O DCL mostra forças **sobre** o corpo isolado; cada cabo puxa o anel na direção do cabo, afastando-se dele. As forças que o anel faz nos cabos são o par ação-reação e vão no DCL dos cabos. Forças internas se cancelam aos pares e não entram. Incógnitas também são desenhadas, com letra.`,
+    },
+  ],
+  problemIds: ["estatica-tracoes-dois-cabos", "estatica-sistema-2x2"],
+};

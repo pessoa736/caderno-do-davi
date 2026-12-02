@@ -1,0 +1,269 @@
+import type { Topic } from "../types.ts";
+
+export const topic: Topic = {
+  slug: "vetores-forca",
+  title: "Vetores força",
+  summary: "Força é vetor: soma-se pela regra do paralelogramo ou, de forma sistemática, por componentes cartesianos.",
+  objectives: [
+    "Distinguir grandezas escalares de vetoriais em problemas de engenharia",
+    "Calcular a resultante de forças coplanares pela lei do paralelogramo e por componentes",
+    "Decompor uma força em componentes x, y (e z) escolhendo corretamente seno ou cosseno",
+    "Escrever uma força ao longo de um cabo usando o vetor unitário entre dois pontos",
+    "Determinar ângulos diretores e a projeção de uma força sobre uma direção via produto escalar",
+  ],
+  prerequisites: ["Trigonometria no triângulo retângulo", "Lei dos senos e dos cossenos"],
+  hook: {
+    question: `Duas pessoas puxam uma caixa pelo mesmo ponto, cada uma com 10 N. A força resultante na caixa pode valer **exatamente 10 N**? Faça sua previsão antes de continuar.`,
+    answer: `Pode. Forças não se somam como números: o módulo da resultante depende do ângulo entre elas e varia de 0 N (sentidos opostos) a 20 N (mesmo sentido). Com 120° entre as duas forças, a resultante vale exatamente 10 N:
+
+$$ R² = 10² + 10² + 2·10·10·cos 120° = 100  ⇒  R = 10 N
+
+> Somar módulos (10 + 10 = 20 N) só vale quando as forças são colineares e de mesmo sentido.`,
+  },
+  sections: [
+    {
+      title: "Escalares e vetores",
+      body: `Um **escalar** fica definido por um número e uma unidade: massa (kg), comprimento (m), tempo (s), temperatura. Um **vetor** precisa de **módulo, direção e sentido** e obedece à regra de soma do paralelogramo: força, posição, velocidade, momento.
+
+Força é vetor. Na Estática ela ainda carrega uma informação extra: o **ponto de aplicação** (ou a linha de ação), que importa quando o corpo pode girar.
+
+- Notação: **F** (vetor) e F (módulo, sempre ≥ 0)
+- Unidade SI: newton, 1 N = 1 kg·m/s²
+- Peso de uma massa m: W = m·g, com g = 9,81 m/s²
+
+> Erro clássico: tratar módulo como se fosse componente. O módulo nunca é negativo; componentes podem ser.`,
+    },
+    {
+      title: "Lei do paralelogramo",
+      body: `Duas forças **F₁** e **F₂** aplicadas no mesmo ponto equivalem a uma resultante **R** dada pela diagonal do paralelogramo formado por elas. Na prática desenha-se o **triângulo de forças** (ponta de uma na cauda da outra) e resolve-se com trigonometria.
+
+Se φ é o ângulo **entre** as duas forças:
+
+$$ R² = F₁² + F₂² + 2·F₁·F₂·cos φ
+
+No triângulo de forças o ângulo interno oposto a R é 180° − φ, por isso a lei dos cossenos aparece com sinal trocado. Para achar a direção, use a lei dos senos:
+
+$$ F₂ / sen α = R / sen(180° − φ)
+
+onde α é o ângulo entre R e F₁.
+
+> O método é ótimo para 2 forças; com 3 ou mais, prefira componentes.`,
+    },
+    {
+      title: "Componentes cartesianos em 2D",
+      body: `Escolhidos os eixos, toda força vira **F** = Fx **i** + Fy **j**. Se θ é medido a partir do eixo +x no sentido anti-horário:
+
+$$ Fx = F·cos θ     Fy = F·sen θ
+
+A resultante é a soma das componentes:
+
+$$ Rx = ΣFx     Ry = ΣFy     R = √(Rx² + Ry²)     θR = atan2(Ry, Rx)
+
+- O cosseno vai para a componente **adjacente** ao ângulo dado, não "sempre para x". Se o ângulo é medido do eixo y, Fx = F·sen θ.
+- Os sinais saem automaticamente quando θ é medido de +x (ex.: cos 135° < 0).
+- Use atan2 (ou analise o quadrante): atan(Ry/Rx) sozinho erra o quadrante quando Rx < 0.
+
+> Hábito: desenhe cada força, marque de qual eixo o ângulo foi medido e só depois escolha sen ou cos.`,
+    },
+    {
+      title: "Vetores em 3D: vetor unitário e ângulos diretores",
+      body: `Em 3D, **F** = Fx **i** + Fy **j** + Fz **k** e F = √(Fx² + Fy² + Fz²). O **vetor unitário** u = **F**/F tem módulo 1 e carrega só a direção.
+
+Os **ângulos diretores** α, β, γ são os ângulos entre **F** e os eixos +x, +y, +z (entre 0° e 180°):
+
+$$ cos α = Fx/F    cos β = Fy/F    cos γ = Fz/F
+
+$$ cos²α + cos²β + cos²γ = 1
+
+Força em um cabo que vai de A até B: monte o **vetor posição** r_AB = (xB − xA) **i** + (yB − yA) **j** + (zB − zA) **k**, normalize e multiplique pelo módulo:
+
+$$ **F** = F · r_AB / |r_AB|
+
+> Cabos só puxam: a força sobre o corpo em A aponta de A para B.`,
+    },
+    {
+      title: "Produto escalar e projeção",
+      body: `O **produto escalar** de dois vetores é um escalar:
+
+$$ A·B = Ax·Bx + Ay·By + Az·Bz = |A|·|B|·cos θ
+
+Usos na Estática:
+
+- **Ângulo entre dois vetores** (ex.: entre um cabo e uma barra): θ = arccos(A·B / (|A||B|)).
+- **Projeção** de **F** sobre uma direção de vetor unitário u: F∥ = **F**·u. Se for negativa, a componente aponta no sentido oposto de u.
+- **Componente perpendicular**: F⊥ = √(F² − F∥²).
+
+Note que i·i = j·j = k·k = 1 e i·j = j·k = k·i = 0, porque os eixos são ortogonais.
+
+> A projeção exige vetor **unitário**. Projetar sobre r sem normalizar multiplica o resultado por |r|.`,
+    },
+  ],
+  workedExamples: [
+    {
+      statement: `Um olhal recebe duas forças no plano: F₁ = 200 N a 30° do eixo +x e F₂ = 150 N a 135° do eixo +x (ângulos anti-horários). Determine o módulo e a direção da resultante.`,
+      steps: [
+        `**DCL do olhal:** um ponto com duas setas saindo dele, F₁ no 1º quadrante (30°) e F₂ no 2º quadrante (135°). Eixos x horizontal e y vertical.`,
+        `Componentes de F₁: F₁x = 200·cos 30° = 173,21 N; F₁y = 200·sen 30° = 100,00 N.`,
+        `Componentes de F₂: F₂x = 150·cos 135° = −106,07 N; F₂y = 150·sen 135° = 106,07 N. O sinal negativo de x vem sozinho porque o ângulo foi medido de +x.`,
+        `Soma: Rx = 173,21 − 106,07 = 67,14 N; Ry = 100,00 + 106,07 = 206,07 N.`,
+        `Módulo: R = √(67,14² + 206,07²) = √46 971 ≈ 216,7 N.`,
+        `Direção: θR = atan2(206,07; 67,14) ≈ 71,95°. Rx > 0 e Ry > 0, então R está no 1º quadrante, coerente.`,
+      ],
+      answer: `R ≈ 216,7 N a 71,95° do eixo +x (anti-horário).`,
+    },
+    {
+      statement: `Um cabo vai do ponto A (0; 0; 6) m, no topo de um mastro, até a âncora B (3; 2; 0) m. A tração no cabo é 500 N. Escreva a força que o cabo exerce sobre o mastro em A como vetor cartesiano e calcule seus ângulos diretores.`,
+      steps: [
+        `**DCL do topo do mastro:** a força do cabo atua em A e aponta de A para B (o cabo puxa o mastro em direção à âncora).`,
+        `Vetor posição: r_AB = (3 − 0) i + (2 − 0) j + (0 − 6) k = 3 i + 2 j − 6 k m.`,
+        `Módulo: |r_AB| = √(9 + 4 + 36) = √49 = 7 m.`,
+        `Vetor unitário: u = (3/7) i + (2/7) j − (6/7) k. Confira: (9 + 4 + 36)/49 = 1.`,
+        `Força: F = 500·u = 214,3 i + 142,9 j − 428,6 k N.`,
+        `Ângulos diretores: α = arccos(3/7) ≈ 64,6°; β = arccos(2/7) ≈ 73,4°; γ = arccos(−6/7) ≈ 149,0°. γ > 90° porque a força aponta para baixo (−z).`,
+      ],
+      answer: `F = {214,3 i + 142,9 j − 428,6 k} N; α ≈ 64,6°, β ≈ 73,4°, γ ≈ 149,0°.`,
+    },
+  ],
+  simulation: {
+    id: "soma-vetores",
+    prompt: `Antes de mexer: coloque F₁ = 100 N a 0°. Qual ângulo de F₂ = 100 N deixa a resultante com exatamente 100 N? E qual a anula? Escreva sua previsão, depois teste os ângulos e explique pelo triângulo de forças por que a resultante nunca passa de F₁ + F₂. Por fim, adicione F₃ e observe que a ordem da soma não altera R.`,
+  },
+  mindmap: {
+    label: "Vetores força",
+    note: "Força tem módulo, direção, sentido e ponto de aplicação.",
+    children: [
+      {
+        label: "Escalar x vetor",
+        note: "Vetores somam pelo paralelogramo, escalares somam como números.",
+        children: [
+          { label: "Módulo ≥ 0", note: "Componentes podem ser negativas; o módulo não." },
+          { label: "Peso W = m·g", note: "Use g = 9,81 m/s²." },
+        ],
+      },
+      {
+        label: "Lei do paralelogramo",
+        note: "Triângulo de forças + leis dos senos e cossenos.",
+        children: [{ label: "0 ≤ R ≤ F₁ + F₂", note: "R depende do ângulo entre as forças." }],
+      },
+      {
+        label: "Componentes",
+        note: "Some componentes eixo a eixo e reconstrua R.",
+        children: [
+          { label: "Fx = F cos θ (θ de +x)", note: "Cosseno vai para o lado adjacente ao ângulo." },
+          { label: "θR = atan2(Ry, Rx)", note: "atan2 acerta o quadrante automaticamente." },
+        ],
+      },
+      {
+        label: "3D",
+        note: "Vetor unitário dá a direção; módulo dá a intensidade.",
+        children: [
+          { label: "u = r/|r|", note: "Força em cabo: F = F·u de A para B." },
+          { label: "cos²α+cos²β+cos²γ=1", note: "Os três ângulos diretores não são independentes." },
+        ],
+      },
+      {
+        label: "Produto escalar",
+        note: "A·B = |A||B|cos θ dá ângulo e projeção.",
+        children: [{ label: "Projeção F·u", note: "Só vale com u unitário." }],
+      },
+    ],
+  },
+  commonMistakes: [
+    "Somar módulos de forças não colineares (10 N + 10 N = 20 N) em vez de somar componentes.",
+    "Usar sempre Fx = F cos θ, mesmo quando o ângulo foi medido do eixo y; o cosseno vai para a componente adjacente ao ângulo.",
+    "Calcular a direção com atan(Ry/Rx) e errar o quadrante quando Rx < 0.",
+    "Montar o vetor posição com sinal invertido (A − B em vez de B − A), fazendo o cabo empurrar em vez de puxar.",
+    "Projetar uma força sobre um vetor não unitário e obter um valor multiplicado pelo comprimento dele.",
+  ],
+  curiosities: [
+    "Simon Stevin, em 1586 (De Beghinselen der Weeghconst), usou uma corrente de esferas apoiada em planos inclinados — o 'clootcrans' — para argumentar que o movimento perpétuo é impossível e deduzir o equilíbrio no plano inclinado, base da decomposição de forças.",
+    "A palavra 'vetor' foi introduzida por William Rowan Hamilton nos anos 1840, no contexto dos quatérnios; a notação moderna com i, j, k e produtos escalar e vetorial foi organizada por Josiah Willard Gibbs e Oliver Heaviside no fim do século XIX.",
+    "O sistema de posicionamento por satélite (GPS) resolve, a cada medição, um problema de geometria vetorial em 3D: distâncias a satélites de posição conhecida viram equações em x, y, z (e no erro do relógio).",
+  ],
+  applications: [
+    {
+      title: "Estais de torres e mastros",
+      text: `Torres de telecomunicação são estaiadas por cabos ancorados no solo. Cada estai aplica uma força F·u_AB no topo; o projeto escolhe as âncoras para que a soma das componentes horizontais se anule e a torre trabalhe só à compressão.`,
+    },
+    {
+      title: "Içamento com lingas",
+      text: `Ao içar uma carga com duas lingas presas ao gancho, a força em cada linga depende do ângulo entre elas. Tabelas de fabricantes de cintas reduzem a capacidade de trabalho conforme o ângulo cresce — é a lei do paralelogramo em norma de segurança.`,
+    },
+    {
+      title: "Cargas em ligações de estruturas metálicas",
+      text: `Em uma chapa de ligação (gusset) de treliça várias barras chegam em ângulos diferentes. O engenheiro decompõe cada força em componentes para dimensionar parafusos e soldas em cada direção.`,
+    },
+  ],
+  quiz: [
+    {
+      id: "vetores-forca-q1",
+      kind: "mcq",
+      prompt: `Duas forças, de 30 N e 40 N, atuam no mesmo ponto e são **perpendiculares** entre si. Qual o módulo da resultante?`,
+      options: ["70 N", "50 N", "10 N", "35 N"],
+      correct: 1,
+      explanation: `Com φ = 90°, cos φ = 0 e R = √(30² + 40²) = √2500 = 50 N. **70 N** é a soma de módulos, que só vale para forças colineares de mesmo sentido. **10 N** seria o caso de sentidos opostos. **35 N** é a média, sem significado físico.`,
+    },
+    {
+      id: "vetores-forca-q2",
+      kind: "num",
+      prompt: `Uma força de 250 N forma 120° com o eixo +x (medido no sentido anti-horário). Qual sua componente **Fx**, com sinal?`,
+      answer: -125,
+      tolerance: 0.02,
+      unit: "N",
+      explanation: `Fx = 250·cos 120° = 250·(−0,5) = −125 N. O sinal negativo indica que a componente aponta para −x (a força está no 2º quadrante). Quem responde +125 N esqueceu o sinal; quem responde ≈ 216,5 N usou o seno (essa é a componente Fy).`,
+    },
+    {
+      id: "vetores-forca-q3",
+      kind: "mcq",
+      prompt: `Uma força de 100 N aponta para o 1º quadrante formando **30° com o eixo y**. Quais são suas componentes?`,
+      options: [
+        "Fx = 86,6 N; Fy = 50,0 N",
+        "Fx = 50,0 N; Fy = 86,6 N",
+        "Fx = 100 N; Fy = 30 N",
+        "Fx = 57,7 N; Fy = 115,5 N",
+      ],
+      correct: 1,
+      explanation: `O ângulo é adjacente ao eixo y, então Fy = 100·cos 30° = 86,6 N e Fx = 100·sen 30° = 50,0 N. A primeira alternativa é o erro de usar "x sempre com cosseno" sem olhar de onde o ângulo foi medido. A terceira mistura ângulo com força. A quarta divide pelo cosseno, o que dá componentes maiores que o próprio módulo — impossível.`,
+    },
+    {
+      id: "vetores-forca-q4",
+      kind: "num",
+      prompt: `Uma força tem cos α = 0,5 e cos β = 0,5, com componente z **positiva**. Qual o ângulo diretor γ?`,
+      answer: 45,
+      tolerance: 0.01,
+      unit: "°",
+      explanation: `cos²γ = 1 − 0,25 − 0,25 = 0,5, então cos γ = +0,707 (Fz > 0) e γ = 45°. Se Fz fosse negativa, γ = 135°. Responder 60° é supor que os três ângulos são iguais aos dados; responder 0° é esquecer de tirar a raiz.`,
+    },
+    {
+      id: "vetores-forca-q5",
+      kind: "mcq",
+      prompt: `Qual é o vetor unitário na direção de r = 3 i + 4 j + 12 k m?`,
+      options: [
+        "(3 i + 4 j + 12 k)/19",
+        "(3 i + 4 j + 12 k)/13",
+        "(3 i + 4 j + 12 k)/169",
+        "(3 i + 4 j + 12 k)/5",
+      ],
+      correct: 1,
+      explanation: `|r| = √(9 + 16 + 144) = √169 = 13 m, e u = r/|r|. Dividir por 19 é somar as componentes em vez de usar Pitágoras; por 169 é esquecer a raiz; por 5 é usar só x e y (módulo 2D). O resultado é adimensional e tem módulo 1.`,
+    },
+    {
+      id: "vetores-forca-q6",
+      kind: "num",
+      prompt: `A força F = 100 i + 50 j − 20 k N atua sobre um trilho cuja direção é u = 0,6 i + 0,8 j. Qual a componente de F **ao longo do trilho**?`,
+      answer: 100,
+      tolerance: 0.01,
+      unit: "N",
+      explanation: `F∥ = F·u = 100·0,6 + 50·0,8 + (−20)·0 = 60 + 40 = 100 N. O trilho está no plano xy, então Fz não contribui. Quem soma as componentes de F (130 N) ou usa o módulo de F (≈ 113,6 N) ignora que a projeção depende da direção.`,
+    },
+    {
+      id: "vetores-forca-q7",
+      kind: "mcq",
+      prompt: `Duas forças de 6 N e 8 N atuam no mesmo ponto, com ângulo entre elas desconhecido. O que se pode afirmar sobre o módulo R da resultante?`,
+      options: ["R = 14 N", "R = 10 N", "2 N ≤ R ≤ 14 N", "R ≥ 14 N"],
+      correct: 2,
+      explanation: `Pela lei dos cossenos, R varia entre |8 − 6| = 2 N (sentidos opostos) e 8 + 6 = 14 N (mesmo sentido). R = 10 N só ocorre a 90°; R = 14 N só se colineares. R ≥ 14 N violaria a desigualdade triangular.`,
+    },
+  ],
+  problemIds: ["estatica-resultante-forcas", "estatica-forca-no-cabo"],
+};

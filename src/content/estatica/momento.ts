@@ -1,0 +1,273 @@
+import type { Topic } from "../types.ts";
+
+export const topic: Topic = {
+  slug: "momento",
+  title: "Momento de uma força e binários",
+  summary: "O momento mede a tendência de uma força girar um corpo em torno de um ponto: M = F·d no plano, M = r × F no espaço.",
+  objectives: [
+    "Calcular o momento escalar M = F·d identificando o braço de alavanca perpendicular",
+    "Determinar o sinal do momento em 2D com a convenção anti-horário positivo",
+    "Calcular o momento vetorial M = r × F em 3D pelo determinante",
+    "Aplicar o teorema de Varignon somando momentos das componentes",
+    "Substituir uma força por um sistema força-binário equivalente em outro ponto",
+  ],
+  prerequisites: ["vetores-forca"],
+  hook: {
+    question: `Para soltar a porca de uma roda, você aplica 200 N na ponta de uma chave de 40 cm, perpendicular à haste. Num segundo momento, você aplica os mesmos 200 N no mesmo ponto, mas puxando a **30° da haste**. Quanto do efeito de giro você perde: pouco (uns 10%) ou muito?`,
+    answer: `Perde **metade**. Só a componente perpendicular à haste gira a porca:
+
+$$ M = F·d·sen θ = 200·0,40·sen 30° = 40 N·m   (contra 80 N·m perpendicular)
+
+A intuição de "perder pouco" vem de olhar o cos 30° = 0,87, que é a componente **ao longo** da haste — essa só empurra o eixo, não gira nada.`,
+  },
+  sections: [
+    {
+      title: "Momento escalar: força × braço",
+      body: `O **momento** (ou torque) de uma força F em relação a um ponto O mede a tendência de girar o corpo em torno de um eixo que passa por O, perpendicular ao plano:
+
+$$ M_O = F·d
+
+onde **d** é o **braço de alavanca**: a distância **perpendicular** de O até a **linha de ação** da força. Se a força está aplicada a uma distância r de O, formando ângulo θ com a reta OA:
+
+$$ M_O = F·r·sen θ
+
+- Unidade SI: N·m (não confunda com joule, que é energia).
+- Se a linha de ação passa por O, d = 0 e M_O = 0.
+- Deslizar a força ao longo da sua linha de ação não muda o momento (princípio da transmissibilidade).
+
+**Convenção de sinal em 2D:** anti-horário positivo (+), horário negativo (−), coerente com a regra da mão direita e o eixo +z saindo do plano.`,
+    },
+    {
+      title: "Momento vetorial: r × F",
+      body: `Em 3D o momento é um vetor perpendicular ao plano formado por r e F:
+
+$$ M_O = r × F
+
+onde r é o vetor posição de O até **qualquer ponto** da linha de ação de F. Pelo determinante:
+
+$$ M_O = (ry·Fz − rz·Fy) i + (rz·Fx − rx·Fz) j + (rx·Fy − ry·Fx) k
+
+- Direção: regra da mão direita (dedos de r para F, polegar dá M).
+- Módulo: |M_O| = r·F·sen θ = F·d, igual à forma escalar.
+- r × F = −F × r: a ordem importa.
+
+**Caso plano:** se r e F estão no plano xy, só sobra a componente z:
+
+$$ Mz = x·Fy − y·Fx
+
+O sinal de Mz já é o sinal anti-horário positivo.`,
+    },
+    {
+      title: "Teorema de Varignon",
+      body: `**O momento de uma força em relação a um ponto é igual à soma dos momentos das suas componentes em relação ao mesmo ponto** (Varignon, 1687). Matematicamente, é a distributividade do produto vetorial:
+
+$$ r × (F₁ + F₂) = r × F₁ + r × F₂
+
+Na prática, isso evita achar o braço d geometricamente. Decomponha F em Fx e Fy, ache o braço de cada componente (normalmente uma coordenada do ponto de aplicação) e some com sinal:
+
+$$ M_O = Fy·x − Fx·y
+
+Dica de sinal, olhando cada componente separadamente: imagine o corpo preso por um alfinete em O e pergunte para que lado aquela componente giraria.
+
+> Componentes cuja linha de ação passa por O têm momento zero: escolha o ponto de aplicação mais conveniente ao longo da linha de ação.`,
+    },
+    {
+      title: "Binário",
+      body: `Um **binário** é um par de forças de mesmo módulo, mesma direção, sentidos opostos e linhas de ação paralelas separadas por d. A resultante é zero, mas o efeito de giro não:
+
+$$ M = F·d
+
+Propriedades essenciais:
+
+- O momento de um binário é o **mesmo em relação a qualquer ponto**: é um **vetor livre**.
+- Dois binários são equivalentes se têm o mesmo momento (pode-se trocar F e d desde que F·d se mantenha).
+- Binários se somam como vetores: M_R = ΣM.
+
+Exemplos: as duas mãos no volante, a chave em cruz, o torque de um motor transmitido a um eixo.
+
+> Um binário não pode ser equilibrado por uma força isolada, só por outro binário.`,
+    },
+    {
+      title: "Sistemas equivalentes",
+      body: `Para analisar estruturas é útil substituir um conjunto de forças por um sistema mais simples com o **mesmo efeito externo** (mesma resultante e mesmo momento resultante).
+
+**Mover uma força para outro ponto:** ao transladar F de A para O (fora da sua linha de ação), acrescente um binário:
+
+$$ M = r_OA × F
+
+**Reduzir um sistema a força-binário em O:**
+
+$$ F_R = ΣF      (M_R)_O = Σ(r × F) + ΣM_binários
+
+Em 2D, se F_R ≠ 0, o sistema pode ainda ser reduzido a uma **única força** com linha de ação a uma distância d = (M_R)_O / F_R de O.
+
+> É assim que se troca uma carga distribuída por uma força concentrada no centroide, passo usado em todo cálculo de vigas.`,
+    },
+  ],
+  workedExamples: [
+    {
+      statement: `A força F = 300 i − 400 j N atua no ponto A (2,0; 1,5) m de uma placa. Calcule o momento de F em relação à origem O e a distância perpendicular de O à linha de ação.`,
+      steps: [
+        `**DCL da placa (só o que interessa):** ponto O na origem; em A, seta com componente de 300 N para a direita e 400 N para baixo. Convenção: anti-horário positivo.`,
+        `Momento de Fy = −400 N (braço = x = 2,0 m): força para baixo à direita de O gira no sentido horário ⇒ M = −400·2,0 = −800 N·m.`,
+        `Momento de Fx = 300 N (braço = y = 1,5 m): força para a direita acima de O gira no sentido horário ⇒ M = −300·1,5 = −450 N·m.`,
+        `Varignon: M_O = −800 − 450 = −1250 N·m. Pela fórmula: x·Fy − y·Fx = 2·(−400) − 1,5·300 = −1250 N·m. As duas coincidem.`,
+        `Módulo da força: F = √(300² + 400²) = 500 N.`,
+        `Braço de alavanca: d = |M_O|/F = 1250/500 = 2,5 m.`,
+      ],
+      answer: `M_O = −1250 N·m (1250 N·m no sentido horário); d = 2,5 m.`,
+    },
+    {
+      statement: `Uma força F = 100 i − 200 j + 300 k N atua no ponto A (2; 0; 1) m. Determine o momento em relação à origem O e seu módulo.`,
+      steps: [
+        `Vetor posição de O até A: r = 2 i + 0 j + 1 k m.`,
+        `Componente x: ry·Fz − rz·Fy = 0·300 − 1·(−200) = 200 N·m.`,
+        `Componente y: rz·Fx − rx·Fz = 1·100 − 2·300 = −500 N·m.`,
+        `Componente z: rx·Fy − ry·Fx = 2·(−200) − 0·100 = −400 N·m.`,
+        `M_O = 200 i − 500 j − 400 k N·m.`,
+        `Módulo: |M_O| = √(200² + 500² + 400²) = √450 000 ≈ 670,8 N·m.`,
+        `Verificação: M_O·r = 200·2 + 0 + (−400)·1 = 0. O momento é perpendicular a r, como deve ser.`,
+      ],
+      answer: `M_O = {200 i − 500 j − 400 k} N·m, |M_O| ≈ 670,8 N·m.`,
+    },
+  ],
+  simulation: {
+    id: "momento-forca",
+    prompt: `Antes de mexer: com F e d fixos, em que ângulo θ entre a barra e a força o momento é máximo? E se θ = 150°, o momento é maior ou menor que em θ = 30°? Preveja, varie θ e observe o braço de alavanca desenhado. Explique por que θ = 0° e θ = 180° dão momento nulo, e quando o sinal muda.`,
+  },
+  mindmap: {
+    label: "Momento",
+    note: "Tendência de girar: força vezes braço perpendicular.",
+    children: [
+      {
+        label: "Escalar M = F·d",
+        note: "d é a distância perpendicular até a linha de ação.",
+        children: [
+          { label: "Anti-horário +", note: "Convenção da mão direita com z saindo do plano." },
+          { label: "M = F·r·sen θ", note: "Só a componente perpendicular gira." },
+        ],
+      },
+      {
+        label: "Vetorial r × F",
+        note: "Determinante; r vai de O a qualquer ponto da linha de ação.",
+        children: [{ label: "2D: Mz = x·Fy − y·Fx", note: "Já sai com o sinal correto." }],
+      },
+      {
+        label: "Varignon",
+        note: "Momento da soma é a soma dos momentos das componentes.",
+      },
+      {
+        label: "Binário",
+        note: "Forças opostas paralelas: M = F·d, vetor livre.",
+      },
+      {
+        label: "Sistemas equivalentes",
+        note: "Mover força exige acrescentar binário r × F.",
+      },
+    ],
+  },
+  commonMistakes: [
+    "Usar como braço a distância até o ponto de aplicação, e não a distância perpendicular à linha de ação.",
+    "Usar cos θ no lugar de sen θ quando θ é o ângulo entre a barra e a força.",
+    "Esquecer o sinal: somar momentos horários e anti-horários como se tivessem o mesmo sentido.",
+    "Inverter a ordem do produto vetorial (F × r), trocando o sinal de todas as componentes.",
+    "Transladar uma força para outro ponto sem acrescentar o binário correspondente.",
+  ],
+  curiosities: [
+    "Arquimedes enunciou a lei da alavanca em 'Sobre o equilíbrio dos planos' (século III a.C.); a frase 'dê-me um ponto de apoio e moverei a Terra' é atribuída a ele por autores posteriores, como Papo de Alexandria.",
+    "Pierre Varignon apresentou o teorema que leva seu nome em 1687, em 'Projet d'une nouvelle mécanique', mesmo ano em que Newton publicou os Principia.",
+    "Maçanetas ficam na borda oposta às dobradiças por causa do braço de alavanca: empurrar uma porta perto da dobradiça exige muito mais força para o mesmo momento.",
+    "Torquímetros, usados para apertar parafusos de rodas e cabeçotes de motor, medem diretamente o momento aplicado em N·m — o valor especificado pelo fabricante garante a pré-carga correta no parafuso.",
+  ],
+  applications: [
+    {
+      title: "Chave de roda e torquímetro",
+      text: `O torque de aperto das porcas de roda de um carro de passeio fica tipicamente na faixa de 80 a 140 N·m. Com uma chave de 40 cm, uma pessoa precisa aplicar entre 200 e 350 N perpendiculares à haste; puxar inclinado exige mais força para o mesmo aperto.`,
+    },
+    {
+      title: "Guindastes e momento de tombamento",
+      text: `A capacidade de um guindaste diminui com o raio de operação porque o momento da carga em relação à linha de tombamento (borda das patolas) cresce com a distância. O contrapeso gera o momento oposto; tabelas de carga são, essencialmente, tabelas de momento.`,
+    },
+    {
+      title: "Biomecânica do antebraço",
+      text: `O bíceps se insere a poucos centímetros do cotovelo, enquanto a mão fica a cerca de 30 cm. Para equilibrar momentos em torno do cotovelo, a força muscular chega a várias vezes o peso segurado: o corpo troca força por amplitude e velocidade de movimento.`,
+    },
+  ],
+  quiz: [
+    {
+      id: "momento-q1",
+      kind: "num",
+      prompt: `Uma força de 80 N é aplicada na extremidade de uma barra de 0,25 m, formando **60° com a barra**. Qual o módulo do momento em relação à outra extremidade?`,
+      answer: 17.32,
+      tolerance: 0.01,
+      unit: "N·m",
+      explanation: `M = F·r·sen θ = 80·0,25·sen 60° = 17,32 N·m. Responder 10 N·m é usar cos 60°, que dá a componente ao longo da barra (sem efeito de giro). Responder 20 N·m é esquecer o ângulo.`,
+    },
+    {
+      id: "momento-q2",
+      kind: "mcq",
+      prompt: `Uma força de 500 N tem linha de ação que **passa pelo ponto O**, embora esteja aplicada a 2 m dele. O momento em relação a O é:`,
+      options: ["1000 N·m", "Zero", "500 N·m", "Depende do ângulo com o eixo x"],
+      correct: 1,
+      explanation: `O braço de alavanca é a distância perpendicular de O à linha de ação; se a linha passa por O, d = 0 e M = 0 (r e F são paralelos, r × F = 0). 1000 N·m é o erro de usar a distância ao ponto de aplicação como braço.`,
+    },
+    {
+      id: "momento-q3",
+      kind: "num",
+      prompt: `A força F = −100 i + 50 j N atua no ponto (3; 2) m. Calcule o momento em relação à origem, com sinal (anti-horário positivo).`,
+      answer: 350,
+      tolerance: 0.01,
+      unit: "N·m",
+      explanation: `Mz = x·Fy − y·Fx = 3·50 − 2·(−100) = 150 + 200 = 350 N·m (anti-horário). Responder −50 N·m é esquecer o sinal negativo de Fx (150 − 200). Responder −350 N·m é inverter a ordem do produto (F × r).`,
+    },
+    {
+      id: "momento-q4",
+      kind: "mcq",
+      prompt: `Um binário é formado por duas forças de 40 N separadas por 0,5 m. Qual é o momento do binário em relação a um ponto P situado a 3 m das forças?`,
+      options: [
+        "20 N·m, igual para qualquer ponto",
+        "Depende da posição de P",
+        "40 N·m",
+        "Zero, porque as forças se anulam",
+      ],
+      correct: 0,
+      explanation: `M = F·d = 40·0,5 = 20 N·m, e o momento de um binário é um vetor livre: os termos que dependem da posição de P se cancelam. "Zero" confunde resultante nula com momento nulo. 40 N·m é o erro de tomar d = 0,5 m como braço de **cada** força em relação ao ponto médio (o braço de cada uma é d/2 = 0,25 m).`,
+    },
+    {
+      id: "momento-q5",
+      kind: "mcq",
+      prompt: `Uma força vertical **para baixo** atua num ponto **à direita** de O, no mesmo nível horizontal. Pela convenção anti-horário positivo, o momento em relação a O é:`,
+      options: [
+        "Positivo (anti-horário)",
+        "Negativo (horário)",
+        "Nulo",
+        "Positivo, pois a força é para baixo e o eixo y é para cima",
+      ],
+      correct: 1,
+      explanation: `Imagine um alfinete em O: empurrar para baixo à direita gira o corpo no sentido horário. Pela fórmula, Mz = x·Fy − y·Fx = (+)·(−) − 0 < 0. O distrator "positivo" é o erro de sinal mais frequente; "nulo" acontece só se a força estiver alinhada com O.`,
+    },
+    {
+      id: "momento-q6",
+      kind: "num",
+      prompt: `Uma força vertical de 200 N para baixo atua em x = 1,5 m (y = 0). Para substituí-la por um sistema força-binário equivalente na origem, qual o momento do binário, com sinal (anti-horário positivo)?`,
+      answer: -300,
+      tolerance: 0.01,
+      unit: "N·m",
+      explanation: `M = r × F = x·Fy − y·Fx = 1,5·(−200) = −300 N·m (horário). Na origem fica a força de 200 N para baixo mais esse binário. Responder +300 é errar o sentido; responder 0 é esquecer que mover a força fora da linha de ação exige o binário.`,
+    },
+    {
+      id: "momento-q7",
+      kind: "mcq",
+      prompt: `O que o teorema de Varignon permite fazer?`,
+      options: [
+        "Calcular o momento de uma força somando os momentos das suas componentes",
+        "Deslizar uma força ao longo da linha de ação sem mudar o momento",
+        "Transformar um binário em uma única força",
+        "Somar módulos de momentos sem considerar o sinal",
+      ],
+      correct: 0,
+      explanation: `Varignon: r × (F₁ + F₂) = r × F₁ + r × F₂, ou seja, momento da resultante = soma dos momentos das componentes. Deslizar a força é o **princípio da transmissibilidade**, outro resultado. Um binário nunca equivale a uma força isolada. Somar sem sinal é erro.`,
+    },
+  ],
+  problemIds: ["estatica-momento-2d", "estatica-momento-3d"],
+};
