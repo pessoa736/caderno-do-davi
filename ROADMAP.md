@@ -4,20 +4,27 @@ Documento vivo. Prioridade fixa: **metodologia > velocidade > aparência**. Iten
 
 > **Escopo.** Este projeto não cobre todas as matérias da ECT. Ele cobre só as que o autor está cursando no semestre 2026.2 (hoje 7: Química Geral, Estática, Cálculo II, Redes II, CTS II, Deep Learning e Expressão Gráfica), e a ordem das matérias, das etapas e dos tópicos abaixo segue a ordem em que ele as cursa, não a grade completa do curso. Item que não consta no cronograma do SIGAA da matéria fica marcado como **fora do cronograma**.
 
-## 1. Estado atual (v0.2)
+## 1. Estado atual (v0.3)
 
-Duas matérias completas. Cada tópico é uma página com abas (Ler · Simular · Quiz · Exercícios · Curiosidades · Lua), na ordem de `docs/METODOLOGIA.md`. Programar é uma sub-categoria opcional (Lua Lab), não o modelo do site.
+Sete matérias no site: Química e Estática completas dentro do cronograma, e as outras cinco com o lote 1 (seção 9). Cada tópico é uma página com abas (Ler · Simular · Quiz · Exercícios · Curiosidades · Lua), na ordem de `docs/METODOLOGIA.md`. Programar é uma sub-categoria opcional (Lua Lab), não o modelo do site.
 
 | Matéria | Tópicos | Questões de quiz | Exercícios | Lua Lab | Simulações |
 |---|---|---|---|---|---|
 | Química Geral | estrutura atômica · ligações · orbital molecular · forças intermoleculares, líquidos e sólidos · estequiometria · gases ideais · equilíbrio químico · equilíbrio ácido-base e pH · eletroquímica 1 (oxirredução) · eletroquímica 2 (pilhas, Nernst, eletrólise) | 81 | 93 | 10 | configuração eletrônica · eletronegatividade · diagrama de orbitais moleculares · célula unitária · pressão de vapor · reagente limitante · gás ideal · perturbação de equilíbrio · pH de ácido fraco · balanceamento redox · série de atividade · pilha galvânica · eletrólise (Faraday) |
 | Estática | vetores de força · equilíbrio da partícula · momento · equilíbrio de corpo rígido · centro geométrico e momento estático · centroide por integração e formas irregulares · momento de inércia de área · produto de inércia e eixos principais | 56 | 24 | 8 | soma de vetores · equilíbrio de cabos · momento de força · viga biapoiada · centroide composto · faixas (forma irregular ou dada por função) · perfil I · círculo de Mohr |
+| Cálculo II | sequências · séries e testes de convergência · séries de potência e Taylor | 24 | 21 | — | — |
+| Redes II | roteamento interior (RIP, OSPF, IS-IS) · roteamento exterior (BGP) | 15 | 13 | — | — |
+| CTS II | tecnologia social (Dagnino; Dagnino e Bagattolli) · modulação algorítmica (Oliveira e Cerqueira) | 16 | — (argumentativa) | — | — |
+| Deep Learning | perceptron e MLP · ativação, perda e backpropagation | 14 | 14 | — | — |
+| Expressão Gráfica | vistas ortográficas, linhas e escalas · cortes, seções e cotagem | 14 | 13 | — | — |
 
 Infra: Next.js 16 (App Router, SSG) · TS · Tailwind v4 · shadcn/ui · Lua 5.3 via fengari num Web Worker · API de correção · repetição espaçada local · mapas mentais SVG · E2E versionado (`npm run e2e`).
 
 O banco da API tem 27 problemas; 18 têm versão Lua e aparecem na interface, os outros 9 só existem em JavaScript (a API os serve, a interface não).
 
 ## 2. Verificado (execução real, 02/12/2026)
+
+- [x] **Matérias novas (lote 1, noite de 02/12, no PC, não no Termux):** `npm test` dá 7 matérias, 29 tópicos, 220 questões, 178 exercícios e 27 problemas. Dois blocos novos do validador recalculam, por conta direta e independente da escrita, as 20 respostas de Cálculo II e as 37 de EG, Redes II e DL, incluindo um Dijkstra próprio e o backprop de um neurônio. Os dois foram testados plantando uma resposta errada (ex-tay-7 e ex-igp-3), e o validador pegou. Também cobram o piso das matérias novas: quiz ≥ 6, exemplo resolvido, mcq com 4 alternativas e slug válido. `npm run typecheck` sem erros. `npm run build`: 61 páginas. `GITHUB_PAGES=true npm run build`: 60 páginas em `out/`, com as 5 matérias. `ONLY=rotas TOPICOS_NOVOS=<11 tópicos> npm run e2e` (Chromium do PC, 412×892): **277/277**, zero erro de runtime. As seções `exercicios` e `lua` do E2E não rodaram nesta rodada.
 
 - [x] `npm test` — 2 matérias, 18 tópicos, 137 questões, 117 exercícios, 27 problemas; `solution` == `reference` em todos os testes. Os 18 problemas Lua, montados a partir dos blocos, passam em todos os casos no fengari (node), e cada um dos 48 distratores, no lugar do bloco correspondente, quebra algum teste (distrator sem bloco correspondente vira erro do validador). Exercícios: ids únicos, resposta finita, tolerância > 0, resolução não vazia, todo tópico tem exercícios. Os motores de Química (`src/lib/equilibrio.ts`, `acidobase.ts`, `redox.ts`, `eletroquimica.ts`, `om.ts` e `cristal.ts`) são conferidos contra o gabarito da lista do professor (equações balanceadas, E°, ΔG°, Nernst, massas de Faraday, série de atividade), e as respostas escritas de 50 exercícios de Química são recalculadas pelo validador (pelo motor ou por conta direta). O `om.ts` reproduz ordem de ligação e desemparelhados de 14 diatômicas e íons; o `cristal.ts` calcula a densidade de 10 metais a partir da aresta medida da célula, dentro de 1 % da tabelada.
 - [x] `npm run typecheck` sem erros.
@@ -42,12 +49,14 @@ O banco da API tem 27 problemas; 18 têm versão Lua e aparecem na interface, os
 - [ ] Revisão espaçada ao longo de dias reais (lógica revisada, não exercitada com o relógio).
 - [ ] Acessibilidade: leitor de tela, foco por teclado nas simulações, contraste.
 - [ ] Desempenho medido (Lighthouse/Web Vitals) — a arquitetura favorece (SSG + simulação em chunk separado), mas não há número.
+- [ ] Conteúdo das 5 matérias novas: números conferidos em Python e pelo `npm test`, mas texto escrito por IA e sem revisão humana contra os slides. Visual das páginas novas não conferido no celular, só no E2E.
 - [ ] Conteúdo novo de Química (equilíbrio, ácido-base, eletroquímica 1 e 2): números conferidos contra o gabarito da lista do professor (`npm test`) e em Python, mas texto escrito por IA e sem revisão humana contra os slides. As 6 simulações novas foram vistas só em screenshots do E2E (412×892), sem o dedo no aparelho.
 
 ## 4. Riscos e pontos de atenção
 
 - **Conteúdo escrito com IA**: números foram recalculados (exercícios e quiz conferidos em Python na escrita), mas precisa de revisão humana contra as ementas da ECT/UFRN e as listas dos professores. Curiosidades a conferir: ponte Rio–Niterói (classificação do vão), foto da ponte Forth com Kaichi Watanabe (1887), desafio da catenária (1690/1691), fração de N proteico vindo do Haber–Bosch (estimativa de Smil). Nos tópicos de centroide e inércia, as curiosidades com nome ou data (Arquimedes, Fosbury, Gömböc, Kepler e a regra de Simpson, tábua babilônica de Ossendrijver, Mohr 1882, Euler e Chandler, Galileu, raio metacêntrico, centro de gravidade a 55–57 % da altura) foram conferidas na Wikipédia em inglês e no artigo da Science; ficam sem fonte: o balanceamento de roda (contrapesos nos dois lados do aro), o centro de gravidade mais alto em criança pequena (só slides de cinesiologia) e o segmento de parábola de Arquimedes (Livro II).
 - **Química, Unidade 3 (curiosidades e aplicações)**: datas e nomes conferidos na Wikipédia em inglês — Sørensen (1909, Laboratório Carlsberg; notação atual em 1924), Daniell (1836; 1,10 V), Davy (K e Na em 1807; Ca, Sr, Ba, Mg e B em 1808; proteção catódica em 1824, HMS Samarang), Hall e Héroult (1886; 940–980 °C), Planté (1859), Haber–Bosch, Le Chatelier (1884), processo de contato, pH do suco gástrico (1 a 3), cor da hortênsia e chuva ácida (pH 4–5). Nos tópicos de orbital molecular e de sólidos/líquidos, conferidos na Wikipédia em inglês: O₂ líquido preso entre os polos de um ímã, Mulliken (Nobel de 1966), polônio α em rede cúbica simples (a = 335,2 pm), gálio (29,76 °C), tungstênio (3 422 °C), W. L. Bragg (Nobel de 1915 aos 25 anos), Everest (34 kPa e 71 °C), panela de pressão (100–121 °C), Gerridae e diamante. **Sem slides do professor no vault para as Unidades 1 e 2** (as pastas `sources/` estão vazias): esses dois tópicos seguem o resumo da unidade no vault e os livros-texto, não o material da aula. Ficam sem fonte consultada: a faixa de pH da piscina (7,2–7,8) e o pKa ≈ 7,5 do HOCl, a cor laranja → verde do bafômetro de dicromato e os textos de antiácido e calagem (conhecimento geral). A lista de eletroquímica do professor tem dois pontos que não batem com o cálculo: 5b (CrO₄⁻ no lugar de CrO₄²⁻) e item 12 (2,36 V, que é 2,3657 V cortado).
+- **Matérias novas, fontes e divergências.** CTS II segue os PDFs do vault: Dagnino (2014), Dagnino e Bagattolli ("Como transformar a TS em política pública?", p. 264–291) e Oliveira e Cerqueira. No texto de Oliveira e Cerqueira, o deepfake de *A Pequena Sereia* é atribuído a "Chloe Bailey", mas a atriz do filme é Halle Bailey, e o site usa Halle. O mesmo texto diz que a EBIA foi publicada em 2020, mas a própria referência dele e o site usam 2021. Na fórmula AD = 21 % + 40 % + 37 % + 2 % (alocação do MCT, 2007), o pareamento dos 98 % entre comunidade, governo e empresa é ambíguo no texto, e o site só cita o s.S = 2 %. Conferidos na web: Gender Shades (MIT News, 0,8 % × 34,7 %), P1MC (ASA, 2003, 16 mil litros) e o sequestro do YouTube (estudo de caso do RIPE NCC, 24/02/2008). A primeira versão do BGP aparece como "dois guardanapos" no Computer History Museum e como "três" em outras fontes, e o site diz isso. Não conferidos: IX.br São Paulo "entre os maiores do mundo", Mark I Perceptron com 20 × 20 fotocélulas e Monge como "segredo militar" (conhecimento geral). **Vault com erro:** `expressao grafica/unidade1/unidade1.md` dizia que no 1º diedro a vista superior fica acima da frontal, o que é o 3º diedro, e trocava os fatores da cavaleira e da cabinet. O site segue a NBR 17006; corrigir o vault antes da P4.
 - O fengari no navegador depende de um stub dos módulos de node (`src/lib/node-stub.cjs`, regra do `next.config.ts`). Atualizar Next ou fengari pode quebrar o worker sem o `npm test` perceber; o `npm run e2e` pega.
 - Questões numéricas com sinal (convenção de momento/força) exigem sinal correto; o placeholder avisa, mas pode frustrar.
 - Progresso só no `localStorage`: trocar de navegador/celular perde tudo.
@@ -89,11 +98,12 @@ O banco da API tem 27 problemas; 18 têm versão Lua e aparecem na interface, os
 - **Saída:** cada tópico com quiz ≥ 6, 3 exercícios, 1 problema Lua, `npm test` e `npm run e2e` verdes.
 
 ### Etapa B — demais matérias do semestre (mesma trilha)
-- [ ] Cálculo II (sims: séries, campos de direção de EDO, superfícies).
-- [ ] Deep Learning (sims: descida do gradiente, perceptron, backprop passo a passo — encaixa bem no Lua Lab).
-- [ ] Redes II (sims: janela TCP, roteamento, subnetting no Lua Lab).
-- [ ] Expressão Gráfica (sims: projeções ortogonais, vistas).
-- [ ] CTS II (sem sims numéricas: estudos de caso + quizzes de argumentação).
+Plano detalhado, tópico a tópico e na ordem do cronograma do SIGAA, na **seção 9**. Resumo:
+- [x] Cálculo II — lote 1: Unidade 3 (sequências, séries e testes, séries de potência e Taylor).
+- [x] Redes II — lote 1: roteamento interior e exterior.
+- [x] CTS II — lote 1: tecnologia social e modulação algorítmica.
+- [x] Deep Learning — lote 1: perceptron e MLP; ativação, perda e backpropagation.
+- [x] Expressão Gráfica — lote 1: vistas ortográficas; cortes e seções (com escalas, linhas e cotagem).
 
 ### Etapa C — Lua Lab
 - [ ] Versão Lua dos 9 problemas que ficaram só em JavaScript, ou aposentá-los e limpar `starter`/banco.
@@ -137,10 +147,153 @@ Antes de ativar:
 - [ ] Deixar escrito que o projeto é independente, sem vínculo oficial com a UFRN/ECT, e sem usar logo ou marca da universidade.
 - [ ] Os enunciados e as listas dos professores que serviram de fonte dos números estão reescritos com texto próprio e citados. Pedir dinheiro em cima de material dos outros é o pior jeito de começar.
 
+### Etapa F — organização, semestres anteriores e biblioteca Lua
+Ordem prevista: navegação primeiro, porque com 7 matérias a home já ficou longa, e os semestres anteriores multiplicam isso.
+
+**Regra da etapa: nada fica salvo.** O site é estático em produção (GitHub Pages), sem servidor nem conta. A seleção de assuntos e o código editado no playground duram só enquanto a página está aberta. Recarregou, voltou ao estado inicial.
+
+> Ponto a confirmar: o progresso e a revisão espaçada que já existem usam o `localStorage`, que fica no navegador e funciona no Pages. A regra acima vale para as funções novas. Se a ideia for tirar o `localStorage` também do que já existe, isso é uma decisão à parte, porque a revisão espaçada depende dele.
+
+#### F.1 Home organizada por matéria
+- [ ] Um cartão por matéria: nome, cor, número de tópicos, progresso e próxima prova, se houver.
+- [ ] Os tópicos saem da home e ficam só na página da matéria. A revisão do dia continua no topo.
+
+#### F.2 Escolher os assuntos dentro da matéria
+- [ ] Campo `unit` no `Topic` (unidade do SIGAA) e lista de unidades, com datas de prova, na matéria.
+- [ ] Na página da matéria, os assuntos agrupados por unidade, com marcação para escolher quais estudar, por exemplo só o que cai na próxima prova.
+- [ ] A escolha filtra a lista de tópicos e o mapa da matéria, e abre uma revisão só com aqueles assuntos, misturando quiz e exercícios dos tópicos (prática intercalada).
+- [ ] A escolha não é salva: vale até recarregar a página.
+- [ ] E2E cobrindo a seleção.
+
+#### F.3 Material dos semestres anteriores
+- [ ] Juntar no vault, antes de tudo, as ementas, os slides e as listas do 1º e do 2º semestre (provavelmente 2025.2 e 2026.1; conferir no histórico do SIGAA). Hoje o vault só tem `ufrn/semestre 3/`, e ele continua sendo a fonte.
+- [ ] Campo `semester` na matéria e seletor de semestre na home, com o atual aberto por padrão.
+- [ ] Mesmo padrão de qualidade e mesmo validador. Prioridade abaixo do semestre corrente: serve para revisar pré-requisito, não para a prova da semana.
+
+#### F.4 Biblioteca Lua `ect.*` e playground
+Hoje o Lua Lab só tem problemas fechados, com teste oculto. A ideia é somar a isso um playground aberto, para montar simulações e gráficos de qualquer conteúdo do site.
+
+- [ ] **Módulos já carregados.** O playground abre com a biblioteca inteira chamada no começo do script, como linhas normais de código, sem precisar escrever nada:
+
+  ```lua
+  local plot     = require "ect.plot"
+  local quimica  = require "ect.quimica"
+  local estatica = require "ect.estatica"
+  -- ... um por matéria
+  ```
+
+- [ ] **Botão de esconder os imports.** Esse bloco inicial fica dobrado por padrão, com um botão para mostrar ou esconder. Escondido, ele continua rodando: só some da tela, para o código do aluno começar limpo. Mostrar serve para ver de onde vem cada nome.
+- [ ] **`ect.plot`:** linhas, pontos, vetores, barras e animação quadro a quadro, usado por todas as matérias. O Lua continua no Web Worker com relógio. O `ect.plot` só gera uma lista de comandos de desenho (dados), e a página desenha essa lista num `<canvas>`. Isso mantém o código do aluno isolado e deixa os gráficos testáveis no `npm test`, sem navegador.
+- [ ] **Um módulo por matéria:** `ect.quimica` (gases, estequiometria, equilíbrio, pH, Nernst), `ect.estatica` (vetores, momentos, reações de apoio, centroide, inércia), `ect.calculo` (somas parciais, Taylor), `ect.redes` (grafos, Dijkstra, Bellman-Ford), `ect.dl` (neurônio, ativação, backprop pequeno) e `ect.eg` (projeções, vistas). Cresce junto com os tópicos. Escrito em Lua puro e legível, porque ler o código da biblioteca também é estudo. O `npm test` confere as funções contra os motores de `src/lib/`. Os projetos `deeplearniglua` e `allua` podem servir de base para o `ect.dl`.
+- [ ] **Exemplos prontos por tópico.** Um script de partida que já roda e já desenha alguma coisa, aberto pela página do tópico. Exemplo, em gases ideais:
+
+  ```lua
+  local pts = {}
+  for V = 1, 20 do
+    pts[#pts + 1] = { V, quimica.pressao{ n = 1, T = 300, V = V } }
+  end
+  plot.linha(pts, { x = "V (L)", y = "P (atm)" })
+  ```
+
+  O aluno muda `T = 300` para `T = 600`, roda de novo e vê a curva subir. A ideia é partir de algo funcionando, e não de uma tela em branco. Candidatos: titulação (pH × volume), viga biapoiada com diagrama de esforços, soma parcial de uma série contra a função, Dijkstra passo a passo e a fronteira de decisão do perceptron. Como nada é salvo, recarregar volta o script ao original.
+- Em aberto: se o bloco de imports inclui todas as matérias ou só a do tópico que abriu o playground, e o limite de pontos e quadros por gráfico no celular.
+
 ## 8. Critério de aceite do MVP
 
-- [x] 2 matérias com trilha completa, quizzes, exercícios, simulações, mapas e Lua Lab.
+- [x] 2 matérias com trilha completa (e mais 5 com o lote 1), quizzes, exercícios, simulações, mapas e Lua Lab.
 - [x] Funciona em viewport de celular sem rolagem horizontal da página.
 - [x] Build de produção, validador de conteúdo e E2E verdes.
 - [ ] Revisão humana do conteúdo contra as ementas.
 - [x] Deploy público: https://pessoa736.github.io/estudos-ect/ responde 200 (curl no celular, 02/12). Não conferi num navegador do aparelho, e a Unidade 3 de Química ainda não foi para o repositório.
+
+## 9. Matérias novas — plano por matéria (Cálculo II, Redes II, CTS II, Deep Learning, Expressão Gráfica)
+
+Entraram no site em 02/12/2026. A lista de tópicos de cada matéria sai do **cronograma do SIGAA** sincronizado no vault em 22–25/11, e não de um programa genérico. A ordem é a das aulas. O lote 1 foi escolhido pela proximidade das provas, e não pela ordem do curso.
+
+**Como a matéria entra no site.** O `registry.ts` lista as 7 matérias do semestre e publica só as que têm pelo menos um tópico. A que estiver vazia aparece em "Em breve" na home, sem lista fixa para manter. Cada matéria tem a própria pasta (`src/content/<id>/`), com `index.ts`, um arquivo por tópico e `exercicios.ts`, que o `exercises.ts` junta. Cores: `calc`, `net`, `cts`, `dl` e `eg` no `globals.css`.
+
+**Piso das matérias novas**, cobrado pelo `npm test`: quiz ≥ 6, pelo menos 1 exemplo resolvido, mcq com 4 alternativas, slug válido e exercícios em todo tópico. CTS II fica isenta de exercícios porque não tem resposta numérica. A simulação e o Lua Lab **não** são exigidos no lote 1: as abas somem quando não há conteúdo. O E2E recebe os tópicos novos por `TOPICOS_NOVOS=calculo-2/sequencias,...` e, nesses tópicos, cobra só as abas Ler, Quiz e Curiosidades.
+
+### 9.1 Cálculo II (ECT3302, prof. Alexsandro Lima) — P3 em 07/12
+Livro-base: Thomas, vol. 2, 11ª ed.
+- Unidade 1 — geometria no espaço e funções vetoriais
+  - [ ] Sistema de coordenadas 3D, vetores, produto escalar e vetorial
+  - [ ] Retas e planos no espaço
+  - [ ] Funções vetoriais e movimento de projéteis
+  - [ ] Comprimento de arco, vetor tangente T, curvatura e normal N
+  - [ ] Movimento planetário e satélites (Kepler)
+- Unidade 2 — funções de várias variáveis
+  - [ ] Funções de várias variáveis, limites e continuidade
+  - [ ] Derivadas parciais e regra da cadeia
+  - [ ] Derivada direcional, gradiente, plano tangente e diferenciais
+  - [ ] Extremos, ponto de sela e multiplicadores de Lagrange
+  - [ ] Variáveis condicionadas e Taylor em duas variáveis
+- Unidade 3 — sequências e séries (**lote 1**)
+  - [x] `sequencias`
+  - [x] `series-e-testes` (geométrica, telescópica, n-ésimo termo, integral, comparação, razão, raiz e Leibniz)
+  - [x] `series-de-potencia-e-taylor`
+- Simulações candidatas: soma parcial × limite de uma série; polinômio de Taylor de grau n sobre f(x), com o resto visível; intervalo de convergência; e, para as Unidades 1 e 2, curvas paramétricas com T e N e curvas de nível com o gradiente.
+- Lua Lab candidato: somar uma série até uma tolerância; teste da razão numérico; Taylor de e^x com erro.
+
+### 9.2 Redes II (DCO3077, prof. Vítor Saraiva) — estudos dirigidos até 03/12
+- [ ] Tópico 1 — CDN (cache, PoPs, hit ratio, anycast, Open Connect)
+- [ ] Tópico 2 — SSL/TLS e ACME (handshake, cadeia de certificados, desafios HTTP-01 e DNS-01)
+- [ ] Tópico 3 — Proxy reverso e balanceamento de carga (L4 × L7, algoritmos, health check, GSLB)
+- [ ] Tópico 4 — Fila de mensagens e publish/subscribe (AMQP, Kafka, MQTT, QoS)
+- [x] `roteamento-interior` — Tópico 5: RIP, OSPF e IS-IS (**lote 1**)
+- [x] `roteamento-exterior` — Tópico 6: BGP (**lote 1**)
+- Simulações candidatas: Dijkstra/OSPF passo a passo num grafo editável; contagem ao infinito no RIP; escolha de rota no BGP mexendo em LOCAL_PREF e AS_PATH; hit ratio de CDN × TTL; algoritmos de balanceamento (round-robin, least-conn, hash).
+- Lua Lab candidato: Dijkstra; Bellman-Ford; processo de decisão do BGP; subnetting.
+- O vault também tem o projeto da disciplina (`redes 2/projeto`). Ele não entra no site.
+
+### 9.3 CTS II (ECT3308, prof.ª Erivania Morais) — Avaliação II em 07/12
+- Unidade I — desenvolvimento
+  - [ ] Desenvolvimento, uma ideia subdesenvolvida (Lisboa, 1996)
+  - [ ] Desenvolvimento como liberdade (Sen, cap. 1)
+  - [ ] Desenvolvimento sustentável, que bicho é esse? (Veiga & Zatz)
+- Unidade II (**lote 1**)
+  - [x] `tecnologia-social` — Dagnino e a tecnologia social como política pública
+  - [x] `modulacao-algoritmica` — sociedades escravistas e algoritmos, racismo algorítmico, letramento científico e tecnológico
+- Sem simulação numérica e sem aba Exercícios. O quiz é de argumentação, com distratores que são leituras erradas comuns: determinismo, neutralidade da técnica, "tecnologia social é tecnologia para pobre".
+- Ideia de formato próprio, para depois: estudo de caso guiado, ler o caso, escolher a leitura e ver o contra-argumento.
+
+### 9.4 Deep Learning (ECT3695, prof. Helton Maia) — projeto final 08–15/12
+Base: ebook da disciplina (heltonmaia.com/deeplearning).
+- Unidade 1 — fundamentos e redes densas
+  - [ ] IA e ML: histórico, pipeline de dados e pré-processamento
+  - [ ] Fundamentos matemáticos (álgebra linear e cálculo para DL)
+  - [x] `perceptron-e-mlp` (**lote 1**)
+  - [x] `ativacao-perda-backprop` (**lote 1**)
+  - [ ] Otimização e regularização (SGD, momentum, Adam, dropout, weight decay, early stopping)
+  - [ ] Treino prático em PyTorch (regressão e classificação). No site, só a lógica: o código fica fora.
+- Unidade 2 — visão computacional
+  - [ ] Imagens digitais e convolução (tamanho de saída, stride, padding, pooling, parâmetros)
+  - [ ] Arquiteturas de CNN (LeNet, AlexNet, VGG, ResNet)
+  - [ ] Detecção e segmentação (IoU, NMS, mAP)
+  - [ ] Autoencoders
+- Unidade 3 — modelos modernos
+  - [ ] Transformer (atenção, positional encoding)
+  - [ ] Aprendizado por reforço (MDP, Q-learning)
+  - [ ] VLMs
+- Simulações candidatas: descida do gradiente em superfície 2D com taxa de aprendizado; perceptron separando pontos, e falhando no XOR; backprop passo a passo numa rede 2-2-1; convolução 2D com kernel editável; grid-world de Q-learning.
+- Lua Lab candidato: forward de um MLP; uma época de backprop; convolução 2D; Q-learning tabular. Isso combina com o projeto `deeplearniglua` do vault.
+
+### 9.5 Expressão Gráfica (ECT3414, prof. Benjamim Monteiro) — P3 (CAD) em 08/12; P4 em papel, Unidades 1 e 2, em 15/12
+- Unidade 1
+  - [ ] Normas: folha, legenda, linhas e escrita técnica (NBR 16752 e 16861)
+  - [x] Escalas (dentro de `vistas-ortograficas`)
+  - [x] `vistas-ortograficas` — 1º e 3º diedro (**lote 1**)
+  - [ ] Perspectivas isométrica e cavaleira
+- Unidade 2
+  - [~] Cotagem, com casos especiais e sistemas (NBR 17068): o básico e os sistemas série × paralelo estão em `cortes-e-secoes`; os casos especiais e as tolerâncias, ainda não
+  - [x] `cortes-e-secoes` (NBR 17067) (**lote 1**)
+- Unidade 3 — CAD (Fusion): modelagem → folha → vista explodida. Fica **fora do escopo do site**, porque é prática no software e não cabe em quiz. No máximo, um tópico de checklist da prova a partir de "dicas para a terceira prova".
+- Simulações candidatas: peça 3D simples girável com as 3 vistas geradas, alternando 1º e 3º diedro; plano de corte arrastável mostrando a vista cortada e a hachura; conversor de escala com régua.
+
+### 9.6 Ordem de trabalho e saída
+1. [x] **Lote 1** (11 tópicos, priorizados pelas provas de 07–15/12). Saída: `npm test`, `typecheck` e `build` verdes, e E2E de rotas com `TOPICOS_NOVOS`.
+2. **Revisão humana do lote 1** contra os slides e as listas no vault, antes de seguir. Os números foram conferidos em Python na escrita, mas o texto foi escrito por IA.
+3. **Simulações**: uma por matéria com conta (Cálculo, Redes, DL e EG), começando por Taylor e por Dijkstra.
+4. **Lote 2**: as unidades restantes, na ordem do cronograma.
+5. **Lua Lab** das matérias novas, com Dijkstra, backprop e séries.
+- **Saída da Etapa B:** as 5 matérias com todos os tópicos do cronograma (menos o CAD de EG), cada matéria com conta tendo ao menos 1 simulação e 1 problema Lua.
