@@ -18,6 +18,12 @@ const sims: Partial<Record<SimulationId, React.ComponentType>> = {
   "faixas-centroide": dynamic(() => import("./faixas-centroide"), { ssr: false, loading }),
   "perfil-i": dynamic(() => import("./perfil-i"), { ssr: false, loading }),
   "mohr-inercia": dynamic(() => import("./mohr-inercia"), { ssr: false, loading }),
+  "equilibrio-perturbacao": dynamic(() => import("./equilibrio-perturbacao"), { ssr: false, loading }),
+  "ph-acido-fraco": dynamic(() => import("./ph-acido-fraco"), { ssr: false, loading }),
+  "balanceamento-redox": dynamic(() => import("./balanceamento-redox"), { ssr: false, loading }),
+  "serie-atividade": dynamic(() => import("./serie-atividade"), { ssr: false, loading }),
+  "pilha-galvanica": dynamic(() => import("./pilha-galvanica"), { ssr: false, loading }),
+  "eletrolise-faraday": dynamic(() => import("./eletrolise-faraday"), { ssr: false, loading }),
 };
 
 export function SimulationSlot({ id }: { id: SimulationId }) {

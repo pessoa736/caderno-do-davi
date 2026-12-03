@@ -26,3 +26,12 @@ export function fmt(n: number, digits = 3): string {
   if (a !== 0 && (a >= 1e5 || a < 1e-3)) return n.toExponential(digits - 1).replace(".", ",");
   return Number(n.toPrecision(digits + 1)).toLocaleString("pt-BR", { maximumFractionDigits: 4 });
 }
+
+const SUPM: Record<string, string> = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+/** Notação científica de livro: 1,80 × 10⁻⁵ (espaços não separáveis: não quebra em duas linhas). */
+export function sci(n: number, digits = 3): string {
+  if (!Number.isFinite(n)) return "∞";
+  if (n === 0) return "0";
+  const [m, e] = n.toExponential(digits - 1).split("e");
+  return `${m.replace(".", ",")}\u00A0×\u00A010${[...String(parseInt(e, 10))].map((c) => SUPM[c]).join("")}`;
+}

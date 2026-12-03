@@ -1,0 +1,437 @@
+import type { Topic } from "../types.ts";
+
+export const topic: Topic = {
+  slug: "eletroquimica-2",
+  title: "Eletroquímica 2: Pilhas, Potenciais e Eletrólise",
+  summary:
+    "Células voltaicas e eletrolíticas: montagem e diagrama da pilha, potencial padrão, ΔG° e K, equação de Nernst, eletrólise e leis de Faraday, baterias e corrosão.",
+  objectives: [
+    "Identificar ânodo, cátodo, polaridade e sentido dos elétrons numa célula voltaica e escrever o diagrama da célula.",
+    "Calcular E°cel = E°cátodo − E°ânodo com a tabela de potenciais de redução e prever a espontaneidade.",
+    "Relacionar E°, ΔG° = −nFE° e a constante de equilíbrio K.",
+    "Aplicar a equação de Nernst para a fem fora das condições padrão.",
+    "Distinguir célula voltaica de eletrolítica e calcular massa, tempo ou corrente com as leis de Faraday.",
+    "Explicar baterias primárias e secundárias, a célula a combustível e a proteção catódica contra a corrosão.",
+  ],
+  prerequisites: ["eletroquimica-1", "equilibrio-quimico"],
+  hook: {
+    question:
+      "Zinco metálico mergulhado numa solução de Cu²⁺ reage sozinho: o Zn se dissolve e o cobre se deposita. Mas toda a energia da reação se perde como calor na própria solução. Como fazer essa mesma reação acender uma lâmpada? E se, em vez disso, você ligar uma fonte e empurrar a reação no sentido contrário, o que passa a acontecer?",
+    answer:
+      "Para aproveitar a energia, **separe as semirreações**: o Zn oxida num béquer (o ânodo) e o Cu²⁺ reduz no outro (o cátodo); os elétrons passam por um fio externo, onde alimentam a lâmpada, e uma **ponte salina** fecha o circuito de íons. É a célula **voltaica**: uma reação espontânea gera eletricidade, e E° = E°cátodo − E°ânodo = 0,34 − (−0,76) = **1,10 V**. Com uma fonte externa maior que isso, o sentido se inverte: Cu → Cu²⁺ e Zn²⁺ → Zn. Essa é a célula **eletrolítica**: a eletricidade força uma reação não espontânea.",
+  },
+  sections: [
+    {
+      title: "Célula voltaica (galvânica)",
+      body: `A **eletroquímica** estuda a interconversão entre energia elétrica e energia química. Todos os processos são redox:
+
+- **Célula voltaica (galvânica):** uma reação espontânea é convertida em eletricidade.
+- **Célula eletrolítica:** a eletricidade é usada para forçar uma reação não espontânea.
+
+Com o Zn e o Cu²⁺ na mesma solução, os elétrons passam direto e a energia vira calor. Para gerar corrente, as semirreações são separadas fisicamente: cada uma ocorre numa **meia célula** (um eletrodo numa solução). Um **circuito externo** leva os elétrons, e uma **ponte salina** (um eletrólito, com cátions e ânions) fecha o circuito e mantém as cargas das soluções equilibradas.
+
+$$ Ânodo (−):   Zn(s) → Zn²⁺(aq) + 2 e⁻
+$$ Cátodo (+):  Cu²⁺(aq) + 2 e⁻ → Cu(s)
+
+- O **ânodo** é onde ocorre a **oxidação**. Na pilha é o polo **negativo**, e o eletrodo **perde massa**.
+- O **cátodo** é onde ocorre a **redução**. Na pilha é o polo **positivo**, e o eletrodo **ganha massa**.
+- No fio, os elétrons vão **do ânodo para o cátodo**. Na ponte salina, os ânions seguem para o ânodo e os cátions para o cátodo.
+
+> Para lembrar: **Ân**odo e **Ox**idação começam com vogal; **Cát**odo e **Red**ução, com consoante.`,
+    },
+    {
+      title: "Diagrama de célula e eletrodos inertes",
+      body: `O **diagrama de célula** resume a pilha: ânodo à esquerda e cátodo à direita, na ordem das semirreações.
+
+$$ Zn(s) │ Zn²⁺(aq) ║ Cu²⁺(aq) │ Cu(s)
+
+- A barra simples │ marca o **limite de fase** entre componentes da mesma meia célula.
+- A barra dupla ║ marca a ponte salina: as meias células estão fisicamente separadas.
+- A **vírgula** separa componentes na mesma fase, como Fe²⁺(aq), Fe³⁺(aq).
+- Concentrações, quando dadas, vêm entre parênteses; sem informação, assume-se 1 mol/L.
+
+Um eletrodo **ativo** participa da reação (Zn, Cu). Quando nenhum componente serve de eletrodo (como I⁻ e I₂, ou MnO₄⁻ e Mn²⁺), usa-se um eletrodo **inerte**, de platina ou grafite, que só fornece a superfície para a reação e deve ser indicado no diagrama:
+
+$$ grafite │ I⁻(aq) │ I₂(s) ║ MnO₄⁻(aq), H⁺(aq), Mn²⁺(aq) │ grafite
+
+Exemplo da aula: um eletrodo de Cr em Cr(NO₃)₃ e um de Ag em AgNO₃, com o Cr negativo em relação à Ag. O Cr é o ânodo: Cr → Cr³⁺ + 3 e⁻. A Ag⁺ reduz: Ag⁺ + e⁻ → Ag. Equação global: Cr + 3 Ag⁺ → Cr³⁺ + 3 Ag. Diagrama: Cr(s) │ Cr³⁺(aq) ║ Ag⁺(aq) │ Ag(s).`,
+    },
+    {
+      title: "Potencial padrão de redução",
+      body: `A diferença de potencial entre os dois eletrodos é a **fem** (força eletromotriz), tensão ou voltagem da célula. 1 V = 1 J/C: cada coulomb que passa recebe 1 J de energia. Os elétrons vão do ânodo ao cátodo porque a energia potencial por carga é menor no cátodo.
+
+Em **condições padrão** (soluções a 1 mol/L, gases a 1 atm, 25 °C) a fem é o potencial padrão **E°cel**. Por convenção só se tabelam potenciais de **redução**, E°red, medidos em relação ao **eletrodo padrão de hidrogênio** (EPH), cujo potencial é definido como zero:
+
+$$ 2 H⁺(aq, 1 M) + 2 e⁻ → H₂(g, 1 atm)     E° = 0,00 V
+
+Ligando o Zn ao EPH, o Zn é o ânodo e a pilha marca 0,76 V. Como 0,76 = 0 − E°red(Zn), segue que E°red(Zn²⁺/Zn) = −0,76 V.
+
+$$ E°cel = E°red(cátodo) − E°red(ânodo)
+
+- **E°cel > 0:** reação espontânea. **E°cel < 0:** não espontânea.
+- Quanto mais positivo o E°red, mais forte o **agente oxidante** (a espécie à esquerda da seta: o F₂ no topo da tabela). Quanto mais negativo, mais forte o **agente redutor** (a espécie à direita: o Li no fundo).
+- Uma redox espontânea ocorre entre um oxidante e qualquer redutor que esteja **abaixo** dele na tabela.
+- **E° é propriedade intensiva:** ao multiplicar uma semirreação para igualar os elétrons, nunca se multiplica o E° pelos coeficientes.
+
+Exemplos da aula: Ag⁺/Zn: 0,80 − (−0,76) = 1,56 V (2 e⁻). Cu²⁺/Zn: 0,34 − (−0,76) = 1,10 V (2 e⁻). Ag⁺/Mg: 0,80 − (−2,37) = 3,17 V (2 e⁻). Ordem decrescente de agente oxidante para MnO₂ (1,23 V), NO₃⁻ (0,96 V) e N₂ (−0,23 V): MnO₂ > NO₃⁻ > N₂.`,
+    },
+    {
+      title: "Tabela de potenciais de redução (aula)",
+      body: `Potenciais padrão de redução a 25 °C, em volts, do mais oxidante (topo) ao mais redutor (fim):
+
+- F₂ + 2 e⁻ → 2 F⁻: +2,87
+- MnO₄⁻ + 8 H⁺ + 5 e⁻ → Mn²⁺ + 4 H₂O: +1,51
+- Cl₂ + 2 e⁻ → 2 Cl⁻: +1,36
+- Cr₂O₇²⁻ + 14 H⁺ + 6 e⁻ → 2 Cr³⁺ + 7 H₂O: +1,33
+- O₂ + 4 H⁺ + 4 e⁻ → 2 H₂O: +1,23
+- Br₂ + 2 e⁻ → 2 Br⁻: +1,06
+- NO₃⁻ + 4 H⁺ + 3 e⁻ → NO + 2 H₂O: +0,96
+- Ag⁺ + e⁻ → Ag: +0,80
+- Fe³⁺ + e⁻ → Fe²⁺: +0,77
+- I₂ + 2 e⁻ → 2 I⁻: +0,54
+- O₂ + 2 H₂O + 4 e⁻ → 4 OH⁻: +0,40
+- Cu²⁺ + 2 e⁻ → Cu: +0,34
+- 2 H⁺ + 2 e⁻ → H₂: 0 (definido)
+- Ni²⁺ + 2 e⁻ → Ni: −0,28
+- Fe²⁺ + 2 e⁻ → Fe: −0,44
+- Zn²⁺ + 2 e⁻ → Zn: −0,76
+- 2 H₂O + 2 e⁻ → H₂ + 2 OH⁻: −0,83
+- Al³⁺ + 3 e⁻ → Al: −1,66
+- Na⁺ + e⁻ → Na: −2,71
+- Li⁺ + e⁻ → Li: −3,05
+
+> Algumas tabelas e exercícios diferem na segunda casa decimal (por exemplo Br₂ 1,07 V e I₂ 0,53 V em exercícios da aula). Use sempre os dados que o enunciado fornece.`,
+    },
+    {
+      title: "ΔG°, K e a fem",
+      body: `O sinal da fem e o da energia livre dizem a mesma coisa sobre a espontaneidade. A T e p constantes:
+
+$$ ΔG = −n F E
+$$ ΔG° = −n F E°
+
+n é o número (positivo, sem unidade) de elétrons transferidos na equação **balanceada**, e F é a constante de Faraday, a carga de 1 mol de elétrons: 1 F = 96 500 C/mol = 96 500 J/(V·mol). A aula usa 96 500; o valor mais preciso é 96 485. **E > 0 e ΔG < 0** indicam reação espontânea.
+
+Exemplo da aula: 4 Ag + O₂ + 4 H⁺ → 4 Ag⁺ + 2 H₂O. E° = 1,23 − 0,80 = +0,43 V e n = 4, então ΔG° = −4 · 96 500 · 0,43 = −1,66 × 10⁵ J/mol ≈ −166 kJ/mol: espontânea.
+
+No equilíbrio, ΔG° = −RT ln K. Igualando a −nFE°, a fem padrão se liga à constante de equilíbrio:
+
+$$ E° = (R T / n F) ln K        a 25 °C:  log K = n E° / 0,0592
+
+Para a pilha de Daniell, E° = 1,10 V e n = 2: log K = 2 × 1,10 / 0,0592 ≈ 37, então K ≈ 10³⁷. A reação Zn + Cu²⁺ vai praticamente até o fim.`,
+    },
+    {
+      title: "Equação de Nernst",
+      body: `Fora das condições padrão a fem depende das concentrações. Juntando ΔG = ΔG° + RT ln Q com ΔG = −nFE e ΔG° = −nFE°, e dividindo por −nF:
+
+$$ E = E° − (R T / n F) ln Q
+$$ a 25 °C:   E = E° − (0,0592 / n) log Q
+
+Q é o quociente de reação (produtos sobre reagentes; sólidos e líquidos puros ficam de fora). Com a pilha em funcionamento, os elétrons vão do ânodo ao cátodo, forma-se produto e o reagente é consumido: **Q aumenta e E diminui** até o equilíbrio, onde **Q = K e E = 0**. A pilha 'acabou'.
+
+- Q = 1: E = E°. Q < 1 (mais reagente): E > E°. Q > 1 (mais produto): E < E°.
+- Atenção à constante: com **ln**, RT/F = 0,0257 V; com **log**, 0,0257 × 2,303 = 0,0592 V.
+
+Exemplo: Daniell com [Zn²⁺] = 1,0 mol/L e [Cu²⁺] = 0,010 mol/L. Q = [Zn²⁺]/[Cu²⁺] = 100, então E = 1,10 − (0,0592/2) · log 100 = 1,10 − 0,0592 = **1,04 V**.`,
+    },
+    {
+      title: "Célula eletrolítica",
+      body: `Uma **célula eletrolítica** usa energia elétrica para realizar uma reação redox **não espontânea**. Como na pilha, a **oxidação ocorre no ânodo** e a **redução no cátodo**, e os elétrons fluem do ânodo para o cátodo. A diferença é a polaridade: a fonte externa empurra elétrons para o cátodo, que fica **negativo**, e os retira do ânodo, que fica **positivo**.
+
+Exemplo da aula, o par Cu e Sn (0,34 V e −0,14 V, que dá 0,48 V):
+
+- **Voltaica** (Sn + Cu²⁺ → Sn²⁺ + Cu): ânodo Sn (oxidação, polo −), cátodo Cu (redução, polo +), E° = +0,48 V.
+- **Eletrolítica** (Cu + Sn²⁺ → Cu²⁺ + Sn): ânodo Cu (oxidação, polo +), cátodo Sn (redução, polo −), E° = −0,48 V. A fonte tem de fornecer pelo menos 0,48 V.
+
+Usos: separar elementos de seus compostos (eletrólise do NaCl fundido), gerar H₂ a partir da água, extrair e purificar metais de minérios e a **galvanoplastia**, que deposita uma camada fina de um metal sobre outro para melhorar o aspecto ou a resistência à corrosão.`,
+    },
+    {
+      title: "Leis de Faraday: quanto se deposita",
+      body: `Faraday verificou que a massa de produto formado (ou de reagente consumido) num eletrodo é proporcional à **quantidade de eletricidade** transferida e à **massa molar** da substância. Para reduzir 1 mol de Mg²⁺ são necessários 2 mol de elétrons: Mg²⁺ + 2 e⁻ → Mg.
+
+$$ Q (C) = I (A) × t (s)
+$$ n(e⁻) = Q / F        F = 96 500 C/mol
+$$ m = [ n(e⁻) / z ] × M
+
+z é o número de elétrons por íon (Mg²⁺: 2; Al³⁺: 3; Ag⁺: 1) e M é a massa molar. Roteiro: corrente e tempo → carga → mol de elétrons → mol de substância (pela semirreação) → massa.
+
+Exemplo da aula: 0,452 A durante 1,50 h em CaCl₂ fundido. t = 5 400 s; Q = 0,452 × 5 400 = 2 441 C; n(e⁻) = 2 441 / 96 500 = 0,0253 mol. Cátodo: Ca²⁺ + 2 e⁻ → Ca, então 0,0126 mol de Ca = 0,507 g. Ânodo: 2 Cl⁻ → Cl₂ + 2 e⁻, então 0,0126 mol de Cl₂ = 0,897 g.
+
+> O tempo entra em **segundos** (A × s = C). E a massa por mol de elétrons é M/z: 9,0 g para o Al, 31,8 g para o Cu e 107,9 g para a Ag.`,
+    },
+    {
+      title: "Baterias e células a combustível",
+      body: `Uma **bateria** é uma célula voltaica (ou várias em série) usada como fonte de corrente a potencial constante. É autônoma: não precisa de ponte salina nem de componentes auxiliares.
+
+- **Primária:** não recarregável; acaba quando a reação atinge o equilíbrio.
+- **Secundária (acumulador):** recarregável; uma corrente externa inverte as reações dos eletrodos e restaura os reagentes.
+
+Exemplos da aula:
+
+- **Pilha alcalina (primária):** ânodo Zn + 2 OH⁻ → ZnO + H₂O + 2 e⁻; cátodo MnO₂ + 2 H₂O + 2 e⁻ → Mn(OH)₂ + 2 OH⁻; global Zn + MnO₂ + H₂O → ZnO + Mn(OH)₂, 1,5 V.
+- **Prata (primária):** Zn + Ag₂O → ZnO + 2 Ag, 1,6 V. A de mercúrio usa HgO como oxidante e dá 1,3 V.
+- **Chumbo-ácido (secundária):** descarga PbO₂ + Pb + 2 H₂SO₄ → 2 PbSO₄ + 2 H₂O, 2,1 V por célula; a recarga inverte a reação.
+- **Níquel–hidreto metálico (secundária):** MH + NiO(OH) → M + Ni(OH)₂, 1,4 V.
+- **Célula a combustível:** um combustível (em geral H₂) oxida no ânodo e o O₂ reduz no cátodo. Em meio ácido, 2 H₂ + O₂ → 2 H₂O, E = 1,23 V.`,
+    },
+    {
+      title: "Corrosão e proteção catódica",
+      body: `**Corrosão** é a deterioração de metais por um processo eletroquímico: o metal faz o papel de ânodo (oxida) e, em geral, o oxidante é o O₂ do ar em presença de água. O contato do ferro com um metal **menos ativo**, como o cobre, **acelera** a corrosão do ferro, que passa a ser o ânodo.
+
+Na **proteção catódica** um metal **mais ativo** que o ferro (zinco, magnésio ou alumínio) fica em contato elétrico com ele e age como ânodo: é o zinco que oxida, no lugar do ferro. Por isso se prendem blocos desses metais ao casco de navios e a tubulações, e se galvaniza (reveste com zinco) o ferro. A conta é a da tabela: Zn (−0,76 V) oxida antes do Fe (−0,44 V).`,
+    },
+  ],
+  workedExamples: [
+    {
+      statement:
+        "Uma pilha tem um eletrodo de alumínio em Al(NO₃)₃ e um de cobre em Cu(NO₃)₂, com ponte salina de KNO₃. Escreva as semirreações, a equação global e o diagrama; calcule E° e ΔG°. (E°red: Al³⁺/Al = −1,66 V; Cu²⁺/Cu = +0,34 V)",
+      steps: [
+        "O ânodo é o de **menor** E°red: o Al (−1,66 V) oxida. O cátodo é o Cu (+0,34 V): o Cu²⁺ reduz.",
+        "Semirreações: Al → Al³⁺ + 3 e⁻ (ânodo) e Cu²⁺ + 2 e⁻ → Cu (cátodo).",
+        "Iguale os elétrons: mmc(3, 2) = 6. Ânodo × 2 e cátodo × 3. Equação global: 2 Al + 3 Cu²⁺ → 2 Al³⁺ + 3 Cu, com n = 6 e⁻.",
+        "Diagrama: Al(s) │ Al³⁺(aq) ║ Cu²⁺(aq) │ Cu(s).",
+        "E° = E°cátodo − E°ânodo = 0,34 − (−1,66) = **+2,00 V**. Positivo: espontânea. Não se multiplica o E° por 2 nem por 3.",
+        "ΔG° = −n F E° = −6 × 96 500 × 2,00 = −1,16 × 10⁶ J/mol = **−1,16 × 10³ kJ/mol**.",
+      ],
+      answer: "2 Al + 3 Cu²⁺ → 2 Al³⁺ + 3 Cu; Al(s) │ Al³⁺(aq) ║ Cu²⁺(aq) │ Cu(s); E° = +2,00 V; ΔG° ≈ −1,16 × 10³ kJ/mol.",
+    },
+    {
+      statement:
+        "Calcule a fem a 298 K da célula Cr₂O₇²⁻(aq) + 14 H⁺(aq) + 6 I⁻(aq) → 2 Cr³⁺(aq) + 3 I₂(s) + 7 H₂O(l), com E° = 0,79 V, quando [Cr₂O₇²⁻] = 2,0 mol/L, [H⁺] = 1,0 mol/L, [I⁻] = 1,0 mol/L e [Cr³⁺] = 1,0 × 10⁻⁵ mol/L.",
+      steps: [
+        "Elétrons: cada Cr vai de +6 a +3 (3 e⁻), e são 2 Cr, então n = 6.",
+        "Q = produtos / reagentes, sem o I₂ (sólido) nem a H₂O (líquido puro): Q = [Cr³⁺]² / ([Cr₂O₇²⁻][H⁺]¹⁴[I⁻]⁶).",
+        "Q = (1,0 × 10⁻⁵)² / (2,0 × 1,0¹⁴ × 1,0⁶) = 1,0 × 10⁻¹⁰ / 2,0 = 5,0 × 10⁻¹¹.",
+        "log Q = log(5,0 × 10⁻¹¹) = −10,30.",
+        "E = E° − (0,0592 / n) log Q = 0,79 − (0,0592 / 6)(−10,30) = 0,79 + 0,102 = **0,89 V**.",
+        "Conferência: Q < 1 (muito pouco produto) deixa a pilha acima do padrão, então E > E° = 0,79 V.",
+      ],
+      answer: "E ≈ 0,89 V.",
+    },
+    {
+      statement:
+        "A eletrólise de MgCl₂ fundido forma Mg no cátodo: Mg²⁺ + 2 e⁻ → Mg. (a) Que massa de Mg se forma com 60,0 A durante 4,0 × 10³ s? (b) Quantos segundos são necessários para formar 50,0 g de Mg com 100 A? (M(Mg) = 24,31 g/mol)",
+      steps: [
+        "(a) Carga: Q = I · t = 60,0 A × 4,0 × 10³ s = 2,40 × 10⁵ C.",
+        "n(e⁻) = 2,40 × 10⁵ C ÷ 96 500 C/mol = 2,487 mol.",
+        "Cada Mg²⁺ consome 2 e⁻: n(Mg) = 2,487 ÷ 2 = 1,244 mol, e m = 1,244 × 24,31 = **30,2 g**.",
+        "(b) n(Mg) = 50,0 g ÷ 24,31 g/mol = 2,057 mol, então n(e⁻) = 2 × 2,057 = 4,114 mol.",
+        "Q = 4,114 mol × 96 500 C/mol = 3,97 × 10⁵ C.",
+        "t = Q ÷ I = 3,97 × 10⁵ C ÷ 100 A = **3,97 × 10³ s** (cerca de 66 min).",
+      ],
+      answer: "(a) 30,2 g de Mg. (b) 3,97 × 10³ s.",
+    },
+  ],
+  simulation: {
+    id: "pilha-galvanica",
+    prompt:
+      "Escolha dois metais e **preveja** qual será o ânodo. Confira com o E°red de cada um: o ânodo é o de menor E°. Depois mexa nas concentrações: com [íon do ânodo] muito maior que [íon do cátodo], o que acontece com E? Procure um par de metais com E° pequeno (Sn e Pb, por exemplo) e veja se dá para inverter o sinal de E só com as concentrações.",
+  },
+  moreSimulations: [
+    {
+      id: "eletrolise-faraday",
+      prompt:
+        "**Preveja** o efeito de dobrar a corrente e confira. Depois resolva o desafio: com a corrente marcada, quanto tempo é preciso para depositar 10 g? Faça a conta no papel (t = m · z · F / (M · I)) e use o botão de conta só para conferir. Troque de metal e veja por que o alumínio exige tanta carga por grama.",
+    },
+  ],
+  mindmap: {
+    label: "Eletroquímica",
+    note: "Energia química ↔ energia elétrica, sempre por reações redox.",
+    children: [
+      {
+        label: "Célula voltaica",
+        note: "Reação espontânea gera eletricidade.",
+        children: [
+          { label: "Ânodo (−): oxidação", note: "O eletrodo perde massa." },
+          { label: "Cátodo (+): redução", note: "O eletrodo ganha massa." },
+          { label: "Ponte salina", note: "Fecha o circuito e equilibra as cargas." },
+          { label: "e⁻: ânodo → cátodo", note: "No circuito externo." },
+        ],
+      },
+      {
+        label: "Potencial padrão",
+        note: "Tabelado só como redução, relativo ao EPH (0,00 V).",
+        children: [
+          { label: "E°cel = E°cat − E°an", note: "Ambos de redução." },
+          { label: "E° > 0: espontânea", note: "E° < 0: não espontânea." },
+          { label: "E° não se multiplica", note: "É propriedade intensiva." },
+        ],
+      },
+      {
+        label: "Energia livre e K",
+        note: "A fem mede a espontaneidade e o equilíbrio.",
+        children: [
+          { label: "ΔG° = −nFE°", note: "F = 96 500 C/mol." },
+          { label: "log K = nE° / 0,0592", note: "A 25 °C." },
+        ],
+      },
+      {
+        label: "Nernst",
+        note: "A fem muda com as concentrações.",
+        children: [
+          { label: "E = E° − (RT/nF) ln Q", note: "A 25 °C: 0,0592/n · log Q." },
+          { label: "Q cresce, E cai", note: "Com a pilha em uso." },
+          { label: "Equilíbrio: Q = K, E = 0", note: "A pilha acabou." },
+        ],
+      },
+      {
+        label: "Eletrólise",
+        note: "A eletricidade força a reação não espontânea.",
+        children: [
+          { label: "Ânodo (+), cátodo (−)", note: "Oxidação ainda é no ânodo." },
+          { label: "Faraday: Q = I · t", note: "n(e⁻) = Q/F; m = n(e⁻)/z · M." },
+        ],
+      },
+      {
+        label: "Baterias e corrosão",
+        note: "Aplicações das pilhas.",
+        children: [
+          { label: "Primária × secundária", note: "Recarregável ou não." },
+          { label: "Proteção catódica", note: "Metal mais ativo vira ânodo de sacrifício." },
+        ],
+      },
+    ],
+  },
+  commonMistakes: [
+    "Trocar ânodo e cátodo: o ânodo é onde há **oxidação** em qualquer célula. Na pilha ele é o polo negativo; na eletrolítica, o positivo.",
+    "Inverter a subtração: E°cel = E°cátodo − E°ânodo, os dois de **redução**. Se der negativo, a reação escrita não é a espontânea.",
+    "Multiplicar o E° pelos coeficientes da equação. E° é intensivo; é o ΔG° que depende de n.",
+    "Usar o n de uma semirreação só, em vez do n da equação balanceada (o mmc dos elétrons), em ΔG° = −nFE°.",
+    "Esquecer a unidade: n F E° sai em J/mol. Divida por 1 000 para kJ/mol.",
+    "Em Nernst: inverter Q, incluir sólidos e líquidos puros em Q, ou misturar as constantes (0,0257 é para ln; 0,0592, para log).",
+    "Achar que toda carga deposita a mesma massa: m = (n(e⁻)/z) · M. Para a mesma carga, o Al³⁺ deposita bem menos massa que a Ag⁺.",
+    "Deixar o tempo em minutos ou horas: A × s = C, então converta para segundos.",
+    "Pensar que a pilha 'acaba' quando falta um reagente. Ela para quando Q = K (E = 0), mesmo que ainda sobre reagente.",
+  ],
+  curiosities: [
+    "A pilha de Daniell foi inventada em 1836 por John Frederic Daniell, e o potencial padrão dela, a 25 °C, é 1,10 V: exatamente a diferença entre o Cu²⁺/Cu (+0,34 V) e o Zn²⁺/Zn (−0,76 V) da tabela.",
+    "Humphry Davy isolou o potássio e o sódio em 1807, usando eletricidade, e no ano seguinte o cálcio, o estrôncio, o bário, o magnésio e o boro. Os íons desses metais têm E°red muito negativo (Na⁺: −2,71 V e Li⁺: −3,05 V na tabela da aula): são muito difíceis de reduzir, e foi a eletrólise que forneceu a energia necessária.",
+    "O processo de obtenção do alumínio por eletrólise foi descoberto de forma independente e quase simultânea, em 1886, por Charles Martin Hall (EUA) e Paul Héroult (França), ambos com 22 anos. A alumina é dissolvida em criolita fundida e eletrolisada a 940–980 °C.",
+    "A proteção catódica foi descrita por Humphry Davy em trabalhos apresentados à Royal Society, em 1824, e a primeira aplicação foi no navio HMS Samarang, no mesmo ano.",
+    "A bateria de chumbo-ácido foi inventada em 1859 pelo físico francês Gaston Planté e foi o primeiro tipo de bateria recarregável.",
+  ],
+  applications: [
+    {
+      title: "Galvanoplastia: depositar metal com a corrente",
+      text: "O objeto a revestir é o cátodo e a solução contém íons do metal. A massa depositada sai da lei de Faraday: com 2,0 A durante 30 min, m = (63,55 × 2,0 × 1 800) / (2 × 96 500) ≈ 1,19 g de cobre. Dobrar o tempo ou a corrente dobra a camada.",
+    },
+    {
+      title: "Produção de alumínio",
+      text: "Al³⁺ + 3 e⁻ → Al: 1 kg de alumínio (37,06 mol) exige 111,2 mol de elétrons, ou 1,07 × 10⁷ C (cerca de 2 980 A·h). O Al tem apenas 9,0 g por mol de elétrons (M/z = 27/3), contra 107,9 g da prata, por isso a eletrólise do alumínio consome tanta eletricidade por quilo.",
+    },
+    {
+      title: "Bateria de carro e ânodo de sacrifício",
+      text: "A bateria de chumbo-ácido tem 2,1 V por célula; seis células em série dão cerca de 12 V (6 × 2,1 = 12,6 V). Já o ferro de cascos e tubulações é protegido ligando-o a blocos de zinco ou magnésio: o metal mais ativo (menor E°red) oxida no lugar do ferro.",
+    },
+  ],
+  quiz: [
+    {
+      id: "eletroquimica-2-q1",
+      kind: "mcq",
+      prompt: "Numa pilha de Zn e Cu, qual afirmação está correta?",
+      options: [
+        "O Zn é o cátodo e ganha massa",
+        "O Zn é o ânodo, é o polo negativo e perde massa",
+        "Os elétrons fluem do Cu para o Zn no fio externo",
+        "O ânodo é o polo positivo, onde ocorre a redução",
+      ],
+      correct: 1,
+      explanation:
+        "O Zn tem E°red menor (−0,76 V contra +0,34 V): oxida, então é o **ânodo**; na pilha o ânodo é o polo **negativo** e perde massa (Zn → Zn²⁺ + 2 e⁻). Os elétrons vão do ânodo (Zn) ao cátodo (Cu). Quem diz que o ânodo é positivo está descrevendo a célula eletrolítica, e não a pilha; e a redução é no cátodo.",
+    },
+    {
+      id: "eletroquimica-2-q2",
+      kind: "mcq",
+      prompt: "Qual é a função da ponte salina?",
+      options: [
+        "Levar os elétrons de uma meia célula à outra",
+        "Fechar o circuito e manter as cargas das soluções equilibradas, com migração de íons",
+        "Aumentar a fem da pilha",
+        "Impedir que o ânodo se dissolva",
+      ],
+      correct: 1,
+      explanation:
+        "Os elétrons seguem pelo fio externo, não pela ponte. A ponte tem eletrólito: ânions migram para o ânodo (onde se formam cátions) e cátions para o cátodo (onde os cátions são consumidos), de modo que as soluções ficam neutras e a corrente continua. Ela não eleva a fem, e o ânodo se dissolve justamente porque a reação ocorre.",
+    },
+    {
+      id: "eletroquimica-2-q3",
+      kind: "mcq",
+      prompt: "Qual é o diagrama de célula correto para a pilha Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s)?",
+      options: [
+        "Cu(s) │ Cu²⁺(aq) ║ Zn²⁺(aq) │ Zn(s)",
+        "Zn(s) │ Zn²⁺(aq) ║ Cu²⁺(aq) │ Cu(s)",
+        "Zn²⁺(aq) │ Zn(s) ║ Cu(s) │ Cu²⁺(aq)",
+        "Zn(s) ║ Zn²⁺(aq) │ Cu²⁺(aq) ║ Cu(s)",
+      ],
+      correct: 1,
+      explanation:
+        "O ânodo (oxidação, Zn) vai à esquerda e o cátodo (redução, Cu²⁺/Cu) à direita, cada meia célula na ordem da sua semirreação (sólido │ íon) e a barra dupla ║ no meio, no lugar da ponte salina. A primeira opção trocou os lados; a terceira inverteu a ordem dentro das meias células; a quarta pôs ║ no lugar errado.",
+    },
+    {
+      id: "eletroquimica-2-q4",
+      kind: "num",
+      prompt: "Qual é o E° da pilha Cu(s) + 2 Ag⁺(aq) → Cu²⁺(aq) + 2 Ag(s)? (E°red: Ag⁺/Ag = +0,80 V; Cu²⁺/Cu = +0,34 V)",
+      answer: 0.46,
+      tolerance: 0.01,
+      unit: "V",
+      explanation:
+        "O Ag⁺ reduz (cátodo, +0,80 V) e o Cu oxida (ânodo, +0,34 V): E° = 0,80 − 0,34 = **0,46 V**. Quem multiplica o 0,80 por 2 (porque há 2 Ag⁺) obtém 1,26 V: E° é intensivo e não depende dos coeficientes. Quem subtrai ao contrário obtém −0,46 V.",
+    },
+    {
+      id: "eletroquimica-2-q5",
+      kind: "mcq",
+      prompt: "Uma pilha tem E° = +0,50 V. O que se conclui sobre ΔG° e K?",
+      options: ["ΔG° > 0 e K < 1", "ΔG° < 0 e K > 1", "ΔG° = 0 e K = 1", "ΔG° < 0 e K < 1"],
+      correct: 1,
+      explanation:
+        "ΔG° = −nFE° é negativo quando E° > 0, e ΔG° = −RT ln K então dá ln K > 0, ou seja, K > 1: os produtos são favorecidos. ΔG° > 0 com K < 1 seria o caso de E° < 0. ΔG° = 0 e K = 1 só ocorrem se E° = 0. ΔG° < 0 com K < 1 contradiz ΔG° = −RT ln K.",
+    },
+    {
+      id: "eletroquimica-2-q6",
+      kind: "mcq",
+      prompt: "Uma pilha em funcionamento chega ao equilíbrio. Qual é o valor da fem e de Q?",
+      options: ["E = E°, com Q = 1", "E = 0, com Q = K", "E máxima, com Q = 0", "E = 0, com Q = 1"],
+      correct: 1,
+      explanation:
+        "No equilíbrio ΔG = 0, então E = 0, e Q já cresceu até K. Com Q = 1 a fem é a padrão, E = E°; e E = 0 com Q = 1 só valeria se E° = 0.",
+    },
+    {
+      id: "eletroquimica-2-q7",
+      kind: "num",
+      prompt: "A pilha de Daniell (E° = 1,10 V, n = 2) opera com [Zn²⁺]/[Cu²⁺] = 1,0 × 10⁴. Qual é a fem a 25 °C? Use 0,0592 V.",
+      answer: 0.98,
+      tolerance: 0.01,
+      unit: "V",
+      explanation:
+        "Q = 1,0 × 10⁴, log Q = 4. E = E° − (0,0592/n) log Q = 1,10 − (0,0592/2) × 4 = 1,10 − 0,118 = **0,98 V**. Quem esquece de dividir por n obtém 0,86 V; quem inverte Q obtém 1,22 V.",
+    },
+    {
+      id: "eletroquimica-2-q8",
+      kind: "mcq",
+      prompt: "Numa célula eletrolítica, qual é a polaridade do ânodo e do cátodo?",
+      options: ["Ânodo positivo e cátodo negativo", "Ânodo negativo e cátodo positivo", "Os dois positivos", "Depende do eletrólito: não há regra"],
+      correct: 0,
+      explanation:
+        "A fonte externa retira elétrons do ânodo (que fica **positivo**) e os empurra para o cátodo (que fica **negativo**). A oxidação continua sendo no ânodo, e a redução no cátodo, e os elétrons fluem do ânodo ao cátodo. É o oposto da pilha: lá o ânodo é negativo.",
+    },
+    {
+      id: "eletroquimica-2-q9",
+      kind: "num",
+      prompt: "Quantos mols de elétrons são necessários para depositar 1 mol de alumínio a partir de Al³⁺?",
+      answer: 3,
+      tolerance: 0.01,
+      unit: "mol de e⁻",
+      explanation:
+        "Al³⁺ + 3 e⁻ → Al: são 3 mol de e⁻ por mol de Al, ou seja, 3 × 96 500 C. Por isso o Al deposita só 27/3 = 9,0 g por mol de elétrons, contra 107,9 g da Ag⁺ (1 e⁻ por íon).",
+    },
+    {
+      id: "eletroquimica-2-q10",
+      kind: "mcq",
+      prompt: "Qual metal serve de ânodo de sacrifício para proteger o ferro (E°red Fe²⁺/Fe = −0,44 V)?",
+      options: ["Cu (+0,34 V)", "Ag (+0,80 V)", "Zn (−0,76 V)", "Sn (−0,14 V)"],
+      correct: 2,
+      explanation:
+        "O protetor precisa oxidar mais facilmente que o ferro, ou seja, ter E°red **menor**: o Zn (−0,76 V). Com Cu, Ag ou Sn (E°red maiores) é o ferro que passa a ser o ânodo e corrói mais depressa, como no contato do ferro com o cobre.",
+    },
+  ],
+  problemIds: ["quimica-nernst"],
+};

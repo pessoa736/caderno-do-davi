@@ -28,7 +28,13 @@ export type SimulationId =
   | "centroide-composto"
   | "faixas-centroide"
   | "perfil-i"
-  | "mohr-inercia";
+  | "mohr-inercia"
+  | "equilibrio-perturbacao"
+  | "ph-acido-fraco"
+  | "balanceamento-redox"
+  | "pilha-galvanica"
+  | "serie-atividade"
+  | "eletrolise-faraday";
 
 export interface MindNode {
   label: string; // curto (≤ 28 caracteres) — cabe no celular

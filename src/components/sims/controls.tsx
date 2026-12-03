@@ -1,6 +1,7 @@
 "use client";
 import { Slider } from "@/components/ui/slider";
 import { fmt } from "@/lib/compare";
+import { cn } from "@/lib/utils";
 
 export function Knob({
   label,
@@ -63,6 +64,24 @@ export function Arrow({ x1, y1, x2, y2, className, w = 2.5, head = 8 }: { x1: nu
       <line x1={x1} y1={y1} x2={x2 - (h * 0.7) * Math.cos(a)} y2={y2 - (h * 0.7) * Math.sin(a)} stroke="currentColor" strokeWidth={w} strokeLinecap="round" />
       <polygon points={`${x2},${y2} ${p1[0]},${p1[1]} ${p2[0]},${p2[1]}`} fill="currentColor" />
     </g>
+  );
+}
+
+/** Botão de ação das simulações: alvo de toque de 40 px. */
+export function Btn({ children, onClick, disabled, className }: { children: React.ReactNode; onClick: () => void; disabled?: boolean; className?: string }) {
+  return (
+    <button onClick={onClick} disabled={disabled} className={cn("min-h-10 rounded-lg border px-2 py-1 text-xs font-medium hover:bg-accent disabled:pointer-events-none disabled:opacity-40", className)}>
+      {children}
+    </button>
+  );
+}
+
+/** Opção de uma escolha única (reação, substância, sistema). */
+export function Chip({ children, on, onClick }: { children: React.ReactNode; on: boolean; onClick: () => void }) {
+  return (
+    <button onClick={onClick} aria-pressed={on} className={cn("rounded-full border px-2.5 py-1 text-xs", on ? "border-chem bg-chem/20" : "hover:bg-accent")}>
+      {children}
+    </button>
   );
 }
 

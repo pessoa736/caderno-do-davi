@@ -1,6 +1,7 @@
 // Exercícios "de papel e lápis": resolve no caderno, digita o número, confere com a resolução.
 // Mais longos que o quiz; não entram na revisão espaçada (são prática deliberada).
 import type { Md } from "./types.ts";
+import { exercisesU3 } from "./exercises-u3.ts";
 
 export interface Exercise {
   id: string;
@@ -13,7 +14,7 @@ export interface Exercise {
   solution: Md[];
 }
 
-export const exercises: Record<string, Exercise[]> = {
+const exercisesBase: Record<string, Exercise[]> = {
   "quimica/estrutura-atomica": [
     {
       id: "ex-atom-1",
@@ -612,3 +613,6 @@ export const exercises: Record<string, Exercise[]> = {
     },
   ],
 };
+
+// Unidade 3 (equilíbrio, eletroquímica) fica em exercises-u3.ts.
+export const exercises: Record<string, Exercise[]> = { ...exercisesBase, ...exercisesU3 };

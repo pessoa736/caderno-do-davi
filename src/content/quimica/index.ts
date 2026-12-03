@@ -3,13 +3,17 @@ import { topic as estruturaAtomica } from "./estrutura-atomica.ts";
 import { topic as ligacoesQuimicas } from "./ligacoes-quimicas.ts";
 import { topic as estequiometria } from "./estequiometria.ts";
 import { topic as gasesIdeais } from "./gases-ideais.ts";
+import { topic as equilibrioQuimico } from "./equilibrio-quimico.ts";
+import { topic as equilibrioAcidoBase } from "./equilibrio-acido-base.ts";
+import { topic as eletroquimica1 } from "./eletroquimica-1.ts";
+import { topic as eletroquimica2 } from "./eletroquimica-2.ts";
 
 export const quimica: Subject = {
   id: "quimica",
   title: "Química Geral",
   short: "Química",
   description:
-    "Do átomo às reações: configuração eletrônica e tendências periódicas, ligações e geometria molecular, mol e estequiometria, e o comportamento dos gases, com rigor de nível universitário e foco em aplicações de engenharia.",
+    "Do átomo às reações: configuração eletrônica e tendências periódicas, ligações e geometria molecular, mol e estequiometria, comportamento dos gases, equilíbrio químico e ácido-base, e eletroquímica (oxirredução, pilhas e eletrólise), com rigor de nível universitário e foco em aplicações de engenharia.",
   reference: "Atkins & Jones – Princípios de Química; Brown – Química: a Ciência Central",
-  topics: [estruturaAtomica, ligacoesQuimicas, estequiometria, gasesIdeais],
+  topics: [estruturaAtomica, ligacoesQuimicas, estequiometria, gasesIdeais, equilibrioQuimico, equilibrioAcidoBase, eletroquimica1, eletroquimica2],
 };

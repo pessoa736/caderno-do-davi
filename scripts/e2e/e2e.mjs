@@ -51,7 +51,7 @@ await cdp("Runtime.enable"); await cdp("Page.enable"); await cdp("Log.enable");
 await cdp("Emulation.setDeviceMetricsOverride", { width: VW, height: 892, deviceScaleFactor: 1, mobile: true });
 await cdp("Emulation.setTouchEmulationEnabled", { enabled: true });
 
-const topics = ["quimica/estrutura-atomica", "quimica/ligacoes-quimicas", "quimica/estequiometria", "quimica/gases-ideais", "estatica/vetores-forca", "estatica/equilibrio-particula", "estatica/momento", "estatica/equilibrio-corpo-rigido", "estatica/centroide", "estatica/centroide-integracao", "estatica/momento-inercia", "estatica/produto-inercia"];
+const topics = ["quimica/estrutura-atomica", "quimica/ligacoes-quimicas", "quimica/estequiometria", "quimica/gases-ideais", "quimica/equilibrio-quimico", "quimica/equilibrio-acido-base", "quimica/eletroquimica-1", "quimica/eletroquimica-2", "estatica/vetores-forca", "estatica/equilibrio-particula", "estatica/momento", "estatica/equilibrio-corpo-rigido", "estatica/centroide", "estatica/centroide-integracao", "estatica/momento-inercia", "estatica/produto-inercia"];
 if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", "/playground", "/revisao", "/metodologia", ...topics.map((x) => "/" + x)]) {
   const e0 = errCount();
   await go(t);
@@ -162,7 +162,7 @@ if (only("lua")) {
 if (only("sims")) {
   const panel = "[role=tabpanel][data-state=active]";
   const readout = (label) => ev(`(()=>{const d=[...document.querySelectorAll("${panel} dl > div")].find(x=>x.querySelector("dt")?.innerText.trim()===${JSON.stringify(label)});return d?d.querySelector("dd").innerText.replace(/\\u00a0/g," ").trim():null})()`);
-  const keyCode = { PageUp: 33, ArrowRight: 39 };
+  const keyCode = { PageUp: 33, PageDown: 34, ArrowLeft: 37, ArrowRight: 39 };
   // teclado no thumb do slider (PageUp = +10 passos, ArrowRight = +1): é o que o Radix trata de verdade
   const pressKeys = async (idx, keys) => {
     await ev(`document.querySelectorAll("${panel} [role=slider]")[${idx}]?.focus()`);
@@ -179,6 +179,12 @@ if (only("sims")) {
   const noWrap = async (nome) => {
     const w = await ev(`[...document.querySelectorAll("${panel} dl dd")].filter(d=>{const r=document.createRange();r.selectNodeContents(d);const t=[...r.getClientRects()].map(x=>x.top);return t.length>1&&Math.max(...t)-Math.min(...t)>6}).map(d=>d.innerText.replace(/\\u00a0/g," ").trim())`);
     check(`sim ${nome}: nenhum valor do quadro quebra em duas linhas`, Array.isArray(w) && w.length === 0, JSON.stringify(w));
+  };
+
+  // os rótulos (dt) também: "n(e⁻) = Q / F" em meia largura quebrava em duas linhas e só o olho via
+  const noWrapLabels = async (nome) => {
+    const w = await ev(`[...document.querySelectorAll("${panel} dl dt")].filter(d=>{const r=document.createRange();r.selectNodeContents(d);const t=[...r.getClientRects()].map(x=>x.top);return t.length>1&&Math.max(...t)-Math.min(...t)>6}).map(d=>d.innerText.trim())`);
+    check(`sim ${nome}: nenhum rótulo do quadro quebra em duas linhas`, Array.isArray(w) && w.length === 0, JSON.stringify(w));
   };
 
   // centroide: placa 40×30 com furo r=5 em (30; 15) → x_C = 19,30 cm (exemplo resolvido)
@@ -229,6 +235,175 @@ if (only("sims")) {
     check("sim Mohr: I_u + I_v = I_x + I_y em qualquer θ", (await readout("I_u + I_v")) === (await readout("I_x + I_y")), `${await readout("I_u + I_v")} vs ${await readout("I_x + I_y")}`);
     await shot("sim-mohr-45");
     check("sim Mohr: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || ")); }
+
+  // equilíbrio: N₂O₄ ⇌ 2 NO₂ (V = 10 L, Kc = 4,6e-3): comprimir à metade → Q = 2K → ← reagentes; aquecer → K ×23,5 → → produtos
+  // (valores conferidos em Python, resolvendo Kc = [NO₂]²/[N₂O₄] por bisseção, sem passar pelo motor do site)
+  { const e0 = errCount(); await openSim("quimica/equilibrio-quimico");
+    await noWrap("equilíbrio");
+    await tapText("N₂O₄ ⇌ 2 NO₂"); await sleep(300); await shot("sim-equilibrio-0");
+    const tx = () => ev(`document.querySelector("${panel}").innerText`);
+    const t0 = await tx();
+    check("sim equilíbrio: N₂O₄ parte do equilíbrio ([N₂O₄] = 0,0898 e [NO₂] = 0,0203 mol/L)", /N₂O₄\(g\)\s*0,0898 mol\/L/.test(t0) && /NO₂\(g\)\s*0,0203 mol\/L/.test(t0), t0.slice(0, 200));
+    check("sim equilíbrio: K = 0,0046 e Q = K", (await readout("K")) === "0,0046" && (await readout("Q")) === "0,0046", `${await readout("K")} ${await readout("Q")}`);
+    await tapText("V ÷ 2"); await sleep(300);
+    check("sim equilíbrio: depois da perturbação Q e Q/K ficam ocultos até o palpite", (await readout("Q")) === "?" && (await readout("Q / K")) === "?");
+    await tapText("← reagentes"); await sleep(1000);
+    const t1 = await tx();
+    check("sim equilíbrio: comprimir → Q = 0,0092 > K = 0,0046 → ← reagentes (acertou)", /Acertou/.test(t1) && /Q = 0,0092 > K = 0,0046/.test(t1), t1.slice(0, 400));
+    check("sim equilíbrio: reequilibra em V = 5 L com [N₂O₄] = 0,1854 e [NO₂] = 0,0292 mol/L", /N₂O₄\(g\)\s*0,1854 mol\/L/.test(t1) && /NO₂\(g\)\s*0,0292 mol\/L/.test(t1), t1.slice(0, 200));
+    check("sim equilíbrio: depois de reagir, Q/K = 1", (await readout("Q / K")) === "1", await readout("Q / K"));
+    await shot("sim-equilibrio");
+    await tapText("T + 50 K"); await sleep(300); await tapText("→ produtos"); await sleep(1000);
+    const t2 = await tx();
+    check("sim equilíbrio: aquecer (ΔH > 0) → K sobe para 0,1083 e a reação vai para os produtos (acertou)", /Acertou/.test(t2) && /Q = 0,0046 < K = 0,1083/.test(t2), t2.slice(0, 400));
+    await tapText("H₂ + I₂ ⇌ 2 HI"); await sleep(300); await tapText("V ÷ 2"); await sleep(300); await tapText("nenhum"); await sleep(800);
+    const t3 = await tx();
+    check("sim equilíbrio: Δn = 0 → comprimir não desloca (Q = K = 50,5)", /Acertou/.test(t3) && /Q = 50,5 = K = 50,5/.test(t3), t3.slice(0, 300));
+    await tapText("N₂ + 3 H₂ ⇌ 2 NH₃"); await sleep(300); await tapText("+ H₂"); await sleep(300); await tapText("← reagentes"); await sleep(800);
+    const t4 = await tx();
+    check("sim equilíbrio: errar o palpite é dito (NH₃ + H₂: Q = 0,3556 < K = 1,2 → → produtos)", /Não: você previu/.test(t4) && /Q = 0,3556 < K = 1,2/.test(t4), t4.slice(0, 300));
+    await shot("sim-equilibrio-errou");
+    check("sim equilíbrio: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || ")); }
+
+  // ---------- química U3: ácido-base, redox, pilha e eletrólise ----------
+  // ácido acético (Ka = 1,8e-5): 0,10 mol/L → pH 2,875 e 1,333 % ionizado; 0,010 → pH 3,382; 0,0010 → pH 3,901, 12,55 % e a aproximação falha (13,42 % > 5 %)
+  // (valores conferidos em Python resolvendo x² + Ka·x − Ka·C₀ = 0, sem passar pelo motor do site)
+  { const e0 = errCount(); await openSim("quimica/equilibrio-acido-base");
+    await noWrap("pH"); await noWrapLabels("pH");
+    const tx = () => ev(`document.querySelector("${panel}").innerText`);
+    check("sim pH: acético 0,10 mol/L → pH 2,875 e [H⁺] = 1,33 × 10⁻³ mol/L", (await readout("pH")) === "2,875" && (await readout("[H⁺]")) === "1,33 × 10⁻³", `${await readout("pH")} ${await readout("[H⁺]")}`);
+    check("sim pH: 1,333 % ionizado; a aproximação √(Ka·C₀) dá 1,342 % (< 5 %) e o aviso diz que vale", /1,333 %/.test(await tx()) && (await readout("x / C₀ (aprox.)")) === "1,342 %" && /ela vale/.test(await tx()), (await readout("x / C₀ (aprox.)")) ?? "");
+    await shot("sim-ph-0");
+    await tapText("diluir 10×"); await sleep(300);
+    check("sim pH: diluir 10× → pH 3,382 (sobe 0,51, e não 1: ácido fraco)", (await readout("pH")) === "3,382", await readout("pH"));
+    await tapText("diluir 10×"); await sleep(300);
+    const t1 = await tx();
+    check("sim pH: 0,0010 mol/L → pH 3,901 e 12,55 % ionizado", (await readout("pH")) === "3,901" && /12,55 %/.test(t1), await readout("pH"));
+    check("sim pH: a 0,0010 mol/L a aproximação dá 13,42 % (> 5 %) e o aviso diz que falha", (await readout("x / C₀ (aprox.)")) === "13,42 %" && /ela falha/.test(t1), t1.slice(-300));
+    await shot("sim-ph-fraco");
+    await tapText("HCl (forte)"); await sleep(300);
+    check("sim pH: HCl forte a 0,0010 mol/L → pH 3 e 100 % ionizado", (await readout("pH")) === "3" && /100 %/.test(await tx()), await readout("pH"));
+    await tapText("NaOH (forte)"); await sleep(300);
+    check("sim pH: NaOH 0,0010 mol/L → pOH 3 e pH 11", (await readout("pOH")) === "3" && (await readout("pH")) === "11", `${await readout("pOH")} ${await readout("pH")}`);
+    check("sim pH: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || ")); }
+
+  // redox: as equações do professor saem passo a passo, com palpite do agente oxidante antes
+  { const e0 = errCount(); await openSim("quimica/eletroquimica-1");
+    const tx = () => ev(`document.querySelector("${panel}").innerText`);
+    const tapExact = (txt) => tap(`(b)=>b.innerText.trim()===${JSON.stringify(txt)} && b.offsetParent`, "button");
+    const passos = async (n) => { for (let i = 0; i < n; i++) { await tapText("próximo passo"); await sleep(120); } await sleep(200); };
+    let t = await tx();
+    check("sim redox: antes do palpite os passos ficam fechados", /Preveja:/.test(t) && !/Semirreação 1/.test(t));
+    await tapExact("NO₃⁻"); await sleep(250);
+    t = await tx();
+    check("sim redox: Cu + NO₃⁻ → o agente oxidante é o NO₃⁻ (acertou)", /Acertou/.test(t) && /O agente oxidante é NO₃⁻/.test(t), t.slice(0, 400));
+    await passos(4); t = await tx();
+    check("sim redox: Cu + NO₃⁻ (ácido) → 3 Cu + 2 NO₃⁻ + 8 H⁺ → 3 Cu²⁺ + 2 NO + 4 H₂O", t.includes("3 Cu + 2 NO₃⁻ + 8 H⁺ → 3 Cu²⁺ + 2 NO + 4 H₂O"), t.slice(-400));
+    check("sim redox: 6 e⁻ transferidos e a conferência fecha átomos e carga", /equação final:\s*6\./.test(t) && /Fecha: mesmos átomos/.test(t), t.slice(-300));
+    await tapText("H₂SO₃ + MnO₄⁻"); await sleep(300);
+    await tapExact("H₂SO₃"); await sleep(250);
+    t = await tx();
+    check("sim redox: palpite errado é dito e explicado (H₂SO₃ + MnO₄⁻: o oxidante é o MnO₄⁻)", /Não: você marcou H₂SO₃/.test(t) && /O agente oxidante é MnO₄⁻/.test(t), t.slice(0, 400));
+    await passos(4); t = await tx();
+    check("sim redox: H₂SO₃ + MnO₄⁻ → 5 H₂SO₃ + 2 MnO₄⁻ → 5 SO₄²⁻ + 2 Mn²⁺ + 4 H⁺ + 3 H₂O (10 e⁻)", t.includes("5 H₂SO₃ + 2 MnO₄⁻ → 5 SO₄²⁻ + 2 Mn²⁺ + 4 H⁺ + 3 H₂O") && /equação final:\s*10\./.test(t), t.slice(-300));
+    await tapText("C₂O₄²⁻ + MnO₄⁻"); await sleep(300);
+    await tapExact("MnO₄⁻"); await sleep(250);
+    await passos(6); t = await tx();
+    check("sim redox: meio básico C₂O₄²⁻ + MnO₄⁻ → 3 C₂O₄²⁻ + 2 MnO₄⁻ + 4 OH⁻ → 6 CO₃²⁻ + 2 MnO₂ + 2 H₂O", t.includes("3 C₂O₄²⁻ + 2 MnO₄⁻ + 4 OH⁻ → 6 CO₃²⁻ + 2 MnO₂ + 2 H₂O") && /Meio básico: some 4 OH⁻/.test(t), t.slice(-500));
+    check("sim redox: a equação longa não gera rolagem horizontal", (await ev("document.documentElement.scrollWidth")) <= VW, String(await ev("document.documentElement.scrollWidth")));
+    await shot("sim-redox-basico");
+    check("sim redox: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || ")); }
+
+  // série de atividade (2ª simulação de Eletroquímica 1): os casos da aula e da lista
+  { const e0 = errCount(); await openSim("quimica/eletroquimica-1");
+    const tx = () => ev(`document.querySelector("${panel}").innerText`);
+    const tapExact = (txt) => tap(`(b)=>b.innerText.trim()===${JSON.stringify(txt)} && b.offsetParent`, "button");
+    const setSelect = (aria, v) => ev(`(()=>{const s=document.querySelector('select[aria-label="${aria}"]');if(!s)return false;Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(s,${JSON.stringify(v)});s.dispatchEvent(new Event("change",{bubbles:true}));return true})()`);
+    await tapExact("reage"); await sleep(250);
+    let t = await tx();
+    check("sim série: Cu + Ag⁺ reage (acertou): Cu + 2 Ag⁺ → Cu²⁺ + 2 Ag", /Acertou/.test(t) && t.includes("Cu + 2 Ag⁺ → Cu²⁺ + 2 Ag"), t.slice(-400));
+    await setSelect("solução", "Zn"); await sleep(250);
+    check("sim série: trocar a solução apaga o palpite anterior", !/Acertou/.test(await tx()));
+    await tapExact("reage"); await sleep(250);
+    t = await tx();
+    check("sim série: Cu + Zn²⁺ não reage (palpite errado dito): o Cu está abaixo do Zn", /Não: você previu/.test(t) && /Cu está abaixo de Zn na série/.test(t) && !t.includes("Cu + Zn²⁺ →"), t.slice(-400));
+    await shot("sim-serie");
+    await setSelect("metal sólido", "Fe"); await setSelect("solução", "H2"); await sleep(250);
+    await tapExact("reage"); await sleep(250);
+    t = await tx();
+    check("sim série: Fe + ácido reage e libera H₂: Fe + 2 H⁺ → Fe²⁺ + H₂", /Acertou/.test(t) && t.includes("Fe + 2 H⁺ → Fe²⁺ + H₂"), t.slice(-300));
+    await setSelect("metal sólido", "Au"); await sleep(250);
+    await tapExact("não reage"); await sleep(250);
+    t = await tx();
+    check("sim série: Au + ácido não reage (acertou): o Au está abaixo do H₂", /Acertou/.test(t) && /Au está abaixo de H₂/.test(t), t.slice(-300));
+    check("sim série: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || ")); }
+
+  // pilha galvânica: Zn | Cu → ânodo Zn, E° = 1,1 V, n = 2, ΔG° = −212,3 kJ/mol, log K = 37,2; com [Cu²⁺] = 0,010 mol/L, Q = 100 e E = 1,041 V
+  // Sn | Pb: E° = 0,01 V; [Sn²⁺] = 10 e [Pb²⁺] = 0,001 mol/L → Q = 10⁴ e E = −0,1083 V (os papéis se invertem)
+  { const e0 = errCount(); await openSim("quimica/eletroquimica-2");
+    const tx = () => ev(`document.querySelector("${panel}").innerText`);
+    const tapExact = (txt) => tap(`(b)=>b.innerText.trim()===${JSON.stringify(txt)} && b.offsetParent`, "button");
+    const setSelect = (aria, v) => ev(`(()=>{const s=document.querySelector('select[aria-label="${aria}"]');if(!s)return false;Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(s,${JSON.stringify(v)});s.dispatchEvent(new Event("change",{bubbles:true}));return true})()`);
+    check("sim pilha: antes do palpite não há diagrama nem leituras", !(await readout("E°")));
+    await tapExact("ânodo: Zn"); await sleep(300);
+    let t = await tx();
+    check("sim pilha: Zn | Cu → o ânodo é o Zn, o de menor E°red (acertou)", /Acertou/.test(t) && /O ânodo é o Zn/.test(t), t.slice(0, 300));
+    check("sim pilha: E° = 1,1 V, E = 1,1 V, n = 2, log K = 37,2", (await readout("E°")) === "1,1 V" && (await readout("E (Nernst)")) === "1,1 V" && (await readout("n (e⁻)")) === "2" && (await readout("log K")) === "37,2", `${await readout("E°")} ${await readout("E (Nernst)")} ${await readout("n (e⁻)")} ${await readout("log K")}`);
+    check("sim pilha: ΔG° = −212,3 kJ/mol", /^[-−]212,3 kJ\/mol$/.test((await readout("ΔG°")) ?? ""), await readout("ΔG°"));
+    check("sim pilha: Q = 1 em 1 mol/L", (await readout("Q")) === "1,0 × 10⁰", await readout("Q"));
+    check("sim pilha: Zn(s) │ Zn²⁺(aq) ║ Cu²⁺(aq) │ Cu(s) e Zn + Cu²⁺ → Zn²⁺ + Cu", t.includes("Zn(s) │ Zn²⁺(aq) ║ Cu²⁺(aq) │ Cu(s)") && t.includes("Zn + Cu²⁺ → Zn²⁺ + Cu"), t.slice(0, 600));
+    check("sim pilha: o desenho tem os dois eletrodos e o voltímetro", (await ev(`document.querySelectorAll("${panel} svg[role=img] rect").length`)) >= 4 && /Ânodo \(−\)/.test(t) && /Cátodo \(\+\)/.test(t));
+    await shot("sim-pilha-0");
+    await pressKeys(1, ["PageDown", "PageDown", "PageDown", "PageDown"]); // [Cu²⁺]: 1 → 0,01 mol/L
+    check("sim pilha: [Cu²⁺] = 0,010 mol/L → Q = 100 e E = 1,041 V (< E°)", (await readout("Q")) === "1,0 × 10²" && (await readout("E (Nernst)")) === "1,041 V", `${await readout("Q")} ${await readout("E (Nernst)")}`);
+    await shot("sim-pilha-nernst");
+    await tapText("voltar a 1 mol/L"); await sleep(200);
+    await setSelect("eletrodo 1", "Ag"); await setSelect("eletrodo 2", "Zn"); await sleep(250);
+    await tapExact("ânodo: Ag"); await sleep(300);
+    t = await tx();
+    check("sim pilha: Ag | Zn, palpite errado (Ag) é dito: o ânodo é o Zn e E° = 1,56 V", /Não: você marcou Ag/.test(t) && /O ânodo é o Zn/.test(t) && (await readout("E°")) === "1,56 V" && t.includes("Zn + 2 Ag⁺ → Zn²⁺ + 2 Ag"), t.slice(0, 400));
+    await setSelect("eletrodo 1", "Sn"); await setSelect("eletrodo 2", "Pb"); await sleep(250);
+    await tapExact("ânodo: Sn"); await sleep(300);
+    check("sim pilha: Sn | Pb → E° = 0,01 V", (await readout("E°")) === "0,01 V", await readout("E°"));
+    await pressKeys(0, ["PageUp", "PageUp"]); // [Sn²⁺]: 1 → 10 mol/L
+    await pressKeys(1, ["PageDown", "PageDown", "PageDown", "PageDown", "PageDown", "PageDown"]); // [Pb²⁺]: 1 → 0,001 mol/L
+    t = await tx();
+    check("sim pilha: Sn | Pb com Q = 10⁴ → E = −0,1083 V e o aviso de inversão", /^[-−]0,1083 V$/.test((await readout("E (Nernst)")) ?? "") && /E < 0: com estas concentrações/.test(t), `${await readout("E (Nernst)")} ${await readout("Q")}`);
+    await noWrapLabels("pilha");
+    check("sim pilha: nenhum valor do quadro quebra em duas linhas", (await ev(`[...document.querySelectorAll("${panel} dl dd")].filter(d=>{const r=document.createRange();r.selectNodeContents(d);const t=[...r.getClientRects()].map(x=>x.top);return t.length>1&&Math.max(...t)-Math.min(...t)>6}).length`)) === 0);
+    check("sim pilha: sem rolagem horizontal", (await ev("document.documentElement.scrollWidth")) <= VW, String(await ev("document.documentElement.scrollWidth")));
+    check("sim pilha: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || ")); }
+
+  // eletrólise (2ª simulação de Eletroquímica 2): Cu, 20 A, 30 min → Q = 3,60e4 C, 0,3731 mol de e⁻, 0,1865 mol de Cu, 11,85 g; 25 min → 9,878 g (meta 10 g ± 2 %)
+  { const e0 = errCount(); await openSim("quimica/eletroquimica-2");
+    const tx = () => ev(`document.querySelector("${panel}").innerText`);
+    const tapExact = (txt) => tap(`(b)=>b.innerText.trim()===${JSON.stringify(txt)} && b.offsetParent`, "button");
+    const setSelect = (aria, v) => ev(`(()=>{const s=document.querySelector('select[aria-label="${aria}"]');if(!s)return false;Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(s,${JSON.stringify(v)});s.dispatchEvent(new Event("change",{bubbles:true}));return true})()`);
+    await noWrap("eletrólise"); await noWrapLabels("eletrólise");
+    check("sim eletrólise: Cu, 20 A, 30 min → Q = 3,60 × 10⁴ C e n(e⁻) = 0,3731 mol", (await readout("carga Q")) === "3,60 × 10⁴ C" && (await readout("n(e⁻)")) === "0,3731 mol", `${await readout("carga Q")} ${await readout("n(e⁻)")}`);
+    check("sim eletrólise: n(Cu) = 0,1865 mol e m = 11,85 g", (await readout("n(Cu)")) === "0,1865 mol" && (await readout("massa m")) === "11,85 g", `${await readout("n(Cu)")} ${await readout("massa m")}`);
+    await tapExact("dobra"); await sleep(250);
+    let t = await tx();
+    check("sim eletrólise: dobrar a corrente dobra a massa (acertou): 40 A → 23,71 g", /Acertou/.test(t) && /com 40 A, m = 23,71 g/.test(t), t.slice(0, 500));
+    await pressKeys(1, ["ArrowLeft", "ArrowLeft", "ArrowLeft", "ArrowLeft", "ArrowLeft"]); // 30 → 25 min
+    check("sim eletrólise: 25 min → m = 9,878 g e a meta de 10 g é atingida (2 %)", (await readout("massa m")) === "9,878 g" && /Meta atingida/.test(await tx()), `${await readout("massa m")}`);
+    await tapText("mostrar a conta"); await sleep(250);
+    t = await tx();
+    check("sim eletrólise: a conta dá t = 1.519 s = 25,31 min", /1\.519 s = 25,31 min/.test(t), t.slice(-300));
+    await shot("sim-eletrolise");
+    await setSelect("metal", "Al"); await sleep(250);
+    check("sim eletrólise: Al (3 e⁻, 27 g/mol) deposita só 2,796 g com a mesma carga", (await readout("massa m")) === "2,796 g", await readout("massa m"));
+    check("sim eletrólise: sem rolagem horizontal e sem erro de runtime", (await ev("document.documentElement.scrollWidth")) <= VW && errCount() === e0, errors.slice(e0).join(" || "));
+  }
+
+  // exercícios de química U3: o corretor aceita número negativo com vírgula e recusa o sinal trocado
+  { const e0 = errCount(); await go("/quimica/eletroquimica-2"); await tapText("Exercícios"); await sleep(500);
+    const exo = await ev(`(async()=>{const panel=[...document.querySelectorAll("[role=tabpanel]")].find(p=>!p.hidden && p.dataset.state==="active");const inputs=panel.querySelectorAll("input");const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set;
+      const send=async(i,v)=>{set.call(inputs[i],v);inputs[i].dispatchEvent(new Event("input",{bubbles:true}));await new Promise(r=>setTimeout(r,150));inputs[i].form.requestSubmit();await new Promise(r=>setTimeout(r,250));};
+      await send(3,"-165,98"); await send(4,"178,5"); return panel.innerText})()`);
+    check("exercício ΔG°: −165,98 (sinal e vírgula) é aceito e abre a resolução (−166 kJ/mol)", typeof exo === "string" && /ΔG° = −4 × 96 500 × 0,43/.test(exo), typeof exo === "string" ? exo.slice(0, 200) : JSON.stringify(exo));
+    check("exercício ΔG°: 178,5 (sinal trocado) dá 'Ainda não' e não entrega a resolução", typeof exo === "string" && /Ainda não/.test(exo) && !/ΔG° = −2 × 96 500 × 0,925/.test(exo));
+    check("exercícios U3: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || ")); }
 
   // texto: fórmulas e mapa mental dos tópicos novos
   await go("/estatica/produto-inercia"); await shot("ler-produto-inercia");

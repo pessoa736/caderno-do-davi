@@ -1,4 +1,5 @@
 import type { Problem } from "../types.ts";
+import { extensaoEquilibrio } from "../../lib/equilibrio.ts";
 
 // ---------- estrutura-atomica ----------
 
@@ -118,6 +119,57 @@ function parseFormula(f: string): Record<string, number> {
     }
   }
   return pilha[0];
+}
+
+// ---------- equilibrio-quimico ----------
+
+/** Gabarito por bisseção (motor de equilíbrio): independente da fórmula fechada que o aluno programa. */
+function equilibrioIce(Kc: number, c1: number, c2: number): { A: number; B: number; C: number } | null {
+  if (Kc <= 0 || c1 < 0 || c2 < 0) return null;
+  if (c1 === 0 || c2 === 0) return { A: c1, B: c2, C: 0 };
+  const xi = extensaoEquilibrio(
+    [
+      { f: "A", nu: -1, fase: "g" },
+      { f: "B", nu: -1, fase: "g" },
+      { f: "C", nu: 2, fase: "g" },
+    ],
+    [c1, c2, 0],
+    1,
+    Kc,
+  );
+  return { A: c1 - xi, B: c2 - xi, C: 2 * xi };
+}
+
+// ---------- equilibrio-acido-base ----------
+
+/** Gabarito por bisseção em x (H⁺ do ácido, água ignorada): independente da fórmula fechada que o aluno programa. */
+function phAcidoFraco(c0: number, ka: number): { pH: number; ionizacao: number } | null {
+  if (c0 <= 0 || ka <= 0) return null;
+  let lo = 0;
+  let hi = c0;
+  for (let i = 0; i < 200; i++) {
+    const mid = (lo + hi) / 2;
+    if (mid * mid < ka * (c0 - mid)) lo = mid; // x² − Ka(c0 − x) cresce com x
+    else hi = mid;
+  }
+  const x = (lo + hi) / 2;
+  return { pH: -Math.log10(x), ionizacao: (100 * x) / c0 };
+}
+
+// ---------- eletroquimica ----------
+
+/** Gabarito por busca do menor múltiplo comum (independe do algoritmo de Euclides que o aluno programa). */
+function multiplicadoresRef(eOx: number, eRed: number): { ox: number; red: number; eletrons: number } | null {
+  if (!Number.isInteger(eOx) || !Number.isInteger(eRed) || eOx <= 0 || eRed <= 0) return null;
+  let m = Math.max(eOx, eRed);
+  while (m % eOx !== 0 || m % eRed !== 0) m++;
+  return { ox: m / eOx, red: m / eRed, eletrons: m };
+}
+
+/** Gabarito de Nernst com log₁₀ (o aluno usa ln): E = E° − (RT/nF) · ln10 · log₁₀ Q. */
+function nernstRef(E0: number, n: number, Q: number): number | null {
+  if (!(n > 0) || !(Q > 0)) return null;
+  return E0 - ((8.314 * 298.15) / (n * 96500)) * Math.LN10 * Math.log10(Q);
 }
 
 // ---------- gases-ideais ----------
@@ -678,6 +730,221 @@ Use exatamente estas massas atômicas (g/mol): H 1,008 · C 12,011 · N 14,007 �
     total += M[el] * formula[el];
   }
   return total;
+}`,
+  },
+  {
+    id: "quimica-equilibrio-ice",
+    subject: "quimica",
+    topic: "equilibrio-quimico",
+    title: "Tabela ICE: A + B ⇌ 2C",
+    difficulty: 2,
+    statement: `Reações do tipo A + B ⇌ 2 C (como H₂ + I₂ ⇌ 2 HI) partem de [A]₀ = c1, [B]₀ = c2 e [C]₀ = 0. Escreva \`equilibrioIce(Kc, c1, c2)\` que retorna as concentrações de equilíbrio { A, B, C } em mol/L.
+
+Com x o avanço da reação, Kc = (2x)² / ((c1 − x)(c2 − x)), que vira uma equação de 2º grau:
+
+$$ (Kc − 4)·x² − Kc·(c1 + c2)·x + Kc·c1·c2 = 0
+
+Escreva a = Kc − 4, b = −Kc·(c1 + c2), c = Kc·c1·c2 e d = √(b² − 4ac). As duas raízes são 2c / (−b ∓ d). Só a menor, **2c / (d − b)**, é fisicamente possível (a outra deixa um reagente negativo), e essa forma ainda funciona quando Kc = 4 (a = 0).
+
+- Kc ≤ 0, c1 < 0 ou c2 < 0 → retorne null.
+- Se c1 + c2 = 0, nada reage: retorne { A: 0, B: 0, C: 0 }.
+
+Exemplo: Kc = 50,5, c1 = 1,00 e c2 = 2,00 → A ≈ 0,065; B ≈ 1,065; C ≈ 1,870.`,
+    functionName: "equilibrioIce",
+    starter: `/**
+ * Concentrações de equilíbrio de A + B ⇌ 2C a partir de [A]₀ = c1, [B]₀ = c2, [C]₀ = 0.
+ * @param {number} Kc constante de equilíbrio
+ * @param {number} c1 [A]₀ (mol/L)
+ * @param {number} c2 [B]₀ (mol/L)
+ * @returns {{A: number, B: number, C: number}|null} concentrações em mol/L, ou null se a entrada for inválida
+ */
+function equilibrioIce(Kc, c1, c2) {
+  // TODO
+}`,
+    examples: [
+      { args: [50.5, 1, 2], note: "H₂ + I₂ ⇌ 2 HI a 448 °C: x ≈ 0,935" },
+      { args: [4, 1, 1], note: "Kc = 4: a equação vira linear" },
+    ],
+    hidden: [
+      { args: [50.5, 0.5, 0.5], note: "reagentes iguais" },
+      { args: [1, 1, 1] },
+      { args: [0.01, 0.5, 0.2], note: "K pequeno" },
+      { args: [1e5, 0.2, 0.1], note: "K enorme: o limitante quase acaba" },
+      { args: [2, 0, 1], note: "falta A: nada reage" },
+      { args: [10, 0, 0], note: "sem reagentes" },
+      { args: [-1, 1, 1], note: "K inválido" },
+      { args: [50, -0.1, 1], note: "concentração negativa" },
+    ],
+    tolerance: 1e-6,
+    hints: [
+      "Calcule a, b e c primeiro. Atenção ao sinal de b: ele é negativo (−Kc·(c1 + c2)).",
+      "A raiz certa é 2c / (d − b). A fórmula (−b + d)/(2a) é a raiz inválida e ainda divide por zero quando Kc = 4.",
+      "Depois de achar x: A = c1 − x, B = c2 − x, C = 2x.",
+    ],
+    reference: equilibrioIce,
+    solution: `function equilibrioIce(Kc, c1, c2) {
+  if (Kc <= 0 || c1 < 0 || c2 < 0) return null;
+  if (c1 + c2 === 0) return { A: 0, B: 0, C: 0 };
+  const a = Kc - 4;
+  const b = -Kc * (c1 + c2);
+  const c = Kc * c1 * c2;
+  const d = Math.sqrt(b * b - 4 * a * c);
+  const x = (2 * c) / (d - b); // raiz menor: a única possível
+  return { A: c1 - x, B: c2 - x, C: 2 * x };
+}`,
+  },
+  {
+    id: "quimica-ph-acido-fraco",
+    subject: "quimica",
+    topic: "equilibrio-acido-base",
+    title: "pH de um ácido fraco (sem aproximar)",
+    difficulty: 2,
+    statement: `Num ácido fraco HA de concentração inicial c0 e constante Ka, a tabela ICE dá Ka = x² / (c0 − x), com x = [H⁺]. Escreva \`phAcidoFraco(c0, ka)\` que resolve a equação **sem aproximar** C₀ − x ≈ C₀ e retorna { pH, ionizacao }, com ionizacao = 100·x/c0 (em %).
+
+$$ x² + Ka·x − Ka·c0 = 0  →  x = [−Ka + √(Ka² + 4·Ka·c0)] / 2
+
+Ignore a autoionização da água; pH = −log₁₀(x). Retorne null se c0 ≤ 0 ou ka ≤ 0.
+
+Exemplo: c0 = 0,10 e Ka = 1,8e-5 → pH ≈ 2,875 e ionização ≈ 1,33 %.`,
+    functionName: "phAcidoFraco",
+    starter: `/**
+ * pH e % de ionização de um ácido fraco, resolvendo a equação de 2º grau completa.
+ * @param {number} c0 concentração inicial (mol/L)
+ * @param {number} ka constante de acidez
+ * @returns {{pH: number, ionizacao: number}|null} pH e ionização em %, ou null se a entrada for inválida
+ */
+function phAcidoFraco(c0, ka) {
+  // TODO
+}`,
+    examples: [
+      { args: [0.1, 1.8e-5], note: "ácido acético 0,10 mol/L" },
+      { args: [0.001, 1.8e-5], note: "mesmo ácido, 100× mais diluído: a aproximação já falha" },
+    ],
+    hidden: [
+      { args: [0.1, 6.8e-4], note: "HF: x passa de 5 % de c0" },
+      { args: [0.05, 6.5e-5] },
+      { args: [1, 1e-10], note: "ácido muito fraco" },
+      { args: [2, 10], note: "Ka grande: quase forte" },
+      { args: [0.001, 1.8e-4] },
+      { args: [0, 1e-5], note: "c0 inválida" },
+      { args: [0.1, -1], note: "Ka inválida" },
+    ],
+    tolerance: 1e-6,
+    hints: [
+      "Em JavaScript, log₁₀ é Math.log10(x).",
+      "A raiz positiva é (-ka + Math.sqrt(ka * ka + 4 * ka * c0)) / 2.",
+      "Ionização em %: 100 * x / c0.",
+    ],
+    reference: phAcidoFraco,
+    solution: `function phAcidoFraco(c0, ka) {
+  if (c0 <= 0 || ka <= 0) return null;
+  const x = (-ka + Math.sqrt(ka * ka + 4 * ka * c0)) / 2;
+  return { pH: -Math.log10(x), ionizacao: (100 * x) / c0 };
+}`,
+  },
+  {
+    id: "quimica-redox-multiplicadores",
+    subject: "quimica",
+    topic: "eletroquimica-1",
+    title: "Igualar os elétrons: multiplicadores das semirreações",
+    difficulty: 1,
+    statement: `Ao balancear uma redox pelo método das semirreações, a oxidação perde \`eOx\` elétrons e a redução ganha \`eRed\`. Para somar as duas, cada uma é multiplicada por um inteiro, de modo que os elétrons se igualem **no menor valor possível**, o mmc.
+
+$$ eletrons = mmc(eOx, eRed)
+$$ ox = eletrons / eOx     red = eletrons / eRed
+
+Escreva \`multiplicadores(eOx, eRed)\` que retorna { ox, red, eletrons }. Retorne null se alguma entrada for ≤ 0.
+
+Exemplo: eOx = 2 e eRed = 5 (H₂SO₃ e MnO₄⁻) → { ox: 5, red: 2, eletrons: 10 }. Cuidado com eOx = 4 e eRed = 6: o mmc é 12, e não 24.`,
+    functionName: "multiplicadores",
+    starter: `/**
+ * Multiplicadores que igualam os elétrons de duas semirreações.
+ * @param {number} eOx elétrons perdidos na oxidação (inteiro > 0)
+ * @param {number} eRed elétrons ganhos na redução (inteiro > 0)
+ * @returns {{ox: number, red: number, eletrons: number}|null}
+ */
+function multiplicadores(eOx, eRed) {
+  // TODO
+}`,
+    examples: [
+      { args: [2, 5], note: "H₂SO₃ e MnO₄⁻: coprimos, o mmc é o produto" },
+      { args: [4, 6], note: "não são coprimos: o mmc é 12, não 24" },
+    ],
+    hidden: [
+      { args: [3, 2] },
+      { args: [1, 1] },
+      { args: [6, 4] },
+      { args: [8, 2], note: "um é múltiplo do outro" },
+      { args: [3, 6] },
+      { args: [10, 15] },
+      { args: [5, 7] },
+      { args: [0, 3], note: "entrada inválida" },
+      { args: [2, -1], note: "entrada inválida" },
+    ],
+    tolerance: 1e-9,
+    hints: [
+      "O mmc de a e b é a·b / mdc(a, b). Calcule o mdc pelo algoritmo de Euclides: enquanto b ≠ 0, troque (a, b) por (b, a mod b).",
+      "O multiplicador de cada semirreação é eletrons dividido pelos elétrons dela.",
+      "Em Lua 5.3, `//` é a divisão inteira e `%` é o resto.",
+    ],
+    reference: multiplicadoresRef,
+    solution: `function multiplicadores(eOx, eRed) {
+  if (eOx <= 0 || eRed <= 0) return null;
+  let a = eOx, b = eRed;
+  while (b !== 0) [a, b] = [b, a % b];
+  const eletrons = (eOx * eRed) / a;
+  return { ox: eletrons / eOx, red: eletrons / eRed, eletrons };
+}`,
+  },
+  {
+    id: "quimica-nernst",
+    subject: "quimica",
+    topic: "eletroquimica-2",
+    title: "Equação de Nernst: a fem fora das condições padrão",
+    difficulty: 2,
+    statement: `A fem de uma pilha depende das concentrações pelo quociente de reação Q:
+
+$$ E = E° − (R·T / n·F) · ln Q
+
+Escreva \`nernst(E0, n, Q)\` que retorna E (em V) a 25 °C (T = 298,15 K), com R = 8,314 J/(mol·K) e F = 96 500 C/mol. Retorne null se n ≤ 0 ou Q ≤ 0.
+
+Exemplo: pilha de Daniell (E° = 1,10 V, n = 2) com Q = 100 ([Zn²⁺] cem vezes maior que [Cu²⁺]) → E ≈ 1,041 V.`,
+    functionName: "nernst",
+    starter: `/**
+ * fem de uma pilha pela equação de Nernst, a 25 °C.
+ * @param {number} E0 potencial padrão da pilha (V)
+ * @param {number} n elétrons transferidos na equação balanceada
+ * @param {number} Q quociente de reação
+ * @returns {number|null} fem em volts, ou null se a entrada for inválida
+ */
+function nernst(E0, n, Q) {
+  // TODO
+}`,
+    examples: [
+      { args: [1.1, 2, 100], note: "pilha de Daniell com [Zn²⁺] = 100 × [Cu²⁺]" },
+      { args: [0.79, 6, 5e-11], note: "dicromato e iodeto da lista (Q muito pequeno: E sobe)" },
+    ],
+    hidden: [
+      { args: [1.1, 2, 1], note: "Q = 1: E = E°" },
+      { args: [2.2, 6, 1.6e-17] },
+      { args: [0.46, 2, 10] },
+      { args: [0.34, 1, 0.01] },
+      { args: [1.5, 3, 1000] },
+      { args: [0.8, 1, 1e-5] },
+      { args: [0.8, 1, 0], note: "Q inválido" },
+      { args: [1.1, 0, 5], note: "n inválido" },
+    ],
+    tolerance: 1e-6,
+    hints: [
+      "RT/(nF) tem unidade de volt: R · T / (n · F), com T = 298,15.",
+      "Em JavaScript e em Lua, o logaritmo natural é Math.log(x) e math.log(x).",
+      "E diminui quando Q > 1 (muito produto) e aumenta quando Q < 1.",
+    ],
+    reference: nernstRef,
+    solution: `function nernst(E0, n, Q) {
+  if (n <= 0 || Q <= 0) return null;
+  const R = 8.314, T = 298.15, F = 96500;
+  return E0 - (R * T / (n * F)) * Math.log(Q);
 }`,
   },
 ];

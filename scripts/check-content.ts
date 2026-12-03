@@ -116,6 +116,165 @@ let nEx = 0;
   }
 }
 
+// Motor de equilíbrio (simulação de Le Chatelier, problema ICE e exercícios): confere contra números das aulas
+{
+  const E = await import("../src/lib/equilibrio.ts");
+  const { sistemas } = await import("../src/content/quimica/equilibrios.ts");
+  const { exercises } = await import("../src/content/exercises.ts");
+  const perto = (a: number, b: number, tol: number) => Math.abs(a - b) <= tol * Math.max(1e-300, Math.abs(b));
+  for (const s of sistemas) {
+    const xi = E.extensaoEquilibrio(s.especies, s.n0, s.V0, s.Kc0);
+    const n = s.especies.map((e, i) => s.n0[i] + e.nu * xi);
+    const c = n.map((x, i) => (E.entra(s.especies[i]) ? x / s.V0 : 0));
+    if (!perto(E.quociente(s.especies, c), s.Kc0, 1e-9)) err(`equilíbrio ${s.id}: o estado inicial não é equilíbrio (Q ≠ K)`);
+    const dn = E.dnGas(s.especies);
+    const xiV = E.extensaoEquilibrio(s.especies, n, s.V0 / 2, s.Kc0); // comprimir à metade
+    if (dn === 0 ? Math.abs(xiV) > 1e-9 : Math.sign(xiV) !== -Math.sign(dn)) err(`equilíbrio ${s.id}: comprimir deveria deslocar para o lado com menos mols de gás (Δn=${dn}, ξ=${xiV})`);
+    const xiT = E.extensaoEquilibrio(s.especies, n, s.V0, E.kcEmT(s.especies, s.Kc0, s.T0, s.T0 + 50, s.dH)); // aquecer
+    if (Math.sign(xiT) !== Math.sign(s.dH)) err(`equilíbrio ${s.id}: aquecer deveria deslocar para o lado endotérmico (ΔH=${s.dH}, ξ=${xiT})`);
+  }
+  const g = (f: string, nu: number) => ({ f, nu, fase: "g" as const });
+  const HI = [g("H2", -1), g("I2", -1), g("HI", 2)];
+  const ok = (cond: boolean, msg: string) => cond || err(msg);
+  ok(perto(E.extensaoEquilibrio(HI, [1, 2, 0], 1, 50.5), 0.935, 1e-3), "aula: H₂ + I₂ ⇌ 2HI (Kc = 50,5; 1,000 e 2,000 mol/L) deveria dar x = 0,935");
+  ok(E.sentido(E.quociente(HI, [0.243, 0.146, 1.98]), 50.5) === "esquerda" && perto(E.quociente(HI, [0.243, 0.146, 1.98]), 111, 6e-3), "aula: Q ≈ 111 > K = 50,5 → reage para a esquerda");
+  ok(perto(E.kpParaKc(1.8e-5, 623.15, 1), 3.52e-7, 5e-3), "lista: Kp = 1,8e-5 a 350 °C com Δn = +1 → Kc = 3,52e-7");
+  const sh = [g("H2", -1), g("CO2", -1), g("H2O", 1), g("CO", 1)];
+  ok(perto(E.extensaoEquilibrio(sh, [0.16, 0.16, 0, 0], 1, 4.2), 0.1075, 5e-3), "lista: H₂ + CO₂ ⇌ H₂O + CO (K = 4,2; 0,16 mol/L cada) → [H₂O] ≈ 0,1075");
+  // respostas dos exercícios recalculadas pelo motor (independente da conta feita na escrita)
+  const ans = (id: string) => (Object.values(exercises).flat() as { id: string; answer: number }[]).find((e) => e.id === id)!.answer;
+  const co = [g("CO", -1), g("H2O", -1), g("CO2", 1), g("H2", 1)];
+  ok(perto(ans("ex-eq-5"), 1000 * E.extensaoEquilibrio(co, [1, 1, 0, 0], 1, 4), 2e-3), "ex-eq-5: resposta ≠ motor");
+  ok(perto(ans("ex-eq-6"), 1000 * (0.4 - E.extensaoEquilibrio(co, [0.8, 0.4, 0, 0], 1, 4)), 2e-3), "ex-eq-6: resposta ≠ motor");
+  ok(perto(ans("ex-eq-7"), 2000 * E.extensaoEquilibrio([g("N2", -1), g("O2", -1), g("NO", 2)], [0.08, 0.08, 0], 1, 4.1e-4), 2e-3), "ex-eq-7: resposta ≠ motor");
+  ok(perto(ans("ex-eq-2"), 100 * E.kpParaKc(1.45e-5, 773.15, -2), 2e-3), "ex-eq-2: resposta ≠ motor");
+  ok(perto(ans("ex-eq-9"), 100 * (0.2 * 10) / (E.R_ATM * 1073.15), 2e-3), "ex-eq-9: resposta ≠ motor");
+  ok(perto(ans("ex-eq-10"), (-8.314 * 298 * Math.log(2e5)) / 1000, 2e-3), "ex-eq-10: resposta ≠ motor");
+}
+
+// Motor ácido-base (simulação de pH, problema Lua e exercícios): bisseção com balanço de carga × fórmula fechada × respostas escritas
+{
+  const A = await import("../src/lib/acidobase.ts");
+  const { exercises } = await import("../src/content/exercises.ts");
+  const perto = (a: number, b: number, tol: number) => Math.abs(a - b) <= tol * Math.max(1e-300, Math.abs(b));
+  const ok = (cond: boolean, msg: string) => cond || err(msg);
+  const ans = (id: string) => (Object.values(exercises).flat() as { id: string; answer: number }[]).find((e) => e.id === id)!.answer;
+  // fora da região em que a água conta, a bisseção coincide com a raiz positiva de x² + K·x − K·C₀ = 0
+  for (const [c, K] of [[0.1, 1.8e-5], [0.2, 1.8e-5], [1e-3, 1.8e-5], [0.1, 6.8e-4], [0.05, 6.5e-5], [0.1, 4.9e-10], [2, 10]]) {
+    const fechada = (-K + Math.sqrt(K * K + 4 * K * c)) / 2;
+    ok(perto(A.ionExato(c, K), fechada, 2e-3), `ácido-base: C₀=${c}, K=${K}: bisseção ${A.ionExato(c, K)} ≠ fórmula fechada ${fechada}`);
+  }
+  ok(perto(A.solucao("acido", 0.1, Infinity).pH, 1, 1e-9), "ácido-base: HCl 0,10 mol/L deveria ter pH 1");
+  ok(Math.abs(A.solucao("acido", 1e-8, Infinity).pH - 6.978) < 2e-3, "ácido-base: HCl 1e-8 mol/L tem pH ≈ 6,98 (a água conta)");
+  ok(Math.abs(A.solucao("base", 1e-8, Infinity).pH - 7.022) < 2e-3, "ácido-base: NaOH 1e-8 mol/L tem pH ≈ 7,02 (a água conta)");
+  ok(Math.abs(A.solucao("acido", 0.1, 1.8e-5).pH + A.solucao("acido", 0.1, 1.8e-5).pOH - 14) < 1e-9, "ácido-base: pH + pOH deveria ser 14");
+  ok(Math.abs(100 * A.fracIonizada(0.1, 1.8e-5) - 1.333) < 5e-3 && Math.abs(100 * A.fracIonizada(1e-3, 1.8e-5) - 12.55) < 1e-2, "ácido-base: ionização do acético (1,33 % a 0,10 e 12,5 % a 0,0010 mol/L)");
+  // respostas dos exercícios, recalculadas pelo motor (independente da conta feita na escrita)
+  ok(perto(ans("ex-ab-1"), A.solucao("acido", 4e-3, Infinity).pH, 5e-3), "ex-ab-1: resposta ≠ motor");
+  ok(perto(ans("ex-ab-2"), A.solucao("base", 2 * 0.03, Infinity).pH, 5e-3), "ex-ab-2: resposta ≠ motor");
+  ok(perto(ans("ex-ab-4"), A.solucao("base", 1.6 / 40 / 0.25, Infinity).pH, 5e-3), "ex-ab-4: resposta ≠ motor");
+  ok(perto(ans("ex-ab-6"), A.solucao("acido", 0.1, 6.8e-4).pH, 1e-3), "ex-ab-6: resposta ≠ motor");
+  ok(perto(ans("ex-ab-8"), 100 * A.fracIonizada(1e-3, 1.8e-5), 2e-3), "ex-ab-8: resposta ≠ motor");
+  ok(perto(ans("ex-ab-9"), A.solucao("base", 0.1, 1.8e-5).pH, 1e-3), "ex-ab-9: resposta ≠ motor");
+  // o motor devolve o pH dado: [H⁺] = 10^(-pH) reproduz a concentração inicial de ex-ab-10 e o Ka de ex-ab-7
+  ok(perto(ans("ex-ab-10"), 1000 * (1e-6 / 1.8e-4 + 1e-3), 2e-3), "ex-ab-10: resposta ≠ conta");
+  const H7 = Math.pow(10, -2.75);
+  ok(perto(ans("ex-ab-7"), (1e5 * H7 * H7) / (0.05 - H7), 2e-3), "ex-ab-7: resposta ≠ conta");
+  ok(perto(ans("ex-ab-3"), 1e6 * Math.pow(10, -5.7), 2e-3), "ex-ab-3: resposta ≠ conta");
+  ok(perto(ans("ex-ab-5"), 1e10 * (1e-14 / Math.pow(10, -4.6)), 2e-3), "ex-ab-5: resposta ≠ conta");
+  ok(perto(ans("ex-ab-11"), 1e10 * (1e-14 / 1.8e-5), 2e-3), "ex-ab-11: resposta ≠ conta");
+}
+
+// Motor redox (simulação de balanceamento): cada equação do professor sai igual do motor e fecha átomos e carga
+{
+  const { resolverRedox, parseEq, eqIgual, balanceada } = await import("../src/lib/redox.ts");
+  const { casosRedox } = await import("../src/content/quimica/redox-casos.ts");
+  const rid = new Set<string>();
+  for (const c of casosRedox) {
+    if (rid.has(c.id)) err(`redox: id repetido ${c.id}`);
+    rid.add(c.id);
+    try {
+      const esperada = parseEq(c.final);
+      const be = balanceada(esperada);
+      if (!be.atomos || !be.carga) err(`redox ${c.id}: a equação esperada não fecha (átomos ${be.atomos}, carga ${be.carga})`);
+      const r = resolverRedox(c.semis, c.meio);
+      const b = balanceada(r.final);
+      if (!b.atomos || !b.carga) err(`redox ${c.id}: o motor devolveu equação que não fecha (átomos ${b.atomos}, carga ${b.carga})`);
+      if (!eqIgual(r.final, esperada)) err(`redox ${c.id}: o motor deu outra equação que a esperada (${c.fonte})`);
+    } catch (e) {
+      err(`redox ${c.id}: ${(e as Error).message}`);
+    }
+  }
+  // exercícios ex-e1-5/6/7 pedem a soma dos coeficientes da equação balanceada: recalculada pelo motor
+  const { exercises } = await import("../src/content/exercises.ts");
+  const exAns = (id: string) => (Object.values(exercises).flat() as { id: string; answer: number }[]).find((e) => e.id === id)!.answer;
+  for (const [ex, caso] of [["ex-e1-5", "mno4-no2"], ["ex-e1-6", "cro4-so3"], ["ex-e1-7", "h2o2-io4"]] as const) {
+    const c = casosRedox.find((x) => x.id === caso)!;
+    const r = resolverRedox(c.semis, c.meio);
+    const soma = [...r.final.esq, ...r.final.dir].reduce((a, t) => a + t.c, 0);
+    if (exAns(ex) !== soma) err(`${ex}: resposta ${exAns(ex)} ≠ soma dos coeficientes do motor (${soma})`);
+  }
+}
+
+// Eletroquímica (simulações de pilha, eletrólise e série de atividade): confere contra a lista do professor (gabarito) e as aulas
+{
+  const E = await import("../src/lib/eletroquimica.ts");
+  const { exercises } = await import("../src/content/exercises.ts");
+  const perto = (a: number, b: number, tol: number) => Math.abs(a - b) <= tol * Math.max(1e-300, Math.abs(b));
+  const ok = (cond: boolean, msg: string) => cond || err(msg);
+  const m = (id: string) => E.metais.find((x) => x.id === id)!;
+  const ans = (id: string) => (Object.values(exercises).flat() as { id: string; answer: number }[]).find((e) => e.id === id)!.answer;
+  // aula: E°cel = E°cátodo − E°ânodo
+  ok(perto(E.pilha(m("Mg"), m("Ag")).E0, 3.17, 1e-9), "aula: Mg | Ag⁺ deveria dar E° = 3,17 V");
+  ok(perto(E.pilha(m("Zn"), m("Ag")).E0, 1.56, 1e-9) && E.pilha(m("Zn"), m("Ag")).n === 2, "aula: Zn | Ag⁺ deveria dar E° = 1,56 V com 2 e⁻");
+  ok(perto(E.pilha(m("Zn"), m("Cu")).E0, 1.1, 1e-9), "aula: Zn | Cu²⁺ (Daniell) deveria dar E° = 1,10 V");
+  ok(perto(E.pilha(m("Sn"), m("Ag")).E0, 0.94, 1e-9), "aula: Sn | Ag⁺ deveria dar E° = 0,94 V");
+  ok(perto(E.pilha(m("Sn"), m("Cu")).E0, 0.48, 1e-9), "aula: Sn | Cu²⁺ deveria dar E° = 0,48 V");
+  ok(E.equacaoPilha(m("Al"), m("Cu")) === "2 Al + 3 Cu²⁺ → 2 Al³⁺ + 3 Cu", `lista 7b: Al | Cu²⁺ deu "${E.equacaoPilha(m("Al"), m("Cu"))}"`);
+  ok(E.equacaoPilha(m("Cr"), m("Ag")) === "Cr + 3 Ag⁺ → Cr³⁺ + 3 Ag", `aula: Cr | Ag⁺ deu "${E.equacaoPilha(m("Cr"), m("Ag"))}"`);
+  // ΔG° = −n F E° (F = 96 500), kJ/mol: a lista usa estes E°
+  for (const [n, E0, dg] of [[2, 0.925, -178.52], [4, 0.459, -177.17], [2, 0.564, -108.85], [4, 0.49, -189.14]] as const)
+    ok(Math.abs(E.dG(n, E0) / 1000 - dg) < 6e-3, `lista 10: ΔG° (n=${n}, E°=${E0}) deveria ser ${dg} kJ/mol, deu ${E.dG(n, E0) / 1000}`);
+  ok(Math.abs(E.dG(4, 0.43) / 1000 + 166) < 0.1, "aula: 4 Ag + O₂ + 4 H⁺ (E° = 0,43 V) deveria dar ΔG° = −166 kJ/mol");
+  // Nernst
+  ok(Math.abs(E.nernst(0.79, 6, 1e-10 / 2) - 0.89) < 5e-3, "lista 11: Nernst deveria dar E = 0,89 V");
+  ok(Math.abs(E.nernst(2.2, 6, 4e-3 ** 2 * 0.01 ** 6) - 2.3656) < 1e-3, "lista 12: Nernst deveria dar E = 2,3656 V (o gabarito traz 2,36, truncado)");
+  ok(Math.abs(E.nernst(1.1, 2, 1) - 1.1) < 1e-12, "Nernst com Q = 1 deveria devolver E°");
+  ok(Math.abs(E.nernst(1.1, 2, Math.pow(10, E.logK(2, 1.1)))) < 1e-9, "Nernst com Q = K deveria dar E = 0");
+  // Faraday
+  ok(Math.abs(E.massaFaraday(m("Al").M, 10, 3600, 3) - 3.36) < 6e-3, "lista 13: 10,0 A durante 1,00 h deveriam depositar 3,36 g de Al");
+  ok(Math.abs(E.massaFaraday(m("Mg").M, 60, 4000, 2) - 30.2) < 0.05, "lista 14a: 30,2 g de Mg");
+  ok(Math.abs((50 * 2 * E.F) / (m("Mg").M * 100) - 3970) < 5, "lista 14b: 3,97 × 10³ s");
+  // série de atividade: os 5 casos da lista
+  const sa = (a: string, b: string) => E.deslocamento(E.itemSerie(a), E.itemSerie(b));
+  ok(!sa("Fe", "Mg").ocorre, "lista 6a: Fe + Mg²⁺ não ocorre");
+  ok(sa("Cr", "Pb").ocorre && sa("Cr", "Pb").equacao === "2 Cr + 3 Pb²⁺ → 2 Cr³⁺ + 3 Pb", `lista 6b: deu "${sa("Cr", "Pb").equacao}"`);
+  ok(sa("Mg", "Co").ocorre && sa("Mg", "Co").equacao === "Mg + Co²⁺ → Mg²⁺ + Co", `lista 6c: deu "${sa("Mg", "Co").equacao}"`);
+  ok(sa("Fe", "Ag").ocorre && sa("Fe", "Ag").equacao === "Fe + 2 Ag⁺ → Fe²⁺ + 2 Ag", `lista 6d: deu "${sa("Fe", "Ag").equacao}"`);
+  ok(sa("Ag", "Au").ocorre && sa("Ag", "Au").equacao === "3 Ag + Au³⁺ → 3 Ag⁺ + Au", `lista 6e: deu "${sa("Ag", "Au").equacao}"`);
+  ok(!sa("Cu", "Zn").ocorre && sa("Cu", "Ag").ocorre, "aula: Cu + Zn²⁺ não ocorre; Cu + Ag⁺ ocorre");
+  ok(sa("Zn", "H2").ocorre && sa("Zn", "H2").equacao === "Zn + 2 H⁺ → Zn²⁺ + H₂" && sa("Al", "H2").equacao === "2 Al + 6 H⁺ → 2 Al³⁺ + 3 H₂" && !sa("Cu", "H2").ocorre, "série: metais acima do H₂ deslocam H₂ do ácido");
+  // a ordem da série bate com a dos potenciais da tabela (do mais ao menos redutor = E° crescente)
+  const ord = E.serie.filter((x) => E.metais.some((y) => y.id === x.id)).map((x) => E.metais.find((y) => y.id === x.id)!.E);
+  ok(ord.every((v, i) => i === 0 || v >= ord[i - 1]), "série: a ordem da tabela de atividade deveria ter E° crescente");
+  // respostas dos exercícios recalculadas pelas funções
+  const quimica = (id: string) => (Object.values(exercises).flat() as { id: string; answer: number }[]).some((e) => e.id === id);
+  if (quimica("ex-e2-4")) ok(perto(ans("ex-e2-4"), E.dG(4, 0.43) / 1000, 5e-3), "ex-e2-4: resposta ≠ motor");
+  if (quimica("ex-e2-5")) ok(perto(ans("ex-e2-5"), E.dG(2, 0.799 + 0.126) / 1000, 2e-3), "ex-e2-5: resposta ≠ motor");
+  if (quimica("ex-e2-6")) ok(perto(ans("ex-e2-6"), E.logK(2, 1.1), 5e-3), "ex-e2-6: resposta ≠ motor");
+  if (quimica("ex-e2-7")) ok(perto(ans("ex-e2-7"), E.nernst(0.79, 6, 1e-10 / 2), 3e-3), "ex-e2-7: resposta ≠ motor");
+  if (quimica("ex-e2-8")) ok(perto(ans("ex-e2-8"), E.nernst(2.2, 6, 4e-3 ** 2 * 0.01 ** 6), 5e-3), "ex-e2-8: resposta ≠ motor");
+  if (quimica("ex-e2-9")) ok(perto(ans("ex-e2-9"), E.nernst(1.1, 2, 1 / 0.01), 3e-3), "ex-e2-9: resposta ≠ motor");
+  if (quimica("ex-e2-10")) ok(perto(ans("ex-e2-10"), E.massaFaraday(m("Al").M, 10, 3600, 3), 3e-3), "ex-e2-10: resposta ≠ motor");
+  if (quimica("ex-e2-11")) ok(perto(ans("ex-e2-11"), (50 * 2 * E.F) / (m("Mg").M * 100) / 1000, 3e-3), "ex-e2-11: resposta ≠ conta");
+  if (quimica("ex-e2-12")) ok(perto(ans("ex-e2-12"), E.massaFaraday(40.078, 0.452, 1.5 * 3600, 2), 3e-3), "ex-e2-12: resposta ≠ motor");
+  if (quimica("ex-e2-13")) ok(perto(ans("ex-e2-13"), ((4.8e5 / 70.9) * 2 * E.F) / (18 * 3600) / 1e4, 5e-3), "ex-e2-13: resposta ≠ conta");
+  // exercícios de estequiometria redox (E1): massas a partir das equações balanceadas
+  if (quimica("ex-e1-8")) ok(perto(ans("ex-e1-8"), (2 * 2.79 / 55.85) * 107.87, 3e-3), "ex-e1-8: resposta ≠ conta");
+  if (quimica("ex-e1-9")) ok(perto(ans("ex-e1-9"), (3 * 12.4 / 294.2) * 126.1, 3e-3), "ex-e1-9: resposta ≠ conta");
+  if (quimica("ex-e1-10")) ok(perto(ans("ex-e1-10"), (4.25 / 70.9 / 4) * 158.12, 3e-3), "ex-e1-10: resposta ≠ conta");
+}
+
 // Lua: monta a solução dos blocos e roda no fengari contra o gabarito
 {
   const { luaSpecs } = await import("../src/content/problems/lua.ts");
