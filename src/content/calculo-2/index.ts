@@ -1,4 +1,7 @@
 import type { Subject } from "../types.ts";
+import { topic as derivadasParciais } from "./derivadas-parciais.ts";
+import { topic as gradienteEPlanoTangente } from "./gradiente-e-plano-tangente.ts";
+import { topic as extremosELagrange } from "./extremos-e-lagrange.ts";
 import { topic as sequencias } from "./sequencias.ts";
 import { topic as seriesETestes } from "./series-e-testes.ts";
 import { topic as seriesDePotenciaETaylor } from "./series-de-potencia-e-taylor.ts";
@@ -8,7 +11,28 @@ export const calculo2: Subject = {
   title: "Cálculo II",
   short: "Cálculo II",
   description:
-    "Cálculo de várias variáveis e séries: vetores e geometria no espaço, funções vetoriais e curvatura, derivadas parciais, gradiente, extremos e multiplicadores de Lagrange, e sequências, séries e séries de Taylor. Por enquanto, só a Unidade 3 (sequências e séries) está no site.",
-  reference: "Thomas – Cálculo, vol. 2 (11ª ed.), cap. 11; slides do prof. Alexsandro Lima (ECT/UFRN)",
-  topics: [sequencias, seriesETestes, seriesDePotenciaETaylor],
+    "Cálculo de várias variáveis e séries: vetores e geometria no espaço, funções vetoriais e curvatura, derivadas parciais, gradiente, extremos e multiplicadores de Lagrange, e sequências, séries e séries de Taylor. No site: Unidade 2 (várias variáveis) e Unidade 3 (sequências e séries).",
+  reference: "Thomas – Cálculo, vol. 2 (11ª ed.), cap. 11 e 14; slides do prof. Alexsandro Lima (ECT/UFRN)",
+  topics: [derivadasParciais, gradienteEPlanoTangente, extremosELagrange, sequencias, seriesETestes, seriesDePotenciaETaylor],
+  units: [
+    {
+      n: 1,
+      title: "Geometria no espaço e funções vetoriais",
+      topics: [],
+      missing: ["Vetores, produto escalar e vetorial", "Retas e planos no espaço", "Funções vetoriais, comprimento de arco e curvatura"],
+    },
+    {
+      n: 2,
+      title: "Funções de várias variáveis",
+      topics: ["derivadas-parciais", "gradiente-e-plano-tangente", "extremos-e-lagrange"],
+      focus: "alta",
+      missing: ["Derivadas com variáveis condicionadas"],
+    },
+    {
+      n: 3,
+      title: "Sequências e séries",
+      topics: ["sequencias", "series-e-testes", "series-de-potencia-e-taylor"],
+      focus: "alta",
+    },
+  ],
 };

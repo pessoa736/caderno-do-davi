@@ -94,6 +94,18 @@ export interface Topic {
   problemIds: string[]; // ids em src/content/problems
 }
 
+/**
+ * Unidade do SIGAA. Agrupa os tópicos na página da matéria, na ordem das aulas.
+ * `focus` marca onde estudar primeiro. O site é público: nada de datas de prova nem de notas aqui.
+ */
+export interface Unit {
+  n: number;
+  title: string;
+  topics: string[]; // slugs, na ordem das aulas
+  focus?: "alta" | "media";
+  missing?: string[]; // assuntos da unidade que ainda não estão no site
+}
+
 export interface Subject {
   id: SubjectId;
   title: string;
@@ -101,6 +113,7 @@ export interface Subject {
   description: string;
   reference: string; // bibliografia base
   topics: Topic[];
+  units: Unit[]; // todo tópico pertence a exatamente uma unidade (npm test confere)
 }
 
 // ---------- Problemas de programação (playground) ----------

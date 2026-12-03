@@ -1,0 +1,221 @@
+import type { Topic } from "../types.ts";
+
+export const topic: Topic = {
+  slug: "gradiente-e-plano-tangente",
+  title: "Gradiente, derivada direcional e plano tangente",
+  summary:
+    "O gradiente junta as derivadas parciais num vetor que aponta para onde f cresce mais rápido; a derivada direcional é a projeção dele numa direção; e o plano tangente com as diferenciais dá a melhor aproximação linear de f.",
+  objectives: [
+    "Calcular o gradiente e a derivada direcional numa direção dada.",
+    "Identificar a direção e a taxa de maior crescimento e de maior decrescimento.",
+    "Usar o fato de o gradiente ser ortogonal às curvas e superfícies de nível.",
+    "Escrever o plano tangente a z = f(x, y) e a uma superfície de nível F(x, y, z) = k.",
+    "Estimar variações e erros com a diferencial total.",
+  ],
+  prerequisites: ["derivadas-parciais"],
+  hook: {
+    question:
+      "Você está num morro cuja altura é h(x, y) = 100 − x² − 2y², no ponto (2, 1). Sem fazer conta: andar para leste (direção x) ou para norte (direção y) desce mais rápido? E existe uma direção que desce ainda mais rápido que as duas?",
+    answer:
+      "h_x = −2x = −4 e h_y = −4y = −4: para leste e para norte desce na mesma taxa, 4 metros por metro. A direção mais íngreme é a do **gradiente** ∇h = (−4, −4), e descer mais rápido é ir contra ele, na diagonal (1, 1)/√2, com taxa |∇h| = 4√2 ≈ 5,66, maior que 4. Nenhuma direção dos eixos é a mais íngreme em geral: o gradiente combina as duas.",
+  },
+  sections: [
+    {
+      title: "Derivada direcional",
+      body: `As parciais medem a taxa de variação só nas direções dos eixos. Para uma direção qualquer, dada por um vetor **unitário** u = (u₁, u₂):
+
+$$ D_{\\mathbf{u}} f(a,b) = \\lim_{h\\to 0} \\dfrac{f(a + hu_1,\\, b + hu_2) - f(a,b)}{h}
+
+Se f é diferenciável, isso se reduz a um produto escalar:
+
+$$ D_{\\mathbf{u}} f = f_x\\,u_1 + f_y\\,u_2 = \\nabla f \\cdot \\mathbf{u}
+
+> A direção precisa ser **unitária**. Se o enunciado der v = (3, 4), use u = v/|v| = (0,6; 0,8). Sem normalizar, a resposta sai multiplicada por |v|.`,
+    },
+    {
+      title: "Vetor gradiente",
+      body: `$$ \\nabla f(x,y) = \\left( f_x,\\; f_y \\right) \\qquad \\nabla f(x,y,z) = \\left( f_x,\\; f_y,\\; f_z \\right)
+
+Como $D_{\\mathbf{u}} f = |\\nabla f|\\cos\\theta$, onde θ é o ângulo entre ∇f e u:
+
+- **maior crescimento** na direção de ∇f (θ = 0), com taxa |∇f|;
+- **maior decrescimento** na direção de −∇f (θ = π), com taxa −|∇f|;
+- **taxa zero** nas direções perpendiculares a ∇f (θ = π/2).
+
+As direções de taxa zero são as que andam ao longo da curva de nível. Por isso o **gradiente é ortogonal às curvas de nível** (e, em três variáveis, às superfícies de nível). No mapa topográfico, ele cruza as curvas de cota em ângulo reto, apontando morro acima.`,
+    },
+    {
+      title: "Plano tangente e reta normal",
+      body: `**Gráfico z = f(x, y).** O plano tangente no ponto (a, b, f(a, b)) é
+
+$$ z = f(a,b) + f_x(a,b)(x-a) + f_y(a,b)(y-b)
+
+**Superfície de nível F(x, y, z) = k.** O gradiente ∇F(P) é normal à superfície em P, então o plano tangente é
+
+$$ F_x(P)(x-x_0) + F_y(P)(y-y_0) + F_z(P)(z-z_0) = 0
+
+e a **reta normal** passa por P na direção ∇F(P).
+
+O primeiro caso é um caso particular do segundo, com F(x, y, z) = f(x, y) − z.`,
+    },
+    {
+      title: "Aproximação linear e diferenciais",
+      body: `Perto de (a, b), o plano tangente aproxima a superfície:
+
+$$ f(x,y) \\approx f(a,b) + f_x(a,b)\\,\\Delta x + f_y(a,b)\\,\\Delta y
+
+A **diferencial total** dá a variação estimada:
+
+$$ dz = f_x\\,dx + f_y\\,dy
+
+Uso típico: **propagação de erro**. Se V = πr²h com r = 5 cm e h = 10 cm medidos com erros dr e dh, então dV = 2πrh·dr + πr²·dh. Cada termo mostra o peso de cada medida no erro final.
+
+f é **diferenciável** em (a, b) quando o erro dessa aproximação some mais rápido que a distância ao ponto. Parciais contínuas perto de (a, b) garantem isso.`,
+    },
+  ],
+  workedExamples: [
+    {
+      statement:
+        "f(x, y) = x²y + 3y². Calcule a derivada direcional em (1, 2) na direção de v = (3, 4) e a taxa máxima de crescimento nesse ponto.",
+      steps: [
+        "Parciais: f_x = 2xy e f_y = x² + 6y.",
+        "Em (1, 2): ∇f = (4, 13).",
+        "v não é unitário: |v| = 5, então u = (0,6; 0,8).",
+        "D_u f = 4·0,6 + 13·0,8 = 2,4 + 10,4 = 12,8.",
+        "A taxa máxima é |∇f| = √(16 + 169) = √185 ≈ 13,6, na direção de (4, 13).",
+        "Conferência: 12,8 < 13,6, como deve ser, porque v não aponta exatamente na direção do gradiente.",
+      ],
+      answer: "D_u f(1, 2) = 12,8; taxa máxima √185 ≈ 13,6, na direção de ∇f = (4, 13).",
+    },
+    {
+      statement: "Ache o plano tangente à esfera x² + y² + z² = 14 no ponto (1, 2, 3).",
+      steps: [
+        "Escreva como superfície de nível: F = x² + y² + z², k = 14.",
+        "∇F = (2x, 2y, 2z) = (2, 4, 6) em (1, 2, 3). É o vetor normal.",
+        "Plano: 2(x − 1) + 4(y − 2) + 6(z − 3) = 0.",
+        "Dividindo por 2: x + 2y + 3z = 14.",
+        "Conferência: o ponto (1, 2, 3) satisfaz 1 + 4 + 9 = 14, e a normal (1, 2, 3) é o próprio raio, como deve ser numa esfera.",
+      ],
+      answer: "x + 2y + 3z = 14.",
+    },
+  ],
+  mindmap: {
+    label: "Gradiente",
+    note: "∇f = (fx, fy): o vetor das parciais.",
+    children: [
+      {
+        label: "Derivada direcional",
+        note: "Du f = ∇f · u, com u unitário.",
+        children: [
+          { label: "Máx: direção de ∇f", note: "Taxa |∇f|." },
+          { label: "Mín: direção de −∇f", note: "Taxa −|∇f|." },
+        ],
+      },
+      { label: "⊥ curvas de nível", note: "Ao longo da curva de nível a taxa é zero." },
+      {
+        label: "Plano tangente",
+        note: "z = f + fx Δx + fy Δy.",
+        children: [{ label: "F(x,y,z) = k", note: "Normal ∇F(P)." }],
+      },
+      { label: "Diferencial dz", note: "fx dx + fy dy: estimar variações e erros." },
+    ],
+  },
+  commonMistakes: [
+    "Usar a direção v sem normalizar. A derivada direcional pede vetor unitário.",
+    "Achar que a taxa máxima é a maior das parciais. É |∇f|, que combina as duas.",
+    "Escrever o plano tangente com as parciais calculadas em (x, y) genérico, e não no ponto (a, b).",
+    "Confundir o gradiente de f(x, y), que é um vetor do plano, com a normal ao gráfico, que é (f_x, f_y, −1) no espaço.",
+    "Somar os erros com sinal na propagação de erro, quando a pergunta é pelo erro máximo: aí cada termo entra em módulo.",
+  ],
+  curiosities: [
+    "A descida do gradiente, que treina praticamente toda rede neural, é atribuída a Cauchy, que a propôs em 1847; Hadamard chegou a um método parecido, de forma independente, em 1907.",
+  ],
+  applications: [
+    {
+      title: "Treino de redes neurais",
+      text: "A perda L depende de milhões de pesos. O passo da descida do gradiente é w ← w − η∇L: andar contra o gradiente é a direção de maior decrescimento, exatamente o resultado desta aula, em dimensão alta.",
+    },
+    {
+      title: "Escoamento e calor",
+      text: "O calor flui de quente para frio na direção de −∇T (lei de Fourier), e a água escorre por um terreno na direção de −∇h. Em ambos, as linhas de fluxo cruzam as curvas de nível em ângulo reto.",
+    },
+    {
+      title: "Incerteza de medida",
+      text: "Em laboratório, a incerteza de uma grandeza calculada, como o volume de um cilindro medido com paquímetro, sai da diferencial total: cada parcial pondera o erro de uma das medidas.",
+    },
+  ],
+  quiz: [
+    {
+      id: "gradiente-e-plano-tangente-q1",
+      kind: "num",
+      prompt: "f(x, y) = x²y + 3y². Calcule a derivada direcional em (1, 2) na direção de v = (3, 4).",
+      answer: 12.8,
+      tolerance: 0.01,
+      explanation: "∇f(1, 2) = (4, 13). u = (0,6; 0,8). D_u f = 2,4 + 10,4 = 12,8. Sem normalizar v, sairia 64, cinco vezes mais.",
+    },
+    {
+      id: "gradiente-e-plano-tangente-q2",
+      kind: "mcq",
+      prompt: "Em que direção f cresce mais rápido a partir de um ponto P?",
+      options: [
+        "Na direção de ∇f(P).",
+        "Na direção do eixo da maior derivada parcial.",
+        "Ao longo da curva de nível que passa por P.",
+        "Na direção de −∇f(P).",
+      ],
+      correct: 0,
+      explanation:
+        "D_u f = |∇f|cos θ é máximo em θ = 0. O eixo da maior parcial só coincide com isso se a outra parcial for zero. Ao longo da curva de nível a taxa é zero, e −∇f é a direção de maior decrescimento.",
+    },
+    {
+      id: "gradiente-e-plano-tangente-q3",
+      kind: "num",
+      prompt: "T(x, y) = 100 − x² − 2y². Qual é a maior taxa de variação de T em (2, 1)?",
+      answer: 5.6569,
+      tolerance: 0.01,
+      explanation: "∇T = (−2x, −4y) = (−4, −4). A taxa máxima é |∇T| = √32 = 4√2 ≈ 5,657.",
+    },
+    {
+      id: "gradiente-e-plano-tangente-q4",
+      kind: "mcq",
+      prompt: "Qual a relação entre ∇f(P) e a curva de nível de f que passa por P?",
+      options: [
+        "∇f(P) é perpendicular à curva de nível em P.",
+        "∇f(P) é tangente à curva de nível em P.",
+        "∇f(P) aponta para o centro de curvatura da curva de nível.",
+        "Não há relação geral.",
+      ],
+      correct: 0,
+      explanation:
+        "Ao longo da curva de nível f não varia, então D_u f = ∇f · u = 0 para u tangente: ∇f é perpendicular. Confundir com tangente é o erro clássico.",
+    },
+    {
+      id: "gradiente-e-plano-tangente-q5",
+      kind: "num",
+      prompt:
+        "Use o plano tangente de f(x, y) = x² + y² em (1, 2) para estimar f(1,1; 1,9).",
+      answer: 4.8,
+      tolerance: 0.005,
+      explanation: "f(1, 2) = 5, f_x = 2, f_y = 4. f ≈ 5 + 2(0,1) + 4(−0,1) = 4,8. O valor exato é 4,82.",
+    },
+    {
+      id: "gradiente-e-plano-tangente-q6",
+      kind: "mcq",
+      prompt: "O plano tangente à superfície F(x, y, z) = k em P tem vetor normal:",
+      options: ["∇F(P)", "(F_x, F_y, −1) em P", "(1, 1, 1)", "O vetor posição de P"],
+      correct: 0,
+      explanation:
+        "A superfície é uma superfície de nível de F, e o gradiente é normal a ela. (f_x, f_y, −1) é a normal no caso particular z = f(x, y). O vetor posição só é normal na esfera centrada na origem.",
+    },
+    {
+      id: "gradiente-e-plano-tangente-q7",
+      kind: "num",
+      prompt:
+        "V = πr²h. Com r = 5 cm e h = 10 cm, estime pela diferencial a variação de V quando r aumenta 0,1 cm e h aumenta 0,2 cm (em cm³).",
+      answer: 47.124,
+      tolerance: 0.01,
+      explanation: "dV = 2πrh·dr + πr²·dh = 2π·50·0,1 + π·25·0,2 = 10π + 5π = 15π ≈ 47,12 cm³.",
+    },
+  ],
+  problemIds: [],
+};

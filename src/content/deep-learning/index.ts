@@ -10,4 +10,25 @@ export const deepLearning: Subject = {
     "Do perceptron às arquiteturas modernas: MLP, funções de ativação e de perda, backpropagation, otimização e regularização, CNNs, autoencoders, Transformers e aprendizado por reforço. Por enquanto: os fundamentos da Unidade 1 (perceptron, MLP, ativação, perda e backpropagation).",
   reference: "Ebook da disciplina, prof. Helton Maia (heltonmaia.com/deeplearning); Goodfellow, Bengio & Courville – Deep Learning",
   topics: [perceptronEMlp, ativacaoPerdaBackprop],
+  units: [
+    {
+      n: 1,
+      title: "Fundamentos e redes densas",
+      topics: ["perceptron-e-mlp", "ativacao-perda-backprop"],
+      missing: ["IA, ML e pré-processamento", "Otimização e regularização", "Prática em PyTorch"],
+    },
+    {
+      n: 2,
+      title: "Visão computacional",
+      topics: [],
+      missing: ["Imagens e convolução", "Arquiteturas de CNN", "Detecção e segmentação", "Transfer learning"],
+    },
+    {
+      n: 3,
+      title: "Transformers, RL e projeto final",
+      topics: [],
+      focus: "alta",
+      missing: ["Transformer e atenção", "Aprendizado por reforço"],
+    },
+  ],
 };

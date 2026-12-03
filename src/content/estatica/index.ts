@@ -17,4 +17,18 @@ export const estatica: Subject = {
   reference:
     "Hibbeler – Estática: Mecânica para Engenharia; Beer & Johnston – Mecânica Vetorial para Engenheiros",
   topics: [vetoresForca, equilibrioParticula, momento, equilibrioCorpoRigido, centroide, centroideIntegracao, momentoInercia, produtoInercia],
+  units: [
+    {
+      n: 1,
+      title: "Vetores, equilíbrio e momento",
+      topics: ["vetores-forca", "equilibrio-particula", "momento", "equilibrio-corpo-rigido"],
+      focus: "media",
+    },
+    {
+      n: 2,
+      title: "Propriedades geométricas e inércia",
+      topics: ["centroide", "centroide-integracao", "momento-inercia", "produto-inercia"],
+      focus: "alta",
+    },
+  ],
 };

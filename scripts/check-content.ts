@@ -75,6 +75,17 @@ for (const s of subjects) {
   }
 }
 
+// Unidades: todo tópico em exatamente uma unidade, na mesma ordem de `topics`
+for (const s of subjects) {
+  if (!s.units?.length) { err(`${s.id}: sem unidades`); continue; }
+  const slugs = s.topics.map((t) => t.slug);
+  const emUnidade = s.units.flatMap((u) => u.topics);
+  for (const sl of emUnidade) if (!slugs.includes(sl)) err(`${s.id}: unidade cita tópico inexistente ${sl}`);
+  for (const sl of slugs) if (emUnidade.filter((x) => x === sl).length !== 1) err(`${s.id}/${sl}: tópico fora de unidade ou em mais de uma`);
+  if (emUnidade.join() !== slugs.join()) err(`${s.id}: a ordem dos tópicos não segue a ordem das unidades`);
+  s.units.forEach((u, i) => { if (u.n !== i + 1) err(`${s.id}: unidades fora de ordem (${u.n})`); });
+}
+
 for (const p of problems) {
   if (ids.has(p.id)) err(`id repetido ${p.id}`);
   ids.add(p.id);
@@ -387,6 +398,22 @@ let nEx = 0;
   const N = 1e7;
   let x = 2; const newton = [x]; for (let i = 0; i < 5; i++) newton.push((x = (x + 5 / x) / 2));
   let a = 0; for (let i = 0; i < 200; i++) a = Math.sqrt(12 + a);
+  type F2 = (x: number, y: number) => number;
+  const H = 1e-4;
+  const dx = (f: F2, x: number, y: number) => (f(x + H, y) - f(x - H, y)) / (2 * H);
+  const dy = (f: F2, x: number, y: number) => (f(x, y + H) - f(x, y - H)) / (2 * H);
+  const dxx = (f: F2, x: number, y: number) => (f(x + H, y) - 2 * f(x, y) + f(x - H, y)) / (H * H);
+  const dxy = (f: F2, x: number, y: number) => (f(x + H, y + H) - f(x + H, y - H) - f(x - H, y + H) + f(x - H, y - H)) / (4 * H * H);
+  // mínimo numa caixa: varredura grossa e refinamento em volta do melhor ponto
+  const minLocal = (f: F2, x0: number, x1: number, y0: number, y1: number) => {
+    let best = Infinity, bx = 0, by = 0;
+    for (let i = 0; i <= 400; i++) for (let j = 0; j <= 400; j++) { const x = x0 + ((x1 - x0) * i) / 400, y = y0 + ((y1 - y0) * j) / 400, v = f(x, y); if (v < best) { best = v; bx = x; by = y; } }
+    let sx = (x1 - x0) / 400, sy = (y1 - y0) / 400;
+    for (let k = 0; k < 40; k++, sx /= 2, sy /= 2) for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) { const v = f(bx + i * sx, by + j * sy); if (v < best) { best = v; bx += i * sx; by += j * sy; } }
+    return best;
+  };
+  const fg: F2 = (x, y) => x * x * y + 3 * y * y;
+  const fe: F2 = (x, y) => Math.exp(x) * Math.cos(y);
   const contas: Record<string, number> = {
     "ex-seq-1": (3 * N * N - N + 4) / (5 * N * N + 2),
     "ex-seq-2": Math.pow(1 - 2 / N, N) * 100,
@@ -408,6 +435,27 @@ let nEx = 0;
     "ex-tay-5": fat(3),
     "ex-tay-6": primeiro((n) => 3 / fat(n + 1) < 1e-5),
     "ex-tay-7": (0.5 - 0.5 ** 3 / 3 + 0.5 ** 5 / 10) * 100,
+    // Unidade 2: derivadas por diferença finita e extremos por varredura, sem usar as fórmulas da resolução
+    "ex-dp-1": dx((x, y) => x ** 3 * y ** 2 - 4 * x * y + y, 1, 2),
+    "ex-dp-2": dxx((x, y) => Math.log(x * x + y * y), 1, 2),
+    "ex-dp-3": ((t: number) => (t * 2 * t) / (t * t + 4 * t * t))(1e-6),
+    "ex-dp-4": ((z: (t: number) => number, t: number) => ((z(t + H) - z(t - H)) / (2 * H)) * 100)((t) => Math.cos(t) ** 2 * Math.sin(t), Math.PI / 4),
+    "ex-dp-5": ((z: (x: number) => number) => (z(1 + H) - z(1 - H)) / (2 * H))((x) => Math.sqrt(9 - x * x - 4)),
+    "ex-dp-6": (() => { let n = 0; const k = 600; for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) { const x = -3 + (6 * (i + 0.5)) / k, y = -3 + (6 * (j + 0.5)) / k; if (9 - x * x - y * y >= 0) n++; } return (n * 36) / (k * k); })(),
+    "ex-dp-7": dxy((x, y) => x ** 3 * y ** 4, 1, 1),
+    "ex-gr-1": Math.hypot(dx(fg, 1, 2), dy(fg, 1, 2)),
+    "ex-gr-2": ((t: number) => (fg(1 + 0.6 * t, 2 + 0.8 * t) - fg(1 - 0.6 * t, 2 - 0.8 * t)) / (2 * t))(H),
+    "ex-gr-3": 5 + dx((x, y) => x * x + y * y, 1, 2) * 0.1 + dy((x, y) => x * x + y * y, 1, 2) * -0.1,
+    "ex-gr-4": dx((r, h) => Math.PI * r * r * h, 5, 10) * 0.1 + dy((r, h) => Math.PI * r * r * h, 5, 10) * 0.2,
+    "ex-gr-5": ((n: number[]) => (n[0] * 1 + n[1] * 2 + n[2] * 3) / n[2])([1, 2, 3].map((_, k) => { const F = (p: number[]) => p[0] ** 2 + p[1] ** 2 + p[2] ** 2; const a = [1, 2, 3], b = [1, 2, 3]; a[k] += H; b[k] -= H; return (F(a) - F(b)) / (2 * H); })),
+    "ex-gr-6": Math.hypot(dx((x, y) => 100 - x * x - 2 * y * y, 2, 1), dy((x, y) => 100 - x * x - 2 * y * y, 2, 1)),
+    "ex-ext-1": minLocal((x, y) => x ** 3 - 3 * x + y * y - 4 * y, 0, 3, 0, 4),
+    "ex-ext-2": minLocal((x, y) => x ** 4 + y ** 4 - 4 * x * y + 1, -2, 2, -2, 2),
+    "ex-ext-3": Math.max(...Array.from({ length: 100000 }, (_, i) => { const t = (2 * Math.PI * i) / 100000; return 8 * Math.cos(t) * Math.sin(t); })),
+    "ex-ext-4": minLocal((x, y) => x * y + (2 * (x + y) * 32) / (x * y), 1, 10, 1, 10),
+    "ex-ext-5": (() => { let m = -Infinity; for (let i = -400; i <= 400; i++) for (let j = -400; j <= 400; j++) { const x = i / 200, y = j / 200; if (x * x + y * y <= 4) m = Math.max(m, x * x + y * y - 2 * x); } return m; })(),
+    "ex-ext-6": 1 + dx(fe, 0, 0) * 0.1 + dy(fe, 0, 0) * 0.2 + 0.5 * (dxx(fe, 0, 0) * 0.01 + 2 * dxy(fe, 0, 0) * 0.02 + dxx((x, y) => fe(y, x), 0, 0) * 0.04),
+    "ex-ext-7": minLocal((x, y) => x * x + x * y + y * y - 3 * x, -5, 5, -5, 5),
   };
   for (const [id, v] of Object.entries(contas)) {
     const e = ans(id);
@@ -436,6 +484,18 @@ let nEx = 0;
   const sm = [2, 1, 0].map(Math.exp); const p1 = sm[0] / sm.reduce((a, b) => a + b);
   const yh = sig(0.5 * 2), g = yh * yh * (1 - yh) * 2;
   const contas: Record<string, number> = {
+    // perspectivas: projeta vetores da peça no plano perpendicular a (1, 1, 1), sem usar o fator √(2/3) da resolução
+    ...(() => {
+      const v = [1, 1, 1].map((c) => c / Math.sqrt(3));
+      const proj = (p: number[]) => { const d = p[0] * v[0] + p[1] * v[1] + p[2] * v[2]; return Math.hypot(...p.map((c, i) => c - d * v[i])); };
+      const k = proj([1, 0, 0]);
+      const eixoMaior = 2 * Math.max(...Array.from({ length: 3600 }, (_, i) => { const t = (i * Math.PI) / 1800; return proj([20 * Math.cos(t), 20 * Math.sin(t), 0]); })) / k;
+      const rad = (g: number) => (g * Math.PI) / 180;
+      return {
+        "ex-per-1": 50 * k, "ex-per-2": 80 / 2, "ex-per-3": 60 / 2, "ex-per-4": 45 / 3,
+        "ex-per-5": (60 / 2) * Math.cos(rad(45)), "ex-per-6": 40 * Math.sin(rad(30)), "ex-per-7": eixoMaior,
+      };
+    })(),
     "ex-vis-1": 240 / 5, "ex-vis-2": 36 / 2, "ex-vis-3": 1200 / 240, "ex-vis-4": 4200 / 50, "ex-vis-5": (60 * 40 * 25) / 1000, "ex-vis-6": 25 / 2, "ex-vis-7": 16 * 5,
     "ex-cor-1": (Math.PI / 4) * (40 ** 2 - 30 ** 2), "ex-cor-2": 2 * 100 * 10 + (100 - 20) * 8, "ex-cor-3": 50 ** 2 - (50 - 8) ** 2, "ex-cor-4": 30 / 2, "ex-cor-5": 3 * 0.1, "ex-cor-6": 25,
     "ex-igp-1": 100 / 10, "ex-igp-2": 10e9 / 1e9, "ex-igp-3": menor((c) => c), "ex-igp-4": menor(() => 1), "ex-igp-5": 2 * 6 - 3, "ex-igp-6": 15,

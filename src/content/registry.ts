@@ -47,3 +47,4 @@ export const subjectBg: Record<SubjectId, string> = {
   "deep-learning": "bg-dl",
   "expressao-grafica": "bg-eg",
 };
+
