@@ -16,7 +16,7 @@ export const topic: Topic = {
     question: `Um quadro de 50 N está pendurado por um fio que passa por um prego. Você estica o fio até que os dois lados fiquem quase horizontais, a 5° da horizontal. A tração no fio fica **maior ou menor que 50 N**? Quanto, aproximadamente?`,
     answer: `Muito maior: cerca de **287 N**, quase 6 vezes o peso. Só as componentes verticais das trações seguram o quadro:
 
-$$ 2·T·sen 5° = 50 N  ⇒  T = 50/(2·0,0872) ≈ 287 N
+$$ 2\\,T \\operatorname{sen} 5^\\circ = 50\\ \\text{N} \\;\\Rightarrow\\; T = \\dfrac{50}{2 \\cdot 0{,}0872} \\approx 287\\ \\text{N}
 
 Quando o ângulo tende a zero, sen θ → 0 e T → ∞. Por isso nenhum varal, cabo de energia ou corda de alpinismo pode ficar perfeitamente reto sob carga.`,
   },
@@ -25,11 +25,11 @@ Quando o ângulo tende a zero, sen θ → 0 e T → ∞. Por isso nenhum varal, 
       title: "Condição de equilíbrio",
       body: `**Partícula** é um modelo: todas as forças atuam no mesmo ponto (forças concorrentes), então o corpo não tende a girar e só a translação importa. Pela 1ª lei de Newton, ela está em equilíbrio (em repouso ou em MRU) se e somente se:
 
-$$ ΣF = 0
+$$ \\sum \\mathbf F = 0
 
 Em componentes:
 
-$$ 2D: ΣFx = 0, ΣFy = 0      3D: ΣFx = 0, ΣFy = 0, ΣFz = 0
+$$ \\text{2D: } \\sum F_x = 0,\\ \\sum F_y = 0 \\qquad \\text{3D: } \\sum F_x = 0,\\ \\sum F_y = 0,\\ \\sum F_z = 0
 
 Cada equação escalar resolve no máximo **uma** incógnita. Logo, uma partícula em 2D admite até 2 incógnitas; em 3D, até 3. Se houver mais, o problema não é resolúvel só com estática.
 
@@ -57,7 +57,7 @@ Entram só forças **externas que atuam sobre** o corpo isolado. Forças que a p
 
 **Mola linear:** a força é proporcional à **deformação** s, medida em relação ao comprimento natural l₀:
 
-$$ F = k·s      s = l − l₀
+$$ F = k\\,s \\qquad s = l - l_0
 
 - k é a rigidez, em N/m.
 - s > 0: mola esticada, puxa; s < 0: comprimida, empurra.
@@ -68,15 +68,15 @@ $$ F = k·s      s = l − l₀
       title: "Resolvendo em 2D",
       body: `Com o DCL pronto, projete cada força nos eixos e escreva:
 
-$$ ΣFx = 0      ΣFy = 0
+$$ \\sum F_x = 0 \\qquad \\sum F_y = 0
 
 Para um peso W pendurado por dois cabos que formam θ₁ e θ₂ **com a horizontal** (um de cada lado):
 
-$$ T₁·cos θ₁ = T₂·cos θ₂      T₁·sen θ₁ + T₂·sen θ₂ = W
+$$ T_1 \\cos\\theta_1 = T_2 \\cos\\theta_2 \\qquad T_1 \\operatorname{sen}\\theta_1 + T_2 \\operatorname{sen}\\theta_2 = W
 
 Resolvendo:
 
-$$ T₁ = W·cos θ₂ / sen(θ₁ + θ₂)      T₂ = W·cos θ₁ / sen(θ₁ + θ₂)
+$$ T_1 = \\dfrac{W \\cos\\theta_2}{\\operatorname{sen}(\\theta_1 + \\theta_2)} \\qquad T_2 = \\dfrac{W \\cos\\theta_1}{\\operatorname{sen}(\\theta_1 + \\theta_2)}
 
 Leituras importantes:
 
@@ -88,11 +88,11 @@ Leituras importantes:
       title: "Equilíbrio em 3D",
       body: `Em 3D, escreva cada força como vetor cartesiano. Para um cabo de A até B com tração desconhecida T:
 
-$$ **F** = T · u_AB = T · r_AB / |r_AB|
+$$ \\mathbf F = T\\,\\mathbf u_{AB} = T\\,\\dfrac{\\mathbf r_{AB}}{|\\mathbf r_{AB}|}
 
 Some tudo e iguale cada componente a zero:
 
-$$ ΣFx = 0    ΣFy = 0    ΣFz = 0
+$$ \\sum F_x = 0 \\qquad \\sum F_y = 0 \\qquad \\sum F_z = 0
 
 Isso dá um sistema linear 3×3 nas trações. Resolva por substituição, Cramer ou matriz.
 

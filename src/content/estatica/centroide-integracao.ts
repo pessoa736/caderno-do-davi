@@ -22,11 +22,11 @@ export const topic: Topic = {
       title: "Quando integrar",
       body: `Se a fronteira da figura é uma função, como y = x² ou y = sen x, não dá para dividir em retângulos e triângulos. A saída é a mesma da figura composta com **infinitas partes infinitesimais**: a soma Σ vira integral ∫, a parte A_i vira dA e o centroide da parte vira o **centroide do elemento**, (x_el, y_el):
 
-$$ A = ∫ dA
+$$ A = \\int dA
 
-$$ x_C = ∫ x_el dA / A
+$$ x_C = \\dfrac{\\int x_{el}\\,dA}{A}
 
-$$ y_C = ∫ y_el dA / A
+$$ y_C = \\dfrac{\\int y_{el}\\,dA}{A}
 
 O trabalho está em escolher o elemento dA de modo que (x_el, y_el) seja fácil de escrever.`,
     },
@@ -37,11 +37,11 @@ O trabalho está em escolher o elemento dA de modo que (x_el, y_el) seja fácil 
 - a altura é f(x), logo **dA = f(x) dx**;
 - o centroide da faixa está em **x_el = x** e **y_el = f(x)/2** (metade da altura).
 
-$$ A = ∫ f(x) dx
+$$ A = \\int f(x)\\,dx
 
-$$ x_C·A = ∫ x·f(x) dx
+$$ x_C\\,A = \\int x\\,f(x)\\,dx
 
-$$ y_C·A = ∫ ½·f(x)² dx
+$$ y_C\\,A = \\int \\tfrac12\\,f(x)^2\\,dx
 
 Entre **duas curvas** (y_sup acima de y_inf): dA = (y_sup − y_inf) dx e y_el = (y_sup + y_inf)/2.
 
@@ -51,11 +51,11 @@ Entre **duas curvas** (y_sup acima de y_inf): dA = (y_sup − y_inf) dx e y_el =
       title: "Caso clássico: y = h·(x/b)ⁿ",
       body: `A região sob a curva y = h·(x/b)ⁿ, de x = 0 a x = b, aparece o tempo todo. Integrando como acima:
 
-$$ A = b·h / (n+1)
+$$ A = \\dfrac{b\\,h}{n+1}
 
-$$ x_C = (n+1)/(n+2) · b
+$$ x_C = \\dfrac{n+1}{n+2}\\,b
 
-$$ y_C = (n+1)/(2·(2n+1)) · h
+$$ y_C = \\dfrac{n+1}{2(2n+1)}\\,h
 
 Confira com os casos que você já conhece:
 
@@ -78,11 +78,11 @@ Para a parábola (n = 2) o resultado é A' = 2·b·h/3, x_C' = 3b/8 e y_C' = 3h/
 - Cada faixa vira um retângulo de altura hm_i = (h_i + h_(i+1))/2 e área ΔA_i = hm_i·Δx.
 - O centroide de cada faixa fica a meia largura e a meia altura.
 
-$$ A ≈ Σ ΔA_i
+$$ A \\approx \\sum \\Delta A_i
 
-$$ x_C ≈ Σ ΔA_i·x_meio,i / A
+$$ x_C \\approx \\dfrac{\\sum \\Delta A_i\\,x_{\\text{meio},i}}{A}
 
-$$ y_C ≈ Σ ΔA_i·(hm_i/2) / A
+$$ y_C \\approx \\dfrac{\\sum \\Delta A_i\\,(hm_i/2)}{A}
 
 Com Δx constante, A ≈ Δx·(h_0/2 + h_1 + … + h_(N−1) + h_N/2): é a **regra dos trapézios**, e as pontas entram com **meio peso**.`,
     },

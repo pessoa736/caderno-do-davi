@@ -16,7 +16,7 @@ export const topic: Topic = {
     question: `Para soltar a porca de uma roda, você aplica 200 N na ponta de uma chave de 40 cm, perpendicular à haste. Num segundo momento, você aplica os mesmos 200 N no mesmo ponto, mas puxando a **30° da haste**. Quanto do efeito de giro você perde: pouco (uns 10%) ou muito?`,
     answer: `Perde **metade**. Só a componente perpendicular à haste gira a porca:
 
-$$ M = F·d·sen θ = 200·0,40·sen 30° = 40 N·m   (contra 80 N·m perpendicular)
+$$ M = F\\,d \\operatorname{sen}\\theta = 200 \\cdot 0{,}40 \\cdot \\operatorname{sen} 30^\\circ = 40\\ \\text{N}\\cdot\\text{m} \\quad (\\text{contra } 80\\ \\text{N}\\cdot\\text{m perpendicular})
 
 A intuição de "perder pouco" vem de olhar o cos 30° = 0,87, que é a componente **ao longo** da haste — essa só empurra o eixo, não gira nada.`,
   },
@@ -25,11 +25,11 @@ A intuição de "perder pouco" vem de olhar o cos 30° = 0,87, que é a componen
       title: "Momento escalar: força × braço",
       body: `O **momento** (ou torque) de uma força F em relação a um ponto O mede a tendência de girar o corpo em torno de um eixo que passa por O, perpendicular ao plano:
 
-$$ M_O = F·d
+$$ M_O = F\\,d
 
 onde **d** é o **braço de alavanca**: a distância **perpendicular** de O até a **linha de ação** da força. Se a força está aplicada a uma distância r de O, formando ângulo θ com a reta OA:
 
-$$ M_O = F·r·sen θ
+$$ M_O = F\\,r \\operatorname{sen}\\theta
 
 - Unidade SI: N·m (não confunda com joule, que é energia).
 - Se a linha de ação passa por O, d = 0 e M_O = 0.
@@ -41,11 +41,11 @@ $$ M_O = F·r·sen θ
       title: "Momento vetorial: r × F",
       body: `Em 3D o momento é um vetor perpendicular ao plano formado por r e F:
 
-$$ M_O = r × F
+$$ \\mathbf M_O = \\mathbf r \\times \\mathbf F
 
 onde r é o vetor posição de O até **qualquer ponto** da linha de ação de F. Pelo determinante:
 
-$$ M_O = (ry·Fz − rz·Fy) i + (rz·Fx − rx·Fz) j + (rx·Fy − ry·Fx) k
+$$ \\mathbf M_O = (r_yF_z - r_zF_y)\\,\\mathbf i + (r_zF_x - r_xF_z)\\,\\mathbf j + (r_xF_y - r_yF_x)\\,\\mathbf k
 
 - Direção: regra da mão direita (dedos de r para F, polegar dá M).
 - Módulo: |M_O| = r·F·sen θ = F·d, igual à forma escalar.
@@ -53,7 +53,7 @@ $$ M_O = (ry·Fz − rz·Fy) i + (rz·Fx − rx·Fz) j + (rx·Fy − ry·Fx) k
 
 **Caso plano:** se r e F estão no plano xy, só sobra a componente z:
 
-$$ Mz = x·Fy − y·Fx
+$$ M_z = x\\,F_y - y\\,F_x
 
 O sinal de Mz já é o sinal anti-horário positivo.`,
     },
@@ -61,11 +61,11 @@ O sinal de Mz já é o sinal anti-horário positivo.`,
       title: "Teorema de Varignon",
       body: `**O momento de uma força em relação a um ponto é igual à soma dos momentos das suas componentes em relação ao mesmo ponto** (Varignon, 1687). Matematicamente, é a distributividade do produto vetorial:
 
-$$ r × (F₁ + F₂) = r × F₁ + r × F₂
+$$ \\mathbf r \\times (\\mathbf F_1 + \\mathbf F_2) = \\mathbf r \\times \\mathbf F_1 + \\mathbf r \\times \\mathbf F_2
 
 Na prática, isso evita achar o braço d geometricamente. Decomponha F em Fx e Fy, ache o braço de cada componente (normalmente uma coordenada do ponto de aplicação) e some com sinal:
 
-$$ M_O = Fy·x − Fx·y
+$$ M_O = F_y\\,x - F_x\\,y
 
 Dica de sinal, olhando cada componente separadamente: imagine o corpo preso por um alfinete em O e pergunte para que lado aquela componente giraria.
 
@@ -75,7 +75,7 @@ Dica de sinal, olhando cada componente separadamente: imagine o corpo preso por 
       title: "Binário",
       body: `Um **binário** é um par de forças de mesmo módulo, mesma direção, sentidos opostos e linhas de ação paralelas separadas por d. A resultante é zero, mas o efeito de giro não:
 
-$$ M = F·d
+$$ M = F\\,d
 
 Propriedades essenciais:
 
@@ -93,11 +93,11 @@ Exemplos: as duas mãos no volante, a chave em cruz, o torque de um motor transm
 
 **Mover uma força para outro ponto:** ao transladar F de A para O (fora da sua linha de ação), acrescente um binário:
 
-$$ M = r_OA × F
+$$ \\mathbf M = \\mathbf r_{OA} \\times \\mathbf F
 
 **Reduzir um sistema a força-binário em O:**
 
-$$ F_R = ΣF      (M_R)_O = Σ(r × F) + ΣM_binários
+$$ \\mathbf F_R = \\sum \\mathbf F \\qquad (\\mathbf M_R)_O = \\sum (\\mathbf r \\times \\mathbf F) + \\sum \\mathbf M_{\\text{binários}}
 
 Em 2D, se F_R ≠ 0, o sistema pode ainda ser reduzido a uma **única força** com linha de ação a uma distância d = (M_R)_O / F_R de O.
 

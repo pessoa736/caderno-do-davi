@@ -22,7 +22,7 @@ export const topic: Topic = {
       title: "Definição e sinal",
       body: `O **produto de inércia** de uma área em relação a um par de eixos x, y é:
 
-$$ I_xy = ∫ x·y dA
+$$ I_{xy} = \\int x\\,y\\,dA
 
 - Unidade: comprimento⁴, como o momento de inércia. Mas, ao contrário dele, pode ser **positivo, negativo ou zero**.
 - **Sinal:** pedaços nos quadrantes I e III (x e y com o mesmo sinal) contribuem com +; nos quadrantes II e IV, com −. O sinal diz de que lado da "diagonal" a área está concentrada.
@@ -38,7 +38,7 @@ Dois casos para guardar, com a figura no 1º quadrante e um canto na origem:
       title: "Eixos paralelos para o produto",
       body: `O teorema dos eixos paralelos também existe para o produto de inércia:
 
-$$ I_xy = Ī_xy + A·d_x·d_y
+$$ I_{xy} = \\bar I_{xy} + A\\,d_x\\,d_y
 
 - Ī_xy é o produto em relação aos eixos **centroidais** da figura (paralelos a x e y).
 - d_x e d_y são as coordenadas **com sinal** do centroide da figura no sistema x, y.
@@ -52,11 +52,11 @@ Por exemplo, o triângulo retângulo de catetos b e h, em relação aos eixos ce
       title: "Giro dos eixos",
       body: `Conhecidos I_x, I_y e I_xy, os momentos em relação a eixos u, v girados de **θ** (anti-horário, do eixo x para o eixo u) saem de u = x·cos θ + y·sen θ e v = −x·sen θ + y·cos θ:
 
-$$ I_u = (I_x+I_y)/2 + (I_x−I_y)/2·cos 2θ − I_xy·sen 2θ
+$$ I_u = \\dfrac{I_x + I_y}{2} + \\dfrac{I_x - I_y}{2} \\cos 2\\theta - I_{xy} \\operatorname{sen} 2\\theta
 
-$$ I_v = (I_x+I_y)/2 − (I_x−I_y)/2·cos 2θ + I_xy·sen 2θ
+$$ I_v = \\dfrac{I_x + I_y}{2} - \\dfrac{I_x - I_y}{2} \\cos 2\\theta + I_{xy} \\operatorname{sen} 2\\theta
 
-$$ I_uv = (I_x−I_y)/2·sen 2θ + I_xy·cos 2θ
+$$ I_{uv} = \\dfrac{I_x - I_y}{2} \\operatorname{sen} 2\\theta + I_{xy} \\cos 2\\theta
 
 - I_u + I_v = I_x + I_y para **qualquer** θ: o polar não depende dos eixos.
 - I_u é o momento em relação ao eixo u, ou seja, ∫ v² dA.
@@ -66,9 +66,9 @@ $$ I_uv = (I_x−I_y)/2·sen 2θ + I_xy·cos 2θ
       title: "Eixos principais",
       body: `Os **eixos principais** são aqueles em que o produto de inércia se anula. Neles, I é máximo num eixo e mínimo no outro:
 
-$$ tan 2θp = −2·I_xy / (I_x − I_y)
+$$ \\tan 2\\theta_p = \\dfrac{-2\\,I_{xy}}{I_x - I_y}
 
-$$ I_1,2 = (I_x+I_y)/2 ± √[((I_x−I_y)/2)² + I_xy²]
+$$ I_{1,2} = \\dfrac{I_x + I_y}{2} \\pm \\sqrt{\\left(\\dfrac{I_x - I_y}{2}\\right)^2 + I_{xy}^2}
 
 - Use **atan2(−2·I_xy, I_x − I_y)** para obter 2θ no quadrante certo. Assim θp fica entre −90° e 90° e é o ângulo do eixo de **I_máx** (I_1).
 - O eixo de I_mín é perpendicular a ele (θp ± 90°).

@@ -23,7 +23,8 @@ export const topic: Topic = {
       title: "O neurônio artificial",
       body: `Inspirado (de longe) no neurônio biológico, que soma estímulos e \"dispara\" acima de um limiar, o neurônio artificial faz duas coisas:
 
-$$ z = w · x + b = w₁x₁ + w₂x₂ + … + wₙxₙ + b      ŷ = σ(z)
+$$ z = \\mathbf w \\cdot \\mathbf x + b = w_1x_1 + w_2x_2 + \\cdots + w_nx_n + b
+$$ \\hat y = \\sigma(z)
 
 - **x:** o vetor de entradas (as features).
 - **w:** os **pesos**, que dizem quanto cada entrada importa e em que sentido.
@@ -38,7 +39,7 @@ Geometricamente, w · x + b = 0 é um **hiperplano**: uma reta em 2D, um plano e
 
 **Regra de aprendizado**, aplicada a cada exemplo (x, y):
 
-$$ w ← w + η (y − ŷ) x      b ← b + η (y − ŷ)
+$$ \\mathbf w \\leftarrow \\mathbf w + \\eta\\,(y - \\hat y)\\,\\mathbf x \\qquad b \\leftarrow b + \\eta\\,(y - \\hat y)
 
 - Se acertou (y = ŷ), nada muda.
 - Se devia dar 1 e deu 0, soma η·x aos pesos, aproximando w de x.
@@ -60,7 +61,7 @@ Minsky e Papert formalizaram esse limite em 1969, no livro *Perceptrons*. A obra
       title: "MLP: camadas e forward pass",
       body: `Um **perceptron multicamadas (MLP)** empilha camadas totalmente conectadas. Na notação da disciplina, para a camada l:
 
-$$ zˡ = Wˡ aˡ⁻¹ + bˡ      aˡ = σ(zˡ)      a⁰ = x
+$$ z^l = W^l a^{l-1} + b^l \\qquad a^l = \\sigma(z^l) \\qquad a^0 = x
 
 - Wˡ tem dimensão (nₗ × nₗ₋₁): uma linha por neurônio da camada l.
 - O **forward pass** aplica isso camada a camada, da entrada até a saída ŷ.

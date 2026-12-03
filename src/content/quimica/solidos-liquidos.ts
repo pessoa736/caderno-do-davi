@@ -47,7 +47,7 @@ A ordem 'em geral' tem exceções: moléculas grandes e apolares podem ter forç
       title: "Equação de Clausius-Clapeyron",
       body: `A pressão de vapor cresce exponencialmente com a temperatura. Entre dois pontos:
 
-$$ ln(P₂ / P₁) = −(ΔHvap / R) · (1/T₂ − 1/T₁)
+$$ \\ln \\dfrac{P_2}{P_1} = -\\dfrac{\\Delta H_{\\text{vap}}}{R} \\left(\\dfrac{1}{T_2} - \\dfrac{1}{T_1}\\right)
 
 ΔHvap é a entalpia de vaporização (J/mol), R = 8,314 J/(mol·K) e as temperaturas **em kelvin**. Usos:
 
@@ -57,8 +57,8 @@ $$ ln(P₂ / P₁) = −(ΔHvap / R) · (1/T₂ − 1/T₁)
 
 Exemplo: água (ΔHvap = 40,7 kJ/mol, ebulição normal a 373,15 K) a 34 kPa, a pressão no topo do Everest:
 
-$$ 1/T₂ = 1/373,15 − (8,314 / 40 700) · ln(34 / 101,325) = 2,903 × 10⁻³ K⁻¹
-$$ T₂ = 344,5 K ≈ 71 °C
+$$ \\dfrac{1}{T_2} = \\dfrac{1}{373{,}15} - \\dfrac{8{,}314}{40\\,700} \\ln \\dfrac{34}{101{,}325} = 2{,}903 \\times 10^{-3}\\ \\text{K}^{-1}
+$$ T_2 = 344{,}5\\ \\text{K} \\approx 71\\,^\\circ\\text{C}
 
 > A equação supõe ΔHvap constante. Longe do ponto de referência o erro cresce: para a água a 50 °C ela dá 13,3 kPa, e o valor medido é cerca de 12,3 kPa.`,
     },
@@ -89,7 +89,7 @@ O **empacotamento** é a fração do volume da célula ocupada pelas esferas: Z 
       title: "Densidade a partir da célula",
       body: `A massa da célula é a dos Z átomos dentro dela; o volume é a³:
 
-$$ ρ = Z · M / (N_A · a³)
+$$ \\rho = \\dfrac{Z\\,M}{N_A\\,a^3}
 
 com M em g/mol, N_A = 6,022 × 10²³ mol⁻¹ e a em **cm** (1 pm = 10⁻¹⁰ cm). A aresta a vem da difração de raios X; com ela se obtém o raio atômico (pela relação de contato da rede) e a densidade, e dá até para descobrir N_A ou a massa molar de um metal desconhecido.
 

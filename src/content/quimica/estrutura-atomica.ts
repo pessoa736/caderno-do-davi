@@ -49,7 +49,7 @@ A abreviação com gás nobre ([Ne] 3s¹ para o Na) destaca o que importa para a
       title: "Carga nuclear efetiva e blindagem",
       body: `Um elétron externo não "sente" a carga total +Z do núcleo, porque os elétrons internos a blindam. Define-se:
 
-$$ Z_ef = Z − S
+$$ Z_{\\text{ef}} = Z - S
 
 onde S é a constante de blindagem. As **regras de Slater** dão uma estimativa para elétrons s e p de valência:
 

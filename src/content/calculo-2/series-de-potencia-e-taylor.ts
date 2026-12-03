@@ -24,11 +24,11 @@ export const topic: Topic = {
       title: "Séries de potência",
       body: `Uma **série de potência centrada em a** tem a forma
 
-$$ Σₙ₌₀^∞ cₙ(x − a)ⁿ = c₀ + c₁(x − a) + c₂(x − a)² + …
+$$ \\sum_{n=0}^{\\infty} c_n (x-a)^n = c_0 + c_1(x-a) + c_2(x-a)^2 + \\cdots
 
 Ela é uma função de x: para cada x, vira uma série numérica, que converge ou diverge. O exemplo mais importante:
 
-$$ Σ xⁿ = 1 + x + x² + … = 1/(1 − x),   para |x| < 1
+$$ \\sum x^n = 1 + x + x^2 + \\cdots = \\dfrac{1}{1-x}, \\quad \\text{para } |x| < 1
 
 Isso é a geométrica com r = x. Fora de |x| < 1 a série diverge, mesmo que 1/(1 − x) exista, por exemplo em x = 2. **A série e a função só coincidem dentro do intervalo de convergência.**`,
     },
@@ -42,7 +42,7 @@ Isso é a geométrica com r = x. Fora de |x| < 1 a série diverge, mesmo que 1/(
 
 R é o **raio de convergência**. Para calculá-lo, aplique o teste da razão (ou da raiz) ao valor absoluto do termo geral, tratando x como fixo:
 
-$$ lim |cₙ₊₁(x − a)ⁿ⁺¹ / (cₙ(x − a)ⁿ)| = |x − a| · lim |cₙ₊₁/cₙ| < 1
+$$ \\lim \\left| \\dfrac{c_{n+1}(x-a)^{n+1}}{c_n (x-a)^n} \\right| = |x-a| \\cdot \\lim \\left| \\dfrac{c_{n+1}}{c_n} \\right| < 1
 
 Equivalentemente, R = lim |cₙ/cₙ₊₁|, quando o limite existe.
 
@@ -66,7 +66,7 @@ Substituições (x → −x, x → x², x → 2x) e produtos por potências de x
       title: "Séries de Taylor e de Maclaurin",
       body: `Se f tem derivadas de todas as ordens em a, sua **série de Taylor** em a é
 
-$$ Σₙ₌₀^∞ f⁽ⁿ⁾(a)/n! · (x − a)ⁿ
+$$ \\sum_{n=0}^{\\infty} \\dfrac{f^{(n)}(a)}{n!}\\,(x-a)^n
 
 Com a = 0, chama-se **série de Maclaurin**. A ideia: o coeficiente cₙ = f⁽ⁿ⁾(a)/n! é o único que faz a série ter, em a, o mesmo valor e as mesmas derivadas de f.
 
@@ -86,15 +86,15 @@ As séries que valem a pena memorizar:
       title: "Polinômio de Taylor e o erro",
       body: `O **polinômio de Taylor de grau n** é a soma truncada:
 
-$$ Pₙ(x) = Σₖ₌₀ⁿ f⁽ᵏ⁾(a)/k! · (x − a)ᵏ
+$$ P_n(x) = \\sum_{k=0}^{n} \\dfrac{f^{(k)}(a)}{k!}\\,(x-a)^k
 
 O resto Rₙ(x) = f(x) − Pₙ(x) tem a **forma de Lagrange**: existe c entre a e x tal que
 
-$$ Rₙ(x) = f⁽ⁿ⁺¹⁾(c)/(n+1)! · (x − a)ⁿ⁺¹
+$$ R_n(x) = \\dfrac{f^{(n+1)}(c)}{(n+1)!}\\,(x-a)^{n+1}
 
 Como c é desconhecido, o que se usa é a **cota**: se |f⁽ⁿ⁺¹⁾| ≤ M entre a e x,
 
-$$ |Rₙ(x)| ≤ M · |x − a|ⁿ⁺¹/(n+1)!
+$$ |R_n(x)| \\le M\\,\\dfrac{|x-a|^{n+1}}{(n+1)!}
 
 A série de Taylor converge para f exatamente quando Rₙ(x) → 0. Para eˣ, sen x e cos x isso acontece para todo x, porque o (n+1)! do denominador vence qualquer potência.
 

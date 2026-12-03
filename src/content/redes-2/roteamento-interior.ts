@@ -34,7 +34,7 @@ export const topic: Topic = {
       title: "Vetor de distância e o RIP",
       body: `No **vetor de distância**, cada roteador conhece só a **distância** e o **próximo salto** para cada destino, e periodicamente envia sua tabela aos vizinhos. É o \"roteamento por boato\". A atualização segue Bellman-Ford:
 
-$$ D(x→y) = min sobre vizinhos v { c(x,v) + D(v→y) }
+$$ D(x \\to y) = \\min_{v\\ \\in\\ \\text{vizinhos}} \\left\\{ c(x,v) + D(v \\to y) \\right\\}
 
 **RIP** (RIPv2, RFC 2453):
 
@@ -57,7 +57,7 @@ $$ D(x→y) = min sobre vizinhos v { c(x,v) + D(v→y) }
 
 **OSPFv2** (RFC 2328). O custo de uma interface é:
 
-$$ custo = largura de referência ÷ banda da interface   (referência padrão 100 Mb/s; mínimo 1)
+$$ \\text{custo} = \\dfrac{\\text{largura de referência}}{\\text{banda da interface}} \\quad (\\text{referência padrão } 100\\ \\text{Mb/s};\\ \\text{mínimo } 1)
 
 Ex.: 10 Mb/s → 10; 100 Mb/s → 1; 1 Gb/s → 1. Com a referência padrão, 1 Gb/s e 10 Gb/s ficam **empatados** em 1, e por isso redes modernas aumentam a referência, por exemplo para 10 Gb/s. O custo de um caminho é a **soma** dos custos das interfaces de saída.
 

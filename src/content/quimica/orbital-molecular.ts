@@ -35,7 +35,7 @@ Os elétrons ocupam os OM pelas mesmas regras dos átomos: **Aufbau** (do de men
     },
     {
       title: "Ordem de ligação",
-      body: `$$ ordem de ligação = (e⁻ em ligantes − e⁻ em antiligantes) / 2
+      body: `$$ \\text{ordem de ligação} = \\dfrac{e^-_{\\text{ligantes}} - e^-_{\\text{antiligantes}}}{2}
 
 - **Ordem > 0:** a molécula é mais estável que os átomos separados e pode existir.
 - **Ordem = 0:** não há ganho; a molécula não se forma de modo estável (He₂, Be₂, Ne₂).
@@ -51,8 +51,8 @@ Exemplo do 1º período. H₂: 2 elétrons, ambos no σ1s, ordem (2 − 0)/2 = *
 
 A ordem dos níveis depende do elemento:
 
-$$ Li₂ a N₂:  σ2s < σ*2s < π2p = π2p < σ2p < π*2p = π*2p < σ*2p
-$$ O₂ a Ne₂:  σ2s < σ*2s < σ2p < π2p = π2p < π*2p = π*2p < σ*2p
+$$ \\ce{Li2} \\text{ a } \\ce{N2}:\\quad \\sigma_{2s} < \\sigma^*_{2s} < \\pi_{2p} = \\pi_{2p} < \\sigma_{2p} < \\pi^*_{2p} = \\pi^*_{2p} < \\sigma^*_{2p}
+$$ \\ce{O2} \\text{ a } \\ce{Ne2}:\\quad \\sigma_{2s} < \\sigma^*_{2s} < \\sigma_{2p} < \\pi_{2p} = \\pi_{2p} < \\pi^*_{2p} = \\pi^*_{2p} < \\sigma^*_{2p}
 
 Do lítio ao nitrogênio, 2s e 2p têm energias próximas e se misturam (**mistura s-p**), o que empurra o σ2p para cima do π2p. Do oxigênio em diante a diferença 2s–2p é grande e a mistura fica pequena.
 

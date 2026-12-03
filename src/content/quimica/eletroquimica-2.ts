@@ -30,8 +30,8 @@ export const topic: Topic = {
 
 Com o Zn e o Cu²⁺ na mesma solução, os elétrons passam direto e a energia vira calor. Para gerar corrente, as semirreações são separadas fisicamente: cada uma ocorre numa **meia célula** (um eletrodo numa solução). Um **circuito externo** leva os elétrons, e uma **ponte salina** (um eletrólito, com cátions e ânions) fecha o circuito e mantém as cargas das soluções equilibradas.
 
-$$ Ânodo (−):   Zn(s) → Zn²⁺(aq) + 2 e⁻
-$$ Cátodo (+):  Cu²⁺(aq) + 2 e⁻ → Cu(s)
+$$ \\text{Ânodo } (-):\\quad \\ce{Zn(s) -> Zn^2+(aq) + 2e-}
+$$ \\text{Cátodo } (+):\\quad \\ce{Cu^2+(aq) + 2e- -> Cu(s)}
 
 - O **ânodo** é onde ocorre a **oxidação**. Na pilha é o polo **negativo**, e o eletrodo **perde massa**.
 - O **cátodo** é onde ocorre a **redução**. Na pilha é o polo **positivo**, e o eletrodo **ganha massa**.
@@ -43,7 +43,7 @@ $$ Cátodo (+):  Cu²⁺(aq) + 2 e⁻ → Cu(s)
       title: "Diagrama de célula e eletrodos inertes",
       body: `O **diagrama de célula** resume a pilha: ânodo à esquerda e cátodo à direita, na ordem das semirreações.
 
-$$ Zn(s) │ Zn²⁺(aq) ║ Cu²⁺(aq) │ Cu(s)
+$$ \\ce{Zn(s)} \\mid \\ce{Zn^2+(aq)} \\parallel \\ce{Cu^2+(aq)} \\mid \\ce{Cu(s)}
 
 - A barra simples │ marca o **limite de fase** entre componentes da mesma meia célula.
 - A barra dupla ║ marca a ponte salina: as meias células estão fisicamente separadas.
@@ -52,7 +52,7 @@ $$ Zn(s) │ Zn²⁺(aq) ║ Cu²⁺(aq) │ Cu(s)
 
 Um eletrodo **ativo** participa da reação (Zn, Cu). Quando nenhum componente serve de eletrodo (como I⁻ e I₂, ou MnO₄⁻ e Mn²⁺), usa-se um eletrodo **inerte**, de platina ou grafite, que só fornece a superfície para a reação e deve ser indicado no diagrama:
 
-$$ grafite │ I⁻(aq) │ I₂(s) ║ MnO₄⁻(aq), H⁺(aq), Mn²⁺(aq) │ grafite
+$$ \\text{grafite} \\mid \\ce{I-(aq)} \\mid \\ce{I2(s)} \\parallel \\ce{MnO4-(aq)}, \\ce{H+(aq)}, \\ce{Mn^2+(aq)} \\mid \\text{grafite}
 
 Exemplo da aula: um eletrodo de Cr em Cr(NO₃)₃ e um de Ag em AgNO₃, com o Cr negativo em relação à Ag. O Cr é o ânodo: Cr → Cr³⁺ + 3 e⁻. A Ag⁺ reduz: Ag⁺ + e⁻ → Ag. Equação global: Cr + 3 Ag⁺ → Cr³⁺ + 3 Ag. Diagrama: Cr(s) │ Cr³⁺(aq) ║ Ag⁺(aq) │ Ag(s).`,
     },
@@ -62,11 +62,11 @@ Exemplo da aula: um eletrodo de Cr em Cr(NO₃)₃ e um de Ag em AgNO₃, com o 
 
 Em **condições padrão** (soluções a 1 mol/L, gases a 1 atm, 25 °C) a fem é o potencial padrão **E°cel**. Por convenção só se tabelam potenciais de **redução**, E°red, medidos em relação ao **eletrodo padrão de hidrogênio** (EPH), cujo potencial é definido como zero:
 
-$$ 2 H⁺(aq, 1 M) + 2 e⁻ → H₂(g, 1 atm)     E° = 0,00 V
+$$ \\ce{2H+}(\\text{aq, 1 M}) + \\ce{2e-} \\to \\ce{H2}(\\text{g, 1 atm}) \\qquad E^\\circ = 0{,}00\\ \\text{V}
 
 Ligando o Zn ao EPH, o Zn é o ânodo e a pilha marca 0,76 V. Como 0,76 = 0 − E°red(Zn), segue que E°red(Zn²⁺/Zn) = −0,76 V.
 
-$$ E°cel = E°red(cátodo) − E°red(ânodo)
+$$ E^\\circ_{\\text{cel}} = E^\\circ_{\\text{red}}(\\text{cátodo}) - E^\\circ_{\\text{red}}(\\text{ânodo})
 
 - **E°cel > 0:** reação espontânea. **E°cel < 0:** não espontânea.
 - Quanto mais positivo o E°red, mais forte o **agente oxidante** (a espécie à esquerda da seta: o F₂ no topo da tabela). Quanto mais negativo, mais forte o **agente redutor** (a espécie à direita: o Li no fundo).
@@ -106,8 +106,8 @@ Exemplos da aula: Ag⁺/Zn: 0,80 − (−0,76) = 1,56 V (2 e⁻). Cu²⁺/Zn: 0,
       title: "ΔG°, K e a fem",
       body: `O sinal da fem e o da energia livre dizem a mesma coisa sobre a espontaneidade. A T e p constantes:
 
-$$ ΔG = −n F E
-$$ ΔG° = −n F E°
+$$ \\Delta G = -nFE
+$$ \\Delta G^\\circ = -nFE^\\circ
 
 n é o número (positivo, sem unidade) de elétrons transferidos na equação **balanceada**, e F é a constante de Faraday, a carga de 1 mol de elétrons: 1 F = 96 500 C/mol = 96 500 J/(V·mol). A aula usa 96 500; o valor mais preciso é 96 485. **E > 0 e ΔG < 0** indicam reação espontânea.
 
@@ -115,7 +115,7 @@ Exemplo da aula: 4 Ag + O₂ + 4 H⁺ → 4 Ag⁺ + 2 H₂O. E° = 1,23 − 0,80
 
 No equilíbrio, ΔG° = −RT ln K. Igualando a −nFE°, a fem padrão se liga à constante de equilíbrio:
 
-$$ E° = (R T / n F) ln K        a 25 °C:  log K = n E° / 0,0592
+$$ E^\\circ = \\dfrac{RT}{nF} \\ln K \\qquad \\text{a } 25\\,^\\circ\\text{C}:\\ \\log K = \\dfrac{n\\,E^\\circ}{0{,}0592}
 
 Para a pilha de Daniell, E° = 1,10 V e n = 2: log K = 2 × 1,10 / 0,0592 ≈ 37, então K ≈ 10³⁷. A reação Zn + Cu²⁺ vai praticamente até o fim.`,
     },
@@ -123,8 +123,8 @@ Para a pilha de Daniell, E° = 1,10 V e n = 2: log K = 2 × 1,10 / 0,0592 ≈ 37
       title: "Equação de Nernst",
       body: `Fora das condições padrão a fem depende das concentrações. Juntando ΔG = ΔG° + RT ln Q com ΔG = −nFE e ΔG° = −nFE°, e dividindo por −nF:
 
-$$ E = E° − (R T / n F) ln Q
-$$ a 25 °C:   E = E° − (0,0592 / n) log Q
+$$ E = E^\\circ - \\dfrac{RT}{nF} \\ln Q
+$$ \\text{a } 25\\,^\\circ\\text{C}:\\quad E = E^\\circ - \\dfrac{0{,}0592}{n} \\log Q
 
 Q é o quociente de reação (produtos sobre reagentes; sólidos e líquidos puros ficam de fora). Com a pilha em funcionamento, os elétrons vão do ânodo ao cátodo, forma-se produto e o reagente é consumido: **Q aumenta e E diminui** até o equilíbrio, onde **Q = K e E = 0**. A pilha 'acabou'.
 
@@ -148,9 +148,9 @@ Usos: separar elementos de seus compostos (eletrólise do NaCl fundido), gerar H
       title: "Leis de Faraday: quanto se deposita",
       body: `Faraday verificou que a massa de produto formado (ou de reagente consumido) num eletrodo é proporcional à **quantidade de eletricidade** transferida e à **massa molar** da substância. Para reduzir 1 mol de Mg²⁺ são necessários 2 mol de elétrons: Mg²⁺ + 2 e⁻ → Mg.
 
-$$ Q (C) = I (A) × t (s)
-$$ n(e⁻) = Q / F        F = 96 500 C/mol
-$$ m = [ n(e⁻) / z ] × M
+$$ Q\\ (\\text{C}) = I\\ (\\text{A}) \\times t\\ (\\text{s})
+$$ n(e^-) = \\dfrac{Q}{F} \\qquad F = 96\\,500\\ \\text{C/mol}
+$$ m = \\dfrac{n(e^-)}{z} \\times M
 
 z é o número de elétrons por íon (Mg²⁺: 2; Al³⁺: 3; Ag⁺: 1) e M é a massa molar. Roteiro: corrente e tempo → carga → mol de elétrons → mol de substância (pela semirreação) → massa.
 

@@ -223,7 +223,7 @@ export const quimicaProblems: Problem[] = [
     difficulty: 1,
     statement: `Espectrômetros identificam elementos pelas linhas de emissão. No átomo de hidrogênio, o comprimento de onda emitido quando o elétron passa do nível nInicial para o nível nFinal segue a fórmula de Rydberg:
 
-$$ 1/λ = R_H · |1/nFinal² − 1/nInicial²|
+$$ \\dfrac{1}{\\lambda} = R_H \\left| \\dfrac{1}{n_{\\text{final}}^2} - \\dfrac{1}{n_{\\text{inicial}}^2} \\right|
 
 com R_H = 1,09678 × 10⁷ m⁻¹.
 
@@ -604,7 +604,7 @@ function parseFormula(formula) {
     difficulty: 1,
     statement: `Um sensor de um tanque de gás informa a quantidade (mol), a temperatura em **graus Celsius** e o volume em **litros**. Escreva \`pressaoGasIdeal(n, tCelsius, vLitros)\` que retorna a pressão em **atm** pelo modelo do gás ideal:
 
-$$ P = nRT/V
+$$ P = \\dfrac{nRT}{V}
 
 com R = 0,082057 L·atm/(mol·K) e T(K) = tCelsius + 273,15.
 
@@ -760,7 +760,7 @@ Use exatamente estas massas atômicas (g/mol): H 1,008 · C 12,011 · N 14,007 �
 
 Com x o avanço da reação, Kc = (2x)² / ((c1 − x)(c2 − x)), que vira uma equação de 2º grau:
 
-$$ (Kc − 4)·x² − Kc·(c1 + c2)·x + Kc·c1·c2 = 0
+$$ (K_c - 4)\\,x^2 - K_c\\,(c_1 + c_2)\\,x + K_c\\,c_1c_2 = 0
 
 Escreva a = Kc − 4, b = −Kc·(c1 + c2), c = Kc·c1·c2 e d = √(b² − 4ac). As duas raízes são 2c / (−b ∓ d). Só a menor, **2c / (d − b)**, é fisicamente possível (a outra deixa um reagente negativo), e essa forma ainda funciona quando Kc = 4 (a = 0).
 
@@ -819,7 +819,7 @@ function equilibrioIce(Kc, c1, c2) {
     difficulty: 2,
     statement: `Num ácido fraco HA de concentração inicial c0 e constante Ka, a tabela ICE dá Ka = x² / (c0 − x), com x = [H⁺]. Escreva \`phAcidoFraco(c0, ka)\` que resolve a equação **sem aproximar** C₀ − x ≈ C₀ e retorna { pH, ionizacao }, com ionizacao = 100·x/c0 (em %).
 
-$$ x² + Ka·x − Ka·c0 = 0  →  x = [−Ka + √(Ka² + 4·Ka·c0)] / 2
+$$ x^2 + K_a\\,x - K_a\\,c_0 = 0 \\;\\to\\; x = \\dfrac{-K_a + \\sqrt{K_a^2 + 4K_a\\,c_0}}{2}
 
 Ignore a autoionização da água; pH = −log₁₀(x). Retorne null se c0 ≤ 0 ou ka ≤ 0.
 
@@ -868,8 +868,8 @@ function phAcidoFraco(c0, ka) {
     difficulty: 1,
     statement: `Ao balancear uma redox pelo método das semirreações, a oxidação perde \`eOx\` elétrons e a redução ganha \`eRed\`. Para somar as duas, cada uma é multiplicada por um inteiro, de modo que os elétrons se igualem **no menor valor possível**, o mmc.
 
-$$ eletrons = mmc(eOx, eRed)
-$$ ox = eletrons / eOx     red = eletrons / eRed
+$$ \\texttt{eletrons} = \\operatorname{mmc}(\\texttt{eOx}, \\texttt{eRed})
+$$ \\texttt{ox} = \\texttt{eletrons} / \\texttt{eOx} \\qquad \\texttt{red} = \\texttt{eletrons} / \\texttt{eRed}
 
 Escreva \`multiplicadores(eOx, eRed)\` que retorna { ox, red, eletrons }. Retorne null se alguma entrada for ≤ 0.
 
@@ -922,7 +922,7 @@ function multiplicadores(eOx, eRed) {
     difficulty: 2,
     statement: `A fem de uma pilha depende das concentrações pelo quociente de reação Q:
 
-$$ E = E° − (R·T / n·F) · ln Q
+$$ E = E^\\circ - \\dfrac{R\\,T}{n\\,F} \\ln Q
 
 Escreva \`nernst(E0, n, Q)\` que retorna E (em V) a 25 °C (T = 298,15 K), com R = 8,314 J/(mol·K) e F = 96 500 C/mol. Retorne null se n ≤ 0 ou Q ≤ 0.
 
@@ -973,8 +973,8 @@ function nernst(E0, n, Q) {
     difficulty: 2,
     statement: `Numa diatômica homonuclear do 2º período, os \`n\` elétrons de valência ocupam os orbitais moleculares de baixo para cima. Cada nível tem uma capacidade (σ: 2; par π: 4) e é ligante ou antiligante:
 
-$$ com mistura s-p (Li₂ a N₂):  σ2s, σ*2s, π2p, σ2p, π*2p, σ*2p
-$$ sem mistura (O₂ a Ne₂):       σ2s, σ*2s, σ2p, π2p, π*2p, σ*2p
+$$ \\text{com mistura s-p } (\\ce{Li2} \\text{ a } \\ce{N2}):\\quad \\sigma_{2s},\\ \\sigma^*_{2s},\\ \\pi_{2p},\\ \\sigma_{2p},\\ \\pi^*_{2p},\\ \\sigma^*_{2p}
+$$ \\text{sem mistura } (\\ce{O2} \\text{ a } \\ce{Ne2}):\\quad \\sigma_{2s},\\ \\sigma^*_{2s},\\ \\sigma_{2p},\\ \\pi_{2p},\\ \\pi^*_{2p},\\ \\sigma^*_{2p}
 
 Escreva \`diatomica(n, mistura)\` que retorna { ordem, desemparelhados }. A ordem é (ligantes − antiligantes)/2. Nos desemparelhados vale Hund: num par π com e elétrons, sobram min(e, 4 − e) desemparelhados; num σ, e mod 2. Retorne null se n < 0 ou n > 16.
 
@@ -1036,7 +1036,7 @@ function diatomica(n, mistura) {
     difficulty: 2,
     statement: `Para um metal em rede cúbica, a densidade sai da célula unitária:
 
-$$ ρ = Z · M / (N_A · a³)
+$$ \\rho = \\dfrac{Z\\,M}{N_A\\,a^3}
 
 com Z átomos por célula e a aresta a obtida do raio atômico r pela relação de contato:
 

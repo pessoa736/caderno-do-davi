@@ -24,11 +24,11 @@ export const topic: Topic = {
       title: "O mol e a massa molar",
       body: `O **mol** é a unidade SI de quantidade de matéria. Desde 2019 ele é definido fixando a constante de Avogadro:
 
-$$ N_A = 6,022 140 76 × 10²³ mol⁻¹ (exato)
+$$ N_A = 6{,}022\\,140\\,76 \\times 10^{23}\\ \\text{mol}^{-1}\\ (\\text{exato})
 
 A **massa molar** M (g/mol) é numericamente igual à massa atômica ou molecular em u. Ela é a ponte entre o que se pesa e o que se conta:
 
-$$ n = m / M     N = n · N_A
+$$ n = \\dfrac{m}{M} \\qquad N = n\\,N_A
 
 Exemplo: M(H₂O) = 2(1,008) + 15,999 = 18,015 g/mol. Então 9,0 g de água são 0,50 mol, ou 3,0 × 10²³ moléculas.
 
@@ -60,7 +60,7 @@ Método por inspeção, útil em combustões CₓHᵧ:
 
 Exemplo: C₃H₈ + O₂ → CO₂ + H₂O. C: 3 CO₂. H: 8 H → 4 H₂O. O: 3·2 + 4·1 = 10 átomos → 5 O₂.
 
-$$ C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O
+$$ \\ce{C3H8 + 5O2 -> 3CO2 + 4H2O}
 
 > Nunca altere os índices das fórmulas para balancear: isso muda a substância. Só os coeficientes podem variar.
 
@@ -82,7 +82,7 @@ Para reações complexas (redox), use o método algébrico (um sistema linear no
       title: "Rendimento, pureza e solução",
       body: `O **rendimento teórico** é a quantidade de produto calculada a partir do limitante, supondo conversão completa. Na prática, reações paralelas, equilíbrio, perdas na separação e reagentes impuros reduzem o resultado.
 
-$$ rendimento (%) = (massa obtida / massa teórica) × 100
+$$ \\text{rendimento (\\%)} = \\dfrac{\\text{massa obtida}}{\\text{massa teórica}} \\times 100
 
 **Pureza:** se um minério tem 80 % de CaCO₃, apenas 0,80 da massa pesada entra na conta estequiométrica.
 

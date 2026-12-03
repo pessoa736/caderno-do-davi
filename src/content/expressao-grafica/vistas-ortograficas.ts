@@ -80,7 +80,7 @@ Quando duas linhas coincidem, vale a **prioridade**: visível > oculta > linha d
       title: "Escalas",
       body: `A **escala** é a razão entre a medida no desenho e a medida real:
 
-$$ escala = desenho : real     desenho = real × escala
+$$ \\text{escala} = \\text{desenho} : \\text{real} \\qquad \\text{desenho} = \\text{real} \\times \\text{escala}
 
 - **Natural:** 1:1.
 - **Redução:** 1:2, 1:5, 1:10, 1:20, 1:50, 1:100…, para peças grandes e plantas.

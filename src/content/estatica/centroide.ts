@@ -24,9 +24,9 @@ O centroide é uma **média das posições da área**. Ao longo de x, uma aba te
       title: "Centroide, centro de massa e centro de gravidade",
       body: `O **centroide** (ou **centro geométrico**) é a posição média de uma figura: o ponto onde uma chapa uniforme com aquele formato ficaria em equilíbrio na ponta de um alfinete. Nos livros aparece como x̄ e ȳ; aqui usamos **x_C** e **y_C**.
 
-$$ x_C = ∫ x dA / A
+$$ x_C = \\dfrac{\\int x\\,dA}{A}
 
-$$ y_C = ∫ y dA / A
+$$ y_C = \\dfrac{\\int y\\,dA}{A}
 
 - **Centro de massa:** média das posições ponderada pela **massa**.
 - **Centro de gravidade:** ponto de aplicação do **peso** (num campo gravitacional uniforme, coincide com o centro de massa).
@@ -40,9 +40,9 @@ Se o corpo é **homogêneo**, os três coincidem. Num martelo (cabeça de aço, 
       title: "Momento estático (1º momento de área)",
       body: `O **momento estático** de uma área em relação a um eixo soma (área × distância ao eixo) sobre todos os pedacinhos da figura:
 
-$$ Q_x = ∫ y dA = A·y_C
+$$ Q_x = \\int y\\,dA = A\\,y_C
 
-$$ Q_y = ∫ x dA = A·x_C
+$$ Q_y = \\int x\\,dA = A\\,x_C
 
 - Cuidado com a troca: **Q_x usa y**, a distância ao eixo x. Q_y usa x.
 - Unidade: comprimento³ (m³, cm³, mm³). Pode ser **positivo, negativo ou zero**, conforme o lado do eixo em que a área está.
@@ -69,9 +69,9 @@ Formas básicas (distâncias medidas a partir do lado indicado):
       title: "Figuras compostas: o método da tabela",
       body: `Divida a figura em partes cujo centroide você já conhece. Para cada parte, anote a área A_i e as coordenadas (x_i, y_i) do **centroide da parte**, todas medidas **do mesmo par de eixos**. Como Q é aditivo:
 
-$$ x_C = Σ(A_i·x_i) / Σ A_i
+$$ x_C = \\dfrac{\\sum A_i\\,x_i}{\\sum A_i}
 
-$$ y_C = Σ(A_i·y_i) / Σ A_i
+$$ y_C = \\dfrac{\\sum A_i\\,y_i}{\\sum A_i}
 
 1. Escolha eixos convenientes: de preferência com todas as coordenadas positivas e, se houver simetria, com um eixo sobre ela.
 2. Divida em partes simples e numere.

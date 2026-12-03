@@ -45,7 +45,7 @@ Por que entropia cruzada, e não MSE, na classificação? Porque ela pune com fo
       title: "Backpropagation: a regra da cadeia de trás para frente",
       body: `Para atualizar um peso, precisamos de ∂L/∂w. Numa rede, L depende de w por uma cadeia de funções: w → z → a → … → ŷ → L. A **regra da cadeia** dá:
 
-$$ ∂L/∂w = ∂L/∂ŷ · ∂ŷ/∂z · ∂z/∂w
+$$ \\dfrac{\\partial L}{\\partial w} = \\dfrac{\\partial L}{\\partial \\hat y} \\cdot \\dfrac{\\partial \\hat y}{\\partial z} \\cdot \\dfrac{\\partial z}{\\partial w}
 
 O **backpropagation** organiza essa conta para não repetir trabalho:
 
@@ -56,7 +56,8 @@ O **backpropagation** organiza essa conta para não repetir trabalho:
 
 Para uma camada densa, com δˡ = ∂L/∂zˡ:
 
-$$ ∂L/∂Wˡ = δˡ (aˡ⁻¹)ᵀ      ∂L/∂bˡ = δˡ      δˡ⁻¹ = (Wˡ)ᵀ δˡ ⊙ σ′(zˡ⁻¹)
+$$ \\dfrac{\\partial L}{\\partial W^l} = \\delta^l\\,(a^{l-1})^{\\mathsf T} \\qquad \\dfrac{\\partial L}{\\partial b^l} = \\delta^l
+$$ \\delta^{l-1} = (W^l)^{\\mathsf T}\\,\\delta^l \\odot \\sigma'(z^{l-1})
 
 O custo do backward é da mesma ordem que o do forward. É isso que torna viável treinar redes com milhões de parâmetros. No PyTorch, o **autograd** monta o grafo de computação no forward e o loss.backward() aplica essas regras sozinho.`,
     },
@@ -64,7 +65,7 @@ O custo do backward é da mesma ordem que o do forward. É isso que torna viáve
       title: "Descida do gradiente e taxa de aprendizado",
       body: `O gradiente aponta para onde a perda **cresce** mais. Andamos no sentido oposto:
 
-$$ w ← w − η ∇L
+$$ w \\leftarrow w - \\eta\\,\\nabla L
 
 - **η grande demais:** o passo atravessa o mínimo, a perda oscila ou diverge.
 - **η pequeno demais:** converge, mas devagar, e pode ficar preso em platôs.

@@ -56,7 +56,7 @@ A ligação polar tem cargas parciais δ+ e δ− e um momento de dipolo μ = q�
 
 A **carga formal** escolhe entre estruturas possíveis:
 
-$$ CF = V − L − B/2
+$$ \\text{CF} = V - L - \\dfrac{B}{2}
 
 (V = elétrons de valência do átomo livre, L = elétrons não ligantes, B = elétrons nas ligações). Prefira a estrutura com cargas formais mais próximas de zero e com carga negativa no átomo mais eletronegativo.
 

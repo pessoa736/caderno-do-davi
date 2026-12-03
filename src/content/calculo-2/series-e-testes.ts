@@ -24,13 +24,13 @@ export const topic: Topic = {
       title: "Série = limite das somas parciais",
       body: `Dada uma sequência {aₙ}, a **série** Σ aₙ é o limite da sequência de **somas parciais**:
 
-$$ sₙ = a₁ + a₂ + … + aₙ     Σ aₙ = lim sₙ
+$$ s_n = a_1 + a_2 + \\cdots + a_n \\qquad \\sum a_n = \\lim s_n
 
 Se sₙ → S finito, a série **converge** e tem soma S. Caso contrário, **diverge**.
 
 **Teste do n-ésimo termo (divergência).** Se Σ aₙ converge, então aₙ → 0. Logo:
 
-$$ aₙ ↛ 0  ⟹  Σ aₙ diverge
+$$ a_n \\not\\to 0 \\;\\Longrightarrow\\; \\sum a_n \\text{ diverge}
 
 > A recíproca é **falsa**. aₙ → 0 não garante nada: a harmônica Σ 1/n diverge com 1/n → 0. Este teste só serve para derrubar séries, nunca para aprovar.
 
@@ -40,19 +40,19 @@ $$ aₙ ↛ 0  ⟹  Σ aₙ diverge
       title: "As três séries com resposta pronta",
       body: `**Geométrica.** Σ a·rⁿ⁻¹ = a + ar + ar² + …, com a ≠ 0:
 
-$$ converge para a/(1 − r) se |r| < 1;  diverge se |r| ≥ 1
+$$ \\text{converge para } \\dfrac{a}{1-r} \\text{ se } |r| < 1; \\quad \\text{diverge se } |r| \\ge 1
 
 A fórmula sai de sₙ = a(1 − rⁿ)/(1 − r) e de rⁿ → 0. **Cuidado com o primeiro termo**: Σₙ₌₁ (1/3)ⁿ começa em 1/3, e a soma é (1/3)/(1 − 1/3) = 1/2, não 1/(1 − 1/3).
 
 **p-série.** Σ 1/nᵖ:
 
-$$ converge se p > 1;  diverge se p ≤ 1
+$$ \\text{converge se } p > 1; \\quad \\text{diverge se } p \\le 1
 
 A **harmônica**, com p = 1, é o caso de fronteira e diverge.
 
 **Telescópica.** Os termos se cancelam em cadeia. Com frações parciais:
 
-$$ 1/(n(n+1)) = 1/n − 1/(n+1)  ⟹  sₙ = 1 − 1/(n+1) → 1
+$$ \\dfrac{1}{n(n+1)} = \\dfrac{1}{n} - \\dfrac{1}{n+1} \\;\\Longrightarrow\\; s_n = 1 - \\dfrac{1}{n+1} \\to 1
 
 Para somar uma telescópica, escreva sₙ, veja o que sobra depois dos cancelamentos e tome o limite.`,
     },
@@ -64,7 +64,7 @@ Para somar uma telescópica, escreva sₙ, veja o que sobra depois dos cancelame
 
 Estimativa do resto Rₙ = S − sₙ:
 
-$$ ∫ₙ₊₁^∞ f(x) dx  ≤  Rₙ  ≤  ∫ₙ^∞ f(x) dx
+$$ \\int_{n+1}^{\\infty} f(x)\\,dx \\;\\le\\; R_n \\;\\le\\; \\int_{n}^{\\infty} f(x)\\,dx
 
 **Comparação direta (11.4).** Com 0 ≤ aₙ ≤ bₙ: se Σ bₙ converge, Σ aₙ converge; se Σ aₙ diverge, Σ bₙ diverge. Ser **menor que uma divergente** ou **maior que uma convergente** não decide nada.
 
@@ -86,7 +86,7 @@ Para escolher bₙ, fique só com os termos dominantes: (2n² + 3n)/√(5 + n⁵
 
 Em ambos:
 
-$$ ρ < 1: converge     ρ > 1 (ou ∞): diverge     ρ = 1: inconclusivo
+$$ \\rho < 1:\\ \\text{converge} \\qquad \\rho > 1\\ (\\text{ou } \\infty):\\ \\text{diverge} \\qquad \\rho = 1:\\ \\text{inconclusivo}
 
 - **Razão** é a escolha natural quando há **fatoriais** ou produtos: (n+1)!/n! = n + 1 simplifica tudo.
 - **Raiz** é a escolha natural quando o termo é uma **potência n-ésima** inteira, (…)ⁿ.
@@ -104,7 +104,7 @@ Ex.: Σ n!/nⁿ tem razão aₙ₊₁/aₙ = (n/(n+1))ⁿ = 1/(1 + 1/n)ⁿ → 1
 
 **Estimativa do erro.** O erro ao parar em sₙ é no máximo o primeiro termo desprezado, e tem o sinal dele:
 
-$$ |S − sₙ| ≤ uₙ₊₁
+$$ |S - s_n| \\le u_{n+1}
 
 **Convergência absoluta.** Se Σ |aₙ| converge, então Σ aₙ converge. Isso vale para qualquer distribuição de sinais.
 

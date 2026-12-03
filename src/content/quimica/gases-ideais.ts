@@ -50,7 +50,7 @@ Comparando dois estados do mesmo gás: P₁V₁/T₁ = P₂V₂/T₂.
 
 **Densidade e massa molar:** como n = m/M,
 
-$$ M = ρRT/P
+$$ M = \\dfrac{\\rho RT}{P}
 
 o que permite identificar um gás pesando um volume conhecido.`,
     },
@@ -58,11 +58,11 @@ o que permite identificar um gás pesando um volume conhecido.`,
       title: "Misturas: lei de Dalton",
       body: `Em uma mistura de gases ideais, cada componente se comporta como se estivesse sozinho no recipiente. A **pressão parcial** de i é a pressão que ele exerceria sozinho:
 
-$$ Pᵢ = nᵢRT/V     P_total = Σ Pᵢ
+$$ P_i = \\dfrac{n_i RT}{V} \\qquad P_{\\text{total}} = \\sum P_i
 
 Com a **fração molar** xᵢ = nᵢ/n_total:
 
-$$ Pᵢ = xᵢ · P_total
+$$ P_i = x_i\\,P_{\\text{total}}
 
 O ar seco tem cerca de 78 % de N₂, 21 % de O₂ e 0,9 % de Ar em mols. Ao nível do mar, P(O₂) ≈ 0,21 atm.
 
@@ -74,15 +74,16 @@ Nas reações com gases, a estequiometria continua em mols: pela lei de Avogadro
       title: "Teoria cinética dos gases",
       body: `Hipóteses: moléculas pontuais em movimento aleatório, colisões elásticas e nenhuma interação entre colisões. A pressão é a taxa de transferência de momento para as paredes. Daí se obtém:
 
-$$ PV = (1/3) N m ⟨v²⟩
+$$ PV = \\tfrac13\\,N m \\langle v^2 \\rangle
 
 Comparando com PV = nRT, a energia cinética média de translação é:
 
-$$ Ē_c = (3/2) kT por molécula   (k = R/N_A = 1,380 649 × 10⁻²³ J/K)
+$$ \\bar E_c = \\tfrac32\\,kT\\ \\text{por molécula}
+$$ k = R/N_A = 1{,}380\\,649 \\times 10^{-23}\\ \\text{J/K}
 
 Logo T mede a energia cinética média, e todos os gases à mesma T têm a mesma Ē_c. A velocidade quadrática média é:
 
-$$ u_rms = √(3RT/M)   com M em kg/mol
+$$ u_{\\text{rms}} = \\sqrt{\\dfrac{3RT}{M}} \\quad \\text{com } M \\text{ em kg/mol}
 
 Para N₂ a 25 °C: √(3 · 8,314 · 298,15 / 0,028014) ≈ 515 m/s. Dobrar T multiplica u_rms por √2 ≈ 1,41.
 
@@ -92,7 +93,7 @@ Para N₂ a 25 °C: √(3 · 8,314 · 298,15 / 0,028014) ≈ 515 m/s. Dobrar T m
       title: "Gases reais e van der Waals",
       body: `O fator de compressibilidade mede o desvio do comportamento ideal:
 
-$$ Z = PV/(nRT)     (Z = 1 no gás ideal)
+$$ Z = \\dfrac{PV}{nRT} \\qquad (Z = 1 \\text{ no gás ideal})
 
 O gás ideal falha quando as moléculas ficam próximas: **alta pressão e baixa temperatura**. Dois efeitos competem:
 
@@ -101,7 +102,7 @@ O gás ideal falha quando as moléculas ficam próximas: **alta pressão e baixa
 
 A equação de **van der Waals** corrige os dois:
 
-$$ (P + a n²/V²)(V − nb) = nRT
+$$ \\left(P + \\dfrac{a\\,n^2}{V^2}\\right)(V - nb) = nRT
 
 O parâmetro *a* mede as atrações (grande para gases polares ou com muitos elétrons, como NH₃ e CO₂). O parâmetro *b* é o volume excluído por mol. Perto da condensação, nenhum modelo simples basta, e a engenharia usa equações de estado mais completas ou tabelas.`,
     },

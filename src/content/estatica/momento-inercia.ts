@@ -22,9 +22,9 @@ export const topic: Topic = {
       title: "Segundo momento de área",
       body: `O **momento de inércia de área** (ou segundo momento de área) de uma figura em relação a um eixo soma (área × distância ao **quadrado**) sobre todos os pedacinhos:
 
-$$ I_x = ∫ y² dA
+$$ I_x = \\int y^2\\,dA
 
-$$ I_y = ∫ x² dA
+$$ I_y = \\int x^2\\,dA
 
 - I_x usa a distância **ao eixo x**, que é y. Mede a resistência da seção à flexão em torno do eixo x.
 - Unidade: comprimento⁴ (m⁴, cm⁴, mm⁴). É **sempre positivo**.
@@ -48,13 +48,13 @@ $$ I_y = ∫ x² dA
       title: "Momento de inércia polar e raio de giração",
       body: `O momento de inércia **polar** em relação a um ponto O usa a distância ρ até O:
 
-$$ J_O = ∫ ρ² dA = I_x + I_y
+$$ J_O = \\int \\rho^2\\,dA = I_x + I_y
 
 Como ρ² = x² + y², o polar é a soma dos momentos em torno de **quaisquer dois eixos perpendiculares** que passam por O. No círculo, J = 2·π·r⁴/4 = π·r⁴/2, o termo da torção de eixos circulares.
 
 O **raio de giração** é a distância a que a área inteira, concentrada num ponto, teria o mesmo I:
 
-$$ k_x = √(I_x / A)
+$$ k_x = \\sqrt{I_x / A}
 
 No retângulo, k_x = h/√12 ≈ 0,289·h. O raio de giração aparece na flambagem de colunas, no índice de esbeltez L/k.`,
     },
@@ -62,7 +62,7 @@ No retângulo, k_x = h/√12 ≈ 0,289·h. O raio de giração aparece na flamba
       title: "Teorema dos eixos paralelos (Steiner)",
       body: `Para um eixo paralelo ao centroidal, a uma distância d dele:
 
-$$ I = Ī + A·d²
+$$ I = \\bar I + A\\,d^2
 
 - Ī é o momento em relação ao eixo **que passa pelo centroide**; I, em relação ao eixo paralelo.
 - Consequência: de todos os eixos paralelos, o que passa pelo centroide é o de **menor** I.
@@ -79,7 +79,7 @@ Por que funciona: com y = y' + d, ∫(y' + d)² dA = ∫y'² dA + 2d·∫y' dA +
 3. Aplique Steiner em cada parte e some.
 4. **Furos subtraem**: Ī e A·d² do furo entram com sinal negativo.
 
-$$ I = Σ (Ī_i + A_i·d_i²)
+$$ I = \\sum \\left(\\bar I_i + A_i\\,d_i^2\\right)
 
 Variante de uma passada só, boa para programar: calcule Σ(Ī_i + A_i·y_i²) em relação a uma **base** qualquer e depois "desça" ao centroide, Ī_x = I_base − A·y_C². É Steiner duas vezes (é o que o problema da aba Lua faz).
 
@@ -92,15 +92,15 @@ Variante de uma passada só, boa para programar: calcule Σ(Ī_i + A_i·y_i²) e
 - Em torno do eixo y, a faixa vertical é paralela a ele: dI_y = x²·dA = x²·f dx.
 - Em torno do eixo x (a base), a faixa vertical é perpendicular a ele: ela é um retângulo de largura dx e altura f, com momento dx·f³/3 em torno da sua base.
 
-$$ I_y = ∫ x²·f(x) dx
+$$ I_y = \\int x^2 f(x)\\,dx
 
-$$ I_x = ∫ f(x)³/3 dx
+$$ I_x = \\int \\dfrac{f(x)^3}{3}\\,dx
 
 Para y = h·(x/b)ⁿ:
 
-$$ I_y = h·b³ / (n+3)
+$$ I_y = \\dfrac{h\\,b^3}{n+3}
 
-$$ I_x = b·h³ / (3·(3n+1))
+$$ I_x = \\dfrac{b\\,h^3}{3(3n+1)}
 
 Confira: n = 0 dá h·b³/3 e b·h³/3 (retângulo em torno de dois lados); n = 1 dá h·b³/4 e b·h³/12 (triângulo em torno do lado vertical e da base).`,
     },
@@ -108,9 +108,9 @@ Confira: n = 0 dá h·b³/3 e b·h³/3 (retângulo em torno de dois lados); n = 
       title: "Por que importa: flexão e rigidez",
       body: `Numa viga em flexão elástica, com y medido a partir da linha neutra:
 
-$$ σ = M·y / I
+$$ \\sigma = \\dfrac{M\\,y}{I}
 
-$$ curvatura = M / (E·I)
+$$ \\text{curvatura} = \\dfrac{M}{E\\,I}
 
 A tensão máxima cai com I, e a curvatura (a flecha) também. O produto **E·I** é a rigidez à flexão. Como I = b·h³/12:
 

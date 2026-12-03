@@ -52,12 +52,12 @@ Uma espécie **anfiprótica** (ou anfótera) age como ácido ou como base confor
       title: "Água, Kw, pH e pOH",
       body: `A água se autoioniza: 2 H₂O ⇌ H₃O⁺ + OH⁻. Como a água é o solvente (atividade 1), a constante é o **produto iônico da água**:
 
-$$ Kw = [H⁺][OH⁻] = 1,0 × 10⁻¹⁴   (25 °C)
+$$ K_w = [\\ce{H+}][\\ce{OH-}] = 1{,}0 \\times 10^{-14} \\quad (25\\,^\\circ\\text{C})
 
 Na água pura, [H⁺] = [OH⁻] = 1,0 × 10⁻⁷ mol/L. Em escala logarítmica:
 
-$$ pH = −log [H⁺]     pOH = −log [OH⁻]
-$$ pH + pOH = 14   (25 °C)
+$$ \\text{pH} = -\\log\\,[\\ce{H+}] \\qquad \\text{pOH} = -\\log\\,[\\ce{OH-}]
+$$ \\text{pH} + \\text{pOH} = 14 \\quad (25\\,^\\circ\\text{C})
 
 - pH < 7: solução **ácida** ([H⁺] > [OH⁻]); pH = 7: neutra; pH > 7: **básica**.
 - Cada unidade de pH é um fator 10 em [H⁺]: pH 3 tem 100 vezes mais H⁺ que pH 5.
@@ -80,7 +80,7 @@ Bases fortes: hidróxidos de metais alcalinos (LiOH, NaOH, KOH...) e dos alcalin
       title: "Ácidos e bases fracos: Ka, Kb e tabela ICE",
       body: `Ácidos e bases fracos ionizam-se **parcialmente**: HA + H₂O ⇌ H₃O⁺ + A⁻ e B + H₂O ⇌ BH⁺ + OH⁻. As constantes de equilíbrio são
 
-$$ Ka = [H⁺][A⁻] / [HA]      Kb = [BH⁺][OH⁻] / [B]
+$$ K_a = \\dfrac{[\\ce{H+}][\\ce{A-}]}{[\\ce{HA}]} \\qquad K_b = \\dfrac{[\\ce{BH+}][\\ce{OH-}]}{[\\ce{B}]}
 
 Quanto maior Ka (ou Kb), mais forte o ácido (ou a base) e maior a ionização. Roteiro para um ácido fraco de concentração C₀:
 
@@ -98,7 +98,7 @@ Para obter Ka a partir de um pH medido: [H⁺] = 10^(−pH) e Ka = [H⁺]² / (C
       title: "Ka, Kb e o par conjugado",
       body: `Para um ácido fraco HA e a sua base conjugada A⁻:
 
-$$ Ka · Kb = Kw     pKa + pKb = 14
+$$ K_a\\,K_b = K_w \\qquad \\text{p}K_a + \\text{p}K_b = 14
 
 Ka grande implica Kb pequeno, e vice-versa. O íon acetato (CH₃COO⁻), base conjugada do ácido acético (Ka = 1,8 × 10⁻⁵), tem Kb = 1,0 × 10⁻¹⁴ / 1,8 × 10⁻⁵ = 5,6 × 10⁻¹⁰: uma base fraca, mas suficiente para deixar levemente básica uma solução de acetato de sódio. Já Cl⁻ e NO₃⁻, bases conjugadas de ácidos fortes, são tão fracas que não alteram o pH.`,
     },

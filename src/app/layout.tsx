@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import "katex/dist/katex.min.css";
 import "./globals.css";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ReviewBadge } from "@/components/review-badge";

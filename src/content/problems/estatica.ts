@@ -169,7 +169,7 @@ export const estaticaProblems: Problem[] = [
 
 Escreva **resultante(forcas)**, onde forcas é um array de objetos { F, thetaDeg }, que retorna o objeto:
 
-$$ { Fr, thetaDeg }
+$$ \\{\\ \\texttt{Fr},\\ \\texttt{thetaDeg}\\ \\}
 
 - **Fr**: módulo da resultante, em N.
 - **thetaDeg**: direção da resultante em graus, no intervalo [0, 360).
@@ -236,7 +236,7 @@ function resultante(forcas) {
 
 Escreva **forcaNoCabo(F, A, B)** que retorna:
 
-$$ { vetor: [Fx, Fy, Fz], angulos: [α, β, γ] }
+$$ \\{\\ \\texttt{vetor}: [F_x, F_y, F_z],\\ \\texttt{angulos}: [\\alpha, \\beta, \\gamma]\\ \\}
 
 - **vetor**: componentes da força em N, F·r_AB/|r_AB|.
 - **angulos**: ângulos diretores em graus (entre 0 e 180), com cos α = Fx/F etc.
@@ -343,9 +343,9 @@ function tracoes(W, theta1Deg, theta2Deg) {
     difficulty: 2,
     statement: `As equações de equilíbrio de uma partícula em 2D formam um sistema linear nas duas incógnitas:
 
-$$ a11·x + a12·y = b1
+$$ a_{11}\\,x + a_{12}\\,y = b_1
 
-$$ a21·x + a22·y = b2
+$$ a_{21}\\,x + a_{22}\\,y = b_2
 
 Escreva **resolver2x2(A, b)**, com A = [[a11, a12], [a21, a22]] e b = [b1, b2], que retorna **[x, y]** pela regra de Cramer.
 
@@ -452,9 +452,9 @@ function momento2D(O, forcas) {
     difficulty: 2,
     statement: `Uma força F = [Fx, Fy, Fz] (N) atua no ponto A = [x, y, z] (m). Escreva **momento3D(O, A, F)** que retorna o momento em relação ao ponto O como **[Mx, My, Mz]** em N·m:
 
-$$ M_O = r × F,   r = A − O
+$$ \\mathbf M_O = \\mathbf r \\times \\mathbf F, \\quad \\mathbf r = A - O
 
-$$ Mx = ry·Fz − rz·Fy    My = rz·Fx − rx·Fz    Mz = rx·Fy − ry·Fx
+$$ M_x = r_yF_z - r_zF_y \\qquad M_y = r_zF_x - r_xF_z \\qquad M_z = r_xF_y - r_yF_x
 
 A ordem importa: r × F = −F × r.`,
     functionName: "momento3D",
@@ -563,7 +563,7 @@ function reacoesViga(L, cargas, w) {
 
 O momento fletor numa seção x (positivo quando a viga fica côncava para cima) é:
 
-$$ M(x) = RA·x − w·x²/2 − Σ P·(x − a)   (só cargas com a < x)
+$$ M(x) = R_A\\,x - \\dfrac{w\\,x^2}{2} - \\sum P\\,(x - a) \\quad (\\text{só cargas com } a < x)
 
 Escreva **momentoFletorMax(L, cargas, w)** que retorna o **maior valor de M(x)** para x em [0, L], em N·m (um número). Com cargas para baixo, M ≥ 0; viga sem carga retorna 0.
 
@@ -639,7 +639,7 @@ function momentoFletorMax(L, cargas, w) {
 
 Escreva **centroideComposto(partes)**, que retorna o objeto:
 
-$$ { A, x, y }
+$$ \\{\\ \\texttt{A},\\ \\texttt{x},\\ \\texttt{y}\\ \\}
 
 - **A**: área total da figura, em cm².
 - **x** e **y**: coordenadas do centroide da figura composta, em cm.
@@ -698,7 +698,7 @@ function centroideComposto(partes) {
 
 Escreva **formaIrregular(xs, ys)**, que retorna o objeto:
 
-$$ { A, x, y }
+$$ \\{\\ \\texttt{A},\\ \\texttt{x},\\ \\texttt{y}\\ \\}
 
 - **A**: área da chapa, em m² (soma das faixas).
 - **x** e **y**: centroide da chapa, em m, pela soma das faixas.
@@ -761,7 +761,7 @@ function formaIrregular(xs, ys) {
 
 Escreva **inerciaComposta(partes)**, que retorna o objeto:
 
-$$ { A, yC, Ix }
+$$ \\{\\ \\texttt{A},\\ \\texttt{yC},\\ \\texttt{Ix}\\ \\}
 
 - **A**: área da seção, em cm² (os furos subtraem).
 - **yC**: altura do centroide da seção a partir da base, em cm.
@@ -821,16 +821,16 @@ function inerciaComposta(partes) {
     difficulty: 2,
     statement: `Dados os momentos de inércia **Ix** e **Iy** e o produto de inércia **Ixy** de uma área (mesma unidade, por exemplo cm⁴) em relação a eixos x, y que passam pelo centroide, escreva **eixosPrincipais(Ix, Iy, Ixy)**, que retorna o objeto:
 
-$$ { I1, I2, thetaDeg }
+$$ \\{\\ \\texttt{I1},\\ \\texttt{I2},\\ \\texttt{thetaDeg}\\ \\}
 
 - **I1**: o momento de inércia máximo; **I2**: o mínimo (I1 ≥ I2).
 - **thetaDeg**: ângulo, em graus, do **eixo de I1** em relação ao eixo x, positivo no sentido anti-horário, no intervalo (−90°, 90°].
 
 Fórmulas (θ medido do eixo x para o eixo u):
 
-$$ I1,2 = (Ix+Iy)/2 ± √[((Ix−Iy)/2)² + Ixy²]
+$$ I_{1,2} = \\dfrac{I_x + I_y}{2} \\pm \\sqrt{\\left(\\dfrac{I_x - I_y}{2}\\right)^2 + I_{xy}^2}
 
-$$ 2θ = atan2(−2·Ixy, Ix − Iy)
+$$ 2\\theta = \\operatorname{atan2}(-2\\,I_{xy},\\ I_x - I_y)
 
 Nos testes, quando Ixy = 0 só aparece Ix ≥ Iy.`,
     functionName: "eixosPrincipais",

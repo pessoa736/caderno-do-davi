@@ -451,6 +451,58 @@ let nEx = 0;
   }
 }
 
+// TeX: toda fórmula ($$ em linha própria, ou $...$ inline) precisa renderizar no KaTeX
+// em modo estrito. Também recusa caractere de controle em qualquer texto: em string TS,
+// "\frac" vira form feed + "rac" e "\nabla" vira quebra de linha, e o KaTeX não reclama.
+{
+  const katex = (await import("katex")).default;
+  await import("katex/contrib/mhchem");
+  const { exercises } = await import("../src/content/exercises.ts");
+  const { luaSpecs } = await import("../src/content/problems/lua.ts");
+  let nTex = 0;
+  const render = (t: string, displayMode: boolean, where: string) => {
+    nTex++;
+    try {
+      katex.renderToString(t, { displayMode, throwOnError: true, trust: false, strict: (c: string, m: string) => { throw new Error(`${c}: ${m}`); } });
+    } catch (e) {
+      err(`${where}: TeX inválido "${t}": ${(e as Error).message.split("\n")[0]}`);
+    }
+  };
+  const walk = (v: unknown, where: string) => {
+    if (typeof v === "string") {
+      if (/[\u0000-\u0008\u000b-\u001f]/.test(v)) err(`${where}: caractere de controle no texto (barra simples num comando TeX?)`);
+      for (const line of v.split("\n")) {
+        const m = line.match(/^\s*\$\$\s?(.*?)\s*(\$\$)?\s*$/);
+        if (m) render(m[1], true, where);
+        else for (const im of line.matchAll(/\$([^$\n]+?)\$/g)) render(im[1], false, where);
+      }
+    } else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${where}[${i}]`));
+    else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) walk(x, `${where}.${k}`);
+  };
+  for (const s of subjects) for (const t of s.topics) walk(t, `${s.id}/${t.slug}`);
+  walk(exercises, "exercícios");
+  walk(problems, "problemas");
+  walk(luaSpecs, "lua");
+  if (nTex < 170) err(`TeX: só ${nTex} fórmulas encontradas (esperado ≥ 170); o varredor quebrou?`);
+  console.log(`fórmulas TeX=${nTex}`);
+
+  // No código-fonte: barra simples + letra numa fórmula some sem erro ("\sum" vira "sum",
+  // "\cdot" vira "cdot") e o KaTeX desenha as letras em itálico. Em fórmula, a barra do TeX
+  // tem de vir dobrada (\\sum). \n \t \r \f \b \v já viram caractere de controle, pegos acima.
+  const { readdirSync, readFileSync, statSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const dir = new URL("../src/content/", import.meta.url).pathname;
+  const files = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? files(join(d, f)) : f.endsWith(".ts") ? [join(d, f)] : []));
+  for (const f of files(dir)) {
+    readFileSync(f, "utf8").split("\n").forEach((line, i) => {
+      const k = line.indexOf("$$");
+      if (k < 0) return;
+      const m = line.slice(k).match(/(?<!\\)(?:\\\\)*\\([a-mo-qsuw-zA-Z])/);
+      if (m) err(`${f.slice(dir.length)}:${i + 1}: barra simples antes de "${m[1]}" numa fórmula (use \\\\ no código)`);
+    });
+  }
+}
+
 const nt = subjects.reduce((a, s) => a + s.topics.length, 0);
 console.log(`matérias=${subjects.length} tópicos=${nt} questões=${[...ids].length - problems.length} exercícios=${nEx} problemas=${problems.length}`);
 if (errors.length) {

@@ -24,11 +24,11 @@ export const topic: Topic = {
       title: "Equações de equilíbrio do corpo rígido",
       body: `Um **corpo rígido** não se deforma, mas pode transladar **e girar**. Por isso não basta ΣF = 0: é preciso também momento resultante nulo em relação a qualquer ponto.
 
-$$ ΣF = 0      ΣM_O = 0
+$$ \\sum \\mathbf F = 0 \\qquad \\sum M_O = 0
 
 Em 2D (forças no plano xy) isso dá **três** equações escalares independentes:
 
-$$ ΣFx = 0      ΣFy = 0      ΣM_O = 0
+$$ \\sum F_x = 0 \\qquad \\sum F_y = 0 \\qquad \\sum M_O = 0
 
 Logo, um corpo plano admite no máximo **três incógnitas** só com a estática. Em 3D são seis equações (três de força e três de momento).
 
@@ -53,7 +53,7 @@ No DCL, substitua cada apoio pelas suas reações, com sentidos arbitrados. Incl
       title: "Cargas distribuídas",
       body: `Cargas como peso próprio, neve ou pressão de água são distribuídas: w(x), em N/m. Para as **reações**, substitua a carga pela força resultante equivalente:
 
-$$ F_R = área sob w(x)      atuando no centroide dessa área
+$$ F_R = \\text{área sob } w(x), \\quad \\text{atuando no centroide dessa área}
 
 - **Uniforme** w em comprimento L: F_R = w·L, no meio do trecho.
 - **Triangular** de 0 a w em L: F_R = w·L/2, a L/3 do lado de maior intensidade.
@@ -98,7 +98,7 @@ Nesses casos o sistema de equações é singular, mesmo com r ≥ 3.
 
 Viga biapoiada (pino em A, x = 0; rolete em B, x = L) com cargas pontuais P_i para baixo em a_i:
 
-$$ M(x) = R_A·x − Σ P_i·(x − a_i)   (somando só cargas com a_i < x)
+$$ M(x) = R_A\\,x - \\sum P_i\\,(x - a_i) \\quad (\\text{somando só cargas com } a_i < x)
 
 Características do diagrama:
 

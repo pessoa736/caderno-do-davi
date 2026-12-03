@@ -4,9 +4,14 @@
 // Formato de texto ("md-lite") usado nos campos marcados como `Md`:
 //   - blocos separados por linha em branco
 //   - bloco com linhas "- " = lista; "1. " = lista numerada
-//   - bloco começando com "$$" = fórmula em destaque (Unicode puro, ex: "$$ PV = nRT")
+//   - linha começando com "$$" = fórmula em destaque, em TeX (KaTeX + mhchem), uma por linha.
+//     Ex.: "$$ PV = nRT", "$$ x_C = \\dfrac{\\int x\\,dA}{A}", "$$ \\ce{2H2 + O2 -> 2H2O}".
+//     Texto dentro da fórmula vai em \\text{...}; vírgula decimal em {,} (0{,}40).
+//     A barra do TeX vem DOBRADA no código (\\frac), porque em string TS "\f" é form feed.
+//   - inline: $...$ = fórmula TeX no meio do texto (mesmas regras)
 //   - bloco começando com "> " = destaque/dica
 //   - inline: **negrito**, *itálico*, `código`
+//   O npm test renderiza toda fórmula em modo estrito e acusa barra simples no código.
 export type Md = string;
 
 export type SubjectId = "quimica" | "estatica" | "calculo-2" | "redes-2" | "cts-2" | "deep-learning" | "expressao-grafica";

@@ -36,7 +36,7 @@ Exemplos: aₙ = √n cresce sem limite; aₙ = 1/n se aproxima de 0; aₙ = (�
       title: "Convergência: a definição com ε e N",
       body: `A sequência {aₙ} **converge** para L se, para todo ε > 0, existe um inteiro N tal que
 
-$$ n > N  ⟹  |aₙ − L| < ε
+$$ n > N \\;\\Longrightarrow\\; |a_n - L| < \\varepsilon
 
 Geometricamente: fixada uma faixa de largura 2ε em torno de y = L, a partir de algum índice N **todos** os pontos (n, aₙ) ficam dentro dela. Quanto menor o ε, mais adiante pode estar o N, mas ele sempre existe.
 
@@ -51,7 +51,7 @@ O limite, quando existe, é **único**, e alterar uma quantidade finita de termo
       title: "Ferramentas para calcular limites",
       body: `**Propriedades (Teorema 1).** Se aₙ → A e bₙ → B: soma, diferença, produto, constante vezes e quociente (com B ≠ 0) passam ao limite. Com isso, frações racionais em n se resolvem dividindo pela maior potência:
 
-$$ (4 − 7n⁶)/(n⁶ + 3) = (4/n⁶ − 7)/(1 + 3/n⁶) → −7
+$$ \\dfrac{4 - 7n^6}{n^6 + 3} = \\dfrac{4/n^6 - 7}{1 + 3/n^6} \\to -7
 
 **Confronto (Teorema 2).** Se aₙ ≤ bₙ ≤ cₙ a partir de algum N e aₙ, cₙ → L, então bₙ → L. Serve para termos oscilantes: −1/n ≤ cos(n)/n ≤ 1/n, logo cos(n)/n → 0. O mesmo vale para (−1)ⁿ/n.
 
@@ -72,7 +72,7 @@ $$ (4 − 7n⁶)/(n⁶ + 3) = (4/n⁶ − 7)/(1 + 3/n⁶) → −7
 
 O 6 explica uma hierarquia de crescimento que vale guardar:
 
-$$ ln n  ≪  nᵖ (p > 0)  ≪  bⁿ (b > 1)  ≪  n!  ≪  nⁿ
+$$ \\ln n \\ll n^p\\ (p > 0) \\ll b^n\\ (b > 1) \\ll n! \\ll n^n
 
 Quem está à direita vence quem está à esquerda numa fração: 10ⁿ/n! → 0, mesmo que 10ⁿ comece muito maior.
 

@@ -73,17 +73,17 @@ Exemplo, a redução do minério de ferro: 2 Fe₂O₃ + 3 C → 4 Fe + 3 CO₂.
 
 A mesma reação pode ser escrita de três formas: **molecular** (como se tudo fosse molécula neutra), **iônica** (eletrólitos fortes dissociados) e **iônica simplificada**, sem os **íons espectadores**, que não participam. Exemplo da aula:
 
-$$ FeCl₃ + SnCl₂ → FeCl₂ + SnCl₄
-$$ Fe³⁺ + Sn²⁺ → Fe²⁺ + Sn⁴⁺
+$$ \\ce{FeCl3 + SnCl2 -> FeCl2 + SnCl4}
+$$ \\ce{Fe^3+ + Sn^2+ -> Fe^2+ + Sn^4+}
 
 Separe a iônica simplificada em duas semirreações e balanceie cada uma:
 
-$$ Sn²⁺ → Sn⁴⁺ + 2 e⁻          oxidação
-$$ Fe³⁺ + e⁻ → Fe²⁺     (× 2)   redução
+$$ \\ce{Sn^2+ -> Sn^4+ + 2e-} \\qquad \\text{oxidação}
+$$ \\ce{Fe^3+ + e- -> Fe^2+} \\quad (\\times 2) \\qquad \\text{redução}
 
 Multiplique para que os elétrons se igualem, some e cancele os elétrons:
 
-$$ 2 Fe³⁺ + Sn²⁺ → 2 Fe²⁺ + Sn⁴⁺
+$$ \\ce{2Fe^3+ + Sn^2+ -> 2Fe^2+ + Sn^4+}
 
 Outro exemplo: Zn + Cr³⁺ → Cr + Zn²⁺. Oxidação: Zn → Zn²⁺ + 2 e⁻ (× 3). Redução: Cr³⁺ + 3 e⁻ → Cr (× 2). Resultado: 3 Zn + 2 Cr³⁺ → 2 Cr + 3 Zn²⁺. Cada multiplicador é o mmc dos elétrons dividido pelos elétrons da própria semirreação: mmc(2, 3) = 6, então 6/2 = 3 e 6/3 = 2.`,
     },
@@ -102,7 +102,7 @@ A ordem importa: as H₂O do passo 2 trazem hidrogênios, que só então são co
 
 Exemplo, a semirreação do permanganato, MnO₄⁻ → Mn²⁺. O Mn já está balanceado. O: 4 átomos à esquerda, então 4 H₂O à direita. H: 8 H nas 4 H₂O, então 8 H⁺ à esquerda. Carga: esquerda −1 + 8 = +7; direita +2; faltam 5 e⁻ à esquerda.
 
-$$ MnO₄⁻ + 8 H⁺ + 5 e⁻ → Mn²⁺ + 4 H₂O
+$$ \\ce{MnO4- + 8H+ + 5e- -> Mn^2+ + 4H2O}
 
 Confira sempre no fim: mesmos átomos e mesma carga nos dois lados.`,
     },
@@ -119,11 +119,11 @@ Somar o mesmo tanto de OH⁻ aos dois lados não altera o balanço, e H⁺ + OH�
 
 Exemplo da aula: Cr(OH)₃ + ClO⁻ → CrO₄²⁻ + Cl⁻. Em meio ácido, o roteiro dá:
 
-$$ 2 Cr(OH)₃ + 3 ClO⁻ → 2 CrO₄²⁻ + 3 Cl⁻ + 4 H⁺ + H₂O
+$$ \\ce{2Cr(OH)3 + 3ClO- -> 2CrO4^2- + 3Cl- + 4H+ + H2O}
 
 Some 4 OH⁻ aos dois lados. À direita, 4 H⁺ + 4 OH⁻ → 4 H₂O, que com a H₂O que já havia faz 5 H₂O:
 
-$$ 2 Cr(OH)₃ + 3 ClO⁻ + 4 OH⁻ → 2 CrO₄²⁻ + 3 Cl⁻ + 5 H₂O
+$$ \\ce{2Cr(OH)3 + 3ClO- + 4OH- -> 2CrO4^2- + 3Cl- + 5H2O}
 
 Carga: −3 − 4 = −7 à esquerda; −4 − 3 = −7 à direita.`,
     },

@@ -16,7 +16,7 @@ export const topic: Topic = {
     question: `Duas pessoas puxam uma caixa pelo mesmo ponto, cada uma com 10 N. A força resultante na caixa pode valer **exatamente 10 N**? Faça sua previsão antes de continuar.`,
     answer: `Pode. Forças não se somam como números: o módulo da resultante depende do ângulo entre elas e varia de 0 N (sentidos opostos) a 20 N (mesmo sentido). Com 120° entre as duas forças, a resultante vale exatamente 10 N:
 
-$$ R² = 10² + 10² + 2·10·10·cos 120° = 100  ⇒  R = 10 N
+$$ R^2 = 10^2 + 10^2 + 2 \\cdot 10 \\cdot 10 \\cos 120^\\circ = 100 \\;\\Rightarrow\\; R = 10\\ \\text{N}
 
 > Somar módulos (10 + 10 = 20 N) só vale quando as forças são colineares e de mesmo sentido.`,
   },
@@ -39,11 +39,11 @@ Força é vetor. Na Estática ela ainda carrega uma informação extra: o **pont
 
 Se φ é o ângulo **entre** as duas forças:
 
-$$ R² = F₁² + F₂² + 2·F₁·F₂·cos φ
+$$ R^2 = F_1^2 + F_2^2 + 2\\,F_1F_2 \\cos\\varphi
 
 No triângulo de forças o ângulo interno oposto a R é 180° − φ, por isso a lei dos cossenos aparece com sinal trocado. Para achar a direção, use a lei dos senos:
 
-$$ F₂ / sen α = R / sen(180° − φ)
+$$ \\dfrac{F_2}{\\operatorname{sen}\\alpha} = \\dfrac{R}{\\operatorname{sen}(180^\\circ - \\varphi)}
 
 onde α é o ângulo entre R e F₁.
 
@@ -53,11 +53,12 @@ onde α é o ângulo entre R e F₁.
       title: "Componentes cartesianos em 2D",
       body: `Escolhidos os eixos, toda força vira **F** = Fx **i** + Fy **j**. Se θ é medido a partir do eixo +x no sentido anti-horário:
 
-$$ Fx = F·cos θ     Fy = F·sen θ
+$$ F_x = F \\cos\\theta \\qquad F_y = F \\operatorname{sen}\\theta
 
 A resultante é a soma das componentes:
 
-$$ Rx = ΣFx     Ry = ΣFy     R = √(Rx² + Ry²)     θR = atan2(Ry, Rx)
+$$ R_x = \\sum F_x \\qquad R_y = \\sum F_y
+$$ R = \\sqrt{R_x^2 + R_y^2} \\qquad \\theta_R = \\operatorname{atan2}(R_y, R_x)
 
 - O cosseno vai para a componente **adjacente** ao ângulo dado, não "sempre para x". Se o ângulo é medido do eixo y, Fx = F·sen θ.
 - Os sinais saem automaticamente quando θ é medido de +x (ex.: cos 135° < 0).
@@ -71,13 +72,13 @@ $$ Rx = ΣFx     Ry = ΣFy     R = √(Rx² + Ry²)     θR = atan2(Ry, Rx)
 
 Os **ângulos diretores** α, β, γ são os ângulos entre **F** e os eixos +x, +y, +z (entre 0° e 180°):
 
-$$ cos α = Fx/F    cos β = Fy/F    cos γ = Fz/F
+$$ \\cos\\alpha = \\dfrac{F_x}{F} \\qquad \\cos\\beta = \\dfrac{F_y}{F} \\qquad \\cos\\gamma = \\dfrac{F_z}{F}
 
-$$ cos²α + cos²β + cos²γ = 1
+$$ \\cos^2\\alpha + \\cos^2\\beta + \\cos^2\\gamma = 1
 
 Força em um cabo que vai de A até B: monte o **vetor posição** r_AB = (xB − xA) **i** + (yB − yA) **j** + (zB − zA) **k**, normalize e multiplique pelo módulo:
 
-$$ **F** = F · r_AB / |r_AB|
+$$ \\mathbf F = F\\,\\dfrac{\\mathbf r_{AB}}{|\\mathbf r_{AB}|}
 
 > Cabos só puxam: a força sobre o corpo em A aponta de A para B.`,
     },
@@ -85,7 +86,7 @@ $$ **F** = F · r_AB / |r_AB|
       title: "Produto escalar e projeção",
       body: `O **produto escalar** de dois vetores é um escalar:
 
-$$ A·B = Ax·Bx + Ay·By + Az·Bz = |A|·|B|·cos θ
+$$ \\mathbf A \\cdot \\mathbf B = A_xB_x + A_yB_y + A_zB_z = |\\mathbf A|\\,|\\mathbf B| \\cos\\theta
 
 Usos na Estática:
 

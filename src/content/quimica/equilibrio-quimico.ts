@@ -36,15 +36,16 @@ Duas consequências importantes:
       title: "A constante de equilíbrio: Kc e Kp",
       body: `Para a reação geral aA + bB ⇌ cC + dD, a constante de equilíbrio em termos de concentração (mol/L) é
 
-$$ Kc = [C]^c · [D]^d / ([A]^a · [B]^b)
+$$ K_c = \\dfrac{[\\mathrm C]^c\\,[\\mathrm D]^d}{[\\mathrm A]^a\\,[\\mathrm B]^b}
 
 Em fase gasosa, usa-se também a de pressões parciais (atm):
 
-$$ Kp = P(C)^c · P(D)^d / (P(A)^a · P(B)^b)
+$$ K_p = \\dfrac{P_{\\mathrm C}^{\\,c}\\,P_{\\mathrm D}^{\\,d}}{P_{\\mathrm A}^{\\,a}\\,P_{\\mathrm B}^{\\,b}}
 
 As duas se relacionam por
 
-$$ Kp = Kc · (RT)^Δn     Δn = Σ coef. gasosos dos produtos − Σ dos reagentes
+$$ K_p = K_c\\,(RT)^{\\Delta n}
+$$ \\Delta n = \\textstyle\\sum \\text{coef. gasosos dos produtos} - \\sum \\text{coef. gasosos dos reagentes}
 
 com R = 0,082057 L·atm/(mol·K) e T em kelvin. Se Δn = 0, Kp = Kc.
 
@@ -78,7 +79,7 @@ Exemplo: N₂ + 3 H₂ ⇌ 2 NH₃ tem Kc = 0,081. Então 2 NH₃ ⇌ N₂ + 3 H
       title: "Quociente de reação Q: para onde a reação vai?",
       body: `Q tem a mesma forma de K, mas com as concentrações (ou pressões) de **qualquer instante**, em equilíbrio ou não:
 
-$$ Q = [C]^c · [D]^d / ([A]^a · [B]^b)   (valores do instante)
+$$ Q = \\dfrac{[\\mathrm C]^c\\,[\\mathrm D]^d}{[\\mathrm A]^a\\,[\\mathrm B]^b} \\quad (\\text{valores do instante})
 
 Compare Q com K:
 
@@ -119,7 +120,7 @@ Dois atalhos:
       title: "K e energia livre",
       body: `A constante de equilíbrio e a energia livre padrão de reação se relacionam por
 
-$$ ΔG° = −RT ln K
+$$ \\Delta G^\\circ = -RT \\ln K
 
 K > 1 corresponde a ΔG° < 0 (produtos favorecidos) e K < 1 a ΔG° > 0. Com K = 1,0 × 10⁵ a 298 K, ΔG° = −8,314 × 298,15 × ln(10⁵) ≈ −28,5 kJ/mol.
 
