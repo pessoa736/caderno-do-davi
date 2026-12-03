@@ -18,6 +18,10 @@ export default function Home() {
             Por quê?
           </Link>
         </p>
+        <p className="rounded-md border-l-4 border-primary/40 bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+          <strong className="text-foreground">Aviso:</strong> este site não tem todas as matérias da ECT. Só entram as que estou cursando neste
+          semestre, e a ordem das matérias e dos tópicos segue a ordem em que as estou cursando, não a grade completa do curso.
+        </p>
       </section>
 
       <HomeReview />
