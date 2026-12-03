@@ -51,7 +51,8 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          # 24: o `npm test` roda scripts/check-content.ts direto no node (remoção de tipos nativa, que o 20 não tem)
+          node-version: "24"
           cache: ${{ steps.detect-package-manager.outputs.manager }}
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -67,6 +68,11 @@ jobs:
             ${{ runner.os }}-nextjs-${{ hashFiles('**/package-lock.json', '**/yarn.lock') }}-
       - name: Install dependencies
         run: ${{ steps.detect-package-manager.outputs.manager }} ${{ steps.detect-package-manager.outputs.command }}
+      # Conteúdo e tipos antes do build: um gabarito errado ou um erro de tipo barra o deploy
+      - name: Validar conteúdo (npm test)
+        run: npm test
+      - name: Checar tipos (typecheck)
+        run: npm run typecheck
       - name: Build with Next.js
         run: ${{ steps.detect-package-manager.outputs.runner }} build
         env:
