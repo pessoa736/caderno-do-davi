@@ -1,4 +1,6 @@
 import type { Problem } from "../types.ts";
+import { analisar as analisarOM, niveis2p } from "../../lib/om.ts";
+import { densidade as densidadeCubica } from "../../lib/cristal.ts";
 import { extensaoEquilibrio } from "../../lib/equilibrio.ts";
 
 // ---------- estrutura-atomica ----------
@@ -170,6 +172,22 @@ function multiplicadoresRef(eOx: number, eRed: number): { ox: number; red: numbe
 function nernstRef(E0: number, n: number, Q: number): number | null {
   if (!(n > 0) || !(Q > 0)) return null;
   return E0 - ((8.314 * 298.15) / (n * 96500)) * Math.LN10 * Math.log10(Q);
+}
+
+// ---------- orbital-molecular e solidos-liquidos ----------
+
+/** Gabarito pelo preenchimento orbital a orbital de src/lib/om.ts (o aluno usa capacidades por nível). */
+function ordemLigacaoRef(n: number, mistura: boolean): { ordem: number; desemparelhados: number } | null {
+  if (!Number.isInteger(n) || n < 0 || n > 16) return null;
+  const r = analisarOM(niveis2p(mistura), n);
+  return { ordem: r.ordem, desemparelhados: r.desemparelhados };
+}
+
+/** Densidade (g/cm³) de metal em rede cúbica, a partir do raio em pm e da massa molar. */
+function densidadeCristalRef(rede: string, r: number, M: number): number | null {
+  if (rede !== "sc" && rede !== "bcc" && rede !== "fcc") return null;
+  if (!(r > 0) || !(M > 0)) return null;
+  return densidadeCubica(rede, r, M);
 }
 
 // ---------- gases-ideais ----------
@@ -945,6 +963,128 @@ function nernst(E0, n, Q) {
   if (n <= 0 || Q <= 0) return null;
   const R = 8.314, T = 298.15, F = 96500;
   return E0 - (R * T / (n * F)) * Math.log(Q);
+}`,
+  },
+  {
+    id: "quimica-ordem-ligacao",
+    subject: "quimica",
+    topic: "orbital-molecular",
+    title: "Ordem de ligação e magnetismo de uma diatômica",
+    difficulty: 2,
+    statement: `Numa diatômica homonuclear do 2º período, os \`n\` elétrons de valência ocupam os orbitais moleculares de baixo para cima. Cada nível tem uma capacidade (σ: 2; par π: 4) e é ligante ou antiligante:
+
+$$ com mistura s-p (Li₂ a N₂):  σ2s, σ*2s, π2p, σ2p, π*2p, σ*2p
+$$ sem mistura (O₂ a Ne₂):       σ2s, σ*2s, σ2p, π2p, π*2p, σ*2p
+
+Escreva \`diatomica(n, mistura)\` que retorna { ordem, desemparelhados }. A ordem é (ligantes − antiligantes)/2. Nos desemparelhados vale Hund: num par π com e elétrons, sobram min(e, 4 − e) desemparelhados; num σ, e mod 2. Retorne null se n < 0 ou n > 16.
+
+Exemplo: O₂ (n = 12, sem mistura) → { ordem: 2, desemparelhados: 2 }.`,
+    functionName: "diatomica",
+    starter: `/**
+ * Ordem de ligação e elétrons desemparelhados de uma diatômica do 2º período.
+ * @param {number} n elétrons de valência (0 a 16)
+ * @param {boolean} mistura true para a ordem de níveis com mistura s-p (Li₂ a N₂)
+ * @returns {{ordem: number, desemparelhados: number}|null}
+ */
+function diatomica(n, mistura) {
+  // TODO
+}`,
+    examples: [
+      { args: [12, false], note: "O₂: ordem 2 e paramagnético" },
+      { args: [6, true], note: "B₂: paramagnético só com mistura s-p" },
+    ],
+    hidden: [
+      { args: [10, true], note: "N₂" },
+      { args: [8, true], note: "C₂" },
+      { args: [8, false], note: "C₂ com a ordem errada" },
+      { args: [14, false], note: "F₂" },
+      { args: [16, false], note: "Ne₂" },
+      { args: [11, false], note: "O₂⁺" },
+      { args: [13, false], note: "O₂⁻" },
+      { args: [9, true], note: "N₂⁺" },
+      { args: [0, false] },
+      { args: [-1, true], note: "inválido" },
+      { args: [17, false], note: "inválido" },
+    ],
+    tolerance: 1e-9,
+    hints: [
+      "Guarde os níveis numa lista de pares {capacidade, sinal}, com sinal +1 para ligante e −1 para antiligante.",
+      "Em cada nível, e = min(elétrons restantes, capacidade); depois desconte e dos restantes.",
+      "Desemparelhados: num nível de capacidade 4, min(e, 4 − e); num de capacidade 2, e % 2.",
+    ],
+    reference: ordemLigacaoRef,
+    solution: `function diatomica(n, mistura) {
+  if (n < 0 || n > 16) return null;
+  const niveis = mistura
+    ? [[2, 1], [2, -1], [4, 1], [2, 1], [4, -1], [2, -1]]
+    : [[2, 1], [2, -1], [2, 1], [4, 1], [4, -1], [2, -1]];
+  let lig = 0, anti = 0, solt = 0;
+  for (const [cap, sinal] of niveis) {
+    const e = Math.min(n, cap);
+    n -= e;
+    if (sinal > 0) lig += e; else anti += e;
+    solt += cap === 4 ? Math.min(e, 4 - e) : e % 2;
+  }
+  return { ordem: (lig - anti) / 2, desemparelhados: solt };
+}`,
+  },
+  {
+    id: "quimica-densidade-cristal",
+    subject: "quimica",
+    topic: "solidos-liquidos",
+    title: "Densidade de um metal a partir da célula unitária",
+    difficulty: 2,
+    statement: `Para um metal em rede cúbica, a densidade sai da célula unitária:
+
+$$ ρ = Z · M / (N_A · a³)
+
+com Z átomos por célula e a aresta a obtida do raio atômico r pela relação de contato:
+
+- \`"sc"\` (cúbica simples): Z = 1 e a = 2r
+- \`"bcc"\` (corpo centrado): Z = 2 e a = 4r/√3
+- \`"fcc"\` (face centrada): Z = 4 e a = 2√2·r
+
+Escreva \`densidadeCubica(rede, r, M)\` com r em pm e M em g/mol, que retorna ρ em g/cm³ (1 pm = 10⁻¹⁰ cm; N_A = 6,022 × 10²³). Retorne null se a rede for outra ou se r ou M não forem positivos.
+
+Exemplo: cobre, "fcc", r = 128 pm, M = 63,546 → ρ ≈ 8,895 g/cm³.`,
+    functionName: "densidadeCubica",
+    starter: `/**
+ * Densidade de um metal de rede cúbica.
+ * @param {string} rede "sc", "bcc" ou "fcc"
+ * @param {number} r raio atômico (pm)
+ * @param {number} M massa molar (g/mol)
+ * @returns {number|null} densidade em g/cm³, ou null se a entrada for inválida
+ */
+function densidadeCubica(rede, r, M) {
+  // TODO
+}`,
+    examples: [
+      { args: ["fcc", 128, 63.546], note: "cobre" },
+      { args: ["bcc", 124, 55.845], note: "ferro α" },
+    ],
+    hidden: [
+      { args: ["sc", 167.6, 208.98], note: "polônio" },
+      { args: ["fcc", 144, 196.97], note: "ouro" },
+      { args: ["bcc", 186, 22.99], note: "sódio" },
+      { args: ["fcc", 143, 26.98], note: "alumínio" },
+      { args: ["bcc", 139, 183.84], note: "tungstênio" },
+      { args: ["hcp", 160, 24.3], note: "rede fora da lista" },
+      { args: ["fcc", 0, 63.5], note: "raio inválido" },
+      { args: ["bcc", 124, -1], note: "massa molar inválida" },
+    ],
+    tolerance: 1e-6,
+    hints: [
+      "Converta a aresta de pm para cm (× 10⁻¹⁰) antes de elevar ao cubo.",
+      "Uma tabela { sc = ..., bcc = ..., fcc = ... } indexada pela rede evita uma cadeia de if.",
+      "Na CFC são 4 átomos (8 × ⅛ + 6 × ½), não 14.",
+    ],
+    reference: densidadeCristalRef,
+    solution: `function densidadeCubica(rede, r, M) {
+  const Z = { sc: 1, bcc: 2, fcc: 4 }[rede];
+  if (Z === undefined || r <= 0 || M <= 0) return null;
+  const k = { sc: 2, bcc: 4 / Math.sqrt(3), fcc: 2 * Math.sqrt(2) }[rede];
+  const a = k * r * 1e-10; // cm
+  return (Z * M) / (6.022e23 * a ** 3);
 }`,
   },
 ];

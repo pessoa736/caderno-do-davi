@@ -275,6 +275,50 @@ let nEx = 0;
   if (quimica("ex-e1-10")) ok(perto(ans("ex-e1-10"), (4.25 / 70.9 / 4) * 158.12, 3e-3), "ex-e1-10: resposta ≠ conta");
 }
 
+// Orbital molecular e sólidos/líquidos: motores contra valores dos livros e respostas dos exercícios
+{
+  const O = await import("../src/lib/om.ts");
+  const C = await import("../src/lib/cristal.ts");
+  const { exercises } = await import("../src/content/exercises.ts");
+  const perto = (a: number, b: number, tol: number) => Math.abs(a - b) <= tol * Math.max(1e-300, Math.abs(b));
+  const ok = (cond: boolean, msg: string) => cond || err(msg);
+  const ans = (id: string) => (Object.values(exercises).flat() as { id: string; answer: number }[]).find((e) => e.id === id)!.answer;
+  // ordem de ligação e desemparelhados conhecidos (Brown/Atkins)
+  const esperado: Record<string, [number, number]> = { H2: [1, 0], He2: [0, 0], Li2: [1, 0], Be2: [0, 0], B2: [1, 2], C2: [2, 0], N2: [3, 0], N2p: [2.5, 1], O2: [2, 2], O2p: [2.5, 1], O2m: [1.5, 1], O22m: [1, 0], F2: [1, 0], Ne2: [0, 0] };
+  for (const d of O.diatomicas) {
+    const r = O.analisar(O.niveisDe(d), d.n);
+    const e = esperado[d.id];
+    if (!e) err(`OM: ${d.id} sem valor esperado no teste`);
+    else ok(r.ordem === e[0] && r.desemparelhados === e[1], `OM ${d.id}: ordem ${r.ordem} e ${r.desemparelhados} desemparelhados (esperado ${e[0]} e ${e[1]})`);
+  }
+  ok(O.analisar(O.niveis2p(false), 6).desemparelhados === 0 && O.analisar(O.niveis2p(false), 8).desemparelhados === 2, "OM: sem mistura s-p, B₂ sai diamagnético e C₂ paramagnético (é o que mostra a necessidade da mistura)");
+  const om = (n: number, mix: boolean) => O.analisar(O.niveis2p(mix), n);
+  ok(ans("ex-om-1") === O.analisar(O.NIVEIS_1S, 1).ordem, "ex-om-1: resposta ≠ motor");
+  ok(ans("ex-om-2") === om(8, true).ordem && ans("ex-om-3") === om(9, true).ordem && ans("ex-om-4") === om(14, false).ordem, "ex-om-2/3/4: resposta ≠ motor");
+  ok(ans("ex-om-5") === om(12, false).desemparelhados && ans("ex-om-6") === om(11, false).desemparelhados, "ex-om-5/6: resposta ≠ motor");
+  ok(ans("ex-om-7") === om(14, false).anti && ans("ex-om-8") === om(10, true).ordem, "ex-om-7/8: resposta ≠ motor");
+  // redes cúbicas
+  ok(perto(C.empacotamento("sc"), Math.PI / 6, 1e-12) && perto(C.empacotamento("bcc"), (Math.PI * Math.sqrt(3)) / 8, 1e-12) && perto(C.empacotamento("fcc"), Math.PI / (3 * Math.SQRT2), 1e-12), "cristal: empacotamentos 52 / 68 / 74 %");
+  for (const m of C.metaisCristal) {
+    const rho = C.densidadeDeAresta(m.rede, m.a, m.M);
+    ok(perto(rho, m.rho, 0.01), `cristal ${m.id}: densidade calculada ${rho.toFixed(3)} longe da tabelada ${m.rho} (> 1 %)`);
+    ok(perto(C.aresta(m.rede, C.raio(m.rede, m.a)), m.a, 1e-12), `cristal ${m.id}: raio e aresta não são inversos`);
+  }
+  ok(perto(ans("ex-sl-1"), C.densidadeDeAresta("fcc", 404.95, 26.982), 2e-3), "ex-sl-1: resposta ≠ motor");
+  ok(perto(ans("ex-sl-2"), C.aresta("fcc", 128), 2e-3), "ex-sl-2: resposta ≠ motor");
+  ok(perto(ans("ex-sl-3"), C.raio("bcc", 286.65), 2e-3), "ex-sl-3: resposta ≠ motor");
+  ok(perto(ans("ex-sl-4"), (10.5 * C.NA * (408.6e-10) ** 3) / 4, 2e-3), "ex-sl-4: resposta ≠ conta");
+  ok(perto(ans("ex-sl-5"), 100 * (1 - C.empacotamento("sc")), 2e-3), "ex-sl-5: resposta ≠ motor");
+  // Clausius-Clapeyron
+  const agua = C.liquidos.find((l) => l.id === "agua")!;
+  ok(Math.abs(C.tEbulicao(34, 101.325, agua.Teb, agua.dH) - 273.15 - 71) < 0.5, "Clausius-Clapeyron: água a 34 kPa (Everest) deveria ferver a ≈ 71 °C");
+  ok(Math.abs(C.tEbulicao(101.325, 101.325, agua.Teb, agua.dH) - agua.Teb) < 1e-9, "Clausius-Clapeyron: a 1 atm deveria devolver o ponto de ebulição normal");
+  ok(perto(ans("ex-sl-6"), C.tEbulicao(34, 101.325, 373.15, 40700) - 273.15, 2e-3), "ex-sl-6: resposta ≠ motor");
+  ok(perto(ans("ex-sl-7"), C.tEbulicao(202.65, 101.325, 373.15, 40700) - 273.15, 2e-3), "ex-sl-7: resposta ≠ motor");
+  ok(perto(ans("ex-sl-8"), C.dHvapDe(101.325, 373.15, 47.4, 353.15) / 1000, 2e-3), "ex-sl-8: resposta ≠ motor");
+  ok(perto(ans("ex-sl-9"), C.pVapor(323.15, 101.325, 373.15, 40700), 2e-3), "ex-sl-9: resposta ≠ motor");
+}
+
 // Lua: monta a solução dos blocos e roda no fengari contra o gabarito
 {
   const { luaSpecs } = await import("../src/content/problems/lua.ts");

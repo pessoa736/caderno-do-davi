@@ -34,6 +34,9 @@ export type SimulationId =
   | "balanceamento-redox"
   | "pilha-galvanica"
   | "serie-atividade"
+  | "diagrama-om"
+  | "celula-unitaria"
+  | "pressao-vapor"
   | "eletrolise-faraday";
 
 export interface MindNode {

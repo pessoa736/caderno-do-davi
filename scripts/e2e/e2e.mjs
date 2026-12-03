@@ -51,7 +51,7 @@ await cdp("Runtime.enable"); await cdp("Page.enable"); await cdp("Log.enable");
 await cdp("Emulation.setDeviceMetricsOverride", { width: VW, height: 892, deviceScaleFactor: 1, mobile: true });
 await cdp("Emulation.setTouchEmulationEnabled", { enabled: true });
 
-const topics = ["quimica/estrutura-atomica", "quimica/ligacoes-quimicas", "quimica/estequiometria", "quimica/gases-ideais", "quimica/equilibrio-quimico", "quimica/equilibrio-acido-base", "quimica/eletroquimica-1", "quimica/eletroquimica-2", "estatica/vetores-forca", "estatica/equilibrio-particula", "estatica/momento", "estatica/equilibrio-corpo-rigido", "estatica/centroide", "estatica/centroide-integracao", "estatica/momento-inercia", "estatica/produto-inercia"];
+const topics = ["quimica/estrutura-atomica", "quimica/ligacoes-quimicas", "quimica/orbital-molecular", "quimica/solidos-liquidos", "quimica/estequiometria", "quimica/gases-ideais", "quimica/equilibrio-quimico", "quimica/equilibrio-acido-base", "quimica/eletroquimica-1", "quimica/eletroquimica-2", "estatica/vetores-forca", "estatica/equilibrio-particula", "estatica/momento", "estatica/equilibrio-corpo-rigido", "estatica/centroide", "estatica/centroide-integracao", "estatica/momento-inercia", "estatica/produto-inercia"];
 if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", "/playground", "/revisao", "/metodologia", ...topics.map((x) => "/" + x)]) {
   const e0 = errCount();
   await go(t);
@@ -264,6 +264,59 @@ if (only("sims")) {
     check("sim equilíbrio: errar o palpite é dito (NH₃ + H₂: Q = 0,3556 < K = 1,2 → → produtos)", /Não: você previu/.test(t4) && /Q = 0,3556 < K = 1,2/.test(t4), t4.slice(0, 300));
     await shot("sim-equilibrio-errou");
     check("sim equilíbrio: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || ")); }
+
+  // orbital molecular: O₂ → ordem 2 e 2 desemparelhados (paramagnética); B₂ só é paramagnético com a mistura s-p
+  { const e0 = errCount(); await openSim("quimica/orbital-molecular");
+    const tx = () => ev(`document.querySelector("${panel}").innerText`);
+    const tapExact = (txt) => tap(`(b)=>b.innerText.trim()===${JSON.stringify(txt)} && b.offsetParent`, "button");
+    check("sim OM: antes do palpite não há diagrama", !(await readout("ordem de ligação")));
+    await tapExact("paramagnética"); await sleep(300);
+    let t = await tx();
+    check("sim OM: O₂ é paramagnética (acertou): 2 desemparelhados", /Acertou/.test(t) && /O₂ tem 2 elétrons desemparelhados/.test(t), t.slice(0, 300));
+    check("sim OM: O₂ → 8 ligantes, 4 antiligantes, ordem 2", (await readout("e⁻ ligantes")) === "8" && (await readout("e⁻ antiligantes")) === "4" && (await readout("ordem de ligação")) === "2" && (await readout("desemparelhados")) === "2", `${await readout("ordem de ligação")} ${await readout("desemparelhados")}`);
+    await noWrap("OM"); await noWrapLabels("OM");
+    await shot("sim-om");
+    await tapExact("B₂"); await sleep(250);
+    await tapExact("diamagnética"); await sleep(300);
+    t = await tx();
+    check("sim OM: B₂, palpite errado é dito: 2 desemparelhados com mistura s-p, ordem 1", /Não: você previu diamagnética/.test(t) && (await readout("desemparelhados")) === "2" && (await readout("ordem de ligação")) === "1", t.slice(0, 300));
+    await tapText("testar sem a mistura"); await sleep(300);
+    t = await tx();
+    check("sim OM: B₂ sem mistura s-p → 0 desemparelhados, mesma ordem 1, e o aviso de comparação", (await readout("desemparelhados")) === "0" && (await readout("ordem de ligação")) === "1" && /só a ordem com mistura s-p explica/.test(t), `${await readout("desemparelhados")}`);
+    await tapExact("O₂²⁻"); await sleep(250); await tapExact("diamagnética"); await sleep(300);
+    check("sim OM: O₂²⁻ (peróxido) → ordem 1, diamagnética (acertou)", /Acertou/.test(await tx()) && (await readout("ordem de ligação")) === "1" && (await readout("desemparelhados")) === "0");
+    check("sim OM: sem rolagem horizontal e sem erro de runtime", (await ev("document.documentElement.scrollWidth")) <= VW && errCount() === e0, errors.slice(e0).join(" || ")); }
+
+  // célula unitária: Cu (CFC, a = 361,49 pm) → 4 átomos, coordenação 12, 74,05 %, ρ ≈ 8,935 g/cm³; Fe (CCC) → 2, 8, r = 124,1 pm; Po (CS) → 1, 6, 52,36 %
+  // pressão de vapor: água a 34 kPa → 71,33 °C; 2 atm → 120,8 °C; etanol a 1 atm → 78,4 °C (Python, Clausius-Clapeyron)
+  { const e0 = errCount(); await openSim("quimica/solidos-liquidos");
+    const tx = () => ev(`document.querySelector("${panel}").innerText`);
+    const tapExact = (txt) => tap(`(b)=>b.innerText.trim()===${JSON.stringify(txt)} && b.offsetParent`, "button");
+    const setSelect = (aria, v) => ev(`(()=>{const s=document.querySelector('select[aria-label="${aria}"]');if(!s)return false;Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(s,${JSON.stringify(v)});s.dispatchEvent(new Event("change",{bubbles:true}));return true})()`);
+    await tapExact("4"); await sleep(300);
+    let t = await tx();
+    check("sim célula: Cu, 4 átomos por célula (acertou) com a conta 8 × ⅛ + 6 × ½", /Acertou/.test(t) && t.includes("8 vértices × ⅛ + 6 faces × ½ = 4 átomos"), t.slice(0, 300));
+    check("sim célula: Cu → coordenação 12, empacotamento 74,05 %, ρ ≈ 8,93 g/cm³", (await readout("coordenação")) === "12" && (await readout("empacotamento")) === "74,05 %" && /^8,93\d g\/cm³$/.test((await readout("ρ calculada")) ?? ""), `${await readout("empacotamento")} ${await readout("ρ calculada")}`);
+    await noWrap("célula"); await noWrapLabels("célula");
+    await shot("sim-celula");
+    await setSelect("metal", "Fe"); await sleep(250);
+    await tapExact("1"); await sleep(300);
+    t = await tx();
+    check("sim célula: Fe (CCC), palpite 1 errado é dito; 2 átomos, coordenação 8, r = 124,1 pm, 68,02 %", /Não: você marcou 1/.test(t) && (await readout("átomos/célula")) === "2" && (await readout("coordenação")) === "8" && (await readout("raio r")) === "124,1 pm" && (await readout("empacotamento")) === "68,02 %", `${await readout("raio r")} ${await readout("empacotamento")}`);
+    await setSelect("metal", "Po"); await sleep(250); await tapExact("1"); await sleep(300);
+    check("sim célula: Po (CS) → 1 átomo, coordenação 6, 52,36 %", (await readout("átomos/célula")) === "1" && (await readout("coordenação")) === "6" && (await readout("empacotamento")) === "52,36 %", await readout("empacotamento"));
+    await tapText("abaixo de 100 °C"); await sleep(300);
+    t = await tx();
+    check("sim vapor: Everest → abaixo de 100 °C (acertou), cerca de 71,33 °C", /Acertou/.test(t) && /cerca de 71,33 °C/.test(t), t.slice(-500));
+    check("sim vapor: 34 kPa → T de ebulição 71,33 °C", (await readout("T de ebulição")) === "71,33 °C", await readout("T de ebulição"));
+    await tapText("panela de pressão"); await sleep(250);
+    check("sim vapor: panela (2 atm) → 120,8 °C", (await readout("T de ebulição")) === "120,8 °C", await readout("T de ebulição"));
+    await tapText("nível do mar"); await sleep(250);
+    check("sim vapor: nível do mar → 100 °C", (await readout("T de ebulição")) === "100 °C", await readout("T de ebulição"));
+    await tapExact("etanol"); await sleep(250);
+    check("sim vapor: etanol a 1 atm → 78,4 °C", (await readout("T de ebulição")) === "78,4 °C", await readout("T de ebulição"));
+    await shot("sim-vapor");
+    check("sim célula/vapor: sem rolagem horizontal e sem erro de runtime", (await ev("document.documentElement.scrollWidth")) <= VW && errCount() === e0, errors.slice(e0).join(" || ")); }
 
   // ---------- química U3: ácido-base, redox, pilha e eletrólise ----------
   // ácido acético (Ka = 1,8e-5): 0,10 mol/L → pH 2,875 e 1,333 % ionizado; 0,010 → pH 3,382; 0,0010 → pH 3,901, 12,55 % e a aproximação falha (13,42 % > 5 %)

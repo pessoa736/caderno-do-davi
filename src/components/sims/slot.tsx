@@ -24,6 +24,9 @@ const sims: Partial<Record<SimulationId, React.ComponentType>> = {
   "serie-atividade": dynamic(() => import("./serie-atividade"), { ssr: false, loading }),
   "pilha-galvanica": dynamic(() => import("./pilha-galvanica"), { ssr: false, loading }),
   "eletrolise-faraday": dynamic(() => import("./eletrolise-faraday"), { ssr: false, loading }),
+  "diagrama-om": dynamic(() => import("./diagrama-om"), { ssr: false, loading }),
+  "celula-unitaria": dynamic(() => import("./celula-unitaria"), { ssr: false, loading }),
+  "pressao-vapor": dynamic(() => import("./pressao-vapor"), { ssr: false, loading }),
 };
 
 export function SimulationSlot({ id }: { id: SimulationId }) {
