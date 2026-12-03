@@ -8,13 +8,20 @@ const problems: Problem[] = [];
 for (const [s, p] of [
   ["../src/content/quimica/index.ts", "../src/content/problems/quimica.ts"],
   ["../src/content/estatica/index.ts", "../src/content/problems/estatica.ts"],
-]) {
+  // matérias ainda sem banco de problemas: p = null
+  ["../src/content/calculo-2/index.ts", null],
+  ["../src/content/redes-2/index.ts", null],
+  ["../src/content/cts-2/index.ts", null],
+  ["../src/content/deep-learning/index.ts", null],
+  ["../src/content/expressao-grafica/index.ts", null],
+] as [string, string | null][]) {
   try {
     const sm = await import(s);
     subjects.push(...(Object.values(sm) as Subject[]).filter((x) => x && (x as Subject).topics));
   } catch (e) {
     console.warn("pulando", s, (e as Error).message);
   }
+  if (!p) continue;
   try {
     const pm = await import(p);
     for (const v of Object.values(pm)) if (Array.isArray(v)) problems.push(...(v as Problem[]));
@@ -24,6 +31,7 @@ for (const [s, p] of [
 }
 
 const errors: string[] = [];
+const q0slug = (s: string) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(s);
 const err = (m: string) => errors.push(m);
 const ids = new Set<string>();
 const problemIds = new Set(problems.map((p) => p.id));
@@ -45,6 +53,13 @@ for (const s of subjects) {
   for (const t of s.topics) {
     const where = `${s.id}/${t.slug}`;
     if (!t.quiz.length) err(`${where}: quiz vazio`);
+    if (!["quimica", "estatica"].includes(s.id)) {
+      // matérias novas: piso da trilha (ROADMAP, Etapa A — saída)
+      if (t.quiz.length < 6) err(`${where}: quiz com menos de 6 questões`);
+      if (!t.workedExamples.length) err(`${where}: sem exemplo resolvido`);
+      for (const q of t.quiz) if (q.kind === "mcq" && q.options.length !== 4) err(`${q.id}: mcq precisa de 4 alternativas`);
+      if (!q0slug(t.slug)) err(`${where}: slug inválido`);
+    }
     for (const q of t.quiz) {
       if (ids.has(q.id)) err(`${where}: id de questão repetido ${q.id}`);
       ids.add(q.id);
@@ -95,7 +110,9 @@ let nEx = 0;
       if (!ex.solution.length) err(`${ex.id}: resolução vazia`);
     }
   }
-  for (const k of topicKeys) if (!exercises[k]?.length) err(`${k}: tópico sem exercícios (a aba Exercícios some)`);
+  // CTS II é argumentativa: não tem resposta numérica, então o tópico pode não ter aba Exercícios
+  const semExercicioNumerico = new Set(["cts-2"]);
+  for (const k of topicKeys) if (!exercises[k]?.length && !semExercicioNumerico.has(k.split("/")[0])) err(`${k}: tópico sem exercícios (a aba Exercícios some)`);
   nEx = exIds.size;
 }
 
@@ -357,6 +374,80 @@ let nEx = 0;
       const allOk = !rb.fatal && rb.results!.every((res, i) => res.error === undefined && close(res.value ?? null, p.reference(...structuredClone(tests[i].args)), p.tolerance));
       if (allOk) err(`lua ${pid}: distrator não é pego pelos testes: ${d.trim()}`);
     }
+  }
+}
+
+// Cálculo II: respostas dos exercícios recalculadas por conta direta (somas longas, iterações), independente da escrita
+{
+  const { exercises } = await import("../src/content/exercises.ts");
+  const ans = (id: string) => (Object.values(exercises).flat() as { id: string; answer: number; tolerance: number }[]).find((e) => e.id === id);
+  const soma = (f: (n: number) => number, a: number, b: number) => { let s = 0; for (let n = a; n <= b; n++) s += f(n); return s; };
+  const fat = (n: number): number => (n <= 1 ? 1 : n * fat(n - 1));
+  const primeiro = (ok: (n: number) => boolean) => { let n = 1; while (!ok(n)) n++; return n; };
+  const N = 1e7;
+  let x = 2; const newton = [x]; for (let i = 0; i < 5; i++) newton.push((x = (x + 5 / x) / 2));
+  let a = 0; for (let i = 0; i < 200; i++) a = Math.sqrt(12 + a);
+  const contas: Record<string, number> = {
+    "ex-seq-1": (3 * N * N - N + 4) / (5 * N * N + 2),
+    "ex-seq-2": Math.pow(1 - 2 / N, N) * 100,
+    "ex-seq-3": N * Math.sin(1 / N),
+    "ex-seq-4": 5 * N / (Math.sqrt(N * N + 5 * N) + N),
+    "ex-seq-5": Math.pow(N / (N + 1), N) * 100,
+    "ex-seq-6": newton.findIndex((v) => Math.abs(v - Math.sqrt(5)) < 1e-6) + 1,
+    "ex-seq-7": a,
+    "ex-ser-1": soma((n) => 5 / 4 ** n, 1, 200),
+    "ex-ser-2": 99 / 9,
+    "ex-ser-3": soma((n) => 2 / (n * (n + 2)), 1, 2e6),
+    "ex-ser-4": soma((n) => n / 2 ** n, 1, 200),
+    "ex-ser-5": 1000 / (2 * 10 ** 2),
+    "ex-ser-6": primeiro((n) => 1 / fat(n + 1) < 1e-4),
+    "ex-ser-7": N / (2 * N + 1),
+    "ex-tay-1": 4 * N / (N + 1),
+    "ex-tay-3": soma((n) => ((-1) ** (n - 1) * 0.1 ** n) / n, 1, 3) * 100,
+    "ex-tay-4": 4 * soma((n) => (-1) ** n / (2 * n + 1), 0, 2e6),
+    "ex-tay-5": fat(3),
+    "ex-tay-6": primeiro((n) => 3 / fat(n + 1) < 1e-5),
+    "ex-tay-7": (0.5 - 0.5 ** 3 / 3 + 0.5 ** 5 / 10) * 100,
+  };
+  for (const [id, v] of Object.entries(contas)) {
+    const e = ans(id);
+    if (!e) err(`cálculo: exercício inexistente ${id}`);
+    else if (Math.abs(e.answer - v) > e.tolerance * Math.max(1, Math.abs(v))) err(`cálculo ${id}: resposta ${e.answer} ≠ conta ${v}`);
+  }
+}
+
+// EG, Redes II e Deep Learning: respostas recalculadas por conta direta (Dijkstra e backprop incluídos)
+{
+  const { exercises } = await import("../src/content/exercises.ts");
+  const ans = (id: string) => (Object.values(exercises).flat() as { id: string; answer: number; tolerance: number }[]).find((e) => e.id === id);
+  // Dijkstra sobre a topologia do ex-igp-3 / exemplo do tópico
+  const arestas: [string, string, number][] = [["R1", "R2", 10], ["R1", "R3", 1], ["R3", "R4", 1], ["R4", "R2", 1], ["R2", "R5", 1], ["R4", "R5", 10]];
+  const menor = (peso: (c: number) => number) => {
+    const d: Record<string, number> = { R1: 0 }; const fixo = new Set<string>();
+    while (fixo.size < 5) {
+      const u = Object.keys(d).filter((k) => !fixo.has(k)).sort((a, b) => d[a] - d[b])[0];
+      fixo.add(u);
+      for (const [a, b, c] of arestas) for (const [x, y] of [[a, b], [b, a]]) if (x === u && d[u] + peso(c) < (d[y] ?? Infinity)) d[y] = d[u] + peso(c);
+    }
+    return d.R5;
+  };
+  const sig = (z: number) => 1 / (1 + Math.exp(-z));
+  const params = (c: number[]) => c.slice(1).reduce((s, n, i) => s + n * c[i] + n, 0);
+  const sm = [2, 1, 0].map(Math.exp); const p1 = sm[0] / sm.reduce((a, b) => a + b);
+  const yh = sig(0.5 * 2), g = yh * yh * (1 - yh) * 2;
+  const contas: Record<string, number> = {
+    "ex-vis-1": 240 / 5, "ex-vis-2": 36 / 2, "ex-vis-3": 1200 / 240, "ex-vis-4": 4200 / 50, "ex-vis-5": (60 * 40 * 25) / 1000, "ex-vis-6": 25 / 2, "ex-vis-7": 16 * 5,
+    "ex-cor-1": (Math.PI / 4) * (40 ** 2 - 30 ** 2), "ex-cor-2": 2 * 100 * 10 + (100 - 20) * 8, "ex-cor-3": 50 ** 2 - (50 - 8) ** 2, "ex-cor-4": 30 / 2, "ex-cor-5": 3 * 0.1, "ex-cor-6": 25,
+    "ex-igp-1": 100 / 10, "ex-igp-2": 10e9 / 1e9, "ex-igp-3": menor((c) => c), "ex-igp-4": menor(() => 1), "ex-igp-5": 2 * 6 - 3, "ex-igp-6": 15,
+    "ex-bgp-1": (12 * 11) / 2, "ex-bgp-2": 10 * 2 + 1, "ex-bgp-5": 24, "ex-bgp-6": 2 ** (32 - 22), "ex-bgp-7": 32 - Math.log2(4 * 256),
+    "ex-mlp-1": 2 * 1 - 1 * 3 + 0.5 * 4 + 0.5, "ex-mlp-3": params([784, 128, 64, 10]), "ex-mlp-4": params([3, 4, 1]), "ex-mlp-5": 3 * 1 - 1 * 0 + 2,
+    "ex-mlp-6": 1 * Math.max(0, 1 - 2) + 3 * Math.max(0, 2 + 1 - 1) + 0.5, "ex-mlp-7": [[0, 0], [0, 1], [1, 0], [1, 1]].filter(([a, b]) => a + b - 1.5 >= 0).length,
+    "ex-bp-1": sig(2) * 100, "ex-bp-2": sig(2) * (1 - sig(2)) * 100, "ex-bp-3": p1 * 100, "ex-bp-4": -Math.log(p1) * 100, "ex-bp-5": g * 100, "ex-bp-6": (0.5 - 0.1 * g) * 100, "ex-bp-7": 0.25 ** 10 * 1e7,
+  };
+  for (const [id, v] of Object.entries(contas)) {
+    const e = ans(id);
+    if (!e) err(`matérias novas: exercício inexistente ${id}`);
+    else if (Math.abs(e.answer - v) > e.tolerance * Math.max(1, Math.abs(v))) err(`${id}: resposta ${e.answer} ≠ conta ${v}`);
   }
 }
 

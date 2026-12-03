@@ -1,0 +1,248 @@
+import type { Topic } from "../types.ts";
+
+export const topic: Topic = {
+  slug: "ativacao-perda-backprop",
+  title: "Ativação, Perda e Backpropagation",
+  summary:
+    "A ativação dá não linearidade, a perda mede o erro, e o backpropagation aplica a regra da cadeia de trás para frente para obter o gradiente de cada peso; a descida do gradiente usa esse gradiente para corrigir os pesos.",
+  objectives: [
+    "Calcular sigmoide, tanh, ReLU e softmax e suas derivadas num ponto.",
+    "Escolher a função de ativação de saída e a perda adequadas para regressão, classificação binária e multiclasse.",
+    "Calcular MSE e entropia cruzada (binária e categórica) para uma previsão.",
+    "Executar à mão um passo de backpropagation numa rede pequena, pela regra da cadeia.",
+    "Explicar o gradiente que some com sigmoide em redes profundas e o papel da taxa de aprendizado.",
+  ],
+  prerequisites: ["perceptron-e-mlp"],
+  hook: {
+    question:
+      "Uma rede de 10 camadas usa sigmoide em todas. A derivada da sigmoide nunca passa de 0,25. Quanto do gradiente da saída, no máximo, chega aos pesos da primeira camada?",
+    answer:
+      "No máximo **0,25¹⁰ ≈ 9,5 × 10⁻⁷**, menos de um milionésimo, sem contar os pesos. Pela regra da cadeia, o gradiente que chega a uma camada é um **produto** de derivadas das camadas seguintes. Se cada fator é ≤ 0,25, o produto despenca exponencialmente: as primeiras camadas praticamente não aprendem. É o **gradiente que some** (vanishing gradient), e é a principal razão de a **ReLU**, com derivada 1 para z > 0, ter virado o padrão nas camadas ocultas.",
+  },
+  sections: [
+    {
+      title: "Funções de ativação",
+      body: `- **Sigmoide:** σ(z) = 1/(1 + e⁻ᶻ), com saída em (0, 1). Derivada: **σ′(z) = σ(z)(1 − σ(z))**, máxima em z = 0, onde vale 0,25. **Satura** para |z| grande, onde a derivada fica perto de 0.
+- **Tanh:** saída em (−1, 1), centrada em zero. Derivada: 1 − tanh²(z), máxima de 1 em z = 0. Também satura.
+- **ReLU:** max(0, z). Derivada 1 se z > 0 e 0 se z < 0. É barata e não satura para z > 0, mas um neurônio com z sempre negativo \"morre\", porque o gradiente é sempre 0. A **Leaky ReLU**, max(0,01z, z), evita isso.
+- **Softmax** (saída multiclasse): pᵢ = e^(zᵢ) / Σⱼ e^(zⱼ). Transforma escores em probabilidades que somam 1, e preserva a ordem dos escores.
+
+Uso típico: **ReLU nas ocultas**. Na saída: **linear** para regressão, **sigmoide** para classificação binária e **softmax** para multiclasse.
+
+> Na prática, a softmax é calculada como e^(zᵢ − max z) para não estourar o exponencial. O resultado é o mesmo.`,
+    },
+    {
+      title: "Funções de perda",
+      body: `A **perda** L mede quão longe a previsão ŷ está do alvo y. Treinar é minimizar L em média sobre os dados.
+
+- **MSE** (regressão): L = (1/n) Σ (y − ŷ)². Muitos textos usam ½(y − ŷ)² por exemplo, para a derivada ficar só (ŷ − y).
+- **Entropia cruzada binária** (saída sigmoide): L = −[y ln ŷ + (1 − y) ln(1 − ŷ)]. Com y = 1 e ŷ = 0,8: L = −ln 0,8 ≈ 0,223.
+- **Entropia cruzada categórica** (saída softmax, alvo one-hot): L = −Σ yᵢ ln ŷᵢ = −ln(ŷ da classe correta).
+
+Por que entropia cruzada, e não MSE, na classificação? Porque ela pune com força previsões **confiantes e erradas**: ŷ = 0,01 para a classe certa dá L = −ln 0,01 ≈ 4,6. Além disso, combinada com sigmoide ou softmax, ela produz um gradiente simples, **ŷ − y**, que não satura.`,
+    },
+    {
+      title: "Backpropagation: a regra da cadeia de trás para frente",
+      body: `Para atualizar um peso, precisamos de ∂L/∂w. Numa rede, L depende de w por uma cadeia de funções: w → z → a → … → ŷ → L. A **regra da cadeia** dá:
+
+$$ ∂L/∂w = ∂L/∂ŷ · ∂ŷ/∂z · ∂z/∂w
+
+O **backpropagation** organiza essa conta para não repetir trabalho:
+
+1. **Forward:** calcula e guarda todos os z e a, camada a camada.
+2. **Perda:** calcula L.
+3. **Backward:** começa por ∂L/∂ŷ e vai multiplicando pelas derivadas locais, de trás para frente. O \"sinal de erro\" de uma camada é reaproveitado pela anterior.
+4. **Atualização:** w ← w − η ∂L/∂w.
+
+Para uma camada densa, com δˡ = ∂L/∂zˡ:
+
+$$ ∂L/∂Wˡ = δˡ (aˡ⁻¹)ᵀ      ∂L/∂bˡ = δˡ      δˡ⁻¹ = (Wˡ)ᵀ δˡ ⊙ σ′(zˡ⁻¹)
+
+O custo do backward é da mesma ordem que o do forward. É isso que torna viável treinar redes com milhões de parâmetros. No PyTorch, o **autograd** monta o grafo de computação no forward e o loss.backward() aplica essas regras sozinho.`,
+    },
+    {
+      title: "Descida do gradiente e taxa de aprendizado",
+      body: `O gradiente aponta para onde a perda **cresce** mais. Andamos no sentido oposto:
+
+$$ w ← w − η ∇L
+
+- **η grande demais:** o passo atravessa o mínimo, a perda oscila ou diverge.
+- **η pequeno demais:** converge, mas devagar, e pode ficar preso em platôs.
+- **Batch, mini-batch e SGD:** calcular o gradiente com todos os dados, com lotes (o padrão, de 32 a 256 exemplos) ou com um exemplo por vez. Lotes menores dão passos mais ruidosos, mas mais baratos, e o ruído ajuda a sair de platôs.
+
+Otimizadores como **momentum** e **Adam** ajustam o passo usando a história dos gradientes. São o tema da aula de otimização e regularização.`,
+    },
+  ],
+  workedExamples: [
+    {
+      statement:
+        "Um único neurônio sigmoide com perda L = ½(ŷ − y)²: x = 1,5, w = 0,8, b = −0,2, alvo y = 1, η = 0,5. Faça um passo completo de forward, backward e atualização.",
+      steps: [
+        "Forward: z = 0,8·1,5 − 0,2 = 1,0; ŷ = σ(1) ≈ 0,7311; L = ½(0,7311 − 1)² ≈ 0,03616.",
+        "∂L/∂ŷ = ŷ − y = −0,2689.",
+        "∂ŷ/∂z = ŷ(1 − ŷ) = 0,7311 · 0,2689 ≈ 0,1966.",
+        "δ = ∂L/∂z = −0,2689 · 0,1966 ≈ −0,05288. Então ∂L/∂w = δ·x = −0,07932 e ∂L/∂b = δ = −0,05288.",
+        "Atualização: w ← 0,8 − 0,5·(−0,07932) ≈ 0,8397; b ← −0,2 − 0,5·(−0,05288) ≈ −0,1736.",
+        "Conferência: com os novos pesos, L cai de 0,03616 para ≈ 0,03185. O passo foi na direção certa.",
+      ],
+      answer: "w ≈ 0,8397 e b ≈ −0,1736. A perda caiu de 0,0362 para 0,0318.",
+    },
+    {
+      statement:
+        "Rede 1–1–1: h = ReLU(w₁x + b₁) e ŷ = w₂h + b₂, com perda ½(ŷ − y)². Dados: x = 1, w₁ = 2, b₁ = −1, w₂ = 0,5, b₂ = 0, y = 1. Calcule os quatro gradientes.",
+      steps: [
+        "Forward: z₁ = 2·1 − 1 = 1; h = ReLU(1) = 1; ŷ = 0,5·1 + 0 = 0,5; L = ½(0,5 − 1)² = 0,125.",
+        "Saída: ∂L/∂ŷ = ŷ − y = −0,5. Como ŷ é linear em w₂ e b₂: ∂L/∂w₂ = −0,5·h = −0,5 e ∂L/∂b₂ = −0,5.",
+        "Volta para a oculta: ∂L/∂h = ∂L/∂ŷ · w₂ = −0,5·0,5 = −0,25.",
+        "Pela ReLU, com z₁ = 1 > 0, a derivada é 1: ∂L/∂z₁ = −0,25.",
+        "∂L/∂w₁ = ∂L/∂z₁ · x = −0,25 e ∂L/∂b₁ = −0,25.",
+        "Se fosse z₁ < 0, a ReLU daria derivada 0, e w₁ e b₁ não receberiam gradiente nenhum: é o neurônio \"morto\".",
+      ],
+      answer: "∂L/∂w₂ = −0,5; ∂L/∂b₂ = −0,5; ∂L/∂w₁ = −0,25; ∂L/∂b₁ = −0,25.",
+    },
+  ],
+  mindmap: {
+    label: "Ativação, perda, backprop",
+    note: "Como a rede aprende com o erro.",
+    children: [
+      {
+        label: "Ativações",
+        note: "Dão não linearidade à rede.",
+        children: [
+          { label: "Sigmoide: σ′ ≤ 0,25", note: "Satura; gradiente some." },
+          { label: "ReLU", note: "Padrão nas ocultas; pode morrer." },
+          { label: "Softmax", note: "Probabilidades que somam 1." },
+        ],
+      },
+      {
+        label: "Perdas",
+        note: "Medem o erro da previsão.",
+        children: [
+          { label: "MSE", note: "Regressão." },
+          { label: "Entropia cruzada", note: "Classificação; −ln(ŷ certo)." },
+        ],
+      },
+      {
+        label: "Backprop",
+        note: "Regra da cadeia de trás para frente.",
+        children: [
+          { label: "Forward e guardar", note: "Guarda z e a de cada camada." },
+          { label: "δ = ∂L/∂z", note: "Erro reaproveitado pela camada anterior." },
+        ],
+      },
+      { label: "w ← w − η∇L", note: "Descida do gradiente; η regula o passo." },
+    ],
+  },
+  commonMistakes: [
+    "Usar MSE com saída sigmoide em classificação: o gradiente fica multiplicado por σ′, que satura, e o treino emperra. A entropia cruzada evita isso.",
+    "Achar que a derivada da sigmoide é σ(z): é σ(z)(1 − σ(z)), que vale no máximo 0,25.",
+    "Somar o gradiente em vez de subtrair: w ← w − η∇L. Subir o gradiente aumenta a perda.",
+    "Esquecer de multiplicar pela derivada da ativação ao passar o erro para a camada anterior. Com ReLU e z < 0, ela é zero.",
+    "Aplicar softmax e depois uma função de perda que já inclui softmax, como a nn.CrossEntropyLoss do PyTorch, que espera logits. A softmax fica aplicada duas vezes.",
+  ],
+  curiosities: [
+    "O artigo de Rumelhart, Hinton e Williams na Nature, em 1986, \"Learning representations by back-propagating errors\", popularizou o backpropagation. A ideia de calcular gradientes de trás para frente, a diferenciação automática em modo reverso, já havia sido descrita antes, por exemplo por Seppo Linnainmaa em 1970.",
+    "O gradiente que some com sigmoide foi analisado por Sepp Hochreiter em 1991. Isso motivou a LSTM (1997) em redes recorrentes e, anos depois, a adoção da ReLU nas redes profundas.",
+    "Com 10 camadas de sigmoide, o gradiente que chega à primeira camada pode ser menor que 0,25¹⁰ ≈ 9,5 × 10⁻⁷ do gradiente da saída.",
+  ],
+  applications: [
+    {
+      title: "O que o PyTorch faz no loss.backward()",
+      text: "No forward, cada operação com tensores que exigem gradiente registra a si mesma num grafo. O loss.backward() percorre esse grafo de trás para frente aplicando exatamente as regras deste tópico, e acumula os gradientes em .grad. O optimizer.step() faz w ← w − η·grad, e o optimizer.zero_grad() zera os acumuladores antes do próximo lote, porque eles somam.",
+    },
+    {
+      title: "Diagnosticar um treino que não aprende",
+      text: "Perda parada desde o início costuma ser taxa de aprendizado errada, neurônios ReLU mortos ou gradiente sumindo (sigmoide em muitas camadas). Perda que explode indica η grande demais. Olhar a norma dos gradientes por camada mostra onde o sinal morre ou estoura, que é o mesmo raciocínio do produto de derivadas da regra da cadeia.",
+    },
+  ],
+  quiz: [
+    {
+      id: "ativacao-perda-backprop-q1",
+      kind: "num",
+      prompt: "Quanto vale a derivada da sigmoide em z = 0?",
+      answer: 0.25,
+      tolerance: 0.001,
+      explanation:
+        "σ(0) = 0,5 e σ′(0) = 0,5·(1 − 0,5) = 0,25, o valor máximo da derivada. Quem responde 0,5 deu σ(0), e não a derivada. Quem responde 1 confundiu com a tanh, cuja derivada em 0 vale 1.",
+    },
+    {
+      id: "ativacao-perda-backprop-q2",
+      kind: "num",
+      prompt:
+        "Entropia cruzada binária com y = 1 e ŷ = 0,8. Dê L em unidades de 10⁻² (se L = 0,05, digite 5).",
+      answer: 22.31,
+      tolerance: 0.005,
+      unit: "× 10⁻²",
+      explanation:
+        "L = −ln 0,8 ≈ 0,2231 → 22,31. Quem usa log na base 10 obtém 0,0969. Quem calcula (1 − 0,8)² = 0,04 usou o MSE.",
+    },
+    {
+      id: "ativacao-perda-backprop-q3",
+      kind: "mcq",
+      prompt: "Para classificação em 10 classes exclusivas, a combinação usual de saída e perda é:",
+      options: [
+        "sigmoide em cada saída + MSE",
+        "softmax + entropia cruzada categórica",
+        "ReLU + entropia cruzada binária",
+        "linear + MSE",
+      ],
+      correct: 1,
+      explanation:
+        "A softmax dá uma distribuição que soma 1, e a entropia cruzada categórica pune o −ln da probabilidade da classe certa. Sigmoide com MSE satura. Sigmoide independente por saída serve para classes NÃO exclusivas (multirrótulo). Linear com MSE é para regressão.",
+    },
+    {
+      id: "ativacao-perda-backprop-q4",
+      kind: "mcq",
+      prompt: "Por que a ReLU substituiu a sigmoide nas camadas ocultas de redes profundas?",
+      options: [
+        "Porque sua saída fica entre 0 e 1.",
+        "Porque sua derivada é 1 para z > 0, o que evita o encolhimento exponencial do gradiente pela regra da cadeia.",
+        "Porque ela é diferenciável em todo ponto.",
+        "Porque ela nunca tem gradiente zero.",
+      ],
+      correct: 1,
+      explanation:
+        "O produto de derivadas ≤ 0,25 da sigmoide faz o gradiente sumir, e com ReLU os fatores valem 1 nos neurônios ativos. A saída entre 0 e 1 é da sigmoide. A ReLU NÃO é diferenciável em 0 e TEM gradiente zero para z < 0, que é o problema do neurônio morto.",
+    },
+    {
+      id: "ativacao-perda-backprop-q5",
+      kind: "num",
+      prompt:
+        "Softmax de z = (2, 1, 0): qual é a probabilidade da primeira classe? Dê em unidades de 10⁻² (se fosse 0,05, digite 5).",
+      answer: 66.52,
+      tolerance: 0.005,
+      unit: "× 10⁻²",
+      explanation:
+        "e² / (e² + e¹ + e⁰) = 7,389 / 11,107 ≈ 0,6652 → 66,52. Quem divide os escores, 2/(2 + 1 + 0) = 0,667, chega perto só por coincidência, porque normalizou sem exponencial. Com z = (4, 2, 0), por exemplo, a softmax dá 0,867 e a divisão simples continua dando 0,667.",
+    },
+    {
+      id: "ativacao-perda-backprop-q6",
+      kind: "mcq",
+      prompt: "Durante o treino, a perda passa a oscilar cada vez mais e depois vira NaN. A causa mais provável é:",
+      options: [
+        "taxa de aprendizado grande demais",
+        "taxa de aprendizado pequena demais",
+        "poucas épocas",
+        "uso de ReLU",
+      ],
+      correct: 0,
+      explanation:
+        "Passos grandes atravessam o mínimo e cada vez caem mais longe, até estourar. η pequeno demais deixa a perda caindo devagar, sem oscilar. Poucas épocas param cedo, mas não explodem. A ReLU, sozinha, não causa divergência.",
+    },
+    {
+      id: "ativacao-perda-backprop-q7",
+      kind: "mcq",
+      prompt: "No backpropagation, o \"sinal de erro\" δ de uma camada é usado para:",
+      options: [
+        "recalcular o forward pass",
+        "calcular os gradientes dos pesos daquela camada e, multiplicado por Wᵀ e por σ′, o δ da camada anterior",
+        "trocar a função de ativação",
+        "medir a acurácia",
+      ],
+      correct: 1,
+      explanation:
+        "∂L/∂Wˡ = δˡ(aˡ⁻¹)ᵀ e δˡ⁻¹ = (Wˡ)ᵀδˡ ⊙ σ′(zˡ⁻¹). Reaproveitar δ é o que faz o backward custar quase o mesmo que o forward. O forward não é refeito, porque os valores dele foram guardados.",
+    },
+  ],
+  problemIds: [],
+};

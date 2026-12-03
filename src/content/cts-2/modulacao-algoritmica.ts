@@ -1,0 +1,291 @@
+import type { Topic } from "../types.ts";
+
+export const topic: Topic = {
+  slug: "modulacao-algoritmica",
+  title: "Modulação Algorítmica e Discriminação em Código",
+  summary:
+    "Oliveira e Cerqueira argumentam que o racismo algorítmico não é defeito acidental: sistemas de IA aprendem com dados e com escolhas de uma sociedade fundada na escravidão, e corrigi-los exige mais que ajuste técnico.",
+  objectives: [
+    "Explicar de onde vêm os vieses de um sistema de IA: dados, pesos, categorias, preceitos de quem constrói e o comportamento dos usuários.",
+    "Relacionar o racismo algorítmico à história da escravidão, do pós-abolição e do capitalismo, como faz o texto.",
+    "Explicar por que a opacidade entre entrada e saída dificulta contestar decisões automatizadas.",
+    "Descrever os três pilares de uma IA de confiança e diferenciar métodos técnicos de não técnicos.",
+    "Argumentar por que uma solução puramente técnica não elimina o racismo estrutural.",
+  ],
+  prerequisites: ["tecnologia-social"],
+  hook: {
+    question:
+      "Um modelo de reconhecimento facial foi anunciado com \"mais de 97 % de acerto\". Ele é igualmente bom para todo mundo? Se não for, onde estaria o problema: no código, nos dados ou em quem testou?",
+    answer:
+      "Não é. No estudo **Gender Shades** (Buolamwini e Gebru, 2018), três sistemas comerciais erravam o gênero de homens de pele clara em no máximo **0,8 %** dos casos e o de mulheres de pele escura em até **34,7 %**. Uma base de avaliação usada por uma grande empresa para anunciar 97 % de acerto tinha mais de 77 % de homens e mais de 83 % de pessoas brancas. O problema estava nos **dados** e em **como se mediu**. \"97 %\" era a média de um grupo que não representava a população. É o que Oliveira e Cerqueira chamam de viés por **falta de representatividade nos dados**.",
+  },
+  sections: [
+    {
+      title: "IA, dados e opacidade",
+      body: `O texto parte de definições simples. **Inteligência Artificial** é a parte da computação que projeta sistemas com características que associamos à inteligência humana: linguagem, aprendizado, raciocínio. Sua abordagem mais bem-sucedida, o **aprendizado de máquina**, aprende por inferência estatística a partir de um conjunto de dados.
+
+Esses dados vêm, em grande parte, da Web. Na **Web 2.0** o usuário é ao mesmo tempo consumidor e produtor de conteúdo: cada clique e cada *like* deixa rastros e metadados que alimentam os modelos.
+
+O problema central é a **opacidade**. De muitos sistemas de decisão automatizada só se conhece a **entrada** (*input*) e a **saída** (*output*). Para quem é afetado, o processo é uma caixa-preta, escondida atrás de termos como \"o algoritmo\" e \"a IA\". Isso torna difícil contestar uma decisão e prestar contas por ela.`,
+    },
+    {
+      title: "Por que o algoritmo é racista?",
+      body: `Segundo os autores, vieses podem surgir em vários pontos do ciclo de desenvolvimento:
+
+- no **desequilíbrio entre os pesos** das variáveis;
+- na **falta de representatividade** dos dados;
+- nos **preceitos, conscientes ou não, de quem constrói** o sistema, em geral equipes pouco diversas.
+
+A premissa do texto vai além: o comportamento racista da IA **não é só** fruto da visão de quem a construiu, mas também do que ela **aprende com os usuários**. Ela **espelha** o que está no cotidiano da sociedade.
+
+O resultado é o **racismo algorítmico** (Tarcízio Silva): agressão, exclusão, **hiperexposição** ou **apagamento** de grupos historicamente marginalizados. É uma opressão velada, que opera \"por trás dos panos\", em escala maior, mais rápida e mais silenciosa que no mundo analógico.
+
+> A máquina não precisa ter \"intenção\" para discriminar. O argumento é estrutural: um sistema técnico reproduz estruturas sociais que já eram racializadas.`,
+    },
+    {
+      title: "Raízes históricas: escravidão, pós-abolição e capitalismo",
+      body: `Para responder \"por que o algoritmo é racista?\", o texto volta à história:
+
+- O Brasil viveu **mais de três séculos e meio** de escravidão, extinta só em **13 de maio de 1888**. Foi o último país das Américas a abolir, e a abolição foi fruto de luta da população negra, não só de uma assinatura.
+- No **pós-abolição**, a sociedade buscou novos controles sobre os corpos negros: criminalização da capoeira, do samba e do cidadão negro, apoiada no **racismo científico** do século XIX. O samba-enredo da Mangueira de 1988 resume: \"livre do açoite da senzala, preso na miséria da favela\".
+- O **racismo estrutural** (Silvio Almeida) naturalizou até interpretações acadêmicas, como a tese, revista a partir dos anos 1980, de que os escravizados seriam incapazes de formar família.
+- **Capitalismo e escravidão** (Eric Williams): o tráfico e as plantations financiaram bancos, seguradoras e a indústria inglesa.
+
+O fio que liga isso ao presente é econômico: **o algoritmo quer reter a atenção do usuário**, porque tempo de tela vira anúncio e lucro. Personalização, vigilância e classificação têm dimensão econômica, como no \"capitalismo de vigilância\" de Zuboff.
+
+O texto também valoriza o diálogo entre **macro-história** (estruturas) e **micro-história** (experiências, redes de solidariedade, resistência). Os escravizados nunca foram passivos.`,
+    },
+    {
+      title: "Casos: o racismo algorítmico na prática",
+      body: `Tarcízio Silva mantém uma **linha do tempo do racismo algorítmico**, com casos desde 2010. Exemplos de 2022 citados no texto:
+
+- **Reincidência criminal:** um sistema de predição de risco nega liberdade condicional de forma desproporcional a presos negros, latinos e asiáticos.
+- **Geração de imagens:** um modelo associa o termo \"gangue\" só a fotos de homens negros.
+- **Deepfake:** um programador substitui a atriz negra Halle Bailey por uma atriz ruiva no trailer de A Pequena Sereia.
+- **Policiamento preditivo:** a polícia de Amsterdam cria listas preditivas para vigiar jovens.
+
+Ruha Benjamin chama isso de **\"New Jim Code\"**: códigos culturais que associam o negro ao \"criminoso\" e ao \"descartável\" ficam embutidos nas partes técnicas do sistema.
+
+Bianca Kremer resume o efeito: as tecnologias são produzidas majoritariamente por pessoas de raça e classe bem definidas. Mesmo quando a tecnologia \"erra\", ela acerta alguém de um grupo bem definido, e perpetua a persecução penal e o superencarceramento da população negra.`,
+    },
+    {
+      title: "É possível tornar a máquina não racista?",
+      body: `O texto apresenta os marcos de governança. Para a Comissão Europeia (2019), uma **IA de confiança** se apoia em três pilares:
+
+1. **Legal:** respeita a legislação.
+2. **Ética:** observa princípios e valores éticos.
+3. **Sólida, técnica e socialmente:** mesmo com boa intenção, pode causar dano não intencional.
+
+**Métodos técnicos:** arquiteturas de IA de confiança, ética desde a concepção (*X-by-design*), métodos de explicação, testes e validação, e indicadores de qualidade.
+
+**Métodos não técnicos:** regulamentação, códigos de conduta, normalização, certificação, responsabilização por governança, educação, participação social e **diversidade nas equipes**.
+
+No Brasil: a Estratégia Brasileira de IA (**EBIA**, 2021) e o **PL 21/2020**, de marco legal da IA.
+
+A conclusão dos autores é a tese da aula: **soluções tecnológicas não bastam**, porque é preciso combater o racismo estrutural \"de dentro para fora\". Isso começa por incluir pessoas negras, periféricas, mulheres, pessoas trans, pessoas com deficiência e LGBTQIAP+ na construção da tecnologia. Iniciativas como PretaLab, PerifaCode, Minas Programam e Programaria vão nessa direção. Junto com isso, o **letramento científico e tecnológico** permite que a sociedade questione a caixa-preta, em vez de aceitar \"foi o algoritmo\" como resposta.`,
+    },
+  ],
+  workedExamples: [
+    {
+      statement:
+        "Uma empresa treina um modelo de triagem de currículos com as contratações dos últimos 15 anos. Nesse período, a maioria dos contratados para cargos técnicos era de homens brancos. O modelo não recebe raça nem gênero como entrada. Ele pode discriminar? Analise com os conceitos do texto.",
+      steps: [
+        "Dados: o histórico de contratações é o \"espelho\" da sociedade de que o texto fala. Se as decisões passadas foram enviesadas, o padrão aprendido também é.",
+        "Retirar raça e gênero não basta. Bairro, escola, hobbies e até termos do currículo funcionam como variáveis substitutas (proxies) e carregam a mesma informação.",
+        "Pesos: o modelo atribui mais peso aos traços comuns aos contratados de antes, reproduzindo o padrão de quem já estava lá.",
+        "Opacidade: o candidato rejeitado só vê a saída (\"não selecionado\") e não tem como contestar o critério.",
+        "Escala: um recrutador enviesado afeta dezenas de pessoas, e o sistema afeta milhares, \"de forma mais rápida e silenciosa\".",
+        "Resposta dos marcos de IA de confiança: auditar os dados e as taxas de erro por grupo (testes e validação), explicar os critérios (explicabilidade), ter governança e equipes diversas. E, segundo os autores, mudar as práticas de contratação que geraram os dados.",
+      ],
+      answer:
+        "Sim, pode. O viés vem dos dados históricos e de variáveis substitutas, não de um campo \"raça\". A correção exige auditoria e explicação, mas também mudança social e institucional, porque a técnica sozinha não resolve.",
+    },
+    {
+      statement:
+        "Num debate, um colega diz: \"Algoritmo é matemática, e matemática não tem preconceito. Se o sistema erra mais com pessoas negras, é só coletar mais dados e pronto.\" Responda com os argumentos de Oliveira e Cerqueira e conecte com Dagnino.",
+      steps: [
+        "Identifique a premissa: é a tese da **neutralidade** da técnica, a mesma que Dagnino critica com a imagem da espada.",
+        "Origem dos vieses: o texto mostra que eles vêm de dados, pesos, categorias e preceitos de quem constrói. A matemática é aplicada sobre escolhas humanas.",
+        "\"Mais dados\" ajuda na representatividade, mas não resolve se os dados reproduzem uma sociedade racializada, nem se o objetivo do sistema é reter atenção e lucrar.",
+        "Contexto histórico: o comportamento racista vem também do que a IA aprende com usuários, numa sociedade marcada pela escravidão e pelo pós-abolição.",
+        "Conclusão dos autores: solução puramente técnica não basta. São necessárias inclusão de grupos afetados, governança e regulação.",
+        "Ponte com Dagnino: a C&T reflete os valores da sociedade que a produz. Mudar só a \"ferramenta\" sem mudar quem decide e para quê é como pôr autogestão numa fábrica com tecnologia convencional.",
+      ],
+      answer:
+        "A técnica não é neutra: carrega dados, objetivos e escolhas sociais. Mais dados são necessários, mas insuficientes. É preciso incluir grupos afetados, auditar, explicar e regular.",
+    },
+  ],
+  mindmap: {
+    label: "Modulação algorítmica",
+    note: "Sistemas técnicos reproduzem estruturas sociais racializadas.",
+    children: [
+      {
+        label: "Origem dos vieses",
+        note: "Onde o racismo entra no sistema.",
+        children: [
+          { label: "Dados", note: "Pouco representativos ou históricos." },
+          { label: "Pesos e categorias", note: "Escolhas de quem constrói." },
+          { label: "Usuários", note: "A IA espelha a sociedade." },
+        ],
+      },
+      { label: "Opacidade", note: "Só se vê entrada e saída: difícil contestar." },
+      {
+        label: "Raízes históricas",
+        note: "Escravidão, pós-abolição, capitalismo.",
+        children: [
+          { label: "Racismo estrutural", note: "Naturaliza a discriminação no cotidiano." },
+          { label: "Atenção = lucro", note: "O algoritmo otimiza retenção." },
+        ],
+      },
+      {
+        label: "IA de confiança",
+        note: "Legal, ética e sólida.",
+        children: [
+          { label: "Métodos técnicos", note: "Explicação, testes, X-by-design." },
+          { label: "Não técnicos", note: "Regulação, governança, diversidade." },
+          { label: "Técnica não basta", note: "Incluir grupos afetados e letramento." },
+        ],
+      },
+    ],
+  },
+  commonMistakes: [
+    "Achar que o algoritmo só é racista se alguém programou isso de propósito. O argumento é estrutural: dados e objetivos reproduzem a sociedade sem precisar de intenção.",
+    "Achar que tirar a variável \"raça\" do modelo resolve. Outras variáveis carregam a mesma informação, e o viés pode estar nos dados históricos.",
+    "Reduzir a solução a \"mais dados\" ou \"um modelo melhor\". O texto conclui que solução puramente técnica não elimina o racismo estrutural.",
+    "Tratar a escravidão como passado sem efeito. O texto liga pós-abolição, criminalização da cultura negra e racismo estrutural ao presente digital.",
+    "Ver os escravizados como passivos. O texto valoriza as redes de solidariedade, a família escrava e a resistência, o diálogo entre macro e micro-história.",
+  ],
+  curiosities: [
+    "No Gender Shades (Buolamwini e Gebru, 2018), o erro de classificação de gênero chegou a 34,7 % para mulheres de pele escura, contra no máximo 0,8 % para homens de pele clara, em sistemas comerciais de grandes empresas.",
+    "Os autores escrevem \"escravizado\" e \"escravizador\", e não \"escravo\" e \"senhor\", para reforçar que a condição era imposta, e não uma identidade.",
+    "Em 1988, no centenário da Abolição, a Mangueira desfilou com o samba \"100 anos de liberdade, realidade ou ilusão?\". O texto o usa como epígrafe para a pergunta \"por que o algoritmo é racista?\".",
+    "Um dos autores, Diego Cerqueira, é engenheiro de software e trabalhou no ITS Rio e no Ceweb.br do NIC.br. É um texto escrito a quatro mãos por um historiador e um engenheiro.",
+  ],
+  applications: [
+    {
+      title: "Auditar um modelo antes de publicar",
+      text: "Em vez de reportar só a acurácia média, separe as métricas por grupo (gênero, cor, idade, região) e compare as taxas de erro. Foi esse o método do Gender Shades. Uma média alta pode esconder um grupo com erro dezenas de vezes maior. Documentar a composição do dataset e os limites de uso (datasheets e model cards) torna o sistema contestável.",
+    },
+    {
+      title: "Reconhecimento facial em segurança pública",
+      text: "Quando um sistema com erro maior para pessoas negras é usado para abordar suspeitos, o \"erro\" vira abordagem, detenção ou processo para um grupo específico. É o que Bianca Kremer descreve. Por isso o debate não é só técnico (melhorar o modelo), mas de governança: se o sistema deve ser usado, por quem, com que supervisão e com que direito de contestação.",
+    },
+  ],
+  quiz: [
+    {
+      id: "modulacao-algoritmica-q1",
+      kind: "mcq",
+      prompt: "Segundo Oliveira e Cerqueira, o comportamento racista identificado na IA é fruto:",
+      options: [
+        "exclusivamente da intenção de programadores racistas.",
+        "não só da arquitetura construída por quem a projetou, mas também do que ela aprende com os usuários: ela espelha a sociedade.",
+        "de falhas aleatórias de hardware.",
+        "apenas de dados insuficientes, que se resolvem coletando mais dados.",
+      ],
+      correct: 1,
+      explanation:
+        "É a premissa declarada do texto: a IA reproduz tanto a visão de quem a constrói quanto o cotidiano social que aprende. A primeira opção exige intenção, mas o argumento é estrutural. A quarta reduz tudo a quantidade de dados, quando o problema inclui o que os dados refletem e o objetivo do sistema.",
+    },
+    {
+      id: "modulacao-algoritmica-q2",
+      kind: "mcq",
+      prompt: "Por que a opacidade dos sistemas de decisão automatizada é um problema central?",
+      options: [
+        "Porque torna os sistemas mais lentos.",
+        "Porque, conhecendo só a entrada e a saída, quem é afetado não consegue entender nem contestar a decisão, e a prestação de contas fica comprometida.",
+        "Porque impede que o sistema aprenda.",
+        "Porque o código-fonte é sempre secreto por lei.",
+      ],
+      correct: 1,
+      explanation:
+        "O texto fala de sistemas \"dos quais se conhece apenas a entrada e a saída\", o que torna a decisão opaca aos afetados e dificulta a accountability. As outras opções confundem opacidade com desempenho, com aprendizado ou com uma regra jurídica que não existe.",
+    },
+    {
+      id: "modulacao-algoritmica-q3",
+      kind: "mcq",
+      prompt: "Qual é a ligação que o texto faz entre capitalismo e personalização algorítmica?",
+      options: [
+        "Nenhuma: a personalização é uma escolha técnica neutra.",
+        "O algoritmo busca reter a atenção do usuário, porque tempo de uso vira propaganda e lucro; o caráter econômico está embutido na customização.",
+        "As plataformas personalizam para proteger a privacidade.",
+        "A personalização foi criada para combater o racismo.",
+      ],
+      correct: 1,
+      explanation:
+        "\"O algoritmo quer reter a atenção do usuário, ou seja, seu tempo. Tempo é dinheiro.\" O texto liga isso ao capitalismo de vigilância (Zuboff) e à história de capitalismo e escravidão (Williams). Tratar a personalização como neutra é o mito que o texto desmonta.",
+    },
+    {
+      id: "modulacao-algoritmica-q4",
+      kind: "mcq",
+      prompt: "Os três pilares de uma IA de confiança, segundo a Comissão Europeia citada no texto, são:",
+      options: [
+        "rápida, barata e precisa",
+        "legal, ética e sólida (técnica e socialmente)",
+        "aberta, gratuita e descentralizada",
+        "explicável, auditável e lucrativa",
+      ],
+      correct: 1,
+      explanation:
+        "Legal (respeita a lei), ética (princípios e valores) e sólida, porque mesmo com boa intenção pode causar dano não intencional. As demais misturam critérios de mercado ou de licença. A última mistura dois métodos técnicos com lucro, que não é pilar.",
+    },
+    {
+      id: "modulacao-algoritmica-q5",
+      kind: "mcq",
+      prompt: "Qual destes é um método NÃO técnico para uma IA de confiança?",
+      options: [
+        "Métodos de explicação",
+        "Testes e validação",
+        "Diversidade e equipes de concepção inclusivas",
+        "Indicadores de qualidade de serviço",
+      ],
+      correct: 2,
+      explanation:
+        "Diversidade nas equipes está entre os oito métodos não técnicos, ao lado de regulamentação, códigos de conduta, certificação, governança, educação e participação social. Explicação, testes e indicadores estão entre os cinco técnicos.",
+    },
+    {
+      id: "modulacao-algoritmica-q6",
+      kind: "mcq",
+      prompt: "A conclusão central de Oliveira e Cerqueira é que:",
+      options: [
+        "com regulação adequada, o problema está resolvido.",
+        "a IA deve ser proibida.",
+        "soluções tecnológicas não bastam; é preciso combater o racismo estrutural, começando por incluir grupos historicamente excluídos na construção da tecnologia.",
+        "basta treinar modelos maiores.",
+      ],
+      correct: 2,
+      explanation:
+        "As considerações finais dizem que soluções baseadas em tecnologia não são suficientes e defendem mudança \"de dentro para fora\", com inclusão de pessoas pretas, periféricas, mulheres, pessoas trans, PCD e LGBTQIAP+. A regulação aparece no texto, mas como parte, não como solução completa. Proibir a IA não é proposto.",
+    },
+    {
+      id: "modulacao-algoritmica-q7",
+      kind: "mcq",
+      prompt:
+        "Por que o texto recorre à história da escravidão e do pós-abolição para falar de algoritmos?",
+      options: [
+        "Para mostrar que algoritmos existem desde o século XIX.",
+        "Porque o racismo algorítmico reflete um passado que atravessa o cotidiano racializado. Criminalização, racismo científico e racismo estrutural continuam nos dados e nas práticas que os sistemas aprendem.",
+        "Porque a abolição foi causada pela tecnologia.",
+        "Como digressão sem relação com o argumento.",
+      ],
+      correct: 1,
+      explanation:
+        "A história funciona como \"elemento contextualizador\": o racismo nunca deixou de estar presente, e o digital o transpõe em escala. A terceira opção é determinismo tecnológico, justamente o tipo de explicação que o curso critica.",
+    },
+    {
+      id: "modulacao-algoritmica-q8",
+      kind: "mcq",
+      prompt:
+        "Conectando com Dagnino: dizer que \"algoritmo é só matemática, portanto neutro\" é um exemplo de:",
+      options: [
+        "adequação sociotécnica",
+        "tese da neutralidade da C&T, criticada pelos dois textos",
+        "conflito aberto",
+        "tecnologia social",
+      ],
+      correct: 1,
+      explanation:
+        "É a imagem da espada, que serviria a qualquer um. Os dois textos mostram que a técnica carrega os valores e as estruturas da sociedade que a produz e que a alimenta com dados. Adequação sociotécnica é justamente a resposta a essa tese, não um exemplo dela.",
+    },
+  ],
+  problemIds: [],
+};

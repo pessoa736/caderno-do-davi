@@ -1,0 +1,283 @@
+import type { Topic } from "../types.ts";
+
+export const topic: Topic = {
+  slug: "sequencias",
+  title: "Sequências",
+  summary:
+    "Uma sequência é uma função dos inteiros positivos; a pergunta central é o que acontece com aₙ quando n cresce: ela se estabiliza num número, cresce sem limite ou oscila?",
+  objectives: [
+    "Decidir se uma sequência converge ou diverge e calcular o limite quando existe.",
+    "Usar as propriedades dos limites, a regra de L'Hôpital e o teorema do confronto em sequências.",
+    "Reconhecer e aplicar os limites frequentes: ln n / n, ⁿ√n, xⁿ, (1 + x/n)ⁿ e xⁿ/n!.",
+    "Mostrar que uma sequência recursiva converge pelo teorema da sequência monótona e achar o limite pela equação L = f(L).",
+    "Explicar a definição de limite com ε e N e interpretá-la como uma faixa em torno de L.",
+  ],
+  hook: {
+    question:
+      "Considere aₙ = (1 + 1/n)ⁿ. Para n = 1 ela vale 2; para n = 2, 2,25. A base (1 + 1/n) tende a 1, e 1 elevado a qualquer coisa é 1. Então o limite é 1? Ou, como o expoente vai ao infinito, a sequência explode?",
+    answer:
+      "Nenhum dos dois: o limite é **e ≈ 2,71828**. A base se aproxima de 1 exatamente na velocidade em que o expoente cresce, e as duas tendências se equilibram. \"1^∞\" é uma **forma indeterminada**: não dá para decidir olhando base e expoente separados. Escrevendo aₙ = e^(n·ln(1 + 1/n)) e usando L'Hôpital no expoente, n·ln(1 + 1/n) → 1. Em geral, (1 + x/n)ⁿ → eˣ, que é a fórmula dos juros compostos capitalizados continuamente.",
+  },
+  sections: [
+    {
+      title: "O que é uma sequência",
+      body: `Uma **sequência infinita** é uma função cujo domínio é o conjunto dos inteiros positivos: aₙ = f(n). Escrevemos {aₙ} para a sequência inteira e listamos a₁, a₂, a₃, …
+
+Há duas formas de ver uma sequência:
+
+- **Na reta:** os pontos a₁, a₂, a₃, … marcados no eixo. Mostra para onde os termos se acumulam.
+- **No plano:** os pontos (n, aₙ). Mostra a tendência, como o gráfico de uma função só nos inteiros.
+
+Exemplos: aₙ = √n cresce sem limite; aₙ = 1/n se aproxima de 0; aₙ = (−1)ⁿ⁺¹ alterna entre 1 e −1 e não se fixa em nada.
+
+> Sequência é a lista de termos; **série** é a soma deles. Confundir as duas é o erro mais comum da unidade: aₙ → 0 diz algo sobre a sequência, não garante que a série some um valor finito.`,
+    },
+    {
+      title: "Convergência: a definição com ε e N",
+      body: `A sequência {aₙ} **converge** para L se, para todo ε > 0, existe um inteiro N tal que
+
+$$ n > N  ⟹  |aₙ − L| < ε
+
+Geometricamente: fixada uma faixa de largura 2ε em torno de y = L, a partir de algum índice N **todos** os pontos (n, aₙ) ficam dentro dela. Quanto menor o ε, mais adiante pode estar o N, mas ele sempre existe.
+
+Se esse L não existe, a sequência **diverge**. Há dois jeitos de divergir:
+
+- **Para o infinito:** para todo M existe N com aₙ > M depois de N. Ex.: aₙ = √n.
+- **Oscilando:** os termos não se fixam, como (−1)ⁿ.
+
+O limite, quando existe, é **único**, e alterar uma quantidade finita de termos não muda nada: só a cauda importa.`,
+    },
+    {
+      title: "Ferramentas para calcular limites",
+      body: `**Propriedades (Teorema 1).** Se aₙ → A e bₙ → B: soma, diferença, produto, constante vezes e quociente (com B ≠ 0) passam ao limite. Com isso, frações racionais em n se resolvem dividindo pela maior potência:
+
+$$ (4 − 7n⁶)/(n⁶ + 3) = (4/n⁶ − 7)/(1 + 3/n⁶) → −7
+
+**Confronto (Teorema 2).** Se aₙ ≤ bₙ ≤ cₙ a partir de algum N e aₙ, cₙ → L, então bₙ → L. Serve para termos oscilantes: −1/n ≤ cos(n)/n ≤ 1/n, logo cos(n)/n → 0. O mesmo vale para (−1)ⁿ/n.
+
+**Função contínua.** Se aₙ → L e f é contínua em L, então f(aₙ) → f(L). Ex.: √((n+1)/n) → √1 = 1.
+
+**L'Hôpital.** Se aₙ = f(n) e f(x) → L quando x → ∞ (x real), então aₙ → L. Calcula-se o limite da função real e aplica-se L'Hôpital nela. Ex.: ln(n)/n ← (1/x)/1 → 0. Não se deriva em relação a n inteiro: é a função real que é derivada.`,
+    },
+    {
+      title: "Limites que aparecem o tempo todo",
+      body: `Os seis limites abaixo, destacados na aula, resolvem a maior parte dos exercícios:
+
+1. ln(n)/n → 0
+2. ⁿ√n → 1
+3. x^(1/n) → 1, para x > 0
+4. xⁿ → 0, se |x| < 1
+5. (1 + x/n)ⁿ → eˣ, para todo x
+6. xⁿ/n! → 0, para todo x fixo
+
+O 6 explica uma hierarquia de crescimento que vale guardar:
+
+$$ ln n  ≪  nᵖ (p > 0)  ≪  bⁿ (b > 1)  ≪  n!  ≪  nⁿ
+
+Quem está à direita vence quem está à esquerda numa fração: 10ⁿ/n! → 0, mesmo que 10ⁿ comece muito maior.
+
+> Formas indeterminadas como 1^∞, ∞⁰ e 0⁰ se resolvem com logaritmo: escreva aₙ = e^(ln aₙ), ache o limite do expoente e exponencie no fim.`,
+    },
+    {
+      title: "Sequências monótonas e recursivas",
+      body: `Uma sequência é **crescente** se aₙ ≤ aₙ₊₁ para todo n e **limitada superiormente** se existe M com aₙ ≤ M para todo n.
+
+**Teorema da sequência monótona.** Toda sequência monótona e limitada converge. Se é crescente e limitada superiormente, converge para o **menor** limitante superior.
+
+As duas hipóteses são necessárias: (−1)ⁿ é limitada e diverge, porque não é monótona; aₙ = n é monótona e diverge, porque não é limitada.
+
+**Sequências recursivas** são definidas pelo primeiro termo e por uma regra aₙ₊₁ = f(aₙ). Roteiro:
+
+1. Provar que é monótona: por indução, ou estudando aₙ₊₁ − aₙ.
+2. Provar que é limitada, também por indução.
+3. Concluir que converge para algum L.
+4. Passar a regra ao limite: L = f(L), e escolher a raiz compatível com os termos.
+
+O **método de Newton**, xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ), é uma sequência recursiva. Para f(x) = x² − 5, ele vira xₙ₊₁ = (xₙ + 5/xₙ)/2 e converge para √5. É assim que computadores calculam raízes.
+
+> O passo 4 sozinho não prova nada: a equação L = f(L) só dá o candidato a limite **se** a sequência convergir. Com a₁ = 1 e aₙ₊₁ = 2aₙ, L = 2L dá L = 0, mas a sequência vai ao infinito.`,
+    },
+  ],
+  workedExamples: [
+    {
+      statement: "Calcule lim (√(n² + 3n) − n) quando n → ∞.",
+      steps: [
+        "Substituir direto dá ∞ − ∞: forma indeterminada. Os dois termos crescem juntos, e o que importa é a diferença.",
+        "Multiplique e divida pelo conjugado: (√(n² + 3n) − n) · (√(n² + 3n) + n)/(√(n² + 3n) + n).",
+        "O numerador vira (n² + 3n) − n² = 3n.",
+        "Fica 3n/(√(n² + 3n) + n). Divida numerador e denominador por n: 3/(√(1 + 3/n) + 1).",
+        "Com 3/n → 0 e a continuidade da raiz: 3/(√1 + 1) = 3/2.",
+        "Conferência numérica: para n = 10⁶, √(10¹² + 3·10⁶) − 10⁶ ≈ 1,4999989.",
+      ],
+      answer: "O limite é 3/2 = 1,5. A sequência converge.",
+    },
+    {
+      statement:
+        "Seja a₁ = 1 e aₙ₊₁ = √(6 + aₙ). Mostre que a sequência converge e calcule o limite.",
+      steps: [
+        "Primeiros termos: a₂ = √7 ≈ 2,6458; a₃ = √8,6458 ≈ 2,9404; a₄ ≈ 2,9900. Parece crescer em direção a 3.",
+        "Limitada por 3, por indução: a₁ = 1 < 3; se aₙ < 3, então aₙ₊₁ = √(6 + aₙ) < √9 = 3.",
+        "Crescente, por indução: a₂ = √7 > 1 = a₁; se aₙ₊₁ > aₙ, então 6 + aₙ₊₁ > 6 + aₙ, e a raiz preserva a ordem: aₙ₊₂ > aₙ₊₁.",
+        "Crescente e limitada superiormente: pelo teorema da sequência monótona, converge para algum L.",
+        "Passe a regra ao limite, usando a continuidade da raiz: L = √(6 + L), logo L² − L − 6 = 0, ou (L − 3)(L + 2) = 0.",
+        "L = −2 é impossível, porque todos os termos são positivos. Logo L = 3.",
+      ],
+      answer: "A sequência é crescente e limitada por 3, logo converge, e o limite é 3.",
+    },
+  ],
+  mindmap: {
+    label: "Sequências",
+    note: "Função dos inteiros positivos: o que acontece com aₙ quando n → ∞?",
+    children: [
+      {
+        label: "Convergência",
+        note: "Existe L com |aₙ − L| < ε a partir de algum N.",
+        children: [
+          { label: "Definição ε–N", note: "Faixa em torno de L que prende a cauda." },
+          { label: "Divergência", note: "Para ±∞ ou oscilando, como (−1)ⁿ." },
+        ],
+      },
+      {
+        label: "Ferramentas",
+        note: "Como calcular o limite na prática.",
+        children: [
+          { label: "Propriedades", note: "Soma, produto e quociente passam ao limite." },
+          { label: "Confronto", note: "Espremer entre duas que vão ao mesmo L." },
+          { label: "L'Hôpital", note: "Na função real f(x) com aₙ = f(n)." },
+          { label: "Função contínua", note: "f(aₙ) → f(L) se f é contínua em L." },
+        ],
+      },
+      {
+        label: "Limites frequentes",
+        note: "ln n/n, ⁿ√n, xⁿ, (1 + x/n)ⁿ, xⁿ/n!.",
+        children: [{ label: "ln n ≪ nᵖ ≪ bⁿ ≪ n!", note: "Hierarquia de crescimento." }],
+      },
+      {
+        label: "Monótona e limitada",
+        note: "As duas juntas garantem convergência.",
+        children: [
+          { label: "Recursivas", note: "Provar monotonia e limite; depois L = f(L)." },
+          { label: "Método de Newton", note: "Sequência recursiva que acha raízes." },
+        ],
+      },
+    ],
+  },
+  commonMistakes: [
+    "Achar que 1^∞ vale 1: (1 + 1/n)ⁿ → e. Formas como 1^∞, ∞ − ∞ e ∞/∞ são indeterminadas e pedem manipulação.",
+    "Confundir sequência com série: aₙ = 1/n converge para 0, mas a série Σ 1/n diverge.",
+    "Achar que toda sequência limitada converge: (−1)ⁿ é limitada e oscila. Falta a monotonia.",
+    "Resolver L = f(L) sem antes provar que a sequência converge: a equação só dá o candidato a limite.",
+    "Aplicar L'Hôpital a uma sequência sem passar para a função real f(x), ou aplicá-lo sem ter forma indeterminada.",
+  ],
+  curiosities: [
+    "O número e aparece como o limite de (1 + 1/n)ⁿ no estudo de juros compostos de Jacob Bernoulli, em 1683: capitalizar 100 % de juros em n parcelas cada vez menores rende, no limite, e ≈ 2,718 vezes o capital.",
+    "A sequência de Fibonacci diverge, mas a razão entre termos vizinhos, Fₙ₊₁/Fₙ, converge para a razão áurea (1 + √5)/2 ≈ 1,618.",
+    "O método de Newton para √5, começando em x₁ = 2, dá x₂ = 2,25, x₃ = 2,2361111 e x₄ = 2,2360679779. O erro cai de 4,3 × 10⁻⁵ para 4,2 × 10⁻¹⁰: o número de casas corretas praticamente dobra a cada passo (convergência quadrática).",
+    "A definição com ε e N só ficou rigorosa no século XIX, com Cauchy e Weierstrass. Newton e Leibniz trabalhavam com infinitésimos sem essa formalização.",
+  ],
+  applications: [
+    {
+      title: "Algoritmos iterativos",
+      text: "Métodos numéricos produzem sequências: Newton, bisseção, gradiente descendente, ponto fixo. A pergunta \"o algoritmo funciona?\" é a pergunta \"a sequência converge?\", e \"ele é rápido?\" é a pergunta de quão depressa |aₙ − L| cai. É a mesma matemática desta aula aplicada a cada passo de um laço.",
+    },
+    {
+      title: "Sinais amostrados",
+      text: "Um sinal digital é uma sequência: o valor medido no instante n·T. Filtros digitais são regras recursivas do tipo yₙ = a·yₙ₋₁ + b·xₙ. A estabilidade do filtro depende de |a| < 1, que é exatamente o limite aⁿ → 0 desta aula. Com |a| ≥ 1 a saída cresce ou oscila sem parar.",
+    },
+    {
+      title: "Juros compostos",
+      text: "Um capital C a uma taxa de 1 % ao mês vira Cₙ = C·1,01ⁿ depois de n meses: sequência geométrica, que diverge porque 1,01 > 1. A taxa anual de 12 % capitalizada em n períodos dá C(1 + 0,12/n)ⁿ, que converge para C·e^0,12 ≈ 1,1275·C quando n → ∞.",
+    },
+  ],
+  quiz: [
+    {
+      id: "sequencias-q1",
+      kind: "num",
+      prompt: "Calcule lim (4 − 7n⁶)/(n⁶ + 3) quando n → ∞.",
+      answer: -7,
+      tolerance: 0.01,
+      explanation:
+        "Divida tudo por n⁶: (4/n⁶ − 7)/(1 + 3/n⁶) → (0 − 7)/(1 + 0) = −7. Quem responde 4/3 substituiu n = 0, e não n → ∞. Quem responde 0 achou que o denominador \"ganha\", mas os graus são iguais: o limite é a razão dos coeficientes dominantes.",
+    },
+    {
+      id: "sequencias-q2",
+      kind: "mcq",
+      prompt: "A sequência aₙ = (−1)ⁿ/n:",
+      options: [
+        "converge para 0, pelo teorema do confronto",
+        "diverge, porque o sinal alterna",
+        "converge para 1",
+        "não tem limite, porque (−1)ⁿ não tem",
+      ],
+      correct: 0,
+      explanation:
+        "−1/n ≤ (−1)ⁿ/n ≤ 1/n e os dois extremos vão a 0, então aₙ → 0. \"Sinal alterna, então diverge\" vale para (−1)ⁿ, não para (−1)ⁿ/n: o 1/n encolhe a oscilação. A última opção aplica a regra do produto sem a hipótese dela, que pede que os dois fatores tenham limite.",
+    },
+    {
+      id: "sequencias-q3",
+      kind: "num",
+      prompt: "Calcule lim (1 + 3/n)ⁿ quando n → ∞. Dê o valor numérico.",
+      answer: 20.0855,
+      tolerance: 0.01,
+      explanation:
+        "É o limite (1 + x/n)ⁿ → eˣ com x = 3: e³ ≈ 20,09. Responder 1 é tratar 1^∞ como 1. Responder e, ≈ 2,718, é esquecer o 3. Responder ∞ é achar que o expoente sozinho decide.",
+    },
+    {
+      id: "sequencias-q4",
+      kind: "mcq",
+      prompt: "Sobre o teorema da sequência monótona, qual afirmação é verdadeira?",
+      options: [
+        "Toda sequência limitada converge.",
+        "Toda sequência crescente converge.",
+        "Toda sequência crescente e limitada superiormente converge.",
+        "Toda sequência convergente é monótona.",
+      ],
+      correct: 2,
+      explanation:
+        "É preciso ter as duas hipóteses juntas. (−1)ⁿ é limitada e diverge, o que derruba a primeira. aₙ = n é crescente e diverge, o que derruba a segunda. (−1)ⁿ/n converge e não é monótona, o que derruba a quarta: a recíproca do teorema é falsa.",
+    },
+    {
+      id: "sequencias-q5",
+      kind: "num",
+      prompt: "Calcule lim (√(n² + n) − n) quando n → ∞.",
+      answer: 0.5,
+      tolerance: 0.01,
+      explanation:
+        "Pelo conjugado: n/(√(n² + n) + n) = 1/(√(1 + 1/n) + 1) → 1/2. Responder 0 vem de achar que √(n² + n) ≈ n e que a diferença some. Mas a diferença entre dois termos que crescem pode ficar finita: aqui ela tende a 1/2.",
+    },
+    {
+      id: "sequencias-q6",
+      kind: "num",
+      prompt:
+        "Seja a₁ = 0 e aₙ₊₁ = √(2 + aₙ). A sequência é crescente e limitada por 2. Qual é o seu limite?",
+      answer: 2,
+      tolerance: 0.001,
+      explanation:
+        "Como ela converge, L = √(2 + L), logo L² − L − 2 = 0, ou (L − 2)(L + 1) = 0. Fica L = 2, porque L = −1 é negativo e todos os termos são ≥ 0. Quem resolve só L = 2 + L acaba numa equação sem solução, por ter esquecido a raiz.",
+    },
+    {
+      id: "sequencias-q7",
+      kind: "mcq",
+      prompt: "Quanto vale lim ⁿ√n = lim n^(1/n)?",
+      options: ["0", "1", "e", "∞"],
+      correct: 1,
+      explanation:
+        "ln(n^(1/n)) = ln(n)/n → 0, logo n^(1/n) → e⁰ = 1. A base cresce, o que leva a pensar em ∞, mas a raiz n-ésima encolhe mais depressa. Pensar em 0 é confundir com 1/n. Pensar em e é confundir com (1 + 1/n)ⁿ.",
+    },
+    {
+      id: "sequencias-q8",
+      kind: "mcq",
+      prompt: "A sequência aₙ = 10ⁿ/n!:",
+      options: [
+        "diverge para ∞, porque 10ⁿ é exponencial",
+        "converge para 0",
+        "converge para 10",
+        "oscila",
+      ],
+      correct: 1,
+      explanation:
+        "É o limite xⁿ/n! → 0 com x = 10. Os primeiros termos crescem até n = 10, e depois cada novo fator 10/(n+1) é menor que 1, então os termos despencam. A primeira opção julga pelo começo da sequência, mas o limite só depende da cauda. Fatorial vence exponencial.",
+    },
+  ],
+  problemIds: [],
+};

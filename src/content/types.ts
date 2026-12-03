@@ -9,7 +9,7 @@
 //   - inline: **negrito**, *itálico*, `código`
 export type Md = string;
 
-export type SubjectId = "quimica" | "estatica";
+export type SubjectId = "quimica" | "estatica" | "calculo-2" | "redes-2" | "cts-2" | "deep-learning" | "expressao-grafica";
 
 export type SimulationId =
   | "configuracao-eletronica"

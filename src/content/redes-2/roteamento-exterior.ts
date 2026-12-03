@@ -1,0 +1,275 @@
+import type { Topic } from "../types.ts";
+
+export const topic: Topic = {
+  slug: "roteamento-exterior",
+  title: "Roteamento Exterior: BGP",
+  summary:
+    "O BGP liga os sistemas autônomos da internet trocando prefixos com o caminho de ASes (AS_PATH); a escolha da rota segue política e atributos (LOCAL_PREF, AS_PATH, MED…), não uma métrica técnica única.",
+  objectives: [
+    "Explicar o que são AS e ASN (16 e 32 bits) e por que a internet precisa de um protocolo de política entre ASes.",
+    "Diferenciar eBGP de iBGP e explicar a regra de não repassar rota iBGP a outro par iBGP, a malha completa e o route reflector.",
+    "Descrever os estados da sessão BGP sobre TCP 179 e os atributos principais.",
+    "Aplicar a ordem de decisão do BGP (LOCAL_PREF, AS_PATH, ORIGIN, MED, eBGP × iBGP…) para escolher uma rota.",
+    "Explicar sequestro de prefixo e route leak, e como o RPKI ajuda a mitigar.",
+  ],
+  prerequisites: ["roteamento-interior"],
+  hook: {
+    question:
+      "Em 2008, o YouTube ficou fora do ar em boa parte do mundo por cerca de duas horas. Não foi ataque aos servidores nem falha de DNS. O que um provedor do outro lado do mundo poderia ter feito para \"roubar\" o tráfego do YouTube?",
+    answer:
+      "Ele **anunciou via BGP um prefixo mais específico**. O YouTube anunciava 208.65.152.0/22. Para bloquear o site no país, a Pakistan Telecom criou uma rota para **208.65.153.0/24**, e esse anúncio vazou para o seu provedor de trânsito, que o repassou para o mundo. Como roteadores preferem o **prefixo mais longo**, o /24 venceu o /22 em toda parte, e o tráfego foi parar no Paquistão. O BGP, por padrão, **confia no que os vizinhos anunciam**. É isso que mecanismos como o **RPKI** tentam corrigir.",
+  },
+  sections: [
+    {
+      title: "AS, ASN e por que o BGP é diferente",
+      body: `A internet é uma rede de **sistemas autônomos** (provedores, operadoras, nuvens, universidades). Cada um é identificado por um **ASN**:
+
+- **16 bits:** 1 a 65 535, com a faixa **64 512–65 534** reservada para uso privado.
+- **32 bits** (RFC 6793): até 4 294 967 295, com a faixa privada 4 200 000 000–4 294 967 294.
+
+O **BGP-4** (RFC 4271) é o único EGP em uso. Ele é um protocolo de **vetor de caminho** (*path vector*): anuncia **prefixos** (NLRI) junto com a lista de ASes que o anúncio atravessou, o **AS_PATH**.
+
+O BGP é diferente de um IGP:
+
+- a decisão é por **política** (contratos, custo, confiança), e não pela menor métrica técnica;
+- o AS_PATH evita laços: um AS que vê seu próprio ASN no caminho descarta a rota;
+- roda sobre **TCP, porta 179**, o que dá entrega confiável e ordenada, e por isso só envia **mudanças** (UPDATE), sem tabela periódica;
+- carrega a tabela da internet inteira, perto de um milhão de prefixos IPv4, e converge devagar de propósito.`,
+    },
+    {
+      title: "eBGP, iBGP e a sessão",
+      body: `- **eBGP:** entre ASes diferentes, em geral entre roteadores diretamente conectados. Ao repassar uma rota, o roteador **acrescenta seu ASN** ao AS_PATH e troca o NEXT_HOP pelo próprio endereço.
+- **iBGP:** entre roteadores do **mesmo** AS, para que todos conheçam as rotas externas. Não altera o AS_PATH e, por padrão, não altera o NEXT_HOP, que precisa ser alcançável pelo IGP.
+
+**Regra do iBGP:** uma rota aprendida de um par iBGP **não é repassada a outro par iBGP**. Como o AS_PATH não muda dentro do AS, essa é a proteção contra laços internos. Consequência: os roteadores iBGP precisam de **malha completa**, com n(n−1)/2 sessões. Com 10 roteadores são 45 sessões; com 100, 4950.
+
+**Soluções:** **route reflectors** (RFC 4456), em que um refletor repassa rotas entre seus clientes e cada cliente fala só com o refletor; ou **confederações** (RFC 5065).
+
+**Estados da sessão:** Idle → Connect → Active → OpenSent → OpenConfirm → **Established**. Em Established trocam-se UPDATE, KEEPALIVE e NOTIFICATION. Timers padrão: **hold time 180 s** e **keepalive 60 s**, um terço do hold.`,
+    },
+    {
+      title: "Atributos de caminho",
+      body: `- **ORIGIN** (obrigatório): de onde veio a rota. IGP (i) é preferido a EGP (e), que é preferido a incompleto (?).
+- **AS_PATH** (obrigatório): a sequência de ASes. **Mais curto é melhor.** O *prepend*, repetir o próprio ASN, torna um caminho artificialmente mais longo e é usado para desestimular entradas.
+- **NEXT_HOP** (obrigatório): o endereço para onde encaminhar.
+- **LOCAL_PREF** (dentro do AS): preferência de **saída** do AS inteiro. Padrão 100; **maior é melhor**. Não é enviado a vizinhos eBGP.
+- **MED** (opcional): \"dica\" que um AS dá ao vizinho sobre por qual **entrada** prefere receber tráfego. **Menor é melhor**, e em geral só se compara entre rotas vindas do mesmo AS vizinho.
+- **COMMUNITY:** etiquetas para política, como NO_EXPORT, ou para pedir blackhole.
+
+> **WEIGHT** não é atributo do padrão: é proprietário da Cisco, local ao roteador e não anunciado. Aparece no topo da ordem de decisão dos roteadores Cisco.`,
+    },
+    {
+      title: "Processo de decisão",
+      body: `Para um mesmo prefixo, o roteador compara as rotas candidatas nesta ordem, em geral, e para no primeiro critério que desempata:
+
+1. **WEIGHT** maior (só Cisco).
+2. **LOCAL_PREF** maior.
+3. Rota originada localmente.
+4. **AS_PATH** mais curto.
+5. **ORIGIN** menor: i < e < ?.
+6. **MED** menor.
+7. **eBGP** preferido a iBGP.
+8. Menor métrica IGP até o NEXT_HOP (*hot potato*: entregar o tráfego o quanto antes).
+9. Desempates finais: rota mais antiga, menor router ID, menor endereço do vizinho.
+
+**Antes de tudo isso, vale o encaminhamento:** se existem rotas para 200.10.0.0/16 e 200.10.5.0/24, um pacote para 200.10.5.7 segue a **/24**, o **prefixo mais longo**, qualquer que seja o atributo. O processo de decisão escolhe entre rotas para o **mesmo** prefixo.`,
+    },
+    {
+      title: "Política, IXPs e segurança",
+      body: `**Relações comerciais:**
+
+- **Trânsito:** o cliente paga ao provedor para alcançar a internet inteira.
+- **Peering:** dois ASes trocam o tráfego dos próprios clientes sem pagamento, porque é bom para os dois.
+
+Uma política comum (de Gao e Rexford): rotas de clientes são anunciadas a todos; rotas de peers e de provedores só são anunciadas a clientes. Violar isso é um **route leak**: o AS passa a servir de trânsito sem querer.
+
+**IXPs (pontos de troca de tráfego):** lugares onde muitos ASes se conectam para fazer peering, em geral por um servidor de rotas (*route server*). No Brasil, o **IX.br**, do NIC.br, mantém pontos em dezenas de cidades. São Paulo é um dos maiores IXPs do mundo.
+
+**Sequestro de prefixo (hijack):** um AS anuncia um prefixo que não é dele, ou um mais específico, como no caso do YouTube em 2008.
+
+**RPKI:** certificados que ligam prefixos aos ASes autorizados a originá-los, por meio de **ROAs**. Roteadores com validação de origem descartam anúncios **inválidos**. O RPKI protege a **origem**; a segurança do caminho inteiro (BGPsec, ASPA) ainda está em adoção.`,
+    },
+  ],
+  workedExamples: [
+    {
+      statement:
+        "O roteador R, no AS 65000, recebe três rotas para 203.0.113.0/24: (A) LOCAL_PREF 100, AS_PATH 65010 65020 65030; (B) LOCAL_PREF 100, AS_PATH 65040 65030; (C) LOCAL_PREF 150, AS_PATH 65050 65060 65070 65030. Qual ele escolhe? Se o administrador baixar o LOCAL_PREF de C para 100, o que muda?",
+      steps: [
+        "Sem WEIGHT configurado, o primeiro critério é o LOCAL_PREF, e maior vence: C tem 150, contra 100 de A e B.",
+        "C é escolhida, mesmo com o AS_PATH mais longo (4 ASes). O LOCAL_PREF vem antes do comprimento do AS_PATH.",
+        "Com C em 100, as três empatam no LOCAL_PREF. Nenhuma é originada localmente.",
+        "Próximo critério, o AS_PATH: A tem 3, B tem 2 e C tem 4. A mais curta é B.",
+        "B é escolhida. A política (LOCAL_PREF) se sobrepõe à \"distância\" (AS_PATH), que só decide quando a política empata.",
+      ],
+      answer: "Com LOCAL_PREF 150, escolhe C. Com tudo em 100, escolhe B, pelo AS_PATH mais curto (2 ASes).",
+    },
+    {
+      statement:
+        "Um AS tem 12 roteadores que falam iBGP. Quantas sessões são necessárias em malha completa? E com 2 route reflectors redundantes, em que os outros 10 são clientes de ambos e os dois refletores conversam entre si?",
+      steps: [
+        "Malha completa: n(n−1)/2 com n = 12, ou seja, 12·11/2 = 66 sessões.",
+        "Com refletores, cada um dos 10 clientes fala com os 2 refletores: 10 × 2 = 20 sessões.",
+        "Some a sessão entre os dois refletores: 20 + 1 = 21.",
+        "A redução vem de o refletor ter permissão para repassar rotas iBGP aos clientes. Ele usa ORIGINATOR_ID e CLUSTER_LIST para evitar laços, já que o AS_PATH não muda dentro do AS.",
+      ],
+      answer: "66 sessões em malha completa; 21 com dois route reflectors.",
+    },
+  ],
+  mindmap: {
+    label: "BGP",
+    note: "Vetor de caminho entre ASes, guiado por política.",
+    children: [
+      {
+        label: "AS e ASN",
+        note: "16 bits (até 65 535) e 32 bits.",
+        children: [{ label: "Privados: 64512–65534", note: "Não devem aparecer na internet." }],
+      },
+      {
+        label: "Sessões",
+        note: "TCP 179; Established troca UPDATEs.",
+        children: [
+          { label: "eBGP", note: "Entre ASes; acrescenta ASN ao AS_PATH." },
+          { label: "iBGP", note: "Não repassa a outro par iBGP." },
+          { label: "Route reflector", note: "Evita a malha n(n−1)/2." },
+        ],
+      },
+      {
+        label: "Decisão",
+        note: "Para no primeiro critério que desempata.",
+        children: [
+          { label: "LOCAL_PREF maior", note: "Política de saída do AS." },
+          { label: "AS_PATH menor", note: "Menos ASes no caminho." },
+          { label: "MED menor", note: "Dica de entrada vinda do vizinho." },
+        ],
+      },
+      {
+        label: "Segurança",
+        note: "O BGP confia nos vizinhos por padrão.",
+        children: [
+          { label: "Hijack e leak", note: "Prefixo alheio ou trânsito indevido." },
+          { label: "RPKI / ROA", note: "Valida quem pode originar o prefixo." },
+        ],
+      },
+    ],
+  },
+  commonMistakes: [
+    "Achar que o BGP escolhe o caminho mais rápido: ele escolhe por política, e o AS_PATH só conta ASes, não saltos nem banda.",
+    "Pôr o AS_PATH antes do LOCAL_PREF na ordem de decisão: a preferência local vem primeiro.",
+    "Esquecer que o prefixo mais longo vence no encaminhamento, antes de qualquer atributo. Foi assim que o /24 roubou o tráfego do /22.",
+    "Achar que um roteador iBGP repassa a outros pares iBGP o que aprendeu via iBGP: não repassa, e daí a malha completa ou os route reflectors.",
+    "Tratar WEIGHT como atributo padrão do BGP: é proprietário da Cisco e local ao roteador.",
+  ],
+  curiosities: [
+    "O incidente do YouTube foi em 24 de fevereiro de 2008 (estudo de caso do RIPE NCC). A Pakistan Telecom anunciou 208.65.153.0/24; o trânsito PCCW o propagou. Cerca de 80 minutos depois, o YouTube reagiu anunciando o mesmo /24 e depois dois /25, mais específicos ainda: usou a mesma regra do prefixo mais longo para retomar o tráfego.",
+    "A primeira versão do BGP (RFC 1105, de 1989) foi esboçada por Kirk Lougheed (Cisco) e Yakov Rekhter (IBM) em guardanapos, num almoço durante uma reunião do IETF. O Computer History Museum a chama de \"protocolo dos dois guardanapos\"; outras fontes falam em três.",
+    "Os ASNs de 16 bits se esgotaram na prática, e a RFC 6793 padronizou os ASNs de 4 bytes, que hoje somam mais de 4 bilhões de valores possíveis.",
+  ],
+  applications: [
+    {
+      title: "Multihoming de uma empresa ou universidade",
+      text: "Uma instituição com dois provedores tem ASN próprio e anuncia seu prefixo aos dois via eBGP. Para preferir o provedor A na saída, aumenta o LOCAL_PREF das rotas vindas dele. Para preferir que o tráfego entre por A, faz prepend do próprio ASN nos anúncios para B, o que torna aquele caminho mais longo para o resto da internet.",
+    },
+    {
+      title: "Proteger o prefixo da sua rede",
+      text: "Criar ROAs no RPKI, no Brasil pelo Registro.br, diz quem pode originar o seu prefixo e com qual comprimento máximo. Provedores que validam a origem passam a descartar sequestros. Anunciar o prefixo com o comprimento exato registrado evita que um atacante vença com um mais específico.",
+    },
+  ],
+  quiz: [
+    {
+      id: "roteamento-exterior-q1",
+      kind: "mcq",
+      prompt: "Por que se diz que o BGP é um protocolo de vetor de caminho?",
+      options: [
+        "Porque usa Dijkstra sobre o mapa da internet.",
+        "Porque cada anúncio carrega a lista de ASes atravessados (AS_PATH), usada na decisão e para evitar laços.",
+        "Porque mede o atraso de cada caminho.",
+        "Porque só anuncia o próximo salto.",
+      ],
+      correct: 1,
+      explanation:
+        "O AS_PATH é o \"vetor de caminho\": um AS que vê o próprio ASN na lista descarta a rota. Dijkstra é estado de enlace (OSPF). Medir atraso não é papel do BGP. Só o próximo salto seria vetor de distância.",
+    },
+    {
+      id: "roteamento-exterior-q2",
+      kind: "mcq",
+      prompt: "Qual atributo, quando maior, é preferido e define a política de saída do AS inteiro?",
+      options: ["MED", "AS_PATH", "LOCAL_PREF", "ORIGIN"],
+      correct: 2,
+      explanation:
+        "LOCAL_PREF: padrão 100, maior vence, distribuído só via iBGP. MED também é numérico, mas menor vence e influencia a entrada. AS_PATH mais curto vence. ORIGIN compara i, e e ?.",
+    },
+    {
+      id: "roteamento-exterior-q3",
+      kind: "num",
+      prompt: "Quantas sessões iBGP são necessárias para uma malha completa entre 10 roteadores?",
+      answer: 45,
+      tolerance: 0.001,
+      unit: "sessões",
+      explanation:
+        "n(n−1)/2 = 10·9/2 = 45. Quem responde 90 contou cada sessão duas vezes, uma de cada ponta. Quem responde 9 pensou num route reflector com 9 clientes, que é exatamente a solução para não precisar das 45.",
+    },
+    {
+      id: "roteamento-exterior-q4",
+      kind: "mcq",
+      prompt:
+        "Existem rotas para 200.10.0.0/16 (AS_PATH com 1 AS) e 200.10.5.0/24 (AS_PATH com 5 ASes). Um pacote para 200.10.5.7 vai pela:",
+      options: [
+        "/16, porque o AS_PATH é mais curto",
+        "/24, porque o prefixo mais longo vence no encaminhamento",
+        "rota com menor MED",
+        "rota mais antiga",
+      ],
+      correct: 1,
+      explanation:
+        "São prefixos diferentes, e a tabela de encaminhamento usa o casamento de prefixo mais longo. O processo de decisão (AS_PATH, MED, idade) só compara rotas para o MESMO prefixo. Foi esse mecanismo que fez o /24 da Pakistan Telecom vencer o /22 do YouTube.",
+    },
+    {
+      id: "roteamento-exterior-q5",
+      kind: "mcq",
+      prompt: "Em que porta e protocolo de transporte o BGP estabelece as sessões?",
+      options: ["UDP 520", "TCP 179", "IP protocolo 89", "UDP 179"],
+      correct: 1,
+      explanation:
+        "TCP 179: o BGP confia no TCP para entrega confiável e ordenada, e por isso só manda mudanças. UDP 520 é o RIP. O protocolo IP 89 é o OSPF, que nem usa TCP nem UDP.",
+    },
+    {
+      id: "roteamento-exterior-q6",
+      kind: "num",
+      prompt: "Quantos endereços IPv4 há num prefixo /22?",
+      answer: 1024,
+      tolerance: 0.001,
+      unit: "endereços",
+      explanation:
+        "2^(32−22) = 2¹⁰ = 1024. Quem responde 22 ou 2²² confundiu o comprimento do prefixo com a parte de host. Um /24 tem 256, e é 4 vezes mais específico que o /22.",
+    },
+    {
+      id: "roteamento-exterior-q7",
+      kind: "mcq",
+      prompt: "O que o RPKI, com ROAs, valida?",
+      options: [
+        "Que o caminho inteiro (AS_PATH) é legítimo.",
+        "Que o AS que origina um prefixo está autorizado a originá-lo, e com que comprimento máximo.",
+        "A criptografia do tráfego entre ASes.",
+        "A velocidade dos enlaces entre ASes.",
+      ],
+      correct: 1,
+      explanation:
+        "O RPKI faz a validação de origem. A validação do caminho inteiro é objetivo do BGPsec e do ASPA, ainda em adoção. O RPKI não cifra tráfego; isso é papel do TLS e de VPNs. Ele bloqueia sequestros de origem, mas não todos os route leaks.",
+    },
+    {
+      id: "roteamento-exterior-q8",
+      kind: "mcq",
+      prompt: "Uma rota aprendida via iBGP é repassada por padrão a:",
+      options: [
+        "todos os pares iBGP e eBGP",
+        "só aos pares eBGP, e não a outros pares iBGP",
+        "só aos pares iBGP",
+        "ninguém",
+      ],
+      correct: 1,
+      explanation:
+        "Pela regra do iBGP, rota de iBGP não vai a outro par iBGP, porque não há AS_PATH novo para detectar laços internos. Mas ela é anunciada a vizinhos eBGP. Daí a malha completa, ou o route reflector, que é a exceção controlada a essa regra.",
+    },
+  ],
+  problemIds: [],
+};

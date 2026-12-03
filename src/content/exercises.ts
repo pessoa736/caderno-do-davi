@@ -2,6 +2,11 @@
 // Mais longos que o quiz; não entram na revisão espaçada (são prática deliberada).
 import type { Md } from "./types.ts";
 import { exercisesU3 } from "./exercises-u3.ts";
+import { exercicios as exCalculo2 } from "./calculo-2/exercicios.ts";
+import { exercicios as exRedes2 } from "./redes-2/exercicios.ts";
+import { exercicios as exCts2 } from "./cts-2/exercicios.ts";
+import { exercicios as exDeepLearning } from "./deep-learning/exercicios.ts";
+import { exercicios as exExpressaoGrafica } from "./expressao-grafica/exercicios.ts";
 
 export interface Exercise {
   id: string;
@@ -615,4 +620,12 @@ const exercisesBase: Record<string, Exercise[]> = {
 };
 
 // Unidade 3 (equilíbrio, eletroquímica) fica em exercises-u3.ts.
-export const exercises: Record<string, Exercise[]> = { ...exercisesBase, ...exercisesU3 };
+export const exercises: Record<string, Exercise[]> = {
+  ...exercisesBase,
+  ...exercisesU3,
+  ...exCalculo2,
+  ...exRedes2,
+  ...exCts2,
+  ...exDeepLearning,
+  ...exExpressaoGrafica,
+};

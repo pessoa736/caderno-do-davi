@@ -51,8 +51,11 @@ await cdp("Runtime.enable"); await cdp("Page.enable"); await cdp("Log.enable");
 await cdp("Emulation.setDeviceMetricsOverride", { width: VW, height: 892, deviceScaleFactor: 1, mobile: true });
 await cdp("Emulation.setTouchEmulationEnabled", { enabled: true });
 
-const topics = ["quimica/estrutura-atomica", "quimica/ligacoes-quimicas", "quimica/orbital-molecular", "quimica/solidos-liquidos", "quimica/estequiometria", "quimica/gases-ideais", "quimica/equilibrio-quimico", "quimica/equilibrio-acido-base", "quimica/eletroquimica-1", "quimica/eletroquimica-2", "estatica/vetores-forca", "estatica/equilibrio-particula", "estatica/momento", "estatica/equilibrio-corpo-rigido", "estatica/centroide", "estatica/centroide-integracao", "estatica/momento-inercia", "estatica/produto-inercia"];
-if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", "/playground", "/revisao", "/metodologia", ...topics.map((x) => "/" + x)]) {
+const topicsU12 = ["quimica/estrutura-atomica", "quimica/ligacoes-quimicas", "quimica/orbital-molecular", "quimica/solidos-liquidos", "quimica/estequiometria", "quimica/gases-ideais", "quimica/equilibrio-quimico", "quimica/equilibrio-acido-base", "quimica/eletroquimica-1", "quimica/eletroquimica-2", "estatica/vetores-forca", "estatica/equilibrio-particula", "estatica/momento", "estatica/equilibrio-corpo-rigido", "estatica/centroide", "estatica/centroide-integracao", "estatica/momento-inercia", "estatica/produto-inercia"];
+// matérias novas (lote 1 da seção 9 do ROADMAP): sem Lua Lab ainda, e CTS sem simulação nem exercícios
+const topicsNovos = (process.env.TOPICOS_NOVOS ?? "").split(",").filter(Boolean);
+const topics = [...topicsU12, ...topicsNovos];
+if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set(topicsNovos.map((x) => x.split("/")[0]))].map((s) => "/" + s), "/playground", "/revisao", "/metodologia", ...topics.map((x) => "/" + x)]) {
   const e0 = errCount();
   await go(t);
   const sw = await ev("document.documentElement.scrollWidth");
@@ -61,9 +64,12 @@ if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", "/playground",
   check(`rota ${t}: sem erro de runtime`, errCount() === e0, errors.slice(e0).join(" || "));
   check(`rota ${t}: sem rolagem horizontal`, sw <= VW, `scrollWidth=${sw} > ${VW}`);
   if (isTopic) {
-    check(`rota ${t}: abas Ler|Simular|Quiz|Exercícios|Curiosidades|Lua`, tabs === "Ler|Simular|Quiz|Exercícios|Curiosidades|Lua", tabs);
+    const novo = topicsNovos.some((x) => "/" + x === t);
+    // tópicos antigos têm as 6 abas; os novos podem não ter Simular/Exercícios/Lua, mas Ler, Quiz e Curiosidades são obrigatórias
+    if (novo) check(`rota ${t}: abas Ler, Quiz e Curiosidades`, ["Ler", "Quiz", "Curiosidades"].every((x) => tabs.split("|").includes(x)), tabs);
+    else check(`rota ${t}: abas Ler|Simular|Quiz|Exercícios|Curiosidades|Lua`, tabs === "Ler|Simular|Quiz|Exercícios|Curiosidades|Lua", tabs);
     // cada aba tem conteúdo próprio: o transbordo pode estar em qualquer uma
-    for (const tb of ["Ler", "Simular", "Quiz", "Exercícios", "Curiosidades", "Lua"]) {
+    for (const tb of tabs.split("|")) {
       await tapText(tb, "[role=tab]"); await sleep(tb === "Simular" ? 1200 : 300);
       const swt = await ev("document.documentElement.scrollWidth");
       check(`rota ${t} [${tb}]: sem rolagem horizontal`, swt <= VW, `scrollWidth=${swt} > ${VW}`);

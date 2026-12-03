@@ -1,0 +1,276 @@
+import type { Topic } from "../types.ts";
+
+export const topic: Topic = {
+  slug: "series-de-potencia-e-taylor",
+  title: "Séries de Potência e Séries de Taylor",
+  summary:
+    "Uma série de potência é um \"polinômio infinito\" que converge num intervalo; as séries de Taylor escrevem funções como eˣ, sen x e ln(1 + x) nessa forma, e o resto de Lagrange mede o erro ao truncar.",
+  objectives: [
+    "Calcular o raio de convergência de uma série de potência pelo teste da razão ou da raiz.",
+    "Determinar o intervalo de convergência, testando os extremos separadamente.",
+    "Derivar e integrar séries de potência termo a termo para obter novas séries.",
+    "Escrever a série de Taylor ou de Maclaurin de uma função e reconhecer as séries principais.",
+    "Estimar o erro de um polinômio de Taylor pelo resto de Lagrange ou por Leibniz.",
+  ],
+  prerequisites: ["series-e-testes"],
+  hook: {
+    question:
+      "Sua calculadora não tem uma tabela com o valor de e^0,5 nem de sen(0,2). Ela só sabe somar e multiplicar. Como ela calcula essas funções? E quantos termos precisa para acertar umas 6 casas?",
+    answer:
+      "Ela soma **polinômios de Taylor**, ou variantes deles. Com só 2 termos, sen(0,2) ≈ 0,2 − 0,2³/6 = 0,1986667, contra o valor real 0,1986693: erro de 2,7 × 10⁻⁶. Para eˣ perto de 0, eˣ ≈ 1 + x + x²/2 + x³/6 + … Com 4 termos, e^0,5 ≈ 1,6458, contra 1,6487: erro de 0,003. Mais termos dão mais casas, e o resto de Lagrange diz exatamente quantos termos bastam. Na prática, as bibliotecas reduzem o argumento para perto de 0 antes, para precisar de poucos termos.",
+  },
+  sections: [
+    {
+      title: "Séries de potência",
+      body: `Uma **série de potência centrada em a** tem a forma
+
+$$ Σₙ₌₀^∞ cₙ(x − a)ⁿ = c₀ + c₁(x − a) + c₂(x − a)² + …
+
+Ela é uma função de x: para cada x, vira uma série numérica, que converge ou diverge. O exemplo mais importante:
+
+$$ Σ xⁿ = 1 + x + x² + … = 1/(1 − x),   para |x| < 1
+
+Isso é a geométrica com r = x. Fora de |x| < 1 a série diverge, mesmo que 1/(1 − x) exista, por exemplo em x = 2. **A série e a função só coincidem dentro do intervalo de convergência.**`,
+    },
+    {
+      title: "Raio e intervalo de convergência",
+      body: `Toda série de potência cai em um de três casos:
+
+1. converge só em x = a (R = 0);
+2. converge para todo x (R = ∞);
+3. existe R > 0: converge **absolutamente** em |x − a| < R e diverge em |x − a| > R.
+
+R é o **raio de convergência**. Para calculá-lo, aplique o teste da razão (ou da raiz) ao valor absoluto do termo geral, tratando x como fixo:
+
+$$ lim |cₙ₊₁(x − a)ⁿ⁺¹ / (cₙ(x − a)ⁿ)| = |x − a| · lim |cₙ₊₁/cₙ| < 1
+
+Equivalentemente, R = lim |cₙ/cₙ₊₁|, quando o limite existe.
+
+**Os extremos x = a ± R ficam de fora da conclusão.** Neles o teste dá ρ = 1, que é inconclusivo, e cada extremo precisa ser testado à parte, substituindo x e usando os testes da aula anterior. Por isso o intervalo pode ser (·,·), [·,·), (·,·] ou [·,·].
+
+Ex.: Σ xⁿ/n tem R = 1. Em x = 1 vira a harmônica, que diverge; em x = −1 vira a harmônica alternada, que converge. Intervalo: [−1, 1).`,
+    },
+    {
+      title: "Derivar e integrar termo a termo",
+      body: `Dentro do raio de convergência, uma série de potência pode ser derivada e integrada **termo a termo**, como se fosse um polinômio. O **raio não muda**; o comportamento nos extremos pode mudar.
+
+Partindo de 1/(1 − x) = Σ xⁿ (|x| < 1):
+
+- **Derivando:** 1/(1 − x)² = Σₙ₌₁ n xⁿ⁻¹ = 1 + 2x + 3x² + …
+- **Trocando x por −x e integrando:** ln(1 + x) = x − x²/2 + x³/3 − …, válida em (−1, 1]. O extremo x = 1 entra por Leibniz e dá ln 2 = 1 − 1/2 + 1/3 − …
+- **Trocando x por −x² e integrando:** arctan x = x − x³/3 + x⁵/5 − …, válida em [−1, 1]. Em x = 1: π/4 = 1 − 1/3 + 1/5 − …
+
+Substituições (x → −x, x → x², x → 2x) e produtos por potências de x geram séries novas sem derivar nada de novo.`,
+    },
+    {
+      title: "Séries de Taylor e de Maclaurin",
+      body: `Se f tem derivadas de todas as ordens em a, sua **série de Taylor** em a é
+
+$$ Σₙ₌₀^∞ f⁽ⁿ⁾(a)/n! · (x − a)ⁿ
+
+Com a = 0, chama-se **série de Maclaurin**. A ideia: o coeficiente cₙ = f⁽ⁿ⁾(a)/n! é o único que faz a série ter, em a, o mesmo valor e as mesmas derivadas de f.
+
+As séries que valem a pena memorizar:
+
+- eˣ = Σ xⁿ/n! = 1 + x + x²/2! + x³/3! + …   (todo x)
+- sen x = Σ (−1)ⁿ x²ⁿ⁺¹/(2n+1)! = x − x³/3! + x⁵/5! − …   (todo x)
+- cos x = Σ (−1)ⁿ x²ⁿ/(2n)! = 1 − x²/2! + x⁴/4! − …   (todo x)
+- 1/(1 − x) = Σ xⁿ   (|x| < 1)
+- ln(1 + x) = Σₙ₌₁ (−1)ⁿ⁻¹ xⁿ/n   (−1 < x ≤ 1)
+- arctan x = Σ (−1)ⁿ x²ⁿ⁺¹/(2n+1)   (|x| ≤ 1)
+- (1 + x)ᵏ = Σ C(k, n) xⁿ, a binomial, com C(k, n) = k(k−1)…(k−n+1)/n!   (|x| < 1)
+
+> Paridade ajuda a conferir: sen x é ímpar e só tem potências ímpares; cos x é par e só tem pares.`,
+    },
+    {
+      title: "Polinômio de Taylor e o erro",
+      body: `O **polinômio de Taylor de grau n** é a soma truncada:
+
+$$ Pₙ(x) = Σₖ₌₀ⁿ f⁽ᵏ⁾(a)/k! · (x − a)ᵏ
+
+O resto Rₙ(x) = f(x) − Pₙ(x) tem a **forma de Lagrange**: existe c entre a e x tal que
+
+$$ Rₙ(x) = f⁽ⁿ⁺¹⁾(c)/(n+1)! · (x − a)ⁿ⁺¹
+
+Como c é desconhecido, o que se usa é a **cota**: se |f⁽ⁿ⁺¹⁾| ≤ M entre a e x,
+
+$$ |Rₙ(x)| ≤ M · |x − a|ⁿ⁺¹/(n+1)!
+
+A série de Taylor converge para f exatamente quando Rₙ(x) → 0. Para eˣ, sen x e cos x isso acontece para todo x, porque o (n+1)! do denominador vence qualquer potência.
+
+Se a série truncada for **alternada** (sen x, cos x, ln(1 + x) e arctan x com x > 0), a cota de Leibniz costuma ser mais simples: o erro é menor que o primeiro termo desprezado.`,
+    },
+  ],
+  workedExamples: [
+    {
+      statement: "Determine o raio e o intervalo de convergência de Σₙ₌₁^∞ (x − 2)ⁿ/(n·3ⁿ).",
+      steps: [
+        "Teste da razão no valor absoluto: |aₙ₊₁/aₙ| = |x − 2|ⁿ⁺¹/((n+1)3ⁿ⁺¹) · n·3ⁿ/|x − 2|ⁿ = |x − 2|/3 · n/(n+1).",
+        "Quando n → ∞, n/(n+1) → 1, então ρ = |x − 2|/3.",
+        "Converge se |x − 2|/3 < 1, ou seja, |x − 2| < 3. Raio R = 3, e o intervalo aberto é (−1, 5).",
+        "Extremo x = 5: (3)ⁿ/(n·3ⁿ) = 1/n. É a harmônica, que diverge.",
+        "Extremo x = −1: (−3)ⁿ/(n·3ⁿ) = (−1)ⁿ/n. É a harmônica alternada, que converge por Leibniz.",
+        "Junte tudo: o extremo esquerdo entra, o direito não.",
+      ],
+      answer: "R = 3; intervalo de convergência [−1, 5).",
+    },
+    {
+      statement:
+        "Use o polinômio de Maclaurin de grau 3 de eˣ para aproximar e^0,5 e dê uma cota para o erro.",
+      steps: [
+        "Todas as derivadas de eˣ são eˣ, e valem 1 em 0. Então P₃(x) = 1 + x + x²/2 + x³/6.",
+        "P₃(0,5) = 1 + 0,5 + 0,125 + 0,0208333 = 1,6458333.",
+        "Resto de Lagrange: R₃(0,5) = e^c/4! · 0,5⁴, com c entre 0 e 0,5.",
+        "Cota para a derivada: e^c ≤ e^0,5 < e < 3. Com a cota mais justa e^0,5 < 2 (porque e < 4), M = 2.",
+        "|R₃| ≤ 2 · 0,0625/24 = 0,0052.",
+        "Conferência: e^0,5 = 1,6487213, e o erro real é 0,0029, de fato abaixo de 0,0052. Ele é positivo, como o resto prevê, já que f⁽⁴⁾ > 0.",
+      ],
+      answer: "e^0,5 ≈ 1,6458, com erro de no máximo ≈ 0,0052 (erro real ≈ 0,0029).",
+    },
+  ],
+  mindmap: {
+    label: "Potência e Taylor",
+    note: "Funções escritas como polinômios infinitos.",
+    children: [
+      {
+        label: "Σ cₙ(x − a)ⁿ",
+        note: "Série de potência centrada em a.",
+        children: [
+          { label: "Raio R", note: "Pela razão: |x − a|·lim|cₙ₊₁/cₙ| < 1." },
+          { label: "Testar extremos", note: "Em x = a ± R o teste não decide." },
+          { label: "Derivar e integrar", note: "Termo a termo, mesmo R." },
+        ],
+      },
+      {
+        label: "Taylor / Maclaurin",
+        note: "cₙ = f⁽ⁿ⁾(a)/n!; Maclaurin é a = 0.",
+        children: [
+          { label: "eˣ, sen x, cos x", note: "Convergem para todo x." },
+          { label: "1/(1−x), ln(1+x)", note: "Raio 1; cuidado com os extremos." },
+          { label: "arctan x, binomial", note: "Saem de integrar ou de (1 + x)ᵏ." },
+        ],
+      },
+      {
+        label: "Erro",
+        note: "Quanto falta ao truncar em grau n.",
+        children: [
+          { label: "Resto de Lagrange", note: "f⁽ⁿ⁺¹⁾(c)/(n+1)!·(x−a)ⁿ⁺¹." },
+          { label: "Cota de Leibniz", note: "Se alternada: 1º termo desprezado." },
+        ],
+      },
+    ],
+  },
+  commonMistakes: [
+    "Esquecer de testar os extremos x = a ± R: o teste da razão dá ρ = 1 neles e não decide nada.",
+    "Usar a série fora do intervalo: 1/(1 − x) existe em x = 2, mas Σ 2ⁿ diverge.",
+    "Esquecer o n! no coeficiente: o termo de Taylor é f⁽ⁿ⁾(a)/n! · (x − a)ⁿ, não f⁽ⁿ⁾(a)·(x − a)ⁿ.",
+    "Achar que derivar ou integrar muda o raio. O raio fica o mesmo; só os extremos podem ganhar ou perder convergência.",
+    "Na cota de Lagrange, avaliar f⁽ⁿ⁺¹⁾ em a em vez de limitá-la no intervalo inteiro entre a e x.",
+  ],
+  curiosities: [
+    "A série arctan x = x − x³/3 + x⁵/5 − … já era conhecida na Índia no século XIV, pela escola de Kerala atribuída a Madhava, cerca de 300 anos antes de Gregory e Leibniz. Com x = 1 ela dá π/4.",
+    "Brook Taylor publicou a fórmula geral em 1715, no Methodus Incrementorum. Colin Maclaurin usou bastante o caso a = 0 no Treatise of Fluxions, de 1742, e o nome dele ficou no caso particular.",
+    "A série de π/4 = 1 − 1/3 + 1/5 − … converge devagar demais para uso prático: pela cota de Leibniz, 10 casas exigiriam bilhões de termos. Por isso os cálculos de π usam arctan de argumentos pequenos, como a fórmula de Machin, π/4 = 4 arctan(1/5) − arctan(1/239), de 1706.",
+    "A aproximação sen θ ≈ θ, usada no pêndulo simples, é o polinômio de Maclaurin de grau 1. A 10° (0,1745 rad), o erro relativo é de cerca de 0,5 %.",
+  ],
+  applications: [
+    {
+      title: "Bibliotecas de funções matemáticas",
+      text: "Funções como exp, sin e log em C ou em Python são calculadas com polinômios. Primeiro reduzem o argumento a um intervalo pequeno em torno de 0, por exemplo eˣ = 2ᵏ·e^r com |r| ≤ ln2/2. Depois avaliam um polinômio curto, de Taylor ou de uma aproximação melhor (minimax). O resto de Lagrange explica por que reduzir o argumento economiza tantos termos.",
+    },
+    {
+      title: "Linearização em engenharia",
+      text: "Quase toda \"aproximação para pequenas variações\" é um polinômio de Taylor de grau 1 ou 2: sen θ ≈ θ no pêndulo, (1 + x)ⁿ ≈ 1 + nx em dilatação térmica e juros, e a energia cinética relativística, que se reduz a ½mv² quando v ≪ c. O termo seguinte da série diz quando a aproximação deixa de valer.",
+    },
+    {
+      title: "Integrais sem primitiva elementar",
+      text: "∫ e^(−x²) dx, que aparece na distribuição normal, não tem primitiva elementar. Mas e^(−x²) = 1 − x² + x⁴/2 − …, e integrando termo a termo de 0 a 0,5 sai 0,5 − 0,04167 + 0,003125 − … ≈ 0,4615, contra o valor exato 0,46128. É assim que se tabelou a função erro antes dos computadores.",
+    },
+  ],
+  quiz: [
+    {
+      id: "series-de-potencia-e-taylor-q1",
+      kind: "num",
+      prompt: "Qual é o raio de convergência de Σ xⁿ/5ⁿ?",
+      answer: 5,
+      tolerance: 0.001,
+      explanation:
+        "É a geométrica com razão x/5, que converge quando |x/5| < 1, ou seja, |x| < 5. Logo R = 5. Quem responde 1/5 inverteu: o raio vem de lim |cₙ/cₙ₊₁|, não de lim |cₙ₊₁/cₙ|.",
+    },
+    {
+      id: "series-de-potencia-e-taylor-q2",
+      kind: "mcq",
+      prompt: "O raio de convergência de Σ xⁿ/n! é:",
+      options: ["0", "1", "e", "∞"],
+      correct: 3,
+      explanation:
+        "Pela razão: |x|/(n+1) → 0 < 1 para todo x, logo R = ∞. É a série de eˣ, que vale em toda a reta. Quem responde 1 decorou o raio da geométrica. Quem responde e confundiu a soma (em x = 1) com o raio. Quem responde 0 achou que o fatorial atrapalha, quando na verdade é ele que garante a convergência.",
+    },
+    {
+      id: "series-de-potencia-e-taylor-q3",
+      kind: "mcq",
+      prompt: "O intervalo de convergência de Σₙ₌₁ xⁿ/n é:",
+      options: ["(−1, 1)", "[−1, 1)", "(−1, 1]", "[−1, 1]"],
+      correct: 1,
+      explanation:
+        "R = 1. Em x = 1 vira a harmônica, que diverge. Em x = −1 vira Σ (−1)ⁿ/n, que converge por Leibniz. Então o intervalo é [−1, 1). A opção (−1, 1) esqueceu de testar os extremos. (−1, 1] é o intervalo de ln(1 + x), que é parecido mas troca os sinais.",
+    },
+    {
+      id: "series-de-potencia-e-taylor-q4",
+      kind: "num",
+      prompt:
+        "Na série de Maclaurin de cos x, o termo em x⁴ é x⁴/k. Qual é o valor de k?",
+      answer: 24,
+      tolerance: 0.001,
+      explanation:
+        "cos x = 1 − x²/2! + x⁴/4! − … e 4! = 24, com sinal positivo. Quem responde 4 esqueceu o fatorial. Quem responde 12 usou 4·3 = 12, um fatorial pela metade.",
+    },
+    {
+      id: "series-de-potencia-e-taylor-q5",
+      kind: "num",
+      prompt: "Para f(x) = e^(2x), quanto vale f⁽⁵⁾(0)?",
+      answer: 32,
+      tolerance: 0.001,
+      explanation:
+        "Cada derivada multiplica por 2: f⁽ⁿ⁾(x) = 2ⁿe^(2x), então f⁽⁵⁾(0) = 2⁵ = 32. Pela série, e^(2x) = Σ (2x)ⁿ/n!: o coeficiente de x⁵ é 32/5!, e f⁽⁵⁾(0) = coeficiente × 5! = 32. Quem responde 32/120 parou no coeficiente e não multiplicou de volta por 5!.",
+    },
+    {
+      id: "series-de-potencia-e-taylor-q6",
+      kind: "mcq",
+      prompt: "Derivando termo a termo 1/(1 − x) = Σₙ₌₀ xⁿ (|x| < 1), obtém-se:",
+      options: [
+        "1/(1 − x)² = Σₙ₌₁ n xⁿ⁻¹, com raio 1",
+        "1/(1 − x)² = Σₙ₌₁ n xⁿ⁻¹, com raio 1/2",
+        "ln(1 − x) = Σ xⁿ⁺¹/(n+1)",
+        "1/(1 − x)² = Σ xⁿ⁻¹, com raio 1",
+      ],
+      correct: 0,
+      explanation:
+        "A derivada de xⁿ é n xⁿ⁻¹, e a de 1/(1 − x) é 1/(1 − x)². O raio continua 1, porque derivar não muda o raio. A segunda opção inventa que o raio encolhe. A terceira é integração, e ainda com o sinal errado, já que −ln(1 − x) = Σ xⁿ⁺¹/(n+1). A quarta esqueceu o fator n da regra da potência.",
+    },
+    {
+      id: "series-de-potencia-e-taylor-q7",
+      kind: "num",
+      prompt: "Use sen x ≈ x − x³/6 para aproximar sen(0,2). Dê 5 casas decimais.",
+      answer: 0.19867,
+      tolerance: 0.00002,
+      explanation:
+        "0,2 − 0,008/6 = 0,2 − 0,0013333 = 0,1986667. O valor real é 0,1986693. Pela cota de Leibniz, o erro é menor que o próximo termo, 0,2⁵/120 ≈ 2,7 × 10⁻⁶. Quem responde 0,2 parou no grau 1. Quem soma em vez de subtrair, e obtém 0,20133, errou o sinal alternado.",
+    },
+    {
+      id: "series-de-potencia-e-taylor-q8",
+      kind: "mcq",
+      prompt: "No resto de Lagrange Rₙ(x) = f⁽ⁿ⁺¹⁾(c)/(n+1)! · (x − a)ⁿ⁺¹, o número c é:",
+      options: [
+        "igual ao centro a",
+        "igual a x",
+        "algum ponto entre a e x, em geral desconhecido; por isso se usa uma cota M para |f⁽ⁿ⁺¹⁾|",
+        "o ponto onde f⁽ⁿ⁺¹⁾ vale zero",
+      ],
+      correct: 2,
+      explanation:
+        "O teorema só garante que c existe entre a e x, como no teorema do valor médio. Na prática ninguém calcula c: limita-se |f⁽ⁿ⁺¹⁾| por M no intervalo inteiro. Usar c = a é o erro mais comum, e subestima o erro quando a derivada cresce entre a e x, como em eˣ.",
+    },
+  ],
+  problemIds: [],
+};
