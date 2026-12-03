@@ -26,13 +26,15 @@ As abas são navegação (o `#hash` guarda a aba); "Próxima etapa" no fim de ca
 
 Os quatro últimos de Química (Unidade 3 de ECT2104) seguem os slides e a lista do professor. As equações balanceadas, os E°, ΔG°, Nernst, as massas de Faraday e a série de atividade da lista são recalculados por motores puros em `src/lib/` (`equilibrio`, `acidobase`, `redox`, `eletroquimica`) e conferidos no `npm test`. A lista tem dois pontos em que o gabarito não bate com o cálculo: o 5b escreve CrO₄⁻ (o cromato é CrO₄²⁻) e o item 12 traz 2,36 V, que é 2,3657 V cortado em vez de arredondado (2,37 V). Os exercícios do site usam o valor que fecha.
 
-- **Cálculo II** (3 tópicos, Unidade 3): sequências · séries e testes de convergência · séries de potência e Taylor.
+- **Cálculo II** (6 tópicos): Unidade 2, derivadas parciais e regra da cadeia · gradiente, derivada direcional e plano tangente · extremos, sela e Lagrange; Unidade 3, sequências · séries e testes de convergência · séries de potência e Taylor.
 - **Redes II** (2 tópicos): roteamento interior (RIP, OSPF, IS-IS) · roteamento exterior (BGP).
-- **CTS II** (2 tópicos): tecnologia social · modulação algorítmica. Quiz só de interpretação, sem exercícios numéricos.
+- **CTS II** (3 tópicos): desenvolvimento (Lisboa e Sen) · tecnologia social · modulação algorítmica. Quiz só de interpretação, sem exercícios numéricos.
 - **Deep Learning** (2 tópicos): perceptron e MLP · ativação, perda e backpropagation.
-- **Expressão Gráfica** (2 tópicos): vistas ortográficas, linhas e escalas · cortes, seções e cotagem.
+- **Expressão Gráfica** (3 tópicos): vistas ortográficas, linhas e escalas · perspectivas isométrica e cavaleira · cortes, seções e cotagem.
 
 Química e Estática estão completas dentro do cronograma. As outras cinco têm o primeiro lote, escolhido pela prova mais próxima, e o resto do plano de cada uma está na seção 9 do [ROADMAP.md](ROADMAP.md).
+
+**Por unidade.** Cada matéria lista as unidades do SIGAA (`units` no `index.ts`), com o que ainda falta no site e um selo de **foco** que diz onde estudar primeiro. O site é público: não guarda datas de prova nem notas. O `npm test` exige que todo tópico esteja em exatamente uma unidade, na ordem das aulas.
 
 Os quatro últimos de Estática cobrem as propriedades geométricas de seções: centroide e momento estático (figuras compostas e com furo), formas dadas por função (integração) e formas irregulares (método das faixas, com a regra dos trapézios), momento de inércia (Steiner, perfis compostos) e produto de inércia (eixos principais). Contagens por matéria e o que falta: [ROADMAP.md](ROADMAP.md).
 

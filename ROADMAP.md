@@ -4,25 +4,27 @@ Documento vivo. Prioridade fixa: **metodologia > velocidade > aparência**. Iten
 
 > **Escopo.** Este projeto não cobre todas as matérias da ECT. Ele cobre só as que o autor está cursando no semestre 2026.2 (hoje 7: Química Geral, Estática, Cálculo II, Redes II, CTS II, Deep Learning e Expressão Gráfica), e a ordem das matérias, das etapas e dos tópicos abaixo segue a ordem em que ele as cursa, não a grade completa do curso. Item que não consta no cronograma do SIGAA da matéria fica marcado como **fora do cronograma**.
 
-## 1. Estado atual (v0.3)
+## 1. Estado atual (v0.4)
 
-Sete matérias no site: Química e Estática completas dentro do cronograma, e as outras cinco com o lote 1 (seção 9). Cada tópico é uma página com abas (Ler · Simular · Quiz · Exercícios · Curiosidades · Lua), na ordem de `docs/METODOLOGIA.md`. Programar é uma sub-categoria opcional (Lua Lab), não o modelo do site.
+Sete matérias no site: Química e Estática completas dentro do cronograma, e as outras cinco com o lote 1 e o lote 2 de foco (seção 9). Desde 03/12, cada matéria é organizada pelas **unidades do SIGAA**, com um selo de foco por unidade (seção 10). Cada tópico é uma página com abas (Ler · Simular · Quiz · Exercícios · Curiosidades · Lua), na ordem de `docs/METODOLOGIA.md`. Programar é uma sub-categoria opcional (Lua Lab), não o modelo do site.
 
 | Matéria | Tópicos | Questões de quiz | Exercícios | Lua Lab | Simulações |
 |---|---|---|---|---|---|
 | Química Geral | estrutura atômica · ligações · orbital molecular · forças intermoleculares, líquidos e sólidos · estequiometria · gases ideais · equilíbrio químico · equilíbrio ácido-base e pH · eletroquímica 1 (oxirredução) · eletroquímica 2 (pilhas, Nernst, eletrólise) | 81 | 93 | 10 | configuração eletrônica · eletronegatividade · diagrama de orbitais moleculares · célula unitária · pressão de vapor · reagente limitante · gás ideal · perturbação de equilíbrio · pH de ácido fraco · balanceamento redox · série de atividade · pilha galvânica · eletrólise (Faraday) |
 | Estática | vetores de força · equilíbrio da partícula · momento · equilíbrio de corpo rígido · centro geométrico e momento estático · centroide por integração e formas irregulares · momento de inércia de área · produto de inércia e eixos principais | 56 | 24 | 8 | soma de vetores · equilíbrio de cabos · momento de força · viga biapoiada · centroide composto · faixas (forma irregular ou dada por função) · perfil I · círculo de Mohr |
-| Cálculo II | sequências · séries e testes de convergência · séries de potência e Taylor | 24 | 21 | — | — |
+| Cálculo II | U2: derivadas parciais e regra da cadeia · gradiente e plano tangente · extremos e Lagrange; U3: sequências · séries e testes de convergência · séries de potência e Taylor | 45 | 41 | — | — |
 | Redes II | roteamento interior (RIP, OSPF, IS-IS) · roteamento exterior (BGP) | 15 | 13 | — | — |
-| CTS II | tecnologia social (Dagnino; Dagnino e Bagattolli) · modulação algorítmica (Oliveira e Cerqueira) | 16 | — (argumentativa) | — | — |
+| CTS II | desenvolvimento (Lisboa e Sen) · tecnologia social (Dagnino; Dagnino e Bagattolli) · modulação algorítmica (Oliveira e Cerqueira) | 23 | — (argumentativa) | — | — |
 | Deep Learning | perceptron e MLP · ativação, perda e backpropagation | 14 | 14 | — | — |
-| Expressão Gráfica | vistas ortográficas, linhas e escalas · cortes, seções e cotagem | 14 | 13 | — | — |
+| Expressão Gráfica | vistas ortográficas, linhas e escalas · perspectivas isométrica e cavaleira · cortes, seções e cotagem | 21 | 20 | — | — |
 
 Infra: Next.js 16 (App Router, SSG) · TS · Tailwind v4 · shadcn/ui · Lua 5.3 via fengari num Web Worker · API de correção · repetição espaçada local · mapas mentais SVG · E2E versionado (`npm run e2e`).
 
 O banco da API tem 27 problemas; 18 têm versão Lua e aparecem na interface, os outros 9 só existem em JavaScript (a API os serve, a interface não).
 
 ## 2. Verificado (execução real, 02/12/2026)
+
+- [x] **Unidades e lote de foco (03/12, Termux):** `npm test` dá 7 matérias, 34 tópicos, 255 questões, 205 exercícios, 27 problemas e 214 fórmulas TeX. O validador agora exige que todo tópico esteja em exatamente uma unidade, na ordem das aulas; recalcula as 20 respostas novas de Cálculo II por diferença finita e varredura (sem usar as fórmulas da resolução) e as 7 de perspectivas projetando vetores no plano perpendicular a (1, 1, 1). Testado plantando erros: sinal trocado no ex-dp-4, valor exato no lugar do aproximado no ex-ext-6, eixo errado no ex-per-7 e um tópico de Química fora de unidade; os quatro foram pegos. `npm run typecheck` sem erros. `npm run build`: 66 páginas. `GITHUB_PAGES=true npm run build`: 65 páginas em `out/`, com os 5 tópicos novos e sem `/api`. `ONLY=rotas TOPICOS_NOVOS=<16 tópicos> npm run e2e`: **313/313**, zero erro de runtime, incluindo duas checagens novas (Unidade 2 de Cálculo com âncora, tópico, foco e lacunas; home sem nenhuma data dd/mm e sem id repetido).
 
 - [x] **Fórmulas em TeX (KaTeX 0.19 + mhchem):** as 173 linhas `$$` do conteúdo viraram TeX, e 5 equações longas foram quebradas em duas linhas por causa do celular. Química usa `\ce{}`. Agora o md-lite também aceita `$...$` inline. O `npm test` renderiza as 180 fórmulas em modo estrito e procura, no código-fonte, barra simples antes de letra: em string TS, `\sum` vira `sum` sem erro. Testado tirando uma barra de `\\leftarrow`: sem essa checagem o teste passava, com ela pega arquivo e linha. Build: 61 páginas. E2E `ONLY=rotas`: 192/192, 0 erro de runtime. Conferido a olho em 412 px (Estática/produto de inércia e Química/eletroquímica 2): nenhum `.katex-error`, e fórmula longa rola dentro do quadro sem rolar a página.
 
@@ -52,6 +54,7 @@ O banco da API tem 27 problemas; 18 têm versão Lua e aparecem na interface, os
 - [ ] Acessibilidade: leitor de tela, foco por teclado nas simulações, contraste.
 - [ ] Desempenho medido (Lighthouse/Web Vitals) — a arquitetura favorece (SSG + simulação em chunk separado), mas não há número.
 - [ ] Conteúdo das 5 matérias novas: números conferidos em Python e pelo `npm test`, mas texto escrito por IA e sem revisão humana contra os slides. Visual das páginas novas não conferido no celular, só no E2E.
+- [ ] Lote de foco de 03/12 (Cálculo II U2, CTS U1, EG perspectivas): mesma situação. Cálculo II U2 foi escrito a partir do resumo da unidade no vault e do Thomas, sem os slides das aulas. CTS U1 segue as notas do vault sobre Lisboa e Sen.
 - [ ] Conteúdo novo de Química (equilíbrio, ácido-base, eletroquímica 1 e 2): números conferidos contra o gabarito da lista do professor (`npm test`) e em Python, mas texto escrito por IA e sem revisão humana contra os slides. As 6 simulações novas foram vistas só em screenshots do E2E (412×892), sem o dedo no aparelho.
 
 ## 4. Riscos e pontos de atenção
@@ -164,8 +167,9 @@ Ordem prevista: navegação primeiro, porque com 7 matérias a home já ficou lo
 - [ ] Os tópicos saem da home e ficam só na página da matéria. A revisão do dia continua no topo.
 
 #### F.2 Escolher os assuntos dentro da matéria
-- [ ] Campo `unit` no `Topic` (unidade do SIGAA) e lista de unidades, com datas de prova, na matéria.
-- [ ] Na página da matéria, os assuntos agrupados por unidade, com marcação para escolher quais estudar, por exemplo só o que cai na próxima prova.
+- [x] Unidades do SIGAA na matéria (`Subject.units`, com os slugs de cada unidade, foco e lacunas). Ficou na matéria, e não um campo `unit` no `Topic`, para não mexer em 34 arquivos de tópico.
+- [x] Na página da matéria, os assuntos agrupados por unidade.
+- [ ] Marcação para escolher quais assuntos estudar, com marcação para escolher quais estudar, por exemplo só o que cai na próxima prova.
 - [ ] A escolha filtra a lista de tópicos e o mapa da matéria, e abre uma revisão só com aqueles assuntos, misturando quiz e exercícios dos tópicos (prática intercalada).
 - [ ] A escolha não é salva: vale até recarregar a página.
 - [ ] E2E cobrindo a seleção.
@@ -219,7 +223,7 @@ Entraram no site em 02/12/2026. A lista de tópicos de cada matéria sai do **cr
 
 **Piso das matérias novas**, cobrado pelo `npm test`: quiz ≥ 6, pelo menos 1 exemplo resolvido, mcq com 4 alternativas, slug válido e exercícios em todo tópico. CTS II fica isenta de exercícios porque não tem resposta numérica. A simulação e o Lua Lab **não** são exigidos no lote 1: as abas somem quando não há conteúdo. O E2E recebe os tópicos novos por `TOPICOS_NOVOS=calculo-2/sequencias,...` e, nesses tópicos, cobra só as abas Ler, Quiz e Curiosidades.
 
-### 9.1 Cálculo II (ECT3302, prof. Alexsandro Lima) — P3 em 07/12
+### 9.1 Cálculo II (ECT3302, prof. Alexsandro Lima)
 Livro-base: Thomas, vol. 2, 11ª ed.
 - Unidade 1 — geometria no espaço e funções vetoriais
   - [ ] Sistema de coordenadas 3D, vetores, produto escalar e vetorial
@@ -228,11 +232,10 @@ Livro-base: Thomas, vol. 2, 11ª ed.
   - [ ] Comprimento de arco, vetor tangente T, curvatura e normal N
   - [ ] Movimento planetário e satélites (Kepler)
 - Unidade 2 — funções de várias variáveis
-  - [ ] Funções de várias variáveis, limites e continuidade
-  - [ ] Derivadas parciais e regra da cadeia
-  - [ ] Derivada direcional, gradiente, plano tangente e diferenciais
-  - [ ] Extremos, ponto de sela e multiplicadores de Lagrange
-  - [ ] Variáveis condicionadas e Taylor em duas variáveis
+  - [x] `derivadas-parciais` — funções de várias variáveis, limites e continuidade, derivadas parciais, Clairaut, regra da cadeia e derivação implícita (**lote de foco**)
+  - [x] `gradiente-e-plano-tangente` — derivada direcional, gradiente, plano tangente e diferenciais (**lote de foco**)
+  - [x] `extremos-e-lagrange` — pontos críticos, teste da segunda derivada, extremos absolutos, Lagrange e Taylor em duas variáveis (**lote de foco**)
+  - [ ] Derivadas parciais com variáveis condicionadas
 - Unidade 3 — sequências e séries (**lote 1**)
   - [x] `sequencias`
   - [x] `series-e-testes` (geométrica, telescópica, n-ésimo termo, integral, comparação, razão, raiz e Leibniz)
@@ -240,7 +243,7 @@ Livro-base: Thomas, vol. 2, 11ª ed.
 - Simulações candidatas: soma parcial × limite de uma série; polinômio de Taylor de grau n sobre f(x), com o resto visível; intervalo de convergência; e, para as Unidades 1 e 2, curvas paramétricas com T e N e curvas de nível com o gradiente.
 - Lua Lab candidato: somar uma série até uma tolerância; teste da razão numérico; Taylor de e^x com erro.
 
-### 9.2 Redes II (DCO3077, prof. Vítor Saraiva) — estudos dirigidos até 03/12
+### 9.2 Redes II (DCO3077, prof. Vítor Saraiva)
 - [ ] Tópico 1 — CDN (cache, PoPs, hit ratio, anycast, Open Connect)
 - [ ] Tópico 2 — SSL/TLS e ACME (handshake, cadeia de certificados, desafios HTTP-01 e DNS-01)
 - [ ] Tópico 3 — Proxy reverso e balanceamento de carga (L4 × L7, algoritmos, health check, GSLB)
@@ -251,10 +254,9 @@ Livro-base: Thomas, vol. 2, 11ª ed.
 - Lua Lab candidato: Dijkstra; Bellman-Ford; processo de decisão do BGP; subnetting.
 - O vault também tem o projeto da disciplina (`redes 2/projeto`). Ele não entra no site.
 
-### 9.3 CTS II (ECT3308, prof.ª Erivania Morais) — Avaliação II em 07/12
+### 9.3 CTS II (ECT3308, prof.ª Erivania Morais)
 - Unidade I — desenvolvimento
-  - [ ] Desenvolvimento, uma ideia subdesenvolvida (Lisboa, 1996)
-  - [ ] Desenvolvimento como liberdade (Sen, cap. 1)
+  - [x] `desenvolvimento` — Lisboa (1996) e Sen (cap. 1), (**lote de foco**)
   - [ ] Desenvolvimento sustentável, que bicho é esse? (Veiga & Zatz)
 - Unidade II (**lote 1**)
   - [x] `tecnologia-social` — Dagnino e a tecnologia social como política pública
@@ -262,7 +264,7 @@ Livro-base: Thomas, vol. 2, 11ª ed.
 - Sem simulação numérica e sem aba Exercícios. O quiz é de argumentação, com distratores que são leituras erradas comuns: determinismo, neutralidade da técnica, "tecnologia social é tecnologia para pobre".
 - Ideia de formato próprio, para depois: estudo de caso guiado, ler o caso, escolher a leitura e ver o contra-argumento.
 
-### 9.4 Deep Learning (ECT3695, prof. Helton Maia) — projeto final 08–15/12
+### 9.4 Deep Learning (ECT3695, prof. Helton Maia)
 Base: ebook da disciplina (heltonmaia.com/deeplearning).
 - Unidade 1 — fundamentos e redes densas
   - [ ] IA e ML: histórico, pipeline de dados e pré-processamento
@@ -283,12 +285,12 @@ Base: ebook da disciplina (heltonmaia.com/deeplearning).
 - Simulações candidatas: descida do gradiente em superfície 2D com taxa de aprendizado; perceptron separando pontos, e falhando no XOR; backprop passo a passo numa rede 2-2-1; convolução 2D com kernel editável; grid-world de Q-learning.
 - Lua Lab candidato: forward de um MLP; uma época de backprop; convolução 2D; Q-learning tabular. Isso combina com o projeto `deeplearniglua` do vault.
 
-### 9.5 Expressão Gráfica (ECT3414, prof. Benjamim Monteiro) — P3 (CAD) em 08/12; P4 em papel, Unidades 1 e 2, em 15/12
+### 9.5 Expressão Gráfica (ECT3414, prof. Benjamim Monteiro)
 - Unidade 1
   - [ ] Normas: folha, legenda, linhas e escrita técnica (NBR 16752 e 16861)
   - [x] Escalas (dentro de `vistas-ortograficas`)
   - [x] `vistas-ortograficas` — 1º e 3º diedro (**lote 1**)
-  - [ ] Perspectivas isométrica e cavaleira
+  - [x] `perspectivas` — isométrica e cavaleira (**lote de foco**)
 - Unidade 2
   - [~] Cotagem, com casos especiais e sistemas (NBR 17068): o básico e os sistemas série × paralelo estão em `cortes-e-secoes`; os casos especiais e as tolerâncias, ainda não
   - [x] `cortes-e-secoes` (NBR 17067) (**lote 1**)
@@ -296,9 +298,17 @@ Base: ebook da disciplina (heltonmaia.com/deeplearning).
 - Simulações candidatas: peça 3D simples girável com as 3 vistas geradas, alternando 1º e 3º diedro; plano de corte arrastável mostrando a vista cortada e a hachura; conversor de escala com régua.
 
 ### 9.6 Ordem de trabalho e saída
-1. [x] **Lote 1** (11 tópicos, priorizados pelas provas de 07–15/12). Saída: `npm test`, `typecheck` e `build` verdes, e E2E de rotas com `TOPICOS_NOVOS`.
+1. [x] **Lote 1** (11 tópicos, priorizados pelas provas mais próximas). Saída: `npm test`, `typecheck` e `build` verdes, e E2E de rotas com `TOPICOS_NOVOS`.
 2. **Revisão humana do lote 1** contra os slides e as listas no vault, antes de seguir. Os números foram conferidos em Python na escrita, mas o texto foi escrito por IA.
 3. **Simulações**: uma por matéria com conta (Cálculo, Redes, DL e EG), começando por Taylor e por Dijkstra.
 4. **Lote 2**: as unidades restantes, na ordem do cronograma.
 5. **Lua Lab** das matérias novas, com Dijkstra, backprop e séries.
 - **Saída da Etapa B:** as 5 matérias com todos os tópicos do cronograma (menos o CAD de EG), cada matéria com conta tendo ao menos 1 simulação e 1 problema Lua.
+
+## 10. Unidades e foco (03/12/2026)
+
+- Cada matéria lista as unidades do SIGAA, e cada unidade pode ter um selo de foco (`alta` ou `media`) que diz onde estudar primeiro.
+- **O site é público: não entram datas de prova, notas, nem menção a recuperação ou reposição.** O planejamento de provas fica no vault do autor, que é privado.
+- Lote de foco: Cálculo II, Unidade 2 (não tinha nenhum tópico; agora tem 3); Expressão Gráfica, perspectivas; CTS II, Unidade I. Química e Estática já tinham todas as unidades; só ganharam a organização.
+- Fora deste lote: Redes II, tópicos 1 a 4; Deep Learning, Unidades 2 e 3; Cálculo II, Unidade 1.
+- [ ] Conferir a convenção da cavaleira no slide da aula 10 de EG: o site usa 30° → 2/3, 45° → 1/2, 60° → 1/3 e avisa da convenção internacional (*cavalier* 1, *cabinet* 1/2).
