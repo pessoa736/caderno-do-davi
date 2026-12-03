@@ -89,6 +89,17 @@ await tapText("Simular"); await sleep(1500); await shot("t-simular");
 await tapText("Quiz"); await sleep(500); await shot("t-quiz");
 await tapText("Curiosidades"); await sleep(500); await shot("t-curiosidades");
 await tapText("Lua"); await sleep(500); await shot("t-lua");
+// unidades: página da matéria agrupa por unidade, com âncora; nada de data de prova (o site é público)
+await go("/calculo-2");
+const un = await ev(`(()=>{const u=document.getElementById("unidade-2");return {u2:!!u, link:!!u?.querySelector('a[href$="/calculo-2/derivadas-parciais"]'), foco:/Foco/.test(u?.innerText||""), falta:/Ainda não está no site/.test(document.getElementById("unidade-1")?.innerText||"")}})()`);
+check("matéria: Unidade 2 com âncora, tópico, foco e lacunas da Unidade 1", un && un.u2 && un.link && un.foco && un.falta, JSON.stringify(un));
+await shot("subject-unidades");
+await go("/");
+const home = await ev(`(()=>({provas:!!document.querySelector('[aria-labelledby="proximas-provas"]'), data:/\\b\\d{2}\\/\\d{2}\\b/.test(document.body.innerText), ids:new Set([...document.querySelectorAll("[id^=unidade-]")].map(e=>e.id)).size===document.querySelectorAll("[id^=unidade-]").length}))()`);
+check("home: sem lista de provas, sem data dd/mm, sem id repetido", home && !home.provas && !home.data && home.ids, JSON.stringify(home));
+await shot("home-unidades");
+await go("/calculo-2/extremos-e-lagrange"); await shot("t-novo-calculo");
+await go("/expressao-grafica/perspectivas"); await shot("t-novo-eg");
 }
 
 // ---------- 2) exercícios (sem código) ----------
