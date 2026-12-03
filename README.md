@@ -2,6 +2,8 @@
 
 Site de estudos de nível superior para o semestre 2026.2 da ECT/UFRN. Começa por **Química Geral** e **Estática**.
 
+> **Escopo.** Este site não tem todas as matérias da ECT. Ele cobre só as que o autor está cursando no semestre 2026.2, e a ordem das matérias e dos tópicos segue a ordem em que ele as cursa, não a grade completa do curso.
+
 Prioridades, nessa ordem: **metodologia > velocidade > aparência**. Veja [docs/METODOLOGIA.md](docs/METODOLOGIA.md) e [ROADMAP.md](ROADMAP.md).
 
 ## O que tem
@@ -19,8 +21,10 @@ As abas são navegação (o `#hash` guarda a aba); "Próxima etapa" no fim de ca
 
 ## Conteúdo hoje
 
-- **Química Geral** (4 tópicos): estrutura atômica · ligações químicas · estequiometria · gases ideais.
+- **Química Geral** (10 tópicos): estrutura atômica · ligações químicas · teoria do orbital molecular · forças intermoleculares, líquidos e sólidos · estequiometria · gases ideais · equilíbrio químico · equilíbrio ácido-base e pH · eletroquímica 1 (oxirredução e balanceamento) · eletroquímica 2 (pilhas, potenciais e eletrólise).
 - **Estática** (8 tópicos): vetores de força · equilíbrio da partícula · momento · equilíbrio do corpo rígido · centro geométrico e momento estático · centroide por integração e formas irregulares · momento de inércia de área · produto de inércia e eixos principais (círculo de Mohr).
+
+Os quatro últimos de Química (Unidade 3 de ECT2104) seguem os slides e a lista do professor. As equações balanceadas, os E°, ΔG°, Nernst, as massas de Faraday e a série de atividade da lista são recalculados por motores puros em `src/lib/` (`equilibrio`, `acidobase`, `redox`, `eletroquimica`) e conferidos no `npm test`. A lista tem dois pontos em que o gabarito não bate com o cálculo: o 5b escreve CrO₄⁻ (o cromato é CrO₄²⁻) e o item 12 traz 2,36 V, que é 2,3657 V cortado em vez de arredondado (2,37 V). Os exercícios do site usam o valor que fecha.
 
 Os quatro últimos de Estática cobrem as propriedades geométricas de seções: centroide e momento estático (figuras compostas e com furo), formas dadas por função (integração) e formas irregulares (método das faixas, com a regra dos trapézios), momento de inércia (Steiner, perfis compostos) e produto de inércia (eixos principais). Contagens por matéria e o que falta: [ROADMAP.md](ROADMAP.md).
 
