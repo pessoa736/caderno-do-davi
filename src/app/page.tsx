@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { subjects, upcoming } from "@/content/registry";
+import { emBreve, subjects } from "@/content/registry";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { HomeReview } from "@/components/home-review";
@@ -22,8 +22,8 @@ export default function Home() {
             </Link>
           </p>
           <p className="rounded-md border-l-4 border-primary/40 bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
-            <strong className="text-foreground">Aviso:</strong> este site não tem todas as matérias da ECT. Só entram as que estou cursando neste
-            semestre, e a ordem das matérias e dos tópicos segue a ordem em que as estou cursando, não a grade completa do curso.
+            <strong className="text-foreground">Aviso:</strong> este site ainda não tem todas as matérias da ECT. Por enquanto entram as que
+            estou cursando neste semestre, na ordem em que as curso, não na da grade do curso. As que já cursei estão em Em breve, no fim da página.
           </p>
         </div>
         <HomeReview />
@@ -40,15 +40,29 @@ export default function Home() {
         </div>
       </section>
 
-      {upcoming.length > 0 && (
-        <section className="space-y-2">
-          <h2 className="text-lg font-semibold text-muted-foreground">Em breve</h2>
+      {emBreve.length > 0 && (
+        <section aria-labelledby="em-breve" className="space-y-2">
+          <div>
+            <h2 id="em-breve" className="text-lg font-semibold">
+              Em breve
+            </h2>
+            <p className="text-sm text-muted-foreground">Matérias que já cursei e que ainda vão ganhar página aqui.</p>
+          </div>
           <Card className="py-3">
-            <CardContent className="flex flex-wrap gap-2 px-4">
-              {upcoming.map((u) => (
-                <Badge key={u} variant="secondary">
-                  {u}
-                </Badge>
+            <CardContent className="space-y-3 px-4">
+              {emBreve.map((g) => (
+                <div key={g.periodo} className="space-y-1.5 sm:flex sm:items-baseline sm:gap-4 sm:space-y-0">
+                  <h3 className="shrink-0 text-sm font-medium text-muted-foreground sm:w-16">{g.periodo}</h3>
+                  <ul className="flex flex-wrap gap-2">
+                    {g.materias.map((m) => (
+                      <li key={m}>
+                        <Badge variant="secondary" className="whitespace-normal text-left">
+                          {m}
+                        </Badge>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))}
             </CardContent>
           </Card>

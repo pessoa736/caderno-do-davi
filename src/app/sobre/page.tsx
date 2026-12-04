@@ -77,8 +77,9 @@ export default function Sobre() {
       <section className="space-y-3">
         <H2>Como o conteúdo é feito</H2>
         <p>
-          O texto foi escrito com ajuda de inteligência artificial, a partir do que os professores de cada matéria passaram em aula, nos
-          slides e nas listas. As respostas dos exercícios não dependem só do texto: um script de teste as recalcula por conta própria,
+          O texto foi escrito com ajuda de inteligência artificial, a partir de livros-texto, normas e, em parte das matérias, do material
+          que os professores passaram na turma. Cada matéria tem, no fim da página dela, a lista do que foi usado e de quem; os professores
+          não revisaram o site. As respostas dos exercícios não dependem só do texto: um script de teste as recalcula por conta própria,
           roda antes de cada publicação e barra o site se uma conta não bater.
         </p>
         <p>

@@ -49,6 +49,19 @@ function close(a: Json, b: Json, tol: number): boolean {
   return a === b;
 }
 
+// quem dá a matéria e de onde veio o material: aparece na página da matéria
+const { cursadas } = await import("../src/content/cursadas.ts");
+const codigos = new Set<string>();
+for (const s of subjects) {
+  if (!/^[A-Z]{3}\d{4}$/.test(s.code)) err(`${s.id}: código do SIGAA inválido (${s.code})`);
+  if (codigos.has(s.code)) err(`${s.id}: código ${s.code} repetido`);
+  codigos.add(s.code);
+  if (!s.teachers.length) err(`${s.id}: sem professor`);
+  for (const p of s.teachers) if (!/^prof\.(ª)? \S/.test(p)) err(`${s.id}: professor sem "prof." ou "prof.ª" na frente: ${p}`);
+  for (const m of s.teacherMaterial) if (!m.what.trim() || !m.use.trim()) err(`${s.id}: material da turma sem descrição ou sem uso`);
+}
+for (const c of cursadas) if (!/^[A-Z]{3}\d{4}$/.test(c.code) || !/^\d{4}\.[12]$/.test(c.semestre)) err(`cursadas: ${c.code} ${c.semestre} inválido`);
+
 for (const s of subjects) {
   for (const t of s.topics) {
     const where = `${s.id}/${t.slug}`;

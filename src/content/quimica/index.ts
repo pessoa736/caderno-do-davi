@@ -17,6 +17,12 @@ export const quimica: Subject = {
   description:
     "Do átomo às reações: configuração eletrônica e tendências periódicas, ligações e geometria molecular, orbitais moleculares, forças intermoleculares, líquidos e sólidos, mol e estequiometria, comportamento dos gases, equilíbrio químico e ácido-base, e eletroquímica (oxirredução, pilhas e eletrólise), com rigor de nível universitário e foco em aplicações de engenharia.",
   reference: "Atkins & Jones – Princípios de Química; Brown – Química: a Ciência Central",
+  code: "ECT3206",
+  teachers: ["prof.ª Salete Martins Alves", "prof.ª Elisama Vieira dos Santos"],
+  teacherMaterial: [
+    { what: "Cronograma da turma no SIGAA", use: "Divisão em unidades e ordem dos tópicos." },
+    { what: "Listas de exercícios da Unidade 3 distribuídas na turma, de equilíbrio químico e de eletroquímica, com gabarito", use: "Conferir as respostas dos exercícios de equilíbrio, ácido-base e eletroquímica. As contas do site são feitas de novo pelo teste automático, sem copiar o gabarito." },
+  ],
   topics: [estruturaAtomica, ligacoesQuimicas, orbitalMolecular, solidosLiquidos, estequiometria, gasesIdeais, equilibrioQuimico, equilibrioAcidoBase, eletroquimica1, eletroquimica2],
   units: [
     {

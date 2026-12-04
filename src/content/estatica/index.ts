@@ -16,6 +16,11 @@ export const estatica: Subject = {
     "Forças como vetores, diagrama de corpo livre, equilíbrio de partículas e de corpos rígidos, momentos e reações de apoio — e as propriedades geométricas das seções: centroide, momento estático, momentos e produto de inércia.",
   reference:
     "Hibbeler – Estática: Mecânica para Engenharia; Beer & Johnston – Mecânica Vetorial para Engenheiros",
+  code: "ECT3307",
+  teachers: ["prof. Leonardo Henrique Borges de Oliveira"],
+  teacherMaterial: [
+    { what: "Cronograma da turma no SIGAA", use: "Divisão em unidades e ordem dos tópicos." },
+  ],
   topics: [vetoresForca, equilibrioParticula, momento, equilibrioCorpoRigido, centroide, centroideIntegracao, momentoInercia, produtoInercia],
   units: [
     {

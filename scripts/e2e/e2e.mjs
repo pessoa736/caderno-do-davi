@@ -126,6 +126,19 @@ await shot("home-unidades");
   check("matéria: atalhos para revisar a matéria e cada unidade com tópicos", Array.isArray(links) && links.some((h) => h.endsWith("materia=calculo-2")) && links.filter((h) => /unidade=\d/.test(h)).length === calc.units.filter((u) => u.topics.length).length, JSON.stringify(links));
   check("revisão: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || "));
 }
+// professores e fontes na matéria; "Em breve" com as matérias já cursadas
+{
+  const { cursadas } = await import(`${ROOT}/src/content/cursadas.ts`);
+  await go("/");
+  const eb = await ev(`(()=>{const s=document.querySelector('[aria-labelledby="em-breve"]');return s?{n:s.querySelectorAll("li").length, periodos:[...s.querySelectorAll("h3")].map(h=>h.innerText)}:null})()`);
+  check(`home: Em breve com as ${cursadas.length} matérias já cursadas, por período`, eb && eb.n === cursadas.length && eb.periodos.join() === "2025.2,2026.1", JSON.stringify(eb));
+  const prof = await ev(`[...document.querySelectorAll('[aria-labelledby="materias"] article')].every(a=>/prof\\./.test(a.innerText))`);
+  check("home: todo cartão de matéria mostra o professor", prof === true);
+  await go("/cts-2");
+  const f = await ev(`(()=>{const t=document.body.innerText;const s=document.querySelector('[aria-labelledby="fontes"]');return {turma:/ECT3308, turma de 2026.2 com prof.ª Erivania Melo de Morais/.test(t), itens:s?s.querySelectorAll("li").length:0, aviso:/não revisou/.test(s?.innerText||"")}})()`);
+  check("matéria: código, professora, fontes e aviso de que não revisou", f && f.turma && f.itens === 3 && f.aviso, JSON.stringify(f));
+  await shot("materia-fontes");
+}
 await go("/calculo-2/extremos-e-lagrange"); await shot("t-novo-calculo");
 await go("/expressao-grafica/perspectivas"); await shot("t-novo-eg");
 }

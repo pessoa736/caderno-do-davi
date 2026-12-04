@@ -106,12 +106,28 @@ export interface Unit {
   missing?: string[]; // assuntos da unidade que ainda não estão no site
 }
 
+/** Um material dos professores usado no site. */
+export interface TeacherMaterial {
+  what: string; // o material, como "Slides da aula 3.1, Sequências"
+  use: string; // o que o site fez com ele
+  href?: string; // quando o material é público
+}
+
 export interface Subject {
   id: SubjectId;
   title: string;
   short: string;
   description: string;
-  reference: string; // bibliografia base
+  reference: string; // bibliografia base: livros, normas, RFCs
+  /** Código da matéria no SIGAA, como ECT3302. */
+  code: string;
+  /** Quem dá a matéria na turma que o autor cursa, como está no SIGAA, com "prof." ou "prof.ª" na frente. */
+  teachers: string[];
+  /**
+   * Material dos professores que entrou no site e para quê. Só o que dá para conferir no vault ou no
+   * histórico do repositório: na dúvida, fica de fora. Lista vazia = nada da turma além do cronograma.
+   */
+  teacherMaterial: TeacherMaterial[];
   topics: Topic[];
   units: Unit[]; // todo tópico pertence a exatamente uma unidade (npm test confere)
 }

@@ -6,6 +6,7 @@ import { redes2 } from "./redes-2/index";
 import { cts2 } from "./cts-2/index";
 import { deepLearning } from "./deep-learning/index";
 import { expressaoGrafica } from "./expressao-grafica/index";
+import { cursadas } from "./cursadas";
 
 // Semestre completo, na ordem em que aparece na home. Matéria sem tópico ainda não vira página:
 // aparece só em "Em breve" (ver ROADMAP.md, seção 9).
@@ -16,6 +17,23 @@ export const subjects: Subject[] = semestre.filter((s) => s.topics.length > 0);
 
 /** Matérias do semestre ainda sem tópico publicado. */
 export const upcoming: string[] = semestre.filter((s) => s.topics.length === 0).map((s) => s.title);
+
+/**
+ * "Em breve" da home: as matérias já cursadas que ainda não têm página, agrupadas por período,
+ * mais as do semestre atual sem tópico. Derivado, nunca escrito à mão: quando uma matéria ganha
+ * página (mesmo código no SIGAA), ela sai daqui sozinha.
+ */
+const noSite = new Set(subjects.map((s) => s.code));
+export const emBreve: { periodo: string; materias: string[] }[] = [
+  ...[...new Set(cursadas.map((c) => c.semestre))].sort().map((p) => ({
+    periodo: p,
+    materias: cursadas.filter((c) => c.semestre === p && !noSite.has(c.code)).map((c) => c.title),
+  })),
+  { periodo: "2026.2", materias: upcoming },
+].filter((g) => g.materias.length);
+
+/** "prof. Fulano" ou "prof.ª Fulana e prof. Sicrano". */
+export const docentes = (s: Subject) => s.teachers.join(" e ");
 
 export function getSubject(id: string): Subject | undefined {
   return subjects.find((s) => s.id === id);
