@@ -53,7 +53,13 @@ await cdp("Emulation.setTouchEmulationEnabled", { enabled: true });
 
 const topicsU12 = ["quimica/estrutura-atomica", "quimica/ligacoes-quimicas", "quimica/orbital-molecular", "quimica/solidos-liquidos", "quimica/estequiometria", "quimica/gases-ideais", "quimica/equilibrio-quimico", "quimica/equilibrio-acido-base", "quimica/eletroquimica-1", "quimica/eletroquimica-2", "estatica/vetores-forca", "estatica/equilibrio-particula", "estatica/momento", "estatica/equilibrio-corpo-rigido", "estatica/centroide", "estatica/centroide-integracao", "estatica/momento-inercia", "estatica/produto-inercia"];
 // matérias novas (lote 1 da seção 9 do ROADMAP): sem Lua Lab ainda, e CTS sem simulação nem exercícios
-const topicsNovos = (process.env.TOPICOS_NOVOS ?? "").split(",").filter(Boolean);
+// sem TOPICOS_NOVOS, entram todos os tópicos do build fora de Química e Estática (lidos do manifesto do next build)
+const topicsNovos = process.env.TOPICOS_NOVOS
+  ? process.env.TOPICOS_NOVOS.split(",").filter(Boolean)
+  : Object.keys(JSON.parse(fs.readFileSync(".next/prerender-manifest.json", "utf8")).routes)
+      .filter((r) => /^\/[a-z0-9-]+\/[a-z0-9-]+$/.test(r) && !/^\/(playground|quimica|estatica)\//.test(r))
+      .map((r) => r.slice(1))
+      .sort();
 const topics = [...topicsU12, ...topicsNovos];
 if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set(topicsNovos.map((x) => x.split("/")[0]))].map((s) => "/" + s), "/playground", "/revisao", "/metodologia", "/apoiar", "/sobre", "/progresso", "/termos", ...topics.map((x) => "/" + x)]) {
   const e0 = errCount();
@@ -138,6 +144,8 @@ await shot("home-unidades");
   const bordas = await ev(`[...document.querySelectorAll("[data-categoria]")].map(e=>[e.dataset.categoria,getComputedStyle(e).borderTopStyle])`);
   const esperado = { obrigatoria: "solid", optativa: "double", eletiva: "dashed" };
   const tipos = new Set(bordas.map(([c]) => c));
+  const cores = await ev(`Object.fromEntries([...document.querySelectorAll("[data-categoria]")].map(e=>[e.dataset.categoria,getComputedStyle(e).borderTopColor]))`);
+  check("home: cada tipo de matéria tem uma cor de contorno diferente", new Set(Object.values(cores)).size === 3, JSON.stringify(cores));
   check("home: contorno de cada matéria segue a categoria, com as três presentes", bordas.length === cursadas.length + 7 && tipos.size === 3 && bordas.every(([c, b]) => esperado[c] === b), JSON.stringify(bordas.filter(([c, b]) => esperado[c] !== b)));
   const leg = await ev(`document.querySelector('[aria-label="Tipos de matéria"]')?.innerText||""`);
   check("home: legenda dos tipos de matéria", /Obrigatória/.test(leg) && /Optativa/.test(leg) && /Eletiva/.test(leg), leg);

@@ -32,6 +32,10 @@
   --eg: oklch(0.58 0.14 110);
   --ok: oklch(0.62 0.17 150);
   --bad: oklch(0.6 0.2 27);
+  /* contorno por tipo de matéria: cinza-azulado, laranja e violeta, longe das cores das matérias que usam esse contorno */
+  --cat-obrigatoria: oklch(0.55 0.06 255);
+  --cat-optativa: oklch(0.64 0.17 50);
+  --cat-eletiva: oklch(0.55 0.2 295);
 }
 
 .dark {
@@ -62,6 +66,9 @@
   --eg: oklch(0.74 0.14 110);
   --ok: oklch(0.72 0.17 150);
   --bad: oklch(0.7 0.19 27);
+  --cat-obrigatoria: oklch(0.7 0.06 255);
+  --cat-optativa: oklch(0.76 0.15 55);
+  --cat-eletiva: oklch(0.72 0.17 295);
 }
 
 @theme inline {
@@ -87,6 +94,9 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
+  --color-cat-obrigatoria: var(--cat-obrigatoria);
+  --color-cat-optativa: var(--cat-optativa);
+  --color-cat-eletiva: var(--cat-eletiva);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-chem: var(--chem);
