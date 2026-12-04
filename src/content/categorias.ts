@@ -4,7 +4,7 @@ import type { Categoria } from "./types";
 // linha cheia = obrigatória, tracejada = optativa, dupla = eletiva. Nunca só o contorno: o nome da
 // categoria vem escrito junto, para quem não distingue os traços.
 export const categorias: Record<Categoria, { nome: string; borda: string; explica: string }> = {
-  obrigatoria: { nome: "Obrigatória", borda: "border border-solid border-foreground/20", explica: "todo mundo do curso faz" },
+  obrigatoria: { nome: "Obrigatória", borda: "border-2 border-solid border-foreground/40", explica: "todo mundo do curso faz" },
   optativa: { nome: "Optativa", borda: "border-2 border-dashed border-foreground/40", explica: "escolhida da lista do próprio curso" },
   eletiva: { nome: "Eletiva", borda: "border-[3px] border-double border-foreground/45", explica: "de fora do currículo do curso" },
 };
