@@ -160,6 +160,19 @@ Se a série truncada for **alternada** (sen x, cos x, ln(1 + x) e arctan x com x
       },
     ],
   },
+  historia: {
+    marcos: [
+      { quando: "Por volta de 1400", titulo: "Madhava, em Kerala", texto: "Madhava de Sangamagrama, no sul da Índia, encontra as séries que hoje chamamos de Maclaurin para $\\operatorname{sen} x$, $\\cos x$ e $\\arctan x$, mais de duzentos anos antes de elas serem redescobertas na Europa. O que se sabe dele chegou por obras escritas pelos seus seguidores da escola de Kerala." },
+      { quando: "1671", titulo: "Gregory descobre e não publica", texto: "Em fevereiro de 1671, o escocês James Gregory descobre o que hoje se chama série de Taylor e descreve o resultado numa carta ao matemático John Collins. Não publica. Gregory também redescobre a série do arco tangente que Madhava já conhecia." },
+      { quando: "1715", titulo: "Taylor publica", texto: "Brook Taylor, secretário da Royal Society, publica o *Methodus incrementorum directa et inversa*. O livro traz a série que leva o nome dele:\n$$f(x) = \\sum_{n=0}^{\\infty} \\frac{f^{(n)}(a)}{n!}(x - a)^n$$\nO nome ficou com quem publicou, não com quem descobriu primeiro." },
+      { quando: "1742", titulo: "Maclaurin e o caso em zero", texto: "Colin Maclaurin publica o *Treatise of fluxions*, em dois volumes, a primeira exposição sistemática dos métodos de Newton. Ali ele usa o caso especial da série de Taylor centrada em $a = 0$, que hoje leva o nome dele. Ele mesmo reconhecia a contribuição de Taylor." },
+      { quando: "1797", titulo: "Lagrange quer um cálculo feito de séries", texto: "Joseph-Louis Lagrange publica a *Théorie des fonctions analytiques*. O objetivo declarado era dar os princípios do cálculo livres de qualquer consideração de infinitésimos, usando séries de potências. Ele deu pouca atenção à convergência, e o projeto não se sustentou. Ficou o nome: a forma do resto que mede o erro do polinômio de Taylor se chama resto de Lagrange." },
+    ],
+    alegorias: [
+      { titulo: "Prever o caminho do carro", texto: "Sabendo só onde um carro está agora, você chuta que daqui a pouco ele estará no mesmo lugar: é o termo de grau 0. Sabendo a velocidade, o chute melhora: grau 1. Sabendo a aceleração, melhora de novo: grau 2. O polinômio de Taylor faz isso com as derivadas num único ponto, e cada derivada a mais corrige a previsão.", ondeFalha: "quanto mais longe do ponto, pior a previsão, e às vezes ela nunca acerta: a série de $\\frac{1}{1+x^2}$ em torno de 0 só converge para $|x| < 1$, mesmo a função sendo tranquila na reta toda. E há funções, como $e^{-1/x^2}$ com valor 0 em $x = 0$, que têm todas as derivadas iguais a zero ali sem serem a função zero." },
+      { titulo: "O imitador que aprende uma coisa por vez", texto: "Pense num imitador tentando copiar uma pessoa. Primeiro acerta a altura, depois a postura, depois o jeito de andar. Cada termo novo do polinômio de Taylor copia mais uma característica da função no ponto $a$: valor, inclinação, curvatura e assim por diante.", ondeFalha: "o imitador copia só o que vê de perto. Duas funções diferentes podem ter o mesmo valor e as mesmas primeiras derivadas em $a$ e ser bem diferentes longe dali; o resto de Lagrange é o que diz quanto a cópia pode errar." },
+    ],
+  },
   commonMistakes: [
     "Esquecer de testar os extremos x = a ± R: o teste da razão dá ρ = 1 neles e não decide nada.",
     "Usar a série fora do intervalo: 1/(1 − x) existe em x = 2, mas Σ 2ⁿ diverge.",

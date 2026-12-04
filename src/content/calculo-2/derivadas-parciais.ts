@@ -135,6 +135,19 @@ O sinal de menos é o que mais se esquece.`,
       },
     ],
   },
+  historia: {
+    marcos: [
+      { quando: "1740", titulo: "Euler e Clairaut e a ordem das derivadas", texto: "Leonhard Euler e Alexis Clairaut publicam, no mesmo ano, tentativas de provar que a ordem não importa nas derivadas mistas:\n$$\\frac{\\partial^2 f}{\\partial x\\, \\partial y} = \\frac{\\partial^2 f}{\\partial y\\, \\partial x}$$\nAs duas provas tinham falhas. O resultado só ganhou uma prova com as condições certas bem depois, e hoje é chamado de teorema de Schwarz, de Clairaut ou de Young." },
+      { quando: "1747", titulo: "D'Alembert e a corda vibrante", texto: "Jean le Rond d\\'Alembert publica um artigo sobre cordas vibrantes que traz, pela primeira vez impressa, a equação da onda. O deslocamento da corda depende da posição e do tempo ao mesmo tempo, e a equação liga as derivadas parciais nas duas variáveis. Ele foi um dos pioneiros das equações com derivadas parciais na física." },
+      { quando: "1770", titulo: "Condorcet e um d torto", texto: "O símbolo $\\partial$ aparece numa obra de Condorcet, usado para diferenças parciais. Ainda não era a derivada parcial como a conhecemos: era um símbolo para diferenças, e não para derivadas." },
+      { quando: "1786", titulo: "Legendre cria a notação e desiste", texto: "Adrien-Marie Legendre cria a notação moderna da derivada parcial, com $\\partial$ no lugar do $d$ da derivada comum. Depois ele mesmo abandona a ideia." },
+      { quando: "1841", titulo: "Jacobi traz o símbolo de volta", texto: "Carl Gustav Jacob Jacobi reintroduz o $\\partial$ e, dessa vez, a notação pega. É a que você usa hoje, como em\n$$\\frac{\\partial f}{\\partial x}$$\ne o símbolo virou marca do assunto: ver um $\\partial$ já avisa que há mais de uma variável na história." },
+    ],
+    alegorias: [
+      { titulo: "A mesa de som", texto: "Uma função de várias variáveis é como o som que sai de uma mesa de som com vários botões. A derivada parcial em $x$ responde: girando só o botão $x$ um pouquinho, com todos os outros parados, quanto o som muda?", ondeFalha: "saber o efeito de cada botão sozinho não garante saber o efeito de girar dois juntos. Existe até função com as duas parciais definidas na origem e que nem é contínua ali, como $\\frac{xy}{x^2+y^2}$ com valor 0 na origem." },
+      { titulo: "Andar no morro só pelas ruas retas", texto: "Imagine um morro cortado por ruas que só vão de leste a oeste e de norte a sul. A parcial em $x$ é a inclinação que você sente andando para o leste; a parcial em $y$, andando para o norte. Cada uma é uma derivada comum, só que de uma fatia do morro.", ondeFalha: "o morro tem inclinação em todas as direções, não só nas duas das ruas. Para andar na diagonal é preciso juntar as parciais na derivada direcional, que é o assunto do próximo tópico." },
+    ],
+  },
   commonMistakes: [
     "Concluir que o limite existe porque os eixos e as retas y = mx deram o mesmo valor. Isso só serve para mostrar que NÃO existe.",
     "Derivar y como se fosse função de x ao calcular f_x. Em f_x, y é uma constante.",

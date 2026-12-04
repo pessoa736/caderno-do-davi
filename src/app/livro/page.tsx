@@ -6,6 +6,7 @@ import { exercises } from "@/content/exercises";
 import type { Subject, Topic } from "@/content/types";
 import { Md } from "@/lib/md";
 import { Hook } from "@/components/topic/hook";
+import { HistoriaSlides } from "@/components/topic/historia";
 import { MindMap } from "@/components/topic/mind-map";
 import { WorkedExampleView } from "@/components/topic/worked-example";
 import { Quiz } from "@/components/topic/quiz";
@@ -16,7 +17,7 @@ import { LeitorLivro, type PaginaLivro } from "@/components/livro/leitor-livro";
 export const metadata: Metadata = { title: "Modo livro" };
 
 // O site inteiro como um livro: capa, sumário, uma parte por matéria e as referências no fim.
-// Cada informação é uma página: abertura do tópico, mapa, cada seção, cada exemplo, erros comuns,
+// Cada informação é uma página: abertura do tópico, como surgiu, mapa, cada seção, cada exemplo, erros comuns,
 // cada simulação, quiz, exercícios, curiosidades e aplicações. Os problemas em Lua ficam de fora.
 
 const ROMANOS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
@@ -65,6 +66,17 @@ function paginasDoTopico(s: Subject, t: Topic, n: number, unidade: number, parte
         </section>
       </>,
     ),
+    ...(t.historia
+      ? [
+          pag(
+            "historia",
+            <>
+              <Titulo sobre={t.title}>Como isso surgiu</Titulo>
+              <HistoriaSlides h={t.historia} />
+            </>,
+          ),
+        ]
+      : []),
     pag(
       "mapa",
       <>

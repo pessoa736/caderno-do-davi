@@ -5,6 +5,7 @@ import { getTopic, subjects, subjectColor } from "@/content/registry";
 import { Md } from "@/lib/md";
 import { MindMap } from "@/components/topic/mind-map";
 import { Hook } from "@/components/topic/hook";
+import { HistoriaSlides } from "@/components/topic/historia";
 import { WorkedExampleView } from "@/components/topic/worked-example";
 import { Quiz } from "@/components/topic/quiz";
 import { ExerciseCard } from "@/components/topic/exercise-card";
@@ -64,6 +65,7 @@ export default async function TopicPage({ params }: P) {
   // índice da aba Ler para a coluna da direita (só em tela muito larga); os ids ficam nas seções abaixo
   const toc: TocItem[] = [
     { id: "ler-preveja", label: "Antes de ler: preveja" },
+    ...(t.historia ? [{ id: "ler-historia", label: "Como isso surgiu" }] : []),
     { id: "ler-mapa", label: "Mapa mental" },
     ...t.sections.map((sec, i) => ({ id: `ler-s${i + 1}`, label: sec.title })),
     { id: "ler-exemplos", label: "Exemplos resolvidos" },
@@ -101,6 +103,12 @@ export default async function TopicPage({ params }: P) {
             <H2>Antes de ler: preveja</H2>
             <Hook question={t.hook.question} answer={t.hook.answer} />
           </section>
+          {t.historia && (
+            <section id="ler-historia" className="scroll-mt-32 space-y-2">
+              <H2>Como isso surgiu</H2>
+              <HistoriaSlides h={t.historia} />
+            </section>
+          )}
           <section id="ler-mapa" className="scroll-mt-32 space-y-2">
             <H2>Mapa mental</H2>
             <p className="text-xs text-muted-foreground">Toque num nó para ver a nota; ± abre e fecha ramos.</p>

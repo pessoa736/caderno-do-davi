@@ -14,6 +14,15 @@
 //   O npm test renderiza toda fórmula em modo estrito e acusa barra simples no código.
 export type Md = string;
 
+/**
+ * Seção "Como isso surgiu": uma linha do tempo, um slide por marco, seguida de alegorias.
+ * Todo fato e toda data precisam estar conferidos numa obra das referências da matéria.
+ */
+export interface Historia {
+  marcos: { quando: string; titulo: string; texto: Md }[]; // em ordem cronológica, de 4 a 8
+  alegorias: { titulo: string; texto: Md; ondeFalha: Md }[]; // comparação simples e onde ela deixa de valer; 2 ou mais
+}
+
 export type SubjectId = "quimica" | "estatica" | "calculo-2" | "redes-2" | "cts-2" | "deep-learning" | "expressao-grafica";
 
 export type SimulationId =
@@ -87,6 +96,7 @@ export interface Topic {
   simulation?: { id: SimulationId; prompt: Md }; // prompt = "preveja X, depois mexa e observe"
   moreSimulations?: { id: SimulationId; prompt: Md }[]; // simulações extras, mostradas depois da principal na aba Simular
   mindmap: MindNode;
+  historia?: Historia; // como o conhecimento surgiu, em slides; vem antes do mapa na aba Ler
   commonMistakes: string[];
   curiosities: string[];
   applications: { title: string; text: Md }[];

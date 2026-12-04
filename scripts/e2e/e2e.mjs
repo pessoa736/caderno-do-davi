@@ -152,6 +152,13 @@ await shot("home-unidades");
   await go("/cts-2");
   const f = await ev(`(()=>{const t=document.body.innerText;const s=document.querySelector('[aria-labelledby="fontes"]');const li=s?[...s.querySelectorAll("[data-referencias] li")]:[];return {turma:/ECT3308, obrigatória, cursada em 2026.2/.test(t), semNome:!/prof\\.|permiss/i.test(t), motivo:/Por motivos legais, não usei os materiais disponibilizados pelos professores/.test(s?.innerText||""), refs:li.length, destaque:li.every(l=>l.querySelectorAll("strong").length===1), abnt:/NBR 6023/.test(s?.innerText||"")}})()`);
   check("matéria: motivo legal, sem nome de professor, 6 referências ABNT com título em destaque", f && f.turma && f.semNome && f.motivo && f.refs === 6 && f.destaque && f.abnt, JSON.stringify(f));
+  // "Como isso surgiu": slides dentro da aba Ler; só um visível, o botão avança, a última alegoria diz onde falha
+  await go("/calculo-2/sequencias");
+  const h0 = await ev(`(()=>{const d=document.querySelector("[data-historia]");if(!d)return null;const v=[...d.querySelectorAll("article")].filter(a=>!a.hidden);return {n:d.querySelectorAll("article").length,vis:v.length,cont:d.querySelector("[aria-live]").textContent.trim()}})()`);
+  await ev(`(()=>{const b=document.querySelector('[aria-label="Próximo slide"]');for(let i=0;i<20;i++)b.click();})()`);
+  await sleep(300);
+  const h1 = await ev(`(()=>{const d=document.querySelector("[data-historia]");const v=[...d.querySelectorAll("article")].filter(a=>!a.hidden);return {cont:d.querySelector("[aria-live]").textContent.trim(),falha:/Onde a comparação falha/.test(v[0]?.innerText||""),fim:document.querySelector('[aria-label="Próximo slide"]').disabled}})()`);
+  check("tópico: história em slides, um por vez, avança até a alegoria com onde falha", h0 && h0.vis === 1 && h0.cont === `1 / ${h0.n}` && h1.cont === `${h0.n} / ${h0.n}` && h1.falha && h1.fim, JSON.stringify([h0, h1]));
   await shot("materia-fontes");
   await go("/");
   const aviso = await ev(`[...document.querySelectorAll("p")].find(p=>p.innerText.startsWith("Aviso:"))?.innerText||""`);

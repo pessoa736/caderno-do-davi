@@ -184,6 +184,19 @@ $$ |S - s_n| \\le u_{n+1}
       },
     ],
   },
+  historia: {
+    marcos: [
+      { quando: "Por volta de 1350", titulo: "Oresme e a série que não para de crescer", texto: "Nicole Oresme, em Paris, prova que a série harmônica diverge. A ideia é agrupar os termos:\n$$\\tfrac{1}{3} + \\tfrac{1}{4} > \\tfrac{1}{2}, \\quad \\tfrac{1}{5} + \\cdots + \\tfrac{1}{8} > \\tfrac{1}{2}$$\nCada grupo passa de $\\frac{1}{2}$, e há infinitos grupos. Junto com uma série estudada por Richard Swineshead na mesma época, foi a primeira série infinita, fora a geométrica, a aparecer na matemática. O resultado caiu no esquecimento por três séculos." },
+      { quando: "1650", titulo: "Mengoli redescobre e pergunta", texto: "Pietro Mengoli, em Bolonha, publica a *Novae quadraturae arithmeticae*. Prova de novo que a harmônica diverge, mostra que a harmônica com sinais alternados converge para $\\ln 2$ e soma os inversos dos números triangulares com uma soma telescópica. Deixa também uma pergunta sem resposta: quanto vale a soma dos inversos dos quadrados?" },
+      { quando: "Século XVII", titulo: "O teste de Leibniz", texto: "Gottfried Leibniz cria o teste para séries alternadas: se os termos diminuem em valor absoluto e vão a zero, a série converge. É por isso que o teste ainda é chamado de critério de Leibniz. Ele só garante a convergência: há séries alternadas que convergem sem cumprir as condições." },
+      { quando: "1734", titulo: "Euler resolve o problema da Basileia", texto: "A pergunta de Mengoli resistiu aos melhores matemáticos da época, inclusive aos Bernoulli, da Basileia. Leonhard Euler, também da Basileia, encontra a resposta, lida na Academia de São Petersburgo em dezembro de 1735:\n$$\\sum_{n=1}^{\\infty} \\frac{1}{n^2} = \\frac{\\pi^2}{6}$$\nUm $\\pi$ numa soma que não tem nenhum círculo. Euler ficou famoso de imediato, aos vinte e poucos anos." },
+      { quando: "1821", titulo: "Cauchy organiza os testes", texto: "O teste da razão foi publicado primeiro por Jean le Rond d\\'Alembert, e por isso tem os dois nomes, teste de d\\'Alembert ou de Cauchy. No *Cours d\\'analyse*, Cauchy faz o primeiro estudo rigoroso de quando uma série converge. A partir daí, convergência deixa de ser palpite e passa a ser verificada com testes, que é o que este tópico ensina." },
+    ],
+    alegorias: [
+      { titulo: "O gasto que encolhe e mesmo assim quebra", texto: "Imagine gastar $\\frac{1}{n}$ real no dia $n$: 1 real no primeiro dia, 50 centavos no segundo, 33 no terceiro. O gasto diário vai a zero. Mesmo assim o total não tem teto: em um ano você gastou cerca de 6,48 reais, e em um milhão de dias, cerca de 14,39. Cresce devagar, mas cresce para sempre. Termo indo a zero não basta para a série convergir.", ondeFalha: "dinheiro tem centavo. Na vida real, a partir do dia 201 o gasto arredondado vira zero e o total para. Na matemática o termo nunca chega a zero, e é justamente essa cauda infinita de quase nada que faz a soma divergir." },
+      { titulo: "O teste da razão como uma dívida", texto: "Se cada termo é mais ou menos $r$ vezes o anterior, a série se comporta como uma geométrica de razão $r$. Com $r < 1$ é uma dívida que encolhe uma fração fixa por mês: o total pago é finito. Com $r > 1$ é juros sobre juros, e não para de crescer.", ondeFalha: "quando a razão tende a 1 o teste não decide nada. A harmônica $\\sum \\frac{1}{n}$ diverge e $\\sum \\frac{1}{n^2}$ converge, e nas duas a razão entre termos vizinhos tende a 1. Aí é preciso outro teste, como o da comparação ou o da integral." },
+    ],
+  },
   commonMistakes: [
     "Concluir que a série converge porque aₙ → 0. O teste do n-ésimo termo só prova divergência; a harmônica é o contraexemplo.",
     "Usar a/(1 − r) com o termo errado: a é o PRIMEIRO termo da série, que depende de onde o índice começa.",

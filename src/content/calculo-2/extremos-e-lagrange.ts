@@ -132,6 +132,19 @@ Ex.: para eˣcos y em (0, 0), f = 1, f_x = 1, f_y = 0, f_xx = 1, f_xy = 0, f_yy 
       { label: "Taylor 2ª ordem", note: "Plano tangente + forma quadrática." },
     ],
   },
+  historia: {
+    marcos: [
+      { quando: "Antiguidade", titulo: "A lenda de Dido", texto: "Dido, lendária fundadora e primeira rainha de Cartago, dá nome a um problema antigo: cercar a maior área possível com um contorno de comprimento dado, apoiado numa linha reta. É parente do problema isoperimétrico: com um contorno de comprimento fixo, que figura tem a maior área? Os gregos já sabiam que é o círculo, mas a primeira prova rigorosa só veio no século XIX." },
+      { quando: "Décadas de 1620 e 1630", titulo: "Fermat e a derivada que zera", texto: "Fermat propõe um método para achar máximos e mínimos que ele chamava de adequação. A ideia é a mesma do teste de hoje: num máximo ou mínimo de uma curva suave, a tangente é horizontal. Descartes desconfiou do método quando Mersenne lhe mostrou os textos." },
+      { quando: "1754", titulo: "Lagrange jovem, em Turim", texto: "Ainda em Turim, antes dos vinte anos, Joseph-Louis Lagrange faz descobertas sobre a curva tautócrona que ajudam a fundar o cálculo das variações, a parte da matemática que procura a curva que torna uma quantidade máxima ou mínima." },
+      { quando: "1788", titulo: "Mecânica sem figuras", texto: "Lagrange publica a *Mécanique analytique*. No prefácio ele avisa que o livro não tem figuras: os métodos exigem só operações algébricas. A mecânica vira um ramo da análise. É desse espírito, trocar o desenho pela conta, que vem o método dos multiplicadores que leva o nome dele:\n$$\\nabla f = \\lambda \\nabla g$$" },
+      { quando: "1842", titulo: "Hesse e o determinante", texto: "Otto Hesse introduz, estudando curvas cúbicas e quadráticas, o determinante das derivadas segundas que hoje se chama hessiano. É ele que separa máximo, mínimo e sela no teste da segunda derivada:\n$$D = f_{xx} f_{yy} - f_{xy}^2$$" },
+    ],
+    alegorias: [
+      { titulo: "O cachorro preso à trilha", texto: "Você quer chegar ao ponto mais alto de um parque, mas está preso a uma trilha: é a restrição $g = c$. No melhor ponto da trilha, ela corre lado a lado com a curva de nível do parque, e os dois gradientes ficam paralelos: $\\nabla f = \\lambda \\nabla g$. O $\\lambda$ diz quanto a altura ganharia se a trilha folgasse um pouquinho.", ondeFalha: "o método só entrega candidatos. Um ponto com gradientes paralelos pode ser o mais alto, o mais baixo ou nenhum dos dois, e é preciso comparar os valores. E se $\\nabla g = 0$ num ponto da trilha, a condição nem se aplica ali." },
+      { titulo: "A sela de cavalo", texto: "Sentado numa sela, você está no ponto mais baixo se olhar da cabeça para o rabo do cavalo, e no ponto mais alto se olhar de um estribo ao outro. Por isso a derivada zera e mesmo assim não é máximo nem mínimo. O sinal de $D$ é o que denuncia a sela: $D < 0$.", ondeFalha: "quando $D = 0$ o teste não decide. $x^4 + y^4$ tem mínimo na origem e $x^4 - y^4$ tem sela, e nos dois casos $D = 0$ ali. Nesses casos é preciso olhar a função de perto." },
+    ],
+  },
   commonMistakes: [
     "Achar que ∇f = 0 garante extremo. Pode ser ponto de sela.",
     "Usar só o sinal de f_xx sem antes ver se D > 0. Com D < 0 é sela, qualquer que seja f_xx.",

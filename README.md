@@ -8,6 +8,8 @@ Prioridades, nessa ordem: **metodologia > velocidade > aparência**. Veja [docs/
 
 ## O que tem
 
+**Como isso surgiu.** Nos tópicos de Cálculo II, a aba Ler abre com a história do assunto em slides: uma linha do tempo com datas e pessoas e, no fim, alegorias que dizem onde deixam de valer. As outras matérias estão no ROADMAP.
+
 **Modo livro.** O botão Livro, no topo, mostra o site inteiro como um livro em `/livro`: capa, sumário com o número das páginas, uma parte por matéria, uma página por informação e as referências no fim. Os problemas em Lua ficam de fora. A página aberta fica no `#hash`, e o mesmo botão, que vira Site, volta ao tópico e à aba equivalentes.
 
 

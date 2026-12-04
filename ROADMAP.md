@@ -183,6 +183,22 @@ O objetivo: cada matéria começa do nada absoluto, supondo que a pessoa não sa
 - [ ] **Conteúdo didático mais dinâmico:** os exemplos resolvidos já revelam um passo por vez; falta pôr perguntas de previsão no meio da leitura e os exemplos com passos apagados da Etapa D.
 - **Saída por matéria:** todos os tópicos com os 5 níveis, a meta de questões e exercícios e ao menos uma simulação; `npm test`, `typecheck`, `build` e E2E de rotas verdes.
 
+### Etapa H — "Como isso surgiu": história, alegorias e slides (pedido de 04/12)
+
+Em cada tópico, na aba Ler, entre "Antes de ler: preveja" e o mapa mental, uma seção em slides dentro da própria página, sem modo novo de visualização: primeiro a linha do tempo, um marco por slide, com data, pessoas e o que mudou; depois 2 ou mais alegorias, cada uma com "onde a comparação falha". No modo livro, a seção vira a página `historia` do tópico.
+
+- Campo `historia` em `Topic` (`src/content/types.ts`), componente `src/components/topic/historia.tsx`. O `npm test` exige 4 a 8 marcos e 2+ alegorias completas nas matérias da lista `comHistoria` em `check-content.ts`; acrescente a matéria lá quando terminar.
+- Regra: todo fato e toda data conferidos numa obra das referências da matéria; nada de memória. Se a fonte não confirma, sai do texto. Alegoria é texto próprio e sempre diz onde deixa de valer.
+- Ordem pedida pelo Davi: Cálculo e CTS primeiro, depois Estática e Química; as demais em seguida.
+
+- [x] Cálculo II, 6 tópicos (04/12): fatos conferidos no MacTutor, da Univ. de St Andrews, e na Wikipédia em inglês, as duas nas referências. Cortados por falta de confirmação: a data do método dos multiplicadores, a lenda do couro de boi de Dido, a data do operador de Hamilton.
+- [ ] CTS II
+- [ ] Estática
+- [ ] Química Geral
+- [ ] Deep Learning
+- [ ] Expressão Gráfica
+- [ ] Redes II
+
 ### Etapa E2 — fórmulas no texto corrido
 - [ ] Passar para `$...$` a notação matemática que ainda está em ASCII/Unicode no meio do texto, como `I_x`, `x_C`, `ΣF = 0` e `σ′(z)`. São cerca de 440 trechos com sublinhado. Os que mais têm: Estática/produto de inércia (130), exercises.ts (60) e os centroides (83). Nem todo sublinhado é fórmula: `LOCAL_PREF` e `AS_PATH` do BGP são nomes e ficam como `código`. Fazer arquivo por arquivo, olhando a página depois, e não por substituição automática.
 

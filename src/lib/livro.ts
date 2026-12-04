@@ -5,7 +5,7 @@
 //   capa, sumario                    começo do livro
 //   <materia>                        abertura da parte
 //   <materia>/<topico>               abertura do tópico
-//   <materia>/<topico>/<pagina>      mapa, s1, s2, ex1, erros, sim1, quiz, exercicios, curiosidades, aplicacoes
+//   <materia>/<topico>/<pagina>      historia, mapa, s1, s2, ex1, erros, sim1, quiz, exercicios, curiosidades, aplicacoes
 //   referencias/<materia>            referências, no fim do livro
 
 /** Aba do tópico no site que corresponde a uma página do livro. */

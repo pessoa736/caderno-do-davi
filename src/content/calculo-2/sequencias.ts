@@ -162,6 +162,20 @@ O **método de Newton**, xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ), é uma sequê
       },
     ],
   },
+  historia: {
+    marcos: [
+      { quando: "Século V a.C.", titulo: "Zenão e a corrida de Aquiles", texto: "Aristóteles, na *Física*, registra quatro argumentos de Zenão de Eleia contra o movimento. Num deles, Aquiles corre atrás de uma tartaruga: toda vez que chega aonde ela estava, ela já andou mais um pouco. As distâncias que faltam formam uma sequência infinita de trechos cada vez menores. O incômodo era real: como infinitos passos podem terminar? A resposta precisou de mais de dois mil anos e tem nome: limite." },
+      { quando: "Século III a.C.", titulo: "Arquimedes enche a parábola de triângulos", texto: "Na *Quadratura da parábola*, Arquimedes preenche um segmento de parábola com triângulos. Cada nova leva de triângulos tem um quarto da área da leva anterior, e ele prova que a área total é $\\frac{4}{3}$ da do primeiro triângulo:\n$$1 + \\frac{1}{4} + \\frac{1}{16} + \\cdots = \\frac{4}{3}$$\nEle não usava a palavra limite. Usava o método da exaustão: provava que a área não podia ser maior nem menor que $\\frac{4}{3}$, por absurdo." },
+      { quando: "1202", titulo: "Os coelhos de Fibonacci", texto: "No *Liber abaci*, o livro que levou os algarismos indo-arábicos à Europa, Leonardo de Pisa propõe um problema: quantos pares de coelhos nascem em um ano se cada par gera um novo par por mês, a partir do segundo mês de vida? A resposta é a sequência em que cada termo é a soma dos dois anteriores, $F_{n+1} = F_n + F_{n-1}$: uma sequência definida por recorrência, não por fórmula fechada." },
+      { quando: "1817", titulo: "Bolzano tenta tirar o infinitésimo do cálculo", texto: "Newton e Leibniz trabalhavam com infinitésimos, quantidades menores que qualquer número e ainda assim diferentes de zero. Bernard Bolzano publica um trabalho cuja intenção declarada era livrar o cálculo dessa ideia. Ali está o começo da técnica que hoje chamamos de épsilon e delta. Quase ninguém leu na época." },
+      { quando: "1821", titulo: "Cauchy escreve o curso de análise", texto: "Augustin-Louis Cauchy publica o *Cours d\\'analyse*, escrito para os alunos da École Polytechnique, em Paris. O objetivo era desenvolver os teoremas do cálculo com o máximo de rigor possível. Foi também o primeiro estudo rigoroso das condições para uma série infinita convergir, que é o assunto do próximo tópico." },
+      { quando: "1861", titulo: "Weierstrass fecha a definição", texto: "Karl Weierstrass apresenta a definição com épsilon na forma em que ela é escrita até hoje, e passa a usar a notação $\\lim$. Com ela, \"chegar perto\" deixa de ser uma intuição e vira uma afirmação que se prova:\n$$\\forall\\, \\varepsilon > 0\\ \\exists\\, N : n > N \\Rightarrow |a_n - L| < \\varepsilon$$\nA pergunta de Zenão, enfim, tinha uma resposta exata." },
+    ],
+    alegorias: [
+      { titulo: "O desafio da lupa", texto: "Um amigo escolhe uma lupa, tão forte quanto quiser: é o $\\varepsilon$. Você precisa responder com uma posição $N$ a partir da qual todos os termos da sequência ficam dentro da faixa que a lupa enxerga em volta de $L$. Se você sempre tem resposta, para qualquer lupa, a sequência converge para $L$.", ondeFalha: "na vida real o amigo cansa. Na definição ele nunca cansa, e o $N$ pode ter que ser enorme. E não basta alguns termos entrarem na faixa: todos depois de $N$ têm de ficar lá dentro." },
+      { titulo: "O ônibus chegando ao ponto", texto: "Uma sequência convergente é como um ônibus chegando ao ponto: a cada instante a distância até o ponto diminui e, olhando de longe, ele \"chega lá\". O limite é o ponto, e não o ônibus.", ondeFalha: "o ônibus para no ponto. Uma sequência pode nunca alcançar o limite, como $\\frac{1}{n}$, que nunca vale zero, ou pode passar do ponto e voltar, oscilando em volta dele, como $\\frac{(-1)^n}{n}$, e ainda assim convergir." },
+    ],
+  },
   commonMistakes: [
     "Achar que 1^∞ vale 1: (1 + 1/n)ⁿ → e. Formas como 1^∞, ∞ − ∞ e ∞/∞ são indeterminadas e pedem manipulação.",
     "Confundir sequência com série: aₙ = 1/n converge para 0, mas a série Σ 1/n diverge.",

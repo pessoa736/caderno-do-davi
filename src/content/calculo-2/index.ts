@@ -13,7 +13,9 @@ export const calculo2: Subject = {
   description:
     "Cálculo de várias variáveis e séries: vetores e geometria no espaço, funções vetoriais e curvatura, derivadas parciais, gradiente, extremos e multiplicadores de Lagrange, e sequências, séries e séries de Taylor. No site: Unidade 2 (várias variáveis) e Unidade 3 (sequências e séries).",
   referencias: [
+    "O'CONNOR, John J.; ROBERTSON, Edmund F. **MacTutor history of mathematics archive**. St Andrews: University of St Andrews, [2026]. Disponível em: https://mathshistory.st-andrews.ac.uk. Acesso em: 4 dez. 2026.",
     "THOMAS, George B. et al. **Cálculo**. 11. ed. São Paulo: Pearson Addison Wesley, 2009. v. 2.",
+    "WIKIPEDIA. **Wikipedia**: the free encyclopedia. [S. l.]: Wikimedia Foundation, 2026. Disponível em: https://en.wikipedia.org. Acesso em: 4 dez. 2026.",
   ],
   code: "ECT3302",
   category: "obrigatoria",

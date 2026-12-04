@@ -120,6 +120,19 @@ f é **diferenciável** em (a, b) quando o erro dessa aproximação some mais r�
       { label: "Diferencial dz", note: "fx dx + fy dy: estimar variações e erros." },
     ],
   },
+  historia: {
+    marcos: [
+      { quando: "Décadas de 1620 e 1630", titulo: "Fermat e as tangentes", texto: "Pierre de Fermat, formado em direito e conselheiro em Toulouse, desenvolve um método para achar máximos, mínimos e retas tangentes a curvas e o envia aos matemáticos de Paris. A reta tangente é a avó do plano tangente: a melhor aproximação reta de uma curva num ponto." },
+      { quando: "1843", titulo: "Hamilton e a ponte de Dublin", texto: "William Rowan Hamilton descobre os quatérnios andando à beira de um canal em Dublin e grava as fórmulas $i^2 = j^2 = k^2 = ijk = -1$ na pedra de uma ponte. Os $\\mathbf{i}$, $\\mathbf{j}$ e $\\mathbf{k}$ dos vetores vêm daí. Hamilton também usou um operador que junta as derivadas parciais com esses vetores, que ele desenhava como um triângulo deitado." },
+      { quando: "1870", titulo: "O nome nabla", texto: "O símbolo $\\nabla$ ganha o nome nabla por sugestão de William Robertson Smith, numa carta ao físico Peter Guthrie Tait. Nabla era uma harpa fenícia, com o mesmo formato de triângulo invertido. O gradiente se escreve assim até hoje:\n$$\\nabla f = \\left( \\frac{\\partial f}{\\partial x},\\ \\frac{\\partial f}{\\partial y} \\right)$$" },
+      { quando: "1881 e 1884", titulo: "Gibbs simplifica os vetores", texto: "Josiah Willard Gibbs imprime notas de análise vetorial para seus alunos. Com ideias de Grassmann, monta um sistema bem mais fácil de aplicar à física que o de Hamilton. Oliver Heaviside chega a algo parecido de forma independente. A versão em livro só sai em 1901, organizada por um aluno de Gibbs. É essa a linguagem de vetores do seu curso." },
+      { quando: "1847", titulo: "Cauchy desce o morro", texto: "Cauchy propõe um método para achar mínimos: dar passos na direção oposta ao gradiente, que é a direção de descida mais rápida. Hoje esse método, a descida do gradiente, é o que treina as redes neurais. A mesma ideia aparece na matéria de Deep Learning." },
+    ],
+    alegorias: [
+      { titulo: "A bússola do alpinista na neblina", texto: "Na neblina, o alpinista não vê o pico. Mas sente o chão sob os pés. O gradiente é a bússola que, em cada ponto, aponta a direção de subida mais íngreme, e o tamanho dele diz quanto se sobe por metro andado nessa direção. Andar perpendicular a ele é andar na curva de nível, sem subir nem descer.", ondeFalha: "a bússola só conhece o chão onde você pisa. Seguindo ela, você pode parar num morrinho e achar que é o pico, porque ali o gradiente é zero. Ela não sabe nada sobre o pico mais alto da região." },
+      { titulo: "A tábua encostada no morro", texto: "O plano tangente é como uma tábua plana encostada no morro num ponto. Bem perto do ponto, a tábua e o morro quase não se distinguem: é por isso que dá para trocar a função pelo plano para fazer contas aproximadas.", ondeFalha: "tangente não quer dizer só encostar. Num ponto de sela, como na origem de $z = x^2 - y^2$, o plano tangente é horizontal e corta a superfície: fica acima dela numa direção e abaixo na outra." },
+    ],
+  },
   commonMistakes: [
     "Usar a direção v sem normalizar. A derivada direcional pede vetor unitário.",
     "Achar que a taxa máxima é a maior das parciais. É |∇f|, que combina as duas.",

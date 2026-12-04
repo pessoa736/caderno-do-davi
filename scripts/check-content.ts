@@ -67,6 +67,19 @@ for (const s of subjects) {
     if (/Disponível em:/.test(r) && !/Acesso em: \d{1,2} [a-z]{3,4}\. \d{4}\.$/.test(r)) err(`${s.id}: documento online sem "Acesso em: d mmm. aaaa.": ${r.slice(0, 60)}`);
     if (!/^[A-ZÀ-Ý][A-ZÀ-Ý .,;()&'-]*[.,]/.test(r)) err(`${s.id}: a entrada deve começar pelo autor em maiúsculas: ${r.slice(0, 60)}`);
   }
+  // "Como isso surgiu": obrigatória nas matérias já feitas; quando existe, 4 a 8 marcos e 2+ alegorias completas
+  const comHistoria = ["calculo-2"];
+  for (const t of s.topics) {
+    const h = t.historia;
+    if (!h) {
+      if (comHistoria.includes(s.id)) err(`${s.id}/${t.slug}: falta a seção "Como isso surgiu"`);
+      continue;
+    }
+    if (h.marcos.length < 4 || h.marcos.length > 8) err(`${s.id}/${t.slug}: história com ${h.marcos.length} marcos (esperado 4 a 8)`);
+    if (h.alegorias.length < 2) err(`${s.id}/${t.slug}: história com ${h.alegorias.length} alegoria(s) (esperado 2+)`);
+    for (const m of h.marcos) if (!m.quando.trim() || !m.titulo.trim() || m.texto.length < 80) err(`${s.id}/${t.slug}: marco incompleto "${m.titulo}"`);
+    for (const a of h.alegorias) if (!a.titulo.trim() || a.texto.length < 80 || a.ondeFalha.length < 40) err(`${s.id}/${t.slug}: alegoria incompleta "${a.titulo}"`);
+  }
   const ord = [...s.referencias].sort((a, b) => (chave(a) < chave(b) ? -1 : chave(a) > chave(b) ? 1 : 0)); // ordem de código: autor sozinho antes do mesmo autor com coautores
   if (ord.join("|") !== s.referencias.join("|")) err(`${s.id}: referências fora da ordem alfabética`);
 }
