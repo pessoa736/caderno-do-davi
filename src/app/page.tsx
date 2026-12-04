@@ -29,7 +29,8 @@ export default function Home() {
           </p>
           <p className="rounded-md border-l-4 border-primary/40 bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
             <strong className="text-foreground">Aviso:</strong> este não é um site de todas as matérias da ECT. Entram só as que
-            estou cursando, na ordem em que as curso, não na da grade do curso. As que já cursei estão em Em breve, no fim da página.
+            estou cursando, na ordem em que as curso, não na da grade do curso, e nem todo o conteúdo delas está aqui ainda: dou
+            prioridade às matérias e unidades em que estou com mais dificuldade, marcadas com Foco. As que já cursei estão em Em breve, no fim da página.
             Os professores citados não participaram do site: o nome de cada um só indica com quem cursei a matéria.
           </p>
         </div>

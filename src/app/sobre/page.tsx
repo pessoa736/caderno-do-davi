@@ -56,6 +56,10 @@ export default function Sobre() {
             </li>
           ))}
         </ul>
+        <p>
+          Nenhuma matéria está completa. Escrevo primeiro o que mais preciso estudar: as matérias e unidades em que estou com mais
+          dificuldade, ou com prova mais perto, entram antes. Por isso umas matérias têm muitos tópicos e outras, poucos.
+        </p>
         <p>Os tópicos usam as mesmas abas, na mesma ordem. Simular, Exercícios e Lua só aparecem quando o tópico tem esse material.</p>
         <dl className="grid gap-x-4 gap-y-1.5 sm:grid-cols-[7rem_1fr]">
           {abas.map(([a, b]) => (

@@ -155,6 +155,7 @@ await shot("home-unidades");
   await shot("materia-fontes");
   await go("/");
   const aviso = await ev(`[...document.querySelectorAll("p")].find(p=>p.innerText.startsWith("Aviso:"))?.innerText||""`);
+  check("home: o aviso do topo diz que nem todo conteúdo está no site e que a prioridade é onde há dificuldade", /nem todo o conteúdo delas está aqui/.test(aviso) && /mais dificuldade/.test(aviso), aviso.slice(0, 300));
   check("home: o aviso do topo diz que os professores não participaram do site", /professores citados não participaram do site/.test(aviso) && /com quem cursei/.test(aviso), aviso.slice(0, 300));
   const perm = await ev(`({noAr: document.querySelector('[data-aviso-permissao="no-ar"]')?.innerText||"", breve: document.querySelector('[aria-labelledby="em-breve"]')?.innerText||""})`);
   check("home: aviso de permissão nas matérias no ar e no Em breve", /Estou pedindo aos professores/.test(perm.noAr) && /ainda vou pedir permissão/.test(perm.breve), JSON.stringify(perm).slice(0, 300));
