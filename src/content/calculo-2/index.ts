@@ -18,7 +18,7 @@ export const calculo2: Subject = {
   teachers: ["prof. Alexsandro Pereira Lima"],
   teacherMaterial: [
     { what: "Cronograma da turma no SIGAA", use: "Divisão em unidades e ordem dos tópicos." },
-    { what: "Slides da aula 3.1, Sequências", use: "Fonte do tópico de sequências, junto com o Thomas." },
+    { what: "Slides da aula 3.1, Sequências, do prof. Alexsandro Pereira Lima", use: "Fonte do tópico de sequências, junto com o Thomas." },
   ],
   topics: [derivadasParciais, gradienteEPlanoTangente, extremosELagrange, sequencias, seriesETestes, seriesDePotenciaETaylor],
   units: [

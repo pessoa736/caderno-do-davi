@@ -53,7 +53,7 @@ export default function Termos() {
           </li>
           <li>O site é oferecido como está, sem garantia de que esteja completo, correto ou no ar o tempo todo.</li>
           <li>
-            O conteúdo é texto próprio. Quando uso a frase de um autor, ela vem entre aspas e com o nome dele. Livros, normas e o material da
+            O texto foi escrito por mim com ajuda de IA, sem copiar o material usado como base. Quando uso a frase de um autor, ela vem entre aspas e com o nome dele. Livros, normas e o material da
             turma que serviu de fonte estão listados no fim da página de cada matéria. Citações curtas com autor e origem, para fins de
             estudo, são permitidas pela Lei de Direitos Autorais, Lei 9.610/1998, art. 46, III.
           </li>

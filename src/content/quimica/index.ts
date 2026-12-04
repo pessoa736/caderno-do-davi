@@ -22,7 +22,7 @@ export const quimica: Subject = {
   teachers: ["prof.ª Salete Martins Alves", "prof.ª Elisama Vieira dos Santos"],
   teacherMaterial: [
     { what: "Cronograma da turma no SIGAA", use: "Divisão em unidades e ordem dos tópicos." },
-    { what: "Slides da Unidade 3 disponibilizados na turma: equilíbrio químico, eletroquímica 1 e eletroquímica 2", use: "Ordem dos assuntos e parte dos exemplos de reações dos quatro tópicos da Unidade 3. O texto do site é próprio." },
+    { what: "Slides da Unidade 3 disponibilizados na turma: equilíbrio químico, eletroquímica 1 e eletroquímica 2; a autoria está sendo confirmada com as professoras", use: "Ordem dos assuntos e parte dos exemplos de reações dos quatro tópicos da Unidade 3. O texto do site foi escrito com ajuda de IA, sem copiar os slides." },
     { what: "Listas de exercícios da Unidade 3 distribuídas na turma, de equilíbrio químico e de eletroquímica, com gabarito", use: "Conferir as respostas dos exercícios de equilíbrio, ácido-base e eletroquímica; alguns exercícios usam os dados de questões das listas, com enunciado próprio. As contas do site são feitas de novo pelo teste automático, sem copiar o gabarito." },
   ],
   topics: [estruturaAtomica, ligacoesQuimicas, orbitalMolecular, solidosLiquidos, estequiometria, gasesIdeais, equilibrioQuimico, equilibrioAcidoBase, eletroquimica1, eletroquimica2],
