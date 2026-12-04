@@ -24,6 +24,7 @@ O banco da API tem 27 problemas; 18 têm versão Lua e aparecem na interface, os
 
 ## 2. Verificado (execução real, 02/12/2026)
 
+- [x] **Revisão com recorte (04/12, no PC):** `npm test` e `typecheck` verdes; `ONLY=rotas TOPICOS_NOVOS=<16> npm run e2e`: **322/322**, zero erro de runtime, com as 5 checagens novas da revisão.
 - [x] **Layout de PC, página `/sobre` e F.1 (04/12, no PC):** `npm test` verde, 7 matérias, 34 tópicos, 255 questões, 205 exercícios; `npm run typecheck` sem erros; `npm run build` com `/sobre` estática. `ONLY=rotas TOPICOS_NOVOS=<os 16 tópicos das matérias novas> npm run e2e`, com `/sobre` na lista: **317/317**, zero erro de runtime, sem rolagem horizontal em 412 px. Conferido a olho em 1920×1080: home em grade de 4 colunas, matéria em grade de 3 e tópico com lista à esquerda e índice à direita. O índice testado estando na aba Quiz: volta para Ler e para a seção logo abaixo da barra de abas.
 - [x] **Rodapé e página `/apoiar` (04/12, no PC):** rodapé em todas as páginas com o aviso de que o conteúdo foi escrito com ajuda de IA a partir do material dos professores, a linha de projeto independente e os links Metodologia · Código no GitHub · Apoiar o projeto. A página `/apoiar` lê as opções de `src/content/apoio.ts`; hoje só o GitHub Sponsors está ligado. `npm test`: 7 matérias, 34 tópicos, 255 questões, 205 exercícios, 27 problemas, 214 fórmulas. `npm run typecheck` sem erros. `npm run build` lista `/apoiar` como estática. `ONLY=rotas npm run e2e` com `/apoiar` na lista: **196/196**, zero erro de runtime. Conferido a olho no navegador.
 
@@ -187,10 +188,11 @@ Ordem prevista: navegação primeiro, porque com 7 matérias a home já ficou lo
 #### F.2 Escolher os assuntos dentro da matéria
 - [x] Unidades do SIGAA na matéria (`Subject.units`, com os slugs de cada unidade, foco e lacunas). Ficou na matéria, e não um campo `unit` no `Topic`, para não mexer em 34 arquivos de tópico.
 - [x] Na página da matéria, os assuntos agrupados por unidade.
-- [ ] Marcação para escolher quais assuntos estudar, com marcação para escolher quais estudar, por exemplo só o que cai na próxima prova.
-- [ ] A escolha filtra a lista de tópicos e o mapa da matéria, e abre uma revisão só com aqueles assuntos, misturando quiz e exercícios dos tópicos (prática intercalada).
-- [ ] A escolha não é salva: vale até recarregar a página.
-- [ ] E2E cobrindo a seleção.
+- [x] **Revisão com recorte (04/12):** na página Revisão, filtro de matérias × unidades. Todas com todas é a revisão geral; uma matéria com algumas unidades revisa dentro dela; todas as matérias com a Unidade 3 junta a unidade 3 de cada uma. Três modos: revisão geral, que sorteia 20 do recorte, vistas ou não; só as que vencem hoje; só novas. No fim, a lista dos tópicos das questões erradas. A página da matéria tem atalhos "Revisar a matéria toda" e "Revisar a unidade", que abrem `/revisao?materia=…&unidade=…`.
+- [x] A escolha não é salva: vale até recarregar a página. O link só é lido na abertura.
+- [x] E2E cobrindo a seleção: contagem de Cálculo II U3 pelo link, U3 de todas as matérias, a questão sorteada vem da U3 e os atalhos da matéria.
+- [ ] Exercícios na revisão: hoje só entra o quiz, porque os exercícios não estão na fila espaçada.
+- [ ] Filtrar também a lista de tópicos e o mapa da matéria pela escolha.
 
 #### F.3 Material dos semestres anteriores
 - [ ] Juntar no vault, antes de tudo, as ementas, os slides e as listas do 1º e do 2º semestre (provavelmente 2025.2 e 2026.1; conferir no histórico do SIGAA). Hoje o vault só tem `ufrn/semestre 3/`, e ele continua sendo a fonte.

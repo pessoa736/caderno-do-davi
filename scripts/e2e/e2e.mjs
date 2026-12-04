@@ -98,6 +98,34 @@ await go("/");
 const home = await ev(`(()=>({provas:!!document.querySelector('[aria-labelledby="proximas-provas"]'), data:/\\b\\d{2}\\/\\d{2}\\b/.test(document.body.innerText), ids:new Set([...document.querySelectorAll("[id^=unidade-]")].map(e=>e.id)).size===document.querySelectorAll("[id^=unidade-]").length}))()`);
 check("home: sem lista de provas, sem data dd/mm, sem id repetido", home && !home.provas && !home.data && home.ids, JSON.stringify(home));
 await shot("home-unidades");
+// revisão com recorte: matéria × unidade, contagens conferidas contra o conteúdo
+{
+  const e0 = errCount();
+  const mods = await Promise.all(["quimica", "estatica", "calculo-2", "redes-2", "cts-2", "deep-learning", "expressao-grafica"].map((m) => import(`${ROOT}/src/content/${m}/index.ts`)));
+  const subs = mods.map((m) => Object.values(m).find((x) => x && x.topics)).filter((s) => s.topics.length);
+  const qUnidade = (s, n) => s.units.filter((u) => u.n === n).flatMap((u) => u.topics).reduce((a, sl) => a + s.topics.find((t) => t.slug === sl).quiz.length, 0);
+  const calc = subs.find((s) => s.id === "calculo-2");
+  const esperadoCalcU3 = qUnidade(calc, 3);
+  const esperadoTodasU3 = subs.reduce((a, s) => a + qUnidade(s, 3), 0);
+  const resumo = () => ev(`document.querySelector('[aria-live="polite"]')?.innerText||""`);
+  const nQuestoes = (t) => Number((t.match(/:\s*(\d+) questões/) || [])[1]);
+  await go("/revisao?materia=calculo-2&unidade=3");
+  const r1 = await resumo();
+  check(`revisão: link de Cálculo II, unidade 3, abre o recorte com ${esperadoCalcU3} questões`, nQuestoes(r1) === esperadoCalcU3 && /Cálculo II, unidade 3/.test(r1), r1);
+  await tapText("Todas"); await sleep(300);
+  const r2 = await resumo();
+  check(`revisão: unidade 3 em todas as matérias tem ${esperadoTodasU3} questões`, nQuestoes(r2) === esperadoTodasU3 && /Todas as matérias, unidade 3/.test(r2), r2);
+  await shot("revisao-recorte");
+  await tapText("Revisão geral"); await sleep(400);
+  const q = await ev(`(()=>{const t=document.body.innerText;return {pos:/\\b1\\/\\d+/.test(t), href:[...document.querySelectorAll("main a")].map(a=>a.getAttribute("href")).find(h=>/^\\/[a-z0-9-]+\\/[a-z0-9-]+$/.test(h)||/estudos-ect\\/[a-z0-9-]+\\/[a-z0-9-]+$/.test(h))}})()`);
+  const slugU3 = new Set(subs.flatMap((s) => s.units.filter((u) => u.n === 3).flatMap((u) => u.topics.map((sl) => `/${s.id}/${sl}`))));
+  check("revisão geral: abre uma questão da unidade 3 de alguma matéria", q && q.pos && slugU3.has(String(q.href).replace(/^\/estudos-ect/, "")), JSON.stringify(q));
+  await shot("revisao-sessao");
+  await go("/calculo-2");
+  const links = await ev(`[...document.querySelectorAll("a")].map(a=>a.getAttribute("href")).filter(h=>h&&h.includes("/revisao?"))`);
+  check("matéria: atalhos para revisar a matéria e cada unidade com tópicos", Array.isArray(links) && links.some((h) => h.endsWith("materia=calculo-2")) && links.filter((h) => /unidade=\d/.test(h)).length === calc.units.filter((u) => u.topics.length).length, JSON.stringify(links));
+  check("revisão: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || "));
+}
 await go("/calculo-2/extremos-e-lagrange"); await shot("t-novo-calculo");
 await go("/expressao-grafica/perspectivas"); await shot("t-novo-eg");
 }

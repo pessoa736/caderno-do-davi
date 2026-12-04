@@ -29,6 +29,11 @@ export function UnitList({ subject: s, compact = false }: { subject: Subject; co
                   {FOCO[u.focus]}
                 </span>
               )}
+              {!compact && u.topics.length > 0 && (
+                <Link href={`/revisao?materia=${s.id}&unidade=${u.n}`} className="ml-auto text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
+                  Revisar a unidade
+                </Link>
+              )}
             </div>
             {u.topics.length > 0 && (
               <div className="grid gap-2 lg:grid-cols-2 2xl:grid-cols-3">

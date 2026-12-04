@@ -14,7 +14,7 @@ export function HomeReview() {
       <Brain className="size-8 shrink-0 text-muted-foreground" />
       <div className="mr-auto text-sm">
         {total === 0 ? (
-          <span>Responda um quiz para começar sua fila de revisão espaçada.</span>
+          <span>Faça o quiz de qualquer tópico. As questões que você errar voltam na Revisão hoje; as que acertar voltam em alguns dias, cada vez mais espaçadas.</span>
         ) : (
           <span>
             <strong>{due}</strong> {due === 1 ? "questão vence" : "questões vencem"} hoje · {total} no baralho · {solved} problemas resolvidos

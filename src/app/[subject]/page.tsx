@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getSubject, subjects, subjectColor } from "@/content/registry";
@@ -40,7 +41,12 @@ export default async function SubjectPage({ params }: { params: Promise<{ subjec
         />
       </section>
       <section className="space-y-2">
-        <h2 className="font-semibold">Por unidade</h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-semibold">Por unidade</h2>
+          <Link href={`/revisao?materia=${s.id}`} className="text-sm font-medium underline underline-offset-2">
+            Revisar a matéria toda
+          </Link>
+        </div>
         <UnitList subject={s} />
       </section>
     </div>
