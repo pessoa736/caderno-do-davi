@@ -80,6 +80,9 @@ export default async function SubjectPage({ params }: { params: Promise<{ subjec
             ))}
           </ul>
         </div>
+        <p data-aviso-permissao="materia" className="text-xs text-muted-foreground">
+          Estou pedindo permissão {s.teachers.length > 1 ? "aos docentes da turma" : s.teachers[0].startsWith("prof.ª") ? "à professora da turma" : "ao professor da turma"} para usar o material e o nome; se não houver autorização, sai do site.
+        </p>
         <p className="text-xs text-muted-foreground">
           {(() => {
             // concordância: "A professora citada não revisou", "As professoras citadas não revisaram"...

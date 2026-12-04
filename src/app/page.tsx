@@ -42,6 +42,9 @@ export default function Home() {
             Matérias
           </h2>
           <CategoriaLegenda />
+          <p data-aviso-permissao="no-ar" className="text-xs text-muted-foreground">
+            Estou pedindo aos professores destas matérias permissão para usar o material da turma e o nome deles. Se alguém não autorizar, o que for dele sai do site.
+          </p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {subjects.map((s) => (
@@ -56,7 +59,7 @@ export default function Home() {
             <h2 id="em-breve" className="text-lg font-semibold">
               Em breve
             </h2>
-            <p className="text-sm text-muted-foreground">Matérias que já cursei e que ainda vão ganhar página aqui. O contorno segue a legenda de Matérias.</p>
+            <p className="text-sm text-muted-foreground">Matérias que já cursei e que ainda vão ganhar página aqui. Antes de cada uma entrar, ainda vou pedir permissão aos professores dela. O contorno segue a legenda de Matérias.</p>
           </div>
           <Card className="py-3">
             <CardContent className="space-y-3 px-4">

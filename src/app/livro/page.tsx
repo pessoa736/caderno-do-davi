@@ -192,7 +192,8 @@ export default function Livro() {
         <section className="space-y-1">
           <h3 className="font-semibold">Material da turma</h3>
           <p className="text-sm text-muted-foreground">
-            {s.code}, turma de 2026.2 com {docentes(s)}. Os professores não participaram deste caderno nem revisaram o conteúdo.
+            {s.code}, turma de 2026.2 com {docentes(s)}. Os professores não participaram deste caderno nem revisaram o conteúdo, e estou
+            pedindo permissão a eles para usar o material e o nome.
           </p>
           <ul className="list-disc space-y-2 pl-5 text-[15px]">
             {s.teacherMaterial.map((m) => (
