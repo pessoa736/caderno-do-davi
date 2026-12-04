@@ -139,14 +139,14 @@ export default async function TopicPage({ params }: P) {
 
         {t.simulation && (
           <TabsContent value="simular" className="space-y-3">
-            <div className="rounded-xl border-l-4 border-yellow-500 bg-yellow-500/10 px-3 py-2">
+            <div className="rounded-xl border-l-4 border-hl bg-hl/10 px-3 py-2">
               <div className="text-xs font-semibold uppercase text-muted-foreground">Desafio: preveja antes de mexer</div>
               <Md text={t.simulation.prompt} className="text-sm [&>p]:my-1" />
             </div>
             <SimulationSlot id={t.simulation.id} />
             {t.moreSimulations?.map((m) => (
               <div key={m.id} className="space-y-3 pt-3">
-                <div className="rounded-xl border-l-4 border-yellow-500 bg-yellow-500/10 px-3 py-2">
+                <div className="rounded-xl border-l-4 border-hl bg-hl/10 px-3 py-2">
                   <div className="text-xs font-semibold uppercase text-muted-foreground">Outra simulação: preveja antes de mexer</div>
                   <Md text={m.prompt} className="text-sm [&>p]:my-1" />
                 </div>
@@ -178,8 +178,8 @@ export default async function TopicPage({ params }: P) {
             <H2>Você sabia?</H2>
             <div className="grid gap-2 sm:grid-cols-2">
               {t.curiosities.map((c, i) => (
-                <div key={c} className="relative overflow-hidden rounded-xl border bg-gradient-to-br from-yellow-500/10 to-transparent p-3 pl-12 text-sm">
-                  <span className="absolute left-3 top-2.5 text-2xl font-black text-yellow-500/60">{i + 1}</span>
+                <div key={c} className="relative overflow-hidden rounded-xl border bg-gradient-to-br from-hl/10 to-transparent p-3 pl-12 text-sm">
+                  <span className="absolute left-3 top-2.5 text-2xl font-black text-hl/60">{i + 1}</span>
                   {c}
                 </div>
               ))}

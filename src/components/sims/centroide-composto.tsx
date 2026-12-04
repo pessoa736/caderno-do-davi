@@ -48,9 +48,9 @@ export default function CentroideComposto() {
         <circle cx={px(W / 2)} cy={py(H / 2)} r={3} className="fill-none stroke-muted-foreground" strokeWidth={1.5} />
         <circle cx={px(cx)} cy={py(cy)} r={3} className="fill-none stroke-muted-foreground" strokeWidth={1.5} />
         {/* guias do centroide composto */}
-        <line x1={px(xC)} y1={py(yC)} x2={px(xC)} y2={py(0)} className="stroke-yellow-500" strokeDasharray="3 3" />
-        <line x1={px(xC)} y1={py(yC)} x2={px(0)} y2={py(yC)} className="stroke-yellow-500" strokeDasharray="3 3" />
-        <circle cx={px(xC)} cy={py(yC)} r={5.5} className="fill-yellow-500 stroke-foreground" strokeWidth={1.5} />
+        <line x1={px(xC)} y1={py(yC)} x2={px(xC)} y2={py(0)} className="stroke-hl" strokeDasharray="3 3" />
+        <line x1={px(xC)} y1={py(yC)} x2={px(0)} y2={py(yC)} className="stroke-hl" strokeDasharray="3 3" />
+        <circle cx={px(xC)} cy={py(yC)} r={5.5} className="fill-hl stroke-foreground" strokeWidth={1.5} />
         <text x={px(xC)} y={py(0) + 13} textAnchor="middle" className="fill-foreground text-[10px] font-bold">
           x_C = {fmt(xC)}
         </text>

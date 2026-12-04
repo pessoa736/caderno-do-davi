@@ -40,7 +40,7 @@ export default function DiagramaOM() {
         {d.nome}: {d.n} elétrons {d.periodo === 1 ? "nos orbitais formados pelos 1s" : "de valência (os do 1s, internos, ficam de fora e não mudam a ordem de ligação)"}.
       </p>
 
-      <div className="space-y-2 rounded-lg border border-yellow-500/50 bg-yellow-500/10 p-2 text-sm">
+      <div className="space-y-2 rounded-lg border border-hl/50 bg-hl/10 p-2 text-sm">
         <p>
           <strong>Preveja:</strong> a molécula {d.nome} é atraída por um ímã (paramagnética) ou não (diamagnética)?
         </p>
@@ -113,7 +113,7 @@ export default function DiagramaOM() {
               </p>
               <Btn onClick={() => setMistura(!mix)}>{mix ? "testar sem a mistura s-p" : "testar com a mistura s-p"}</Btn>
               {trocada && (
-                <p className="rounded bg-yellow-500/10 p-1.5">
+                <p className="rounded bg-hl/10 p-1.5">
                   Ordem trocada só para comparar: a ordem de ligação não muda, mas o número de desemparelhados pode mudar ({d.id === "B2" || d.id === "C2" ? "é o caso aqui" : "não muda nesta molécula"}). O B₂ é paramagnético e o C₂ é diamagnético nos experimentos: só a ordem com mistura s-p explica os dois.
                 </p>
               )}

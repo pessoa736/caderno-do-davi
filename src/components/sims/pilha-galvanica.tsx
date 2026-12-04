@@ -136,7 +136,7 @@ export default function PilhaGalvanica() {
       {mesmo ? (
         <p className="rounded-lg border p-2 text-sm">Escolha dois metais diferentes: com o mesmo metal nos dois lados não há diferença de potencial.</p>
       ) : (
-        <div className="space-y-2 rounded-lg border border-yellow-500/50 bg-yellow-500/10 p-2 text-sm">
+        <div className="space-y-2 rounded-lg border border-hl/50 bg-hl/10 p-2 text-sm">
           <p>
             <strong>Preveja:</strong> numa pilha de {ma.metal} e {mb.metal}, qual eletrodo é o <em>ânodo</em> (polo negativo, onde ocorre a oxidação)?
           </p>
@@ -196,7 +196,7 @@ export default function PilhaGalvanica() {
           <p className="text-xs text-muted-foreground">
             E = E° − (RT/nF) ln Q = {fmt(p.E0, 3)} − {fmt(RTnF, 3)} · ln({sci(Q, 2)}) = {fmt(E, 3)} V. {padrao ? "Em 1 mol/L, Q = 1, ln Q = 0 e E = E°." : Q > 1 ? "Q > 1: sobraram mais produtos que reagentes, então E < E°." : Q < 1 ? "Q < 1: há mais reagente que produto, então E > E°." : ""}
           </p>
-          {inverte && <p className="rounded-lg border border-yellow-500/50 bg-yellow-500/10 p-2 text-xs">E &lt; 0: com estas concentrações a reação espontânea é a inversa, e os papéis de ânodo e cátodo trocam.</p>}
+          {inverte && <p className="rounded-lg border border-hl/50 bg-hl/10 p-2 text-xs">E &lt; 0: com estas concentrações a reação espontânea é a inversa, e os papéis de ânodo e cátodo trocam.</p>}
         </>
       )}
     </div>

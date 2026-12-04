@@ -84,7 +84,7 @@ export default function SerieAtividade() {
         <div className="text-[10px] text-muted-foreground">↓ menos redutor · caixa cheia = metal sólido · tracejada = metal do íon em solução</div>
       </div>
 
-      <div className="space-y-2 rounded-lg border border-yellow-500/50 bg-yellow-500/10 p-2 text-sm">
+      <div className="space-y-2 rounded-lg border border-hl/50 bg-hl/10 p-2 text-sm">
         <p>
           <strong>Preveja:</strong> {a.simbolo}(s) em contato com {acido ? "um ácido (H⁺)" : `uma solução de ${b.ion}`}. Há reação?
         </p>

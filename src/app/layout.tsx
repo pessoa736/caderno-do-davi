@@ -5,6 +5,13 @@ import "./globals.css";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ReviewBadge } from "@/components/review-badge";
 import { SiteFooter } from "@/components/site-footer";
+import { IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Serif } from "next/font/google";
+
+// IBM Plex: a família de terminal e manual técnico das referências retrô. O next/font baixa os
+// arquivos no build e serve do próprio site, então nenhuma fonte vem de outro serviço (Termos, seção 4).
+const plexSans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-plex-sans", display: "swap" });
+const plexSerif = IBM_Plex_Serif({ subsets: ["latin"], weight: ["500", "600"], variable: "--font-plex-serif", display: "swap" });
+const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "Estudos ECT", template: "%s · Estudos ECT" },
@@ -16,8 +23,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+    { media: "(prefers-color-scheme: light)", color: "#ece3d2" },
+    { media: "(prefers-color-scheme: dark)", color: "#22211f" },
   ],
 };
 
@@ -29,7 +36,7 @@ const themeScript = `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&
 // e cada página escolhe a própria largura; texto corrido fica em `max-w-3xl`, cerca de 75 caracteres por linha.
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" suppressHydrationWarning>
+    <html lang="pt-BR" suppressHydrationWarning className={`${plexSans.variable} ${plexSerif.variable} ${plexMono.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

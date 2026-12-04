@@ -34,7 +34,6 @@ export function SubjectCard({ subject: s }: { subject: Subject }) {
         categorias[s.category].borda,
       )}
     >
-      <div className={`h-1 ${subjectBg[s.id]}`} aria-hidden />
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="space-y-1">
           <h3 className={`text-lg font-semibold leading-snug ${subjectColor[s.id]}`}>

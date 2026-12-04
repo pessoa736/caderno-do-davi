@@ -42,7 +42,7 @@ export default function Eletronegatividade() {
       <Picker label="Átomo B" value={b} set={setB} />
       <svg viewBox="0 0 320 70" className="w-full">
         <rect x={10} y={10} width={(0.4 / MAX) * 300} height={20} className="fill-chem/30" />
-        <rect x={10 + (0.4 / MAX) * 300} y={10} width={(1.3 / MAX) * 300} height={20} className="fill-yellow-500/30" />
+        <rect x={10 + (0.4 / MAX) * 300} y={10} width={(1.3 / MAX) * 300} height={20} className="fill-hl/30" />
         <rect x={10 + (1.7 / MAX) * 300} y={10} width={(1.6 / MAX) * 300} height={20} className="fill-bad/30" />
         <text x={14} y={45} className="fill-muted-foreground text-[9px]">apolar</text>
         <text x={10 + (0.9 / MAX) * 300} y={45} className="fill-muted-foreground text-[9px]">polar</text>

@@ -73,7 +73,7 @@ export default function PhAcidoFraco() {
       </div>
 
       <div className="space-y-1">
-        <div className="relative h-6 rounded bg-gradient-to-r from-red-500/40 via-emerald-500/30 to-blue-500/40">
+        <div className="relative h-6 rounded bg-gradient-to-r from-bad/40 via-hl/25 to-ok/40">
           <div className="absolute inset-y-0 w-px bg-foreground/50" style={{ left: pos(7) }} />
           {!forte && <div className="absolute top-0.5 h-5 w-5 -translate-x-1/2 rounded-full border-2 border-dashed border-foreground/70" style={{ left: pos(ref.pH) }} />}
           <div className="absolute top-0 h-6 w-1.5 -translate-x-1/2 rounded bg-foreground transition-all duration-300" style={{ left: pos(r.pH) }} />
@@ -113,7 +113,7 @@ export default function PhAcidoFraco() {
           Aproximação x = √({kNome} · C₀) dá x / C₀ = {fmt(aprox * 100)} %: {falha ? "passa de 5 %, então ela falha. Resolva a equação do 2º grau." : "fica abaixo de 5 %, então ela vale."}
         </p>
       )}
-      {c < 1e-6 && <p className="rounded-lg border border-yellow-500/50 bg-yellow-500/10 p-2 text-xs">Em concentração tão baixa a água ({ion} de 10⁻⁷ mol/L) passa a contar: o pH não chega nem perto de {s.tipo === "acido" ? "−log C₀" : "14 + log C₀"}.</p>}
+      {c < 1e-6 && <p className="rounded-lg border border-hl/50 bg-hl/10 p-2 text-xs">Em concentração tão baixa a água ({ion} de 10⁻⁷ mol/L) passa a contar: o pH não chega nem perto de {s.tipo === "acido" ? "−log C₀" : "14 + log C₀"}.</p>}
     </div>
   );
 }

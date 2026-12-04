@@ -47,22 +47,23 @@ export function getTopic(subject: string, slug: string): { subject: Subject; top
   return { subject: s, topic: s.topics[index], index };
 }
 
+// Desde 04/12 as matérias não têm cor própria: título em tinta e barra de progresso neutra.
 export const subjectColor: Record<SubjectId, string> = {
-  quimica: "text-chem",
-  estatica: "text-stat",
-  "calculo-2": "text-calc",
-  "redes-2": "text-net",
-  "cts-2": "text-cts",
-  "deep-learning": "text-dl",
-  "expressao-grafica": "text-eg",
+  quimica: "text-foreground",
+  estatica: "text-foreground",
+  "calculo-2": "text-foreground",
+  "redes-2": "text-foreground",
+  "cts-2": "text-foreground",
+  "deep-learning": "text-foreground",
+  "expressao-grafica": "text-foreground",
 };
 export const subjectBg: Record<SubjectId, string> = {
-  quimica: "bg-chem",
-  estatica: "bg-stat",
-  "calculo-2": "bg-calc",
-  "redes-2": "bg-net",
-  "cts-2": "bg-cts",
-  "deep-learning": "bg-dl",
-  "expressao-grafica": "bg-eg",
+  quimica: "bg-foreground/60",
+  estatica: "bg-foreground/60",
+  "calculo-2": "bg-foreground/60",
+  "redes-2": "bg-foreground/60",
+  "cts-2": "bg-foreground/60",
+  "deep-learning": "bg-foreground/60",
+  "expressao-grafica": "bg-foreground/60",
 };
 

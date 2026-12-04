@@ -1,7 +1,7 @@
 import type { Categoria } from "./types";
 
 // O contorno diz a categoria da matéria em todo lugar em que ela aparece (cartão da home, Em breve):
-// linha cheia cinza-azulada = obrigatória, dupla laranja = optativa, tracejada violeta = eletiva.
+// linha cheia em tinta = obrigatória, dupla verde = optativa, tracejada vermelha = eletiva.
 // Traço e cor dizem a mesma coisa, para quem não distingue um deles; e o nome da categoria vem
 // escrito junto, para quem não distingue nenhum. Cores em globals.css (--cat-*).
 export const categorias: Record<Categoria, { nome: string; borda: string; explica: string }> = {

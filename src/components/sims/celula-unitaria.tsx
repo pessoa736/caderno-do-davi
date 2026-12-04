@@ -80,7 +80,7 @@ export default function CelulaUnitaria() {
         </select>
       </label>
 
-      <div className="space-y-2 rounded-lg border border-yellow-500/50 bg-yellow-500/10 p-2 text-sm">
+      <div className="space-y-2 rounded-lg border border-hl/50 bg-hl/10 p-2 text-sm">
         <p>
           <strong>Preveja:</strong> quantos átomos pertencem, ao todo, a uma célula {info.nome} ({info.sigla})? Lembre que um átomo no vértice é dividido entre 8 células e um na face, entre 2.
         </p>

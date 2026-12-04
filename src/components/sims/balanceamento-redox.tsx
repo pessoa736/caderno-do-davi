@@ -90,7 +90,7 @@ export default function BalanceamentoRedox() {
         <p className="break-words font-mono text-sm">{naoBalanceada(c)}</p>
       </div>
 
-      <div className="space-y-2 rounded-lg border border-yellow-500/50 bg-yellow-500/10 p-2 text-sm">
+      <div className="space-y-2 rounded-lg border border-hl/50 bg-hl/10 p-2 text-sm">
         <p>
           <strong>Preveja:</strong> qual destas espécies é o <em>agente oxidante</em> (a que faz o outro oxidar)?
         </p>

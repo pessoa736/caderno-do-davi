@@ -105,7 +105,7 @@ export default function ConfiguracaoEletronica() {
         </div>
       </div>
       {EXC[z] && (
-        <p className="rounded-md bg-yellow-500/15 p-2 text-xs">
+        <p className="rounded-md bg-hl/15 p-2 text-xs">
           Exceção: o Aufbau "ingênuo" previa {EXC[z][0]}² e outra ocupação de {EXC[z][1]}. Na realidade, subníveis d semi-cheios ou cheios e a pequena diferença de energia
           entre {EXC[z][0]} e {EXC[z][1]} tornam a configuração mostrada a de menor energia.
         </p>

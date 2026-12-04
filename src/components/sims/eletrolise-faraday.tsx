@@ -49,7 +49,7 @@ export default function EletroliseFaraday() {
         </select>
       </label>
 
-      <div className="space-y-2 rounded-lg border border-yellow-500/50 bg-yellow-500/10 p-2 text-sm">
+      <div className="space-y-2 rounded-lg border border-hl/50 bg-hl/10 p-2 text-sm">
         <p>
           <strong>Preveja:</strong> com {fmt(I)} A durante {fmt(tMin)} min, o cátodo recebe {fmt(m)} g de {mt.metal}. Se a corrente dobrar e o tempo for o mesmo, a massa…
         </p>

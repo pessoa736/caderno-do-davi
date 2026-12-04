@@ -4,71 +4,70 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chem: oklch(0.6 0.15 160);
-  --stat: oklch(0.6 0.16 250);
-  --calc: oklch(0.6 0.17 300);
-  --net: oklch(0.6 0.13 200);
-  --cts: oklch(0.62 0.15 60);
-  --dl: oklch(0.6 0.19 340);
-  --eg: oklch(0.58 0.14 110);
-  --ok: oklch(0.62 0.17 150);
-  --bad: oklch(0.6 0.2 27);
-  /* contorno por tipo de matéria: cinza-azulado, laranja e violeta, longe das cores das matérias que usam esse contorno */
-  --cat-obrigatoria: oklch(0.55 0.06 255);
-  --cat-optativa: oklch(0.64 0.17 50);
-  --cat-eletiva: oklch(0.55 0.2 295);
+  /* Tema "papel e carvão", das referências de 04/12: creme #DCC9A9, vermelho #B83A2D, verde #4E6851
+     sobre carvão. Poucas cores de propósito: o vermelho é o destaque, o verde é o "certo", o ocre
+     marca o que a simulação quer mostrar. As matérias não têm mais cor própria nos cartões. */
+  --radius: 0.375rem;
+  --background: #ece3d2;
+  --foreground: #22201d;
+  --card: #f5efe3;
+  --card-foreground: #22201d;
+  --popover: #f5efe3;
+  --popover-foreground: #22201d;
+  --primary: #22201d;
+  --primary-foreground: #f5efe3;
+  --secondary: #e2d7c2;
+  --secondary-foreground: #22201d;
+  --muted: #e4dac7;
+  --muted-foreground: #655c4f;
+  --accent: #e2d7c2;
+  --accent-foreground: #22201d;
+  --destructive: #b0372a;
+  --border: #d2c4aa;
+  --input: #c9baa0;
+  --ring: #8c8170;
+  /* cores semânticas das simulações e dos acertos; as matérias usam a mesma paleta */
+  --red: #b0372a;
+  --green: #4e6851;
+  --hl: #8f6219;
+  --chem: var(--green);
+  --stat: var(--red);
+  --calc: var(--red);
+  --net: var(--green);
+  --cts: var(--hl);
+  --dl: var(--red);
+  --eg: var(--green);
+  --ok: var(--green);
+  --bad: var(--red);
+  /* contorno por tipo de matéria: tinta, verde e vermelho */
+  --cat-obrigatoria: #5b5348;
+  --cat-optativa: var(--green);
+  --cat-eletiva: var(--red);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chem: oklch(0.72 0.15 160);
-  --stat: oklch(0.72 0.14 250);
-  --calc: oklch(0.74 0.15 300);
-  --net: oklch(0.74 0.12 200);
-  --cts: oklch(0.76 0.14 60);
-  --dl: oklch(0.73 0.17 340);
-  --eg: oklch(0.74 0.14 110);
-  --ok: oklch(0.72 0.17 150);
-  --bad: oklch(0.7 0.19 27);
-  --cat-obrigatoria: oklch(0.7 0.06 255);
-  --cat-optativa: oklch(0.76 0.15 55);
-  --cat-eletiva: oklch(0.72 0.17 295);
+  --background: #22211f;
+  --foreground: #e8dcc6;
+  --card: #2b2926;
+  --card-foreground: #e8dcc6;
+  --popover: #2b2926;
+  --popover-foreground: #e8dcc6;
+  --primary: #dcc9a9;
+  --primary-foreground: #22211f;
+  --secondary: #34322e;
+  --secondary-foreground: #e8dcc6;
+  --muted: #302e2a;
+  --muted-foreground: #a79c88;
+  --accent: #34322e;
+  --accent-foreground: #e8dcc6;
+  --destructive: #e06f5e;
+  --border: #3d3a34;
+  --input: #4a463f;
+  --ring: #7a705f;
+  --red: #e06f5e;
+  --green: #8eab90;
+  --hl: #d6a24a;
+  --cat-obrigatoria: #b5a990;
 }
 
 @theme inline {
@@ -107,13 +106,19 @@
   --color-dl: var(--dl);
   --color-eg: var(--eg);
   --color-ok: var(--ok);
+  --color-hl: var(--hl);
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-plex-serif), ui-serif, Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
   --color-bad: var(--bad);
 }
 
 @layer base {
   * { @apply border-border outline-ring/50; }
   html { -webkit-text-size-adjust: 100%; }
-  body { @apply bg-background text-foreground antialiased; }
+  body { @apply bg-background font-sans text-foreground antialiased; }
+  /* títulos de página em serifa, como o "Role-based access" da referência; o resto fica na sans */
+  h1 { @apply font-serif font-semibold tracking-tight; }
 }
 
 /* Texto de estudo: largura de leitura confortável, sem frescura */

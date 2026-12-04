@@ -4,7 +4,7 @@ import { Arrow, Knob, Readout, rad, deg } from "./controls";
 import { fmt } from "@/lib/compare";
 import { cn } from "@/lib/utils";
 
-const COLORS = ["text-chem", "text-stat", "text-yellow-500"];
+const COLORS = ["text-chem", "text-stat", "text-hl"];
 
 export default function SomaVetores() {
   const [f, setF] = useState([

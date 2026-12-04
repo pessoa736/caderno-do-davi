@@ -49,8 +49,8 @@ export default function PerfilI() {
         <rect x={cx0 - (bf * sc) / 2} y={top + (h - tf) * sc} width={bf * sc} height={tf * sc} className="fill-stat/30 stroke-stat" />
         <rect x={cx0 - (tw * sc) / 2} y={top + tf * sc} width={tw * sc} height={hw * sc} className="fill-chem/30 stroke-chem" />
         {/* eixo centroidal e a distância d */}
-        <line x1={cx0 - (Math.max(bf, beq) * sc) / 2 - 8} y1={cy0} x2={cx0 + (Math.max(bf, beq) * sc) / 2 + 8} y2={cy0} className="stroke-yellow-500" strokeDasharray="5 3" strokeWidth={1.5} />
-        <text x={cx0 + (Math.max(bf, beq) * sc) / 2 + 10} y={cy0 + 3} className="fill-yellow-600 text-[10px] font-bold">
+        <line x1={cx0 - (Math.max(bf, beq) * sc) / 2 - 8} y1={cy0} x2={cx0 + (Math.max(bf, beq) * sc) / 2 + 8} y2={cy0} className="stroke-hl" strokeDasharray="5 3" strokeWidth={1.5} />
+        <text x={cx0 + (Math.max(bf, beq) * sc) / 2 + 10} y={cy0 + 3} className="fill-hl text-[10px] font-bold">
           x
         </text>
         <line x1={cx0 - tw * sc * 0.5 - 8} y1={cy0} x2={cx0 - tw * sc * 0.5 - 8} y2={top + (tf * sc) / 2} className="stroke-foreground" />
@@ -63,7 +63,7 @@ export default function PerfilI() {
         {/* barras de Ī_x */}
         {bar(196, [
           { v: Ialma, cls: "fill-chem" },
-          { v: Iprop, cls: "fill-yellow-500" },
+          { v: Iprop, cls: "fill-hl" },
           { v: Ist, cls: "fill-stat" },
         ])}
         {bar(262, [{ v: Ieq, cls: "fill-muted-foreground/60" }])}
@@ -84,7 +84,7 @@ export default function PerfilI() {
           <text x={208} y={17.5} className="fill-foreground">
             A·d² das mesas
           </text>
-          <rect x={196} y={23} width={8} height={8} className="fill-yellow-500" />
+          <rect x={196} y={23} width={8} height={8} className="fill-hl" />
           <text x={208} y={30.5} className="fill-foreground">
             Ī próprio das mesas
           </text>

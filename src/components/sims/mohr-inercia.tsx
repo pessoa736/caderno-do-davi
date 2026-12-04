@@ -92,7 +92,7 @@ export default function MohrInercia() {
         <text x={cx + vx * (L + 8) - 3} y={cy + vy * (L + 8) + 4} className="fill-chem text-[11px] font-bold">
           v
         </text>
-        <circle cx={cx} cy={cy} r={4} className="fill-yellow-500 stroke-foreground" />
+        <circle cx={cx} cy={cy} r={4} className="fill-hl stroke-foreground" />
         <text x={8} y={228} className="fill-ok stroke-background text-[9px]" {...HALO}>
           pontilhado verde: eixos principais
         </text>

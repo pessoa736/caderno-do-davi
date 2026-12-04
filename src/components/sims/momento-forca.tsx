@@ -24,7 +24,7 @@ export default function MomentoForca() {
         <rect x={O.x} y={O.y - 6} width={d * k} height={12} rx={4} className="fill-muted stroke-foreground" />
         <circle cx={O.x} cy={O.y} r={9} className="fill-background stroke-foreground" strokeWidth={2} />
         <text x={O.x - 4} y={O.y + 26} className="fill-foreground text-[11px] font-bold">O</text>
-        {arm > 0.005 && <line x1={O.x} y1={O.y} x2={foot.x} y2={foot.y} className="stroke-yellow-500" strokeWidth={2.5} />}
+        {arm > 0.005 && <line x1={O.x} y1={O.y} x2={foot.x} y2={foot.y} className="stroke-hl" strokeWidth={2.5} />}
         <Arrow x1={tip.x} y1={tip.y} x2={tip.x + fl * fx} y2={tip.y + fl * fy} className="text-bad" w={3} />
         <text x={tip.x + fl * fx + 4} y={tip.y + fl * fy} className="fill-bad text-[11px] font-bold">F</text>
         {Math.abs(M) > 0.01 && (
