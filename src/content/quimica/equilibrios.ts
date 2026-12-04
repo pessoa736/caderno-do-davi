@@ -1,5 +1,5 @@
 // Sistemas para a simulação de perturbação do equilíbrio (Le Chatelier). Valores de K e ΔH são DIDÁTICOS:
-// K de aula (H₂/I₂ a 448 °C e N₂/H₂ a 375 °C vêm dos exemplos da disciplina); N₂O₄ e CaCO₃ usam ordens de grandeza plausíveis.
+// H₂/I₂ a 448 °C usa o valor de tabela dos livros (Kc = 50,5); N₂/H₂, N₂O₄ e CaCO₃ usam ordens de grandeza plausíveis.
 // O npm test confere que cada sistema parte de um equilíbrio verdadeiro (Q = K).
 import { R_ATM, type Especie } from "../../lib/equilibrio.ts";
 
@@ -39,12 +39,12 @@ export const sistemas: SistemaEq[] = [
       { f: "H₂", nu: -3, fase: "g" },
       { f: "NH₃", nu: 2, fase: "g" },
     ],
-    T0: 648.15,
-    Kc0: 1.2,
+    T0: 700,
+    Kc0: 0.5,
     dH: -92300,
     n0: [1, 3, 0],
     V0: 1,
-    nota: "Δn de gás = −2 (4 → 2 mol) e ΔH = −92 kJ (exotérmica). Kc = 1,2 a 375 °C.",
+    nota: "Δn de gás = −2 (4 → 2 mol) e ΔH = −92 kJ (exotérmica). Kc = 0,50 a 700 K (valor didático).",
   },
   {
     id: "n2o4",

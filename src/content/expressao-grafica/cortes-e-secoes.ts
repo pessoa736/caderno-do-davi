@@ -83,9 +83,7 @@ Uma seção pode ter **escala própria**, por exemplo uma seção A–A em 2:1, 
 
 - **Em série (cadeia):** cada cota parte da anterior. É compacta, mas os erros **se acumulam**: com 3 cotas de ±0,1 mm, a posição final pode variar ±0,3 mm.
 - **Em paralelo (por referência):** todas as cotas partem de uma mesma base. Os erros **não se acumulam**: cada posição varia só ±0,1 mm.
-- **Combinada** e **por coordenadas**, esta útil para usinagem CNC.
-
-> Na P3 do professor, \"não cotar arestas invisíveis\" é item explícito de correção.`,
+- **Combinada** e **por coordenadas**, esta útil para usinagem CNC.`,
     },
   ],
   workedExamples: [
@@ -168,8 +166,8 @@ Uma seção pode ter **escala própria**, por exemplo uma seção A–A em 2:1, 
       text: "O torneiro e o fresador leem o corte para saber profundidades de furos, rebaixos e roscas internas, que numa vista com tracejadas seriam ambíguos. Uma seção deslocada de um eixo mostra de uma vez o rasgo de chaveta e o achatado, e a cotagem em paralelo a partir da face de referência garante as posições que importam para a montagem.",
     },
     {
-      title: "P3 em CAD",
-      text: "Na terceira avaliação, o desenho precisa de vistas suficientes, ao menos um corte e uma isométrica, cotas sem arestas ocultas e a legenda com o símbolo do diedro. No Fusion, a vista cortada é gerada a partir de uma linha de corte desenhada sobre a vista base. Conferir a hachura, o título A–A e que nenhuma nervura saiu hachurada é responsabilidade de quem desenha.",
+      title: "Desenho de fabricação em CAD",
+      text: "Um desenho de fabricação completo costuma ter vistas suficientes, ao menos um corte e uma isométrica, cotas sem arestas ocultas e a legenda com o símbolo do diedro. No Fusion, a vista cortada é gerada a partir de uma linha de corte desenhada sobre a vista base. Conferir a hachura, o título A–A e que nenhuma nervura saiu hachurada é responsabilidade de quem desenha.",
     },
   ],
   quiz: [

@@ -8,14 +8,9 @@ export const deepLearning: Subject = {
   short: "Deep Learning",
   description:
     "Do perceptron às arquiteturas modernas: MLP, funções de ativação e de perda, backpropagation, otimização e regularização, CNNs, autoencoders, Transformers e aprendizado por reforço. Por enquanto: os fundamentos da Unidade 1 (perceptron, MLP, ativação, perda e backpropagation).",
-  reference: "Goodfellow, Bengio & Courville – Deep Learning",
+  reference: "Goodfellow, Bengio & Courville – Deep Learning (2016); Nielsen – Neural Networks and Deep Learning (2015)",
   code: "ECT3695",
   category: "optativa",
-  teachers: ["prof. Helton Maia Peixoto"],
-  teacherMaterial: [
-    { what: "Cronograma da turma no SIGAA", use: "Divisão em unidades e ordem dos tópicos." },
-    { what: "Ebook \"Deep Learning: Teoria e Prática\", do prof. Helton Maia Peixoto, capítulos 1 a 4", use: "Base das notas de aula que guiaram os tópicos da Unidade 1, inclusive a notação das camadas.", href: "https://heltonmaia.com/deeplearning/intro.html" },
-  ],
   topics: [perceptronEMlp, ativacaoPerdaBackprop],
   units: [
     {

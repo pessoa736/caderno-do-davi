@@ -15,11 +15,6 @@ export const calculo2: Subject = {
   reference: "Thomas – Cálculo, vol. 2 (11ª ed.), cap. 11 e 14",
   code: "ECT3302",
   category: "obrigatoria",
-  teachers: ["prof. Alexsandro Pereira Lima"],
-  teacherMaterial: [
-    { what: "Cronograma da turma no SIGAA", use: "Divisão em unidades e ordem dos tópicos." },
-    { what: "Slides da aula 3.1, Sequências, do prof. Alexsandro Pereira Lima", use: "Fonte do tópico de sequências, junto com o Thomas." },
-  ],
   topics: [derivadasParciais, gradienteEPlanoTangente, extremosELagrange, sequencias, seriesETestes, seriesDePotenciaETaylor],
   units: [
     {

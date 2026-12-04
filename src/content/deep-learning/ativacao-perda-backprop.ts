@@ -71,7 +71,7 @@ $$ w \\leftarrow w - \\eta\\,\\nabla L
 - **η pequeno demais:** converge, mas devagar, e pode ficar preso em platôs.
 - **Batch, mini-batch e SGD:** calcular o gradiente com todos os dados, com lotes (o padrão, de 32 a 256 exemplos) ou com um exemplo por vez. Lotes menores dão passos mais ruidosos, mas mais baratos, e o ruído ajuda a sair de platôs.
 
-Otimizadores como **momentum** e **Adam** ajustam o passo usando a história dos gradientes. São o tema da aula de otimização e regularização.`,
+Otimizadores como **momentum** e **Adam** ajustam o passo usando a história dos gradientes. São o assunto seguinte, junto com regularização.`,
     },
   ],
   workedExamples: [

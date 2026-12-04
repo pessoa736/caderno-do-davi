@@ -32,9 +32,6 @@ export const emBreve: { periodo: string; materias: { title: string; category: Ca
   { periodo: "2026.2", materias: upcoming },
 ].filter((g) => g.materias.length);
 
-/** "prof. Fulano" ou "prof.ª Fulana e prof. Sicrano". */
-export const docentes = (s: Subject) => s.teachers.join(" e ");
-
 export function getSubject(id: string): Subject | undefined {
   return subjects.find((s) => s.id === id);
 }

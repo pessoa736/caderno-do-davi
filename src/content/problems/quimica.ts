@@ -940,11 +940,11 @@ function nernst(E0, n, Q) {
 }`,
     examples: [
       { args: [1.1, 2, 100], note: "pilha de Daniell com [Zn²⁺] = 100 × [Cu²⁺]" },
-      { args: [0.79, 6, 5e-11], note: "dicromato e iodeto da lista (Q muito pequeno: E sobe)" },
+      { args: [1.38, 6, 4e4], note: "2 Al + 3 Ni²⁺ com Q = 4 × 10⁴ (Q grande: E cai)" },
     ],
     hidden: [
       { args: [1.1, 2, 1], note: "Q = 1: E = E°" },
-      { args: [2.2, 6, 1.6e-17] },
+      { args: [0.46, 6, 8e-4] },
       { args: [0.46, 2, 10] },
       { args: [0.34, 1, 0.01] },
       { args: [1.5, 3, 1000] },

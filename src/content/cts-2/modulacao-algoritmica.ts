@@ -82,7 +82,7 @@ Bianca Kremer resume o efeito: as tecnologias são produzidas majoritariamente p
 
 No Brasil: a Estratégia Brasileira de IA (**EBIA**, 2021) e o **PL 21/2020**, de marco legal da IA.
 
-A conclusão dos autores é a tese da aula: **soluções tecnológicas não bastam**, porque é preciso combater o racismo estrutural \"de dentro para fora\". Isso começa por incluir pessoas negras, periféricas, mulheres, pessoas trans, pessoas com deficiência e LGBTQIAP+ na construção da tecnologia. Iniciativas como PretaLab, PerifaCode, Minas Programam e Programaria vão nessa direção. Junto com isso, o **letramento científico e tecnológico** permite que a sociedade questione a caixa-preta, em vez de aceitar \"foi o algoritmo\" como resposta.`,
+A conclusão dos autores é a tese central do texto: **soluções tecnológicas não bastam**, porque é preciso combater o racismo estrutural \"de dentro para fora\". Isso começa por incluir pessoas negras, periféricas, mulheres, pessoas trans, pessoas com deficiência e LGBTQIAP+ na construção da tecnologia. Iniciativas como PretaLab, PerifaCode, Minas Programam e Programaria vão nessa direção. Junto com isso, o **letramento científico e tecnológico** permite que a sociedade questione a caixa-preta, em vez de aceitar \"foi o algoritmo\" como resposta.`,
     },
   ],
   workedExamples: [

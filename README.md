@@ -22,7 +22,7 @@ Cada tópico é uma página com abas, na mesma ordem em todas as matérias:
 
 As abas são navegação (o `#hash` guarda a aba); "Próxima etapa" no fim de cada uma sugere a ordem sem obrigar.
 
-Todas as páginas têm um rodapé discreto com o aviso de que o conteúdo foi escrito com ajuda de IA a partir do material dos professores, a nota de projeto independente e os links para `/sobre`, `/progresso`, `/termos` e o código. A página `/sobre` conta os números do site direto do conteúdo, no build.
+Todas as páginas têm um rodapé discreto com o aviso de que o conteúdo foi escrito com ajuda de IA a partir de livros, normas e textos publicados, a nota de projeto independente e os links para `/sobre`, `/progresso`, `/termos` e o código. A página `/sobre` conta os números do site direto do conteúdo, no build.
 
 A home mostra a revisão do dia e um cartão por matéria, com progresso e a unidade em foco; os tópicos ficam na página da matéria. No celular é tudo uma coluna. No PC a casca vai até 1440 px, as listas viram grade e o tópico ganha a lista de tópicos da matéria à esquerda e, em Full HD, o índice da leitura à direita.
 
@@ -31,7 +31,9 @@ A home mostra a revisão do dia e um cartão por matéria, com progresso e a uni
 - **Química Geral** (10 tópicos): estrutura atômica · ligações químicas · teoria do orbital molecular · forças intermoleculares, líquidos e sólidos · estequiometria · gases ideais · equilíbrio químico · equilíbrio ácido-base e pH · eletroquímica 1 (oxirredução e balanceamento) · eletroquímica 2 (pilhas, potenciais e eletrólise).
 - **Estática** (8 tópicos): vetores de força · equilíbrio da partícula · momento · equilíbrio do corpo rígido · centro geométrico e momento estático · centroide por integração e formas irregulares · momento de inércia de área · produto de inércia e eixos principais (círculo de Mohr).
 
-Os quatro últimos de Química (Unidade 3 de ECT2104) seguem os slides e a lista do professor. As equações balanceadas, os E°, ΔG°, Nernst, as massas de Faraday e a série de atividade da lista são recalculados por motores puros em `src/lib/` (`equilibrio`, `acidobase`, `redox`, `eletroquimica`) e conferidos no `npm test`. A lista tem dois pontos em que o gabarito não bate com o cálculo: o 5b escreve CrO₄⁻ (o cromato é CrO₄²⁻) e o item 12 traz 2,36 V, que é 2,3657 V cortado em vez de arredondado (2,37 V). Os exercícios do site usam o valor que fecha.
+Os quatro últimos de Química (Unidade 3) seguem os livros de Brown e de Atkins & Jones. As equações balanceadas, os E°, ΔG°, Nernst, as massas de Faraday e a série de atividade são recalculados por motores puros em `src/lib/` (`equilibrio`, `acidobase`, `redox`, `eletroquimica`) e conferidos no `npm test`.
+
+**Fontes.** O site não usa slides, listas, provas nem notas de aula dos professores, e não cita o nome deles: só livros, normas, RFCs e textos publicados, listados no fim de cada matéria. Exemplos e exercícios têm dados próprios ou de tabela. `scripts/check-sobreposicao.py` compara o texto com os PDFs do vault antes de publicar.
 
 - **Cálculo II** (6 tópicos): Unidade 2, derivadas parciais e regra da cadeia · gradiente, derivada direcional e plano tangente · extremos, sela e Lagrange; Unidade 3, sequências · séries e testes de convergência · séries de potência e Taylor.
 - **Redes II** (2 tópicos): roteamento interior (RIP, OSPF, IS-IS) · roteamento exterior (BGP).

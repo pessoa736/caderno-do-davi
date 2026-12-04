@@ -95,7 +95,7 @@ export interface Semi {
 }
 
 /**
- * Semirreação em meio ácido, na ordem do roteiro da aula:
+ * Semirreação em meio ácido, na ordem do roteiro usual:
  * 1) átomos que não são O nem H; 2) O com H₂O; 3) H com H⁺; 4) carga com e⁻.
  * Cada lado da semirreação tem uma espécie (reagente → produto).
  */

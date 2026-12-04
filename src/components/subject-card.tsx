@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Subject } from "@/content/types";
-import { docentes, subjectBg, subjectColor } from "@/content/registry";
+import { subjectBg, subjectColor } from "@/content/registry";
 import { categorias } from "@/content/categorias";
 import { cn } from "@/lib/utils";
 import { luaSpecs } from "@/content/problems/lua";
@@ -42,7 +42,7 @@ export function SubjectCard({ subject: s }: { subject: Subject }) {
             </Link>
           </h3>
           <p className="text-xs text-muted-foreground">
-            {categorias[s.category].nome}, com {docentes(s)}
+            {categorias[s.category].nome}, {s.code}
           </p>
           <p className="line-clamp-2 text-sm text-muted-foreground">{s.description}</p>
         </div>

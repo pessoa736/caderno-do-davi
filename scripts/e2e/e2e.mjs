@@ -132,14 +132,14 @@ await shot("home-unidades");
   check("matéria: atalhos para revisar a matéria e cada unidade com tópicos", Array.isArray(links) && links.some((h) => h.endsWith("materia=calculo-2")) && links.filter((h) => /unidade=\d/.test(h)).length === calc.units.filter((u) => u.topics.length).length, JSON.stringify(links));
   check("revisão: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || "));
 }
-// professores e fontes na matéria; "Em breve" com as matérias já cursadas
+// nenhum nome de professor, fontes só publicadas; "Em breve" com as matérias já cursadas
 {
   const { cursadas } = await import(`${ROOT}/src/content/cursadas.ts`);
   await go("/");
   const eb = await ev(`(()=>{const s=document.querySelector('[aria-labelledby="em-breve"]');return s?{n:s.querySelectorAll("li").length, periodos:[...s.querySelectorAll("h3")].map(h=>h.innerText)}:null})()`);
   check(`home: Em breve com as ${cursadas.length} matérias já cursadas, por período`, eb && eb.n === cursadas.length && eb.periodos.join() === "2025.2,2026.1", JSON.stringify(eb));
-  const prof = await ev(`[...document.querySelectorAll('[aria-labelledby="materias"] article')].every(a=>/prof\\./.test(a.innerText))`);
-  check("home: todo cartão de matéria mostra o professor", prof === true);
+  const prof = await ev(`[...document.querySelectorAll('[aria-labelledby="materias"] article')].some(a=>/prof\\.|docente/i.test(a.innerText))`);
+  check("home: nenhum cartão de matéria cita professor", prof === false);
   // contorno por categoria: obrigatória cheia, optativa dupla, eletiva tracejada (cartões e Em breve)
   const bordas = await ev(`[...document.querySelectorAll("[data-categoria]")].map(e=>[e.dataset.categoria,getComputedStyle(e).borderTopStyle])`);
   const esperado = { obrigatoria: "solid", optativa: "double", eletiva: "dashed" };
@@ -150,21 +150,23 @@ await shot("home-unidades");
   const leg = await ev(`document.querySelector('[aria-label="Tipos de matéria"]')?.innerText||""`);
   check("home: legenda dos tipos de matéria", /Obrigatória/.test(leg) && /Optativa/.test(leg) && /Eletiva/.test(leg), leg);
   await go("/cts-2");
-  const f = await ev(`(()=>{const t=document.body.innerText;const s=document.querySelector('[aria-labelledby="fontes"]');return {turma:/ECT3308, obrigatória, turma de 2026.2 com prof.ª Erivania Melo de Morais/.test(t), itens:s?s.querySelectorAll("li").length:0, aviso:/não revisou/.test(s?.innerText||"")}})()`);
-  check("matéria: código, professora, fontes e aviso de que não revisou", f && f.turma && f.itens === 3 && f.aviso, JSON.stringify(f));
+  const f = await ev(`(()=>{const t=document.body.innerText;const s=document.querySelector('[aria-labelledby="fontes"]');return {turma:/ECT3308, obrigatória, cursada em 2026.2/.test(t), semNome:!/prof\\.|permiss/i.test(t), semMaterial:/Slides, listas, provas e notas de aula da turma não são usados/.test(s?.innerText||"")}})()`);
+  check("matéria: código, sem nome de professor nem pedido de permissão, e aviso de que material da turma não é usado", f && f.turma && f.semNome && f.semMaterial, JSON.stringify(f));
   await shot("materia-fontes");
   await go("/");
   const aviso = await ev(`[...document.querySelectorAll("p")].find(p=>p.innerText.startsWith("Aviso:"))?.innerText||""`);
   check("home: o aviso do topo diz que nem todo conteúdo está no site e que a prioridade é onde há dificuldade", /nem todo o conteúdo delas está aqui/.test(aviso) && /mais dificuldade/.test(aviso), aviso.slice(0, 300));
-  check("home: o aviso do topo diz que os professores não participaram do site", /professores citados não participaram do site/.test(aviso) && /com quem cursei/.test(aviso), aviso.slice(0, 300));
-  const perm = await ev(`({noAr: document.querySelector('[data-aviso-permissao="no-ar"]')?.innerText||"", breve: document.querySelector('[aria-labelledby="em-breve"]')?.innerText||""})`);
-  check("home: aviso de permissão nas matérias no ar e no Em breve", /Estou pedindo aos professores/.test(perm.noAr) && /ainda vou pedir permissão/.test(perm.breve), JSON.stringify(perm).slice(0, 300));
-  await go("/quimica");
-  check("matéria: aviso de permissão em De onde vem o conteúdo", /Estou pedindo permissão aos docentes da turma/.test(await ev(`document.querySelector('[data-aviso-permissao="materia"]')?.innerText||""`)));
+  const home = await ev(`document.body.innerText`);
+  check("home: nada de nome de professor nem de pedido de permissão", !/prof\\.|permiss|docente/i.test(home), (home.match(/.{0,40}(prof\.|permiss|docente).{0,40}/i) || [""])[0]);
+  for (const s of ["quimica", "calculo-2", "deep-learning", "livro"]) {
+    await go("/" + s);
+    const tx = await ev(`document.body.innerText`);
+    check(`/${s}: nenhum professor citado nem pedido de permissão`, !/prof\\.|professora? da turma|docente|permiss/i.test(tx), (tx.match(/.{0,40}(prof\.|professora? da turma|docente|permiss).{0,40}/i) || [""])[0]);
+  }
   await go("/termos");
   const termos = await ev(`({h2:[...document.querySelectorAll("main h2")].length, t:document.body.innerText})`);
   check("termos: sem fins lucrativos e nenhum link para /apoiar no site", /sem fins lucrativos/.test(termos.t) && !(await ev(`!!document.querySelector('a[href$="/apoiar"]')`)));
-  check("termos: 7 seções, armazenamento local, professores e GitHub Pages", termos.h2 === 7 && /localStorage/.test(termos.t) && /não participaram da criação/.test(termos.t) && /GitHub Pages/.test(termos.t), String(termos.h2));
+  check("termos: 7 seções, armazenamento local, professores e GitHub Pages", termos.h2 === 7 && /localStorage/.test(termos.t) && /não participaram da criação/.test(termos.t) && /não usa\s+slides/.test(termos.t) && /GitHub Pages/.test(termos.t), String(termos.h2));
   await go("/sobre");
   const sobre = await ev(`document.body.innerText`);
   check("sobre: por que não tem login e por que é estático", /Por que não tem login/.test(sobre) && /condições financeiras/.test(sobre) && /estático/.test(sobre));
@@ -458,7 +460,7 @@ if (only("sims")) {
     check("sim equilíbrio: Δn = 0 → comprimir não desloca (Q = K = 50,5)", /Acertou/.test(t3) && /Q = 50,5 = K = 50,5/.test(t3), t3.slice(0, 300));
     await tapText("N₂ + 3 H₂ ⇌ 2 NH₃"); await sleep(300); await tapText("+ H₂"); await sleep(300); await tapText("← reagentes"); await sleep(800);
     const t4 = await tx();
-    check("sim equilíbrio: errar o palpite é dito (NH₃ + H₂: Q = 0,3556 < K = 1,2 → → produtos)", /Não: você previu/.test(t4) && /Q = 0,3556 < K = 1,2/.test(t4), t4.slice(0, 300));
+    check("sim equilíbrio: errar o palpite é dito (NH₃ + H₂: Q = K/1,5³ = 0,1481 < K = 0,5 → → produtos)", /Não: você previu/.test(t4) && /Q = 0,1481 < K = 0,5/.test(t4), t4.slice(0, 300));
     await shot("sim-equilibrio-errou");
     check("sim equilíbrio: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || ")); }
 
@@ -537,7 +539,7 @@ if (only("sims")) {
     check("sim pH: NaOH 0,0010 mol/L → pOH 3 e pH 11", (await readout("pOH")) === "3" && (await readout("pH")) === "11", `${await readout("pOH")} ${await readout("pH")}`);
     check("sim pH: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || ")); }
 
-  // redox: as equações do professor saem passo a passo, com palpite do agente oxidante antes
+  // redox: as equações saem passo a passo, com palpite do agente oxidante antes
   { const e0 = errCount(); await openSim("quimica/eletroquimica-1");
     const tx = () => ev(`document.querySelector("${panel}").innerText`);
     const tapExact = (txt) => tap(`(b)=>b.innerText.trim()===${JSON.stringify(txt)} && b.offsetParent`, "button");
@@ -548,23 +550,23 @@ if (only("sims")) {
     t = await tx();
     check("sim redox: Cu + NO₃⁻ → o agente oxidante é o NO₃⁻ (acertou)", /Acertou/.test(t) && /O agente oxidante é NO₃⁻/.test(t), t.slice(0, 400));
     await passos(4); t = await tx();
-    check("sim redox: Cu + NO₃⁻ (ácido) → 3 Cu + 2 NO₃⁻ + 8 H⁺ → 3 Cu²⁺ + 2 NO + 4 H₂O", t.includes("3 Cu + 2 NO₃⁻ + 8 H⁺ → 3 Cu²⁺ + 2 NO + 4 H₂O"), t.slice(-400));
-    check("sim redox: 6 e⁻ transferidos e a conferência fecha átomos e carga", /equação final:\s*6\./.test(t) && /Fecha: mesmos átomos/.test(t), t.slice(-300));
-    await tapText("H₂SO₃ + MnO₄⁻"); await sleep(300);
-    await tapExact("H₂SO₃"); await sleep(250);
+    check("sim redox: Cu + NO₃⁻ (ácido) → Cu + 2 NO₃⁻ + 4 H⁺ → Cu²⁺ + 2 NO₂ + 2 H₂O", t.includes("Cu + 2 NO₃⁻ + 4 H⁺ → Cu²⁺ + 2 NO₂ + 2 H₂O"), t.slice(-400));
+    check("sim redox: 2 e⁻ transferidos e a conferência fecha átomos e carga", /equação final:\s*2\./.test(t) && /Fecha: mesmos átomos/.test(t), t.slice(-300));
+    await tapText("H₂O₂ + MnO₄⁻"); await sleep(300);
+    await tapExact("H₂O₂"); await sleep(250);
     t = await tx();
-    check("sim redox: palpite errado é dito e explicado (H₂SO₃ + MnO₄⁻: o oxidante é o MnO₄⁻)", /Não: você marcou H₂SO₃/.test(t) && /O agente oxidante é MnO₄⁻/.test(t), t.slice(0, 400));
+    check("sim redox: palpite errado é dito e explicado (H₂O₂ + MnO₄⁻: o oxidante é o MnO₄⁻)", /Não: você marcou H₂O₂/.test(t) && /O agente oxidante é MnO₄⁻/.test(t), t.slice(0, 400));
     await passos(4); t = await tx();
-    check("sim redox: H₂SO₃ + MnO₄⁻ → 5 H₂SO₃ + 2 MnO₄⁻ → 5 SO₄²⁻ + 2 Mn²⁺ + 4 H⁺ + 3 H₂O (10 e⁻)", t.includes("5 H₂SO₃ + 2 MnO₄⁻ → 5 SO₄²⁻ + 2 Mn²⁺ + 4 H⁺ + 3 H₂O") && /equação final:\s*10\./.test(t), t.slice(-300));
-    await tapText("C₂O₄²⁻ + MnO₄⁻"); await sleep(300);
-    await tapExact("MnO₄⁻"); await sleep(250);
+    check("sim redox: H₂O₂ + MnO₄⁻ → 5 H₂O₂ + 2 MnO₄⁻ + 6 H⁺ → 5 O₂ + 2 Mn²⁺ + 8 H₂O (10 e⁻)", t.includes("5 H₂O₂ + 2 MnO₄⁻ + 6 H⁺ → 5 O₂ + 2 Mn²⁺ + 8 H₂O") && /equação final:\s*10\./.test(t), t.slice(-300));
+    await tapText("CrO₄²⁻ + S²⁻"); await sleep(300);
+    await tapExact("CrO₄²⁻"); await sleep(250);
     await passos(6); t = await tx();
-    check("sim redox: meio básico C₂O₄²⁻ + MnO₄⁻ → 3 C₂O₄²⁻ + 2 MnO₄⁻ + 4 OH⁻ → 6 CO₃²⁻ + 2 MnO₂ + 2 H₂O", t.includes("3 C₂O₄²⁻ + 2 MnO₄⁻ + 4 OH⁻ → 6 CO₃²⁻ + 2 MnO₂ + 2 H₂O") && /Meio básico: some 4 OH⁻/.test(t), t.slice(-500));
+    check("sim redox: meio básico CrO₄²⁻ + S²⁻ → 2 CrO₄²⁻ + 3 S²⁻ + 8 H₂O → 2 Cr(OH)₃ + 3 S + 10 OH⁻", t.includes("2 CrO₄²⁻ + 3 S²⁻ + 8 H₂O → 2 Cr(OH)₃ + 3 S + 10 OH⁻") && /Meio básico: some 10 OH⁻/.test(t), t.slice(-500));
     check("sim redox: a equação longa não gera rolagem horizontal", (await ev("document.documentElement.scrollWidth")) <= VW, String(await ev("document.documentElement.scrollWidth")));
     await shot("sim-redox-basico");
     check("sim redox: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || ")); }
 
-  // série de atividade (2ª simulação de Eletroquímica 1): os casos da aula e da lista
+  // série de atividade (2ª simulação de Eletroquímica 1)
   { const e0 = errCount(); await openSim("quimica/eletroquimica-1");
     const tx = () => ev(`document.querySelector("${panel}").innerText`);
     const tapExact = (txt) => tap(`(b)=>b.innerText.trim()===${JSON.stringify(txt)} && b.offsetParent`, "button");

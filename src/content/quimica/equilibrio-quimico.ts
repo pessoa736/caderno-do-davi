@@ -58,8 +58,8 @@ com R = 0,082057 L·atm/(mol·K) e T em kelvin. Se Δn = 0, Kp = Kc.
       body: `Quando há mais de uma fase, **sólidos e líquidos puros não entram** em K: a atividade deles vale 1 (a concentração de um sólido é uma propriedade intensiva, não depende da massa). O mesmo vale para a água quando ela é o solvente de uma solução diluída.
 
 - CaCO₃(s) ⇌ CaO(s) + CO₂(g)  →  Kp = P(CO₂)  e  Kc = [CO₂]
-- C(s) + H₂O(g) ⇌ CO(g) + H₂(g)  →  Kc = [CO][H₂] / [H₂O]
-- 2 HgO(s) ⇌ 2 Hg(l) + O₂(g)  →  Kp = P(O₂)
+- NH₄Cl(s) ⇌ NH₃(g) + HCl(g)  →  Kc = [NH₃][HCl]
+- Fe₃O₄(s) + 4 H₂(g) ⇌ 3 Fe(s) + 4 H₂O(g)  →  Kc = [H₂O]⁴ / [H₂]⁴
 
 Consequência prática: no primeiro exemplo, adicionar ou retirar CaCO₃ ou CaO **não desloca** o equilíbrio, desde que sobre um pouco de cada sólido. Só mudar o CO₂ (ou a temperatura) desloca.`,
     },
@@ -71,9 +71,9 @@ Consequência prática: no primeiro exemplo, adicionar ou retirar CaCO₃ ou CaO
 - **Multiplicar** os coeficientes por n: K' = K^n (dobrar → K²; tomar a metade → √K).
 - **Somar** duas equações: K = K₁ · K₂.
 
-Exemplo: N₂ + 3 H₂ ⇌ 2 NH₃ tem Kc = 0,081. Então 2 NH₃ ⇌ N₂ + 3 H₂ tem 1/0,081 = 12,3, e ½ N₂ + 3/2 H₂ ⇌ NH₃ tem √0,081 = 0,285.
+Exemplo: se 2 SO₂ + O₂ ⇌ 2 SO₃ tem Kc = 280 numa certa temperatura, então 2 SO₃ ⇌ 2 SO₂ + O₂ tem 1/280 = 3,57 × 10⁻³, e SO₂ + ½ O₂ ⇌ SO₃ tem √280 = 16,7.
 
-> Ao citar um valor de K, cite a equação. K = 0,081 para a síntese com 2 NH₃ e K = 0,285 para a mesma síntese escrita com 1 NH₃ são a mesma informação.`,
+> Ao citar um valor de K, cite a equação. K = 280 com 2 SO₃ e K = 16,7 com 1 SO₃ descrevem a mesma reação.`,
     },
     {
       title: "Quociente de reação Q: para onde a reação vai?",
@@ -247,11 +247,11 @@ A mesma relação reaparece em Eletroquímica 2, onde ΔG° = −nFE°: por isso
     {
       id: "equilibrio-quimico-q1",
       kind: "mcq",
-      prompt: "Qual é a expressão de Kc para C(s) + H₂O(g) ⇌ CO(g) + H₂(g)?",
-      options: ["Kc = [CO][H₂] / [H₂O]", "Kc = [CO][H₂] / ([C][H₂O])", "Kc = [H₂O] / ([CO][H₂])", "Kc = [CO][H₂]"],
+      prompt: "Qual é a expressão de Kc para Fe₃O₄(s) + 4 H₂(g) ⇌ 3 Fe(s) + 4 H₂O(g)?",
+      options: ["Kc = [H₂O]⁴ / [H₂]⁴", "Kc = [Fe]³[H₂O]⁴ / ([Fe₃O₄][H₂]⁴)", "Kc = [H₂]⁴ / [H₂O]⁴", "Kc = [H₂O] / [H₂]"],
       correct: 0,
       explanation:
-        "O carbono é sólido puro (atividade 1) e fica fora; produtos no numerador, reagentes no denominador. A segunda opção inclui o sólido. A terceira inverte produtos e reagentes. A quarta esquece o reagente gasoso H₂O.",
+        "Fe₃O₄ e Fe são sólidos puros (atividade 1) e ficam fora; produtos no numerador, reagentes no denominador, cada um elevado ao coeficiente. A segunda opção inclui os sólidos. A terceira inverte produtos e reagentes. A quarta esquece os expoentes.",
     },
     {
       id: "equilibrio-quimico-q2",
@@ -275,25 +275,25 @@ A mesma relação reaparece em Eletroquímica 2, onde ΔG° = −nFE°: por isso
     {
       id: "equilibrio-quimico-q4",
       kind: "num",
-      prompt: "Dado N₂ + 3 H₂ ⇌ 2 NH₃ com Kc = 0,081, qual é o Kc de NH₃ ⇌ ½ N₂ + 3/2 H₂?",
-      answer: 3.514,
+      prompt: "Dado N₂O₄(g) ⇌ 2 NO₂(g) com Kc = 4,6 × 10⁻³ a 25 °C, qual é o Kc de NO₂(g) ⇌ ½ N₂O₄(g)?",
+      answer: 14.74,
       tolerance: 0.01,
       explanation:
-        "Inverter a equação dá 1/0,081 = 12,35; dividir todos os coeficientes por 2 tira a raiz: √12,35 = 3,51. Quem só inverte responde 12,3; quem só divide por 2 sem inverter responde 0,285; quem divide K por 2 obtém 0,0405.",
+        "Inverter a equação dá 1/(4,6 × 10⁻³) = 217,4; dividir todos os coeficientes por 2 tira a raiz: √217,4 = 14,7. Quem só inverte responde 217; quem só tira a raiz sem inverter responde 0,068; quem divide K por 2 obtém 2,3 × 10⁻³.",
     },
     {
       id: "equilibrio-quimico-q5",
       kind: "mcq",
-      prompt: "PCl₅(g) ⇌ PCl₃(g) + Cl₂(g) está em equilíbrio num cilindro com êmbolo. Comprimindo o gás (V menor, T constante), o equilíbrio…",
+      prompt: "2 NO(g) + O₂(g) ⇌ 2 NO₂(g) está em equilíbrio num cilindro com êmbolo. Comprimindo o gás (V menor, T constante), o equilíbrio…",
       options: [
-        "desloca para PCl₃ + Cl₂ e K aumenta",
-        "desloca para PCl₅ (menos mols de gás) e K não muda",
+        "desloca para NO e O₂ e K aumenta",
+        "desloca para NO₂ (menos mols de gás) e K não muda",
         "não desloca, porque pressão não afeta equilíbrio",
-        "desloca para PCl₃ + Cl₂ e K não muda",
+        "desloca para NO e O₂ e K não muda",
       ],
       correct: 1,
       explanation:
-        "Δn = +1: o lado dos produtos tem 2 mols de gás e o dos reagentes tem 1. Ao dividir V por 2, Q fica multiplicado por 2 e passa a ser maior que K, então a reação anda para a esquerda, para o lado com menos mols. K só muda com a temperatura. A terceira opção vale apenas quando Δn = 0.",
+        "Δn = 2 − 3 = −1: o lado dos reagentes tem 3 mols de gás e o dos produtos tem 2. Ao dividir V por 2, Q fica multiplicado por 2⁻¹ = ½ e passa a ser menor que K, então a reação anda para a direita, para o lado com menos mols. K só muda com a temperatura. A terceira opção vale apenas quando Δn = 0.",
     },
     {
       id: "equilibrio-quimico-q6",

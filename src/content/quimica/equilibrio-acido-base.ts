@@ -35,8 +35,8 @@ Exemplo de Lewis: Cu²⁺ + 4 NH₃ → [Cu(NH₃)₄]²⁺, de cor azul intensa
       title: "Pares conjugados e anfiprotismo",
       body: `Ao doar um próton, o ácido vira sua **base conjugada**; ao receber um, a base vira seu **ácido conjugado**. Os dois membros de um par diferem de um H⁺:
 
-- HNO₂ / NO₂⁻
-- H₂SO₄ / HSO₄⁻ e HSO₄⁻ / SO₄²⁻
+- HF / F⁻
+- CH₃COOH / CH₃COO⁻
 - NH₄⁺ / NH₃
 - H₃O⁺ / H₂O e H₂O / OH⁻
 
@@ -241,11 +241,11 @@ Ka grande implica Kb pequeno, e vice-versa. O íon acetato (CH₃COO⁻), base c
     {
       id: "equilibrio-acido-base-q2",
       kind: "mcq",
-      prompt: "Qual é a base conjugada do íon HSO₄⁻?",
-      options: ["H₂SO₄", "SO₄²⁻", "HSO₃⁻", "SO₃²⁻"],
+      prompt: "Qual é a base conjugada do íon amônio, NH₄⁺?",
+      options: ["NH₄OH", "NH₃", "NH₂⁻", "NH₅²⁺"],
       correct: 1,
       explanation:
-        "A base conjugada se forma quando o ácido **perde** um H⁺: HSO₄⁻ → SO₄²⁻ + H⁺. H₂SO₄ é o ácido conjugado (ganhou H⁺). HSO₃⁻ e SO₃²⁻ têm menos oxigênio: são espécies diferentes, do enxofre(IV), e não membros desse par.",
+        "A base conjugada se forma quando o ácido **perde um** H⁺: NH₄⁺ → NH₃ + H⁺. NH₂⁻ perdeu dois prótons: é a base conjugada do NH₃, não do NH₄⁺. NH₄OH é só outra forma de escrever amônia em água, e quem o escolhe confunde 'base conjugada' com 'base de Arrhenius'. NH₅²⁺ seria o NH₄⁺ ganhando um próton, o sentido oposto.",
     },
     {
       id: "equilibrio-acido-base-q3",

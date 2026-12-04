@@ -18,10 +18,6 @@ export const estatica: Subject = {
     "Hibbeler – Estática: Mecânica para Engenharia; Beer & Johnston – Mecânica Vetorial para Engenheiros",
   code: "ECT3307",
   category: "obrigatoria",
-  teachers: ["prof. Leonardo Henrique Borges de Oliveira"],
-  teacherMaterial: [
-    { what: "Cronograma da turma no SIGAA", use: "Divisão em unidades e ordem dos tópicos." },
-  ],
   topics: [vetoresForca, equilibrioParticula, momento, equilibrioCorpoRigido, centroide, centroideIntegracao, momentoInercia, produtoInercia],
   units: [
     {

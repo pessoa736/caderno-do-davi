@@ -46,7 +46,7 @@ $$ \\lim \\left| \\dfrac{c_{n+1}(x-a)^{n+1}}{c_n (x-a)^n} \\right| = |x-a| \\cdo
 
 Equivalentemente, R = lim |cₙ/cₙ₊₁|, quando o limite existe.
 
-**Os extremos x = a ± R ficam de fora da conclusão.** Neles o teste dá ρ = 1, que é inconclusivo, e cada extremo precisa ser testado à parte, substituindo x e usando os testes da aula anterior. Por isso o intervalo pode ser (·,·), [·,·), (·,·] ou [·,·].
+**Os extremos x = a ± R ficam de fora da conclusão.** Neles o teste dá ρ = 1, que é inconclusivo, e cada extremo precisa ser testado à parte, substituindo x e usando os testes do tópico anterior. Por isso o intervalo pode ser (·,·), [·,·), (·,·] ou [·,·].
 
 Ex.: Σ xⁿ/n tem R = 1. Em x = 1 vira a harmônica, que diverge; em x = −1 vira a harmônica alternada, que converge. Intervalo: [−1, 1).`,
     },

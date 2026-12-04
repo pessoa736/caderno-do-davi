@@ -28,7 +28,7 @@ export const topic: Topic = {
 
 Daí a necessidade de \"sensibilizar\" essas instituições, e é esse o objetivo do texto.
 
-> Tecnologia não se reduz à máquina. Os slides da disciplina, com Pacey, falam em três dimensões: a **organizacional** (gestão e políticas públicas), a **técnica** (conhecimentos) e a **cultural** (valores e ideias). Com Morin, falam de uma relação circular entre ciência, técnica, indústria e sociedade.`,
+> Tecnologia não se reduz à máquina. Arnold Pacey, em *The Culture of Technology* (1983), descreve a prática tecnológica em três aspectos: o **organizacional** (gestão, mercado, políticas públicas), o **técnico** (conhecimentos, ferramentas) e o **cultural** (valores e ideias). Olhar só o aspecto técnico é o que faz a tecnologia parecer neutra.`,
     },
     {
       title: "Como é a tecnologia convencional",
@@ -54,7 +54,7 @@ Daí a necessidade de \"sensibilizar\" essas instituições, e é esse o objetiv
 
 O último ponto é decisivo. Se o empreendimento autogestionário não for sustentável diante do grande capital, ele não vira alternativa real de inclusão.
 
-Os slides da professora resumem a TS em quatro traços: **construção participativa**, no diálogo entre saber popular e conhecimento científico; **baixo custo e simplicidade**; **reaplicabilidade**, para ser adaptada por outras comunidades; e **centralidade da autonomia**, porque o objetivo é a emancipação e não o lucro.
+Dagnino lista como a TS é, ou deveria ser: **adaptada a pequeno tamanho**; **liberadora do potencial e da criatividade do produtor direto**; **não discriminatória** entre patrão e empregado; **capaz de viabilizar economicamente** os empreendimentos autogestionários e as pequenas empresas; e **orientada para o mercado interno de massa**. Cada traço é o avesso de um traço da TC.
 
 > TS **não é \"tecnologia pobre para pobre\"**. Baixo custo é consequência, não definição. O que a define é para quem, por quem e com quais valores ela é concebida.`,
     },
@@ -165,7 +165,6 @@ A agenda resulta de três tipos de **conflito**:
     "Juntas, as 20 empresas que mais investem em pesquisa no mundo gastam mais do que França e Grã-Bretanha. Dagnino usa o dado para mostrar quão monopolizada é a produção de C&T, e quão estranha é a ideia de que ela é neutra.",
     "O texto de Dagnino foi publicado originalmente em 2004, no livro \"Tecnologia social: uma estratégia para o desenvolvimento\", e republicado depois em coletâneas de 2010 e 2014.",
     "O Programa Um Milhão de Cisternas começou em julho de 2003, criado pela ASA a partir de uma proposta de 1999. Cada cisterna de placas guarda 16 mil litros, o suficiente para uma família de até 5 pessoas atravessar uma estiagem de até 8 meses.",
-    "Os slides da disciplina citam projetos locais como exemplo: o biodigestor como solução socioambiental e a automação de irrigação inteligente do NEI/UFRN.",
   ],
   applications: [
     {
@@ -262,16 +261,16 @@ A agenda resulta de três tipos de **conflito**:
     {
       id: "tecnologia-social-q7",
       kind: "mcq",
-      prompt: "Qual destas NÃO é uma característica de TS segundo os slides e o texto?",
+      prompt: "Qual destas NÃO é uma característica de TS segundo Dagnino?",
       options: [
-        "Construção participativa, unindo saber popular e científico.",
-        "Reaplicabilidade em outras comunidades.",
+        "Adaptada a pequeno tamanho.",
+        "Liberadora da criatividade do produtor direto.",
         "Escala ótima de produção sempre crescente.",
-        "Centralidade da autonomia e da emancipação social.",
+        "Orientada para o mercado interno de massa.",
       ],
       correct: 2,
       explanation:
-        "Escala ótima crescente é uma característica da TC: ela coloca o pequeno produtor sempre em desvantagem. As outras três estão literalmente na síntese dos slides.",
+        "Escala ótima crescente é uma característica da TC: ela coloca o pequeno produtor sempre em desvantagem. As outras três estão na lista de Dagnino sobre como a TS é, ou deveria ser.",
     },
     {
       id: "tecnologia-social-q8",

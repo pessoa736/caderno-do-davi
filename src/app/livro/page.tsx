@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { subjects, docentes } from "@/content/registry";
+import { subjects } from "@/content/registry";
 import { categorias } from "@/content/categorias";
 import { exercises } from "@/content/exercises";
 import type { Subject, Topic } from "@/content/types";
@@ -189,27 +189,7 @@ export default function Livro() {
             ))}
           </ul>
         </section>
-        <section className="space-y-1">
-          <h3 className="font-semibold">Material da turma</h3>
-          <p className="text-sm text-muted-foreground">
-            {s.code}, turma de 2026.2 com {docentes(s)}. Os professores não participaram deste caderno nem revisaram o conteúdo, e estou
-            pedindo permissão a eles para usar o material e o nome.
-          </p>
-          <ul className="list-disc space-y-2 pl-5 text-[15px]">
-            {s.teacherMaterial.map((m) => (
-              <li key={m.what}>
-                {m.href ? (
-                  <a href={m.href} className="underline underline-offset-2" rel="noopener noreferrer">
-                    {m.what}
-                  </a>
-                ) : (
-                  m.what
-                )}
-                . <span className="text-muted-foreground">{m.use}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <p className="text-sm text-muted-foreground">O texto foi escrito por mim, com ajuda de IA, a partir dessas obras, sem copiar trechos. Slides, listas, provas e notas de aula da turma não são usados; a divisão em unidades segue o programa público da disciplina no SIGAA.</p>
       </>
     ),
   }));
@@ -229,7 +209,7 @@ export default function Livro() {
           <p className="text-sm text-muted-foreground">{parte}</p>
           <h2 className="font-serif text-3xl font-semibold leading-tight">{s.title}</h2>
           <p className="text-sm text-muted-foreground">
-            {s.code}, {categorias[s.category].nome.toLowerCase()}, turma de 2026.2 com {docentes(s)}
+            {s.code}, {categorias[s.category].nome.toLowerCase()}, cursada em 2026.2
           </p>
         </header>
         <p className="text-[15px]">{s.description}</p>
@@ -285,8 +265,8 @@ export default function Livro() {
         <div className="space-y-2 text-sm">
           <p className="font-medium">Davi dos Santos Passos</p>
           <p className="text-muted-foreground">
-            Caderno pessoal, escrito com ajuda de inteligência artificial; pode ter erros. Não é material oficial da UFRN, e os professores
-            citados não participaram dele. Use as setas, o arrasto para o lado ou os botões de baixo para virar a página.
+            Caderno pessoal, escrito com ajuda de inteligência artificial; pode ter erros. Não é material oficial da UFRN e não usa
+            slides, listas nem provas dos professores. Use as setas, o arrasto para o lado ou os botões de baixo para virar a página.
           </p>
         </div>
       </div>

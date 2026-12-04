@@ -31,7 +31,6 @@ export default function Home() {
             <strong className="text-foreground">Aviso:</strong> este não é um site de todas as matérias da ECT. Entram só as que
             estou cursando, na ordem em que as curso, não na da grade do curso, e nem todo o conteúdo delas está aqui ainda: dou
             prioridade às matérias e unidades em que estou com mais dificuldade, marcadas com Foco. As que já cursei estão em Em breve, no fim da página.
-            Os professores citados não participaram do site: o nome de cada um só indica com quem cursei a matéria.
           </p>
         </div>
         <HomeReview />
@@ -43,9 +42,6 @@ export default function Home() {
             Matérias
           </h2>
           <CategoriaLegenda />
-          <p data-aviso-permissao="no-ar" className="text-xs text-muted-foreground">
-            Estou pedindo aos professores destas matérias permissão para usar o material da turma e o nome deles. Se alguém não autorizar, o que for dele sai do site.
-          </p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {subjects.map((s) => (
@@ -60,7 +56,7 @@ export default function Home() {
             <h2 id="em-breve" className="text-lg font-semibold">
               Em breve
             </h2>
-            <p className="text-sm text-muted-foreground">Matérias que já cursei e que ainda vão ganhar página aqui. Antes de cada uma entrar, ainda vou pedir permissão aos professores dela. O contorno segue a legenda de Matérias.</p>
+            <p className="text-sm text-muted-foreground">Matérias que já cursei e que ainda vão ganhar página aqui. O contorno segue a legenda de Matérias.</p>
           </div>
           <Card className="py-3">
             <CardContent className="space-y-3 px-4">

@@ -112,29 +112,19 @@ export interface Unit {
  */
 export type Categoria = "obrigatoria" | "optativa" | "eletiva";
 
-/** Um material dos professores usado no site. */
-export interface TeacherMaterial {
-  what: string; // o material, como "Slides da aula 3.1, Sequências"
-  use: string; // o que o site fez com ele
-  href?: string; // quando o material é público
-}
-
 export interface Subject {
   id: SubjectId;
   title: string;
   short: string;
   description: string;
-  reference: string; // bibliografia base: livros, normas, RFCs
+  /**
+   * Bibliografia base: livros, normas, RFCs e textos publicados. Só obra publicada entra aqui: o site
+   * não usa slides, listas, provas nem notas de aula dos professores (decisão do Davi em 04/12/2026).
+   */
+  reference: string;
   /** Código da matéria no SIGAA, como ECT3302. */
   code: string;
   category: Categoria;
-  /** Quem dá a matéria na turma que o autor cursa, como está no SIGAA, com "prof." ou "prof.ª" na frente. */
-  teachers: string[];
-  /**
-   * Material dos professores que entrou no site e para quê. Só o que dá para conferir no vault ou no
-   * histórico do repositório: na dúvida, fica de fora. Lista vazia = nada da turma além do cronograma.
-   */
-  teacherMaterial: TeacherMaterial[];
   topics: Topic[];
   units: Unit[]; // todo tópico pertence a exatamente uma unidade (npm test confere)
 }

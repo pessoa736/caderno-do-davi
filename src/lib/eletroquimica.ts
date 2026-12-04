@@ -1,7 +1,7 @@
 // Eletroquímica: potenciais padrão de redução, E° da pilha, ΔG°, K, Nernst, Faraday e série de atividade.
-// Puro, sem dependências: usado pelas simulações e pelo `npm test` (que confere o gabarito da lista do professor).
+// Puro, sem dependências: usado pelas simulações e pelo `npm test` (que confere contas feitas à mão).
 
-export const F = 96500; // C/mol de e⁻: valor usado nas aulas e na lista (o valor tabelado é 96 485)
+export const F = 96500; // C/mol de e⁻: valor arredondado comum nos livros (o valor tabelado é 96 485)
 export const R = 8.314; // J/(mol·K)
 export const T0 = 298.15; // K
 
@@ -18,7 +18,7 @@ export interface Metal {
   M: number; // massa molar, g/mol
 }
 
-// E° da tabela da aula (Brown) para Al, Zn, Fe, Ni, Cu, Ag; Mg, Sn e Au dos exercícios da aula; Cr e Pb de tabelas usuais.
+// E° a 25 °C de tabelas usuais de livro (Brown; Atkins & Jones), com duas casas.
 // Tabelas diferem na 2ª casa (Ni: −0,25 ou −0,28; Pb: −0,13 ou −0,126; Ag: 0,80 ou 0,799): na prova, use a da prova.
 export const metais: Metal[] = [
   { id: "Mg", metal: "Mg", ion: "Mg²⁺", n: 2, E: -2.37, M: 24.305 },
@@ -68,7 +68,7 @@ export function equacaoPilha(an: Metal, ct: Metal): string {
   return `${coef(nuAn)}${an.metal} + ${coef(nuCt)}${ct.ion} → ${coef(nuAn)}${an.ion} + ${coef(nuCt)}${ct.metal}`;
 }
 
-// ---------- série de atividade (ordem e zonas da tabela da aula: do mais ao menos redutor) ----------
+// ---------- série de atividade (ordem e zonas usuais dos livros: do mais ao menos redutor) ----------
 
 export interface ItemSerie {
   id: string;

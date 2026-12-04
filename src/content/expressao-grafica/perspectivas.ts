@@ -60,7 +60,7 @@ Como a profundidade em verdadeira grandeza parece exagerada, ela é **reduzida**
 
 Quanto mais inclinado o eixo de fuga, mais se reduz.
 
-> **Confira no slide da aula 10 do professor.** Na nomenclatura internacional, *cavalier* não reduz a profundidade (fator 1) e *cabinet* reduz à metade. Se a prova seguir o slide, vale o slide.
+> **Atenção aos nomes.** Na nomenclatura internacional, *cavalier* não reduz a profundidade (fator 1) e *cabinet* reduz à metade. Em português, \"cavaleira\" costuma cobrir as duas, com o fator da tabela acima. Se o enunciado der o fator, use o do enunciado.
 
 **Quando escolher:** a cavaleira é a mais rápida quando a peça tem a forma importante numa face só, com furos, arcos e contornos, porque essa face se desenha como na vista frontal. A isométrica é melhor quando as três faces têm detalhes de mesma importância.`,
     },

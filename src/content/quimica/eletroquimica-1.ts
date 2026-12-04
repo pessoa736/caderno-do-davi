@@ -48,7 +48,7 @@ Regras. Quando duas brigam, vale a que vem antes (no NaH o Na é +1, então o H 
 - Metais alcalinos: **+1**. Alcalino-terrosos: **+2**. Alumínio: **+3**.
 - Flúor: **−1**. Os outros halogênios são −1, exceto quando ligados a oxigênio ou a um halogênio mais eletronegativo (no ClO₃⁻, o Cl é +5).
 - Hidrogênio: **+1** (−1 nos hidretos metálicos, como o NaH).
-- Oxigênio: **−2**. Exceções: −1 nos peróxidos (H₂O₂, K₂O₂), −½ nos superóxidos (NaO₂) e +2 no OF₂.
+- Oxigênio: **−2**. Exceções: −1 nos peróxidos (H₂O₂, Na₂O₂), −½ nos superóxidos (KO₂) e +2 no OF₂.
 - A soma dos Nox é **0** numa espécie neutra e é igual à **carga** num íon poliatômico.
 
 O Nox de um elemento sai de uma equação do 1º grau. No K₂Cr₂O₇: 2(+1) + 2x + 7(−2) = 0, então x = **+6**. No C₂O₄²⁻: 2x + 4(−2) = −2, então x = **+3**. No NH₄⁺: x + 4(+1) = +1, então x = **−3**.
@@ -71,19 +71,19 @@ Exemplo, a redução do minério de ferro: 2 Fe₂O₃ + 3 C → 4 Fe + 3 CO₂.
       title: "Semirreações: conservar massa e carga",
       body: `Balancear uma equação redox é conservar duas coisas: a **massa** (os átomos de cada elemento) e a **carga**. A carga só se ajusta com **elétrons**.
 
-A mesma reação pode ser escrita de três formas: **molecular** (como se tudo fosse molécula neutra), **iônica** (eletrólitos fortes dissociados) e **iônica simplificada**, sem os **íons espectadores**, que não participam. Exemplo da aula:
+A mesma reação pode ser escrita de três formas: **molecular** (como se tudo fosse molécula neutra), **iônica** (eletrólitos fortes dissociados) e **iônica simplificada**, sem os **íons espectadores**, que não participam. Exemplo, um fio de cobre em solução de nitrato de prata:
 
-$$ \\ce{FeCl3 + SnCl2 -> FeCl2 + SnCl4}
-$$ \\ce{Fe^3+ + Sn^2+ -> Fe^2+ + Sn^4+}
+$$ \\ce{Cu + AgNO3 -> Cu(NO3)2 + Ag}
+$$ \\ce{Cu + Ag+ -> Cu^2+ + Ag}
 
-Separe a iônica simplificada em duas semirreações e balanceie cada uma:
+O NO₃⁻ é espectador e sai. Separe a iônica simplificada em duas semirreações e balanceie cada uma:
 
-$$ \\ce{Sn^2+ -> Sn^4+ + 2e-} \\qquad \\text{oxidação}
-$$ \\ce{Fe^3+ + e- -> Fe^2+} \\quad (\\times 2) \\qquad \\text{redução}
+$$ \\ce{Cu -> Cu^2+ + 2e-} \\qquad \\text{oxidação}
+$$ \\ce{Ag+ + e- -> Ag} \\quad (\\times 2) \\qquad \\text{redução}
 
 Multiplique para que os elétrons se igualem, some e cancele os elétrons:
 
-$$ \\ce{2Fe^3+ + Sn^2+ -> 2Fe^2+ + Sn^4+}
+$$ \\ce{Cu + 2Ag+ -> Cu^2+ + 2Ag}
 
 Outro exemplo: Zn + Cr³⁺ → Cr + Zn²⁺. Oxidação: Zn → Zn²⁺ + 2 e⁻ (× 3). Redução: Cr³⁺ + 3 e⁻ → Cr (× 2). Resultado: 3 Zn + 2 Cr³⁺ → 2 Cr + 3 Zn²⁺. Cada multiplicador é o mmc dos elétrons dividido pelos elétrons da própria semirreação: mmc(2, 3) = 6, então 6/2 = 3 e 6/3 = 2.`,
     },
@@ -117,27 +117,27 @@ Confira sempre no fim: mesmos átomos e mesma carga nos dois lados.`,
 
 Somar o mesmo tanto de OH⁻ aos dois lados não altera o balanço, e H⁺ + OH⁻ → H₂O só mostra a água se formando.
 
-Exemplo da aula: Cr(OH)₃ + ClO⁻ → CrO₄²⁻ + Cl⁻. Em meio ácido, o roteiro dá:
+Exemplo: o dióxido de cloro vira clorito com água oxigenada, ClO₂ + H₂O₂ → ClO₂⁻ + O₂. Em meio ácido, o roteiro dá:
 
-$$ \\ce{2Cr(OH)3 + 3ClO- -> 2CrO4^2- + 3Cl- + 4H+ + H2O}
+$$ \\ce{2ClO2 + H2O2 -> 2ClO2- + O2 + 2H+}
 
-Some 4 OH⁻ aos dois lados. À direita, 4 H⁺ + 4 OH⁻ → 4 H₂O, que com a H₂O que já havia faz 5 H₂O:
+Some 2 OH⁻ aos dois lados. À direita, 2 H⁺ + 2 OH⁻ → 2 H₂O:
 
-$$ \\ce{2Cr(OH)3 + 3ClO- + 4OH- -> 2CrO4^2- + 3Cl- + 5H2O}
+$$ \\ce{2ClO2 + H2O2 + 2OH- -> 2ClO2- + O2 + 2H2O}
 
-Carga: −3 − 4 = −7 à esquerda; −4 − 3 = −7 à direita.`,
+Carga: −2 à esquerda; −2 à direita.`,
     },
     {
       title: "Série de atividade dos metais",
       body: `A **série de atividade** ordena os metais pelo **poder redutor**: o mais ativo oxida com mais facilidade. Com ela se prevê, sem calcular nada, se uma reação de deslocamento ocorre.
 
-Ordem da tabela da aula, do mais ativo ao menos ativo: Li, K, Ba, Ca, Na · Mg, Al, Zn, Cr, Fe, Cd · Co, Ni, Sn, Pb · H₂ · Cu, Ag, Hg, Pt, Au.
+Ordem usual, do mais ativo ao menos ativo: Li, K, Ba, Ca, Na · Mg, Al, Zn, Cr, Fe, Cd · Co, Ni, Sn, Pb · H₂ · Cu, Ag, Hg, Pt, Au.
 
 - **Regra do deslocamento:** um metal sólido reduz o íon de qualquer metal que esteja **abaixo** dele na série. O contrário não ocorre.
 - **Regra do hidrogênio:** os metais **acima do H₂** reagem com ácido e liberam H₂ (Zn + 2 H⁺ → Zn²⁺ + H₂). Cu, Ag, Hg, Pt e Au não reagem.
 - **Zonas da tabela:** de Li a Na reagem com água fria e liberam H₂; de Mg a Cd, com vapor de água; de Co a Pb, com ácidos; de Cu a Au, nem com água nem com ácidos.
 
-Da aula: ZnSO₄ + Cu → ? O Cu está **abaixo** do Zn: **não ocorre**. Ag₂SO₄ + Cu → ? O Cu está **acima** da Ag: ocorre, Cu + Ag₂SO₄ → CuSO₄ + 2 Ag. O prego de ferro em CuSO₄: Fe + CuSO₄ → FeSO₄ + Cu. Em sulfato de alumínio, nada: o Fe está abaixo do Al.
+Exemplos: Sn em solução de ZnSO₄ → ? O Sn está **abaixo** do Zn: **não ocorre**. Ni em Pb(NO₃)₂ → ? O Ni está **acima** do Pb: ocorre, Ni + Pb²⁺ → Ni²⁺ + Pb. O prego de ferro em CuSO₄: Fe + CuSO₄ → FeSO₄ + Cu. Em sulfato de alumínio, nada: o Fe está abaixo do Al.
 
 Mais ativo também quer dizer que reage mais depressa com o H⁺. No capítulo seguinte esta mesma ordem reaparece como potencial de redução crescente.`,
     },
@@ -155,42 +155,40 @@ Os íons espectadores (Na⁺, K⁺) entram na massa molar do composto, mas não 
   ],
   workedExamples: [
     {
-      statement: "Balanceie em meio ácido: H₂SO₃(aq) + MnO₄⁻(aq) → SO₄²⁻(aq) + Mn²⁺(aq).",
+      statement: "Balanceie em meio ácido: H₂O₂(aq) + MnO₄⁻(aq) → O₂(g) + Mn²⁺(aq).",
       steps: [
-        "Separe em duas semirreações. Oxidação: H₂SO₃ → SO₄²⁻ (o S vai de +4 a +6). Redução: MnO₄⁻ → Mn²⁺ (o Mn vai de +7 a +2).",
-        "Oxidação. O S já está balanceado. O: 3 à esquerda e 4 à direita, então 1 H₂O à esquerda: H₂SO₃ + H₂O → SO₄²⁻. H: 2 + 2 = 4 à esquerda, então 4 H⁺ à direita. Carga: esquerda 0; direita −2 + 4 = +2; 2 e⁻ à direita. H₂SO₃ + H₂O → SO₄²⁻ + 4 H⁺ + 2 e⁻.",
+        "Separe em duas semirreações. Oxidação: H₂O₂ → O₂ (o O vai de −1 a 0). Redução: MnO₄⁻ → Mn²⁺ (o Mn vai de +7 a +2).",
+        "Oxidação. O O já está balanceado: 2 de cada lado. H: 2 à esquerda, então 2 H⁺ à direita. Carga: esquerda 0; direita +2; 2 e⁻ à direita. H₂O₂ → O₂ + 2 H⁺ + 2 e⁻.",
         "Redução (a do permanganato, como na teoria): MnO₄⁻ + 8 H⁺ + 5 e⁻ → Mn²⁺ + 4 H₂O.",
-        "Iguale os elétrons: mmc(2, 5) = 10. Oxidação × 5: 5 H₂SO₃ + 5 H₂O → 5 SO₄²⁻ + 20 H⁺ + 10 e⁻. Redução × 2: 2 MnO₄⁻ + 16 H⁺ + 10 e⁻ → 2 Mn²⁺ + 8 H₂O.",
-        "Some e cancele os 10 e⁻: 5 H₂SO₃ + 2 MnO₄⁻ + 5 H₂O + 16 H⁺ → 5 SO₄²⁻ + 2 Mn²⁺ + 8 H₂O + 20 H⁺.",
-        "Simplifique: 5 H₂O saem dos dois lados (restam 3 H₂O à direita) e 16 H⁺ saem dos dois lados (restam 4 H⁺ à direita).",
-        "Confira. H: 10 à esquerda e 4 + 6 = 10 à direita. O: 15 + 8 = 23 à esquerda e 20 + 3 = 23 à direita. Carga: −2 à esquerda e −10 + 4 + 4 = −2 à direita.",
+        "Iguale os elétrons: mmc(2, 5) = 10. Oxidação × 5: 5 H₂O₂ → 5 O₂ + 10 H⁺ + 10 e⁻. Redução × 2: 2 MnO₄⁻ + 16 H⁺ + 10 e⁻ → 2 Mn²⁺ + 8 H₂O.",
+        "Some e cancele os 10 e⁻: 5 H₂O₂ + 2 MnO₄⁻ + 16 H⁺ → 5 O₂ + 2 Mn²⁺ + 8 H₂O + 10 H⁺.",
+        "Simplifique: 10 H⁺ saem dos dois lados e restam 6 H⁺ à esquerda.",
+        "Confira. H: 10 + 6 = 16 à esquerda e 16 à direita. O: 10 + 8 = 18 à esquerda e 10 + 8 = 18 à direita. Carga: −2 + 6 = +4 à esquerda e +4 à direita.",
       ],
-      answer: "5 H₂SO₃ + 2 MnO₄⁻ → 5 SO₄²⁻ + 2 Mn²⁺ + 4 H⁺ + 3 H₂O. Agente oxidante: MnO₄⁻. Agente redutor: H₂SO₃. Elétrons transferidos: 10.",
+      answer: "5 H₂O₂ + 2 MnO₄⁻ + 6 H⁺ → 5 O₂ + 2 Mn²⁺ + 8 H₂O. Agente oxidante: MnO₄⁻. Agente redutor: H₂O₂. Elétrons transferidos: 10.",
     },
     {
-      statement: "Balanceie em meio básico: C₂O₄²⁻(aq) + MnO₄⁻(aq) → CO₃²⁻(aq) + MnO₂(s).",
+      statement: "Balanceie em meio básico: CrO₄²⁻(aq) + S²⁻(aq) → Cr(OH)₃(s) + S(s).",
       steps: [
-        "Balanceie como em meio ácido. Oxidação: C₂O₄²⁻ → CO₃²⁻. C: 2 CO₃²⁻ à direita. O: 4 à esquerda e 6 à direita, então 2 H₂O à esquerda. H: 4 H⁺ à direita. Carga: esquerda −2; direita −4 + 4 = 0; 2 e⁻ à direita. C₂O₄²⁻ + 2 H₂O → 2 CO₃²⁻ + 4 H⁺ + 2 e⁻.",
-        "Redução: MnO₄⁻ → MnO₂. O: 4 à esquerda e 2 à direita, então 2 H₂O à direita. H: 4 H⁺ à esquerda. Carga: esquerda −1 + 4 = +3; direita 0; 3 e⁻ à esquerda. MnO₄⁻ + 4 H⁺ + 3 e⁻ → MnO₂ + 2 H₂O.",
-        "mmc(2, 3) = 6. Oxidação × 3: 3 C₂O₄²⁻ + 6 H₂O → 6 CO₃²⁻ + 12 H⁺ + 6 e⁻. Redução × 2: 2 MnO₄⁻ + 8 H⁺ + 6 e⁻ → 2 MnO₂ + 4 H₂O.",
-        "Some e simplifique: 4 H₂O saem dos dois lados (restam 2 H₂O à esquerda) e 8 H⁺ saem dos dois lados (restam 4 H⁺ à direita): 3 C₂O₄²⁻ + 2 MnO₄⁻ + 2 H₂O → 6 CO₃²⁻ + 2 MnO₂ + 4 H⁺.",
-        "Passe para meio básico: some 4 OH⁻ aos dois lados. À direita, 4 H⁺ + 4 OH⁻ → 4 H₂O: 3 C₂O₄²⁻ + 2 MnO₄⁻ + 2 H₂O + 4 OH⁻ → 6 CO₃²⁻ + 2 MnO₂ + 4 H₂O.",
-        "Cancele 2 H₂O dos dois lados. Confira a carga: −6 − 2 − 4 = −12 à esquerda e −12 à direita; não restou H⁺.",
+        "Balanceie como em meio ácido. Redução: CrO₄²⁻ → Cr(OH)₃. O Cr já está balanceado. O: 4 à esquerda e 3 à direita, então 1 H₂O à direita. H: 3 + 2 = 5 à direita, então 5 H⁺ à esquerda. Carga: esquerda −2 + 5 = +3; direita 0; 3 e⁻ à esquerda. CrO₄²⁻ + 5 H⁺ + 3 e⁻ → Cr(OH)₃ + H₂O.",
+        "Oxidação: S²⁻ → S + 2 e⁻.",
+        "mmc(3, 2) = 6. Redução × 2: 2 CrO₄²⁻ + 10 H⁺ + 6 e⁻ → 2 Cr(OH)₃ + 2 H₂O. Oxidação × 3: 3 S²⁻ → 3 S + 6 e⁻.",
+        "Some: 2 CrO₄²⁻ + 3 S²⁻ + 10 H⁺ → 2 Cr(OH)₃ + 3 S + 2 H₂O.",
+        "Passe para meio básico: some 10 OH⁻ aos dois lados. À esquerda, 10 H⁺ + 10 OH⁻ → 10 H₂O: 2 CrO₄²⁻ + 3 S²⁻ + 10 H₂O → 2 Cr(OH)₃ + 3 S + 2 H₂O + 10 OH⁻.",
+        "Cancele 2 H₂O dos dois lados. Confira a carga: −4 − 6 = −10 à esquerda e −10 à direita; não restou H⁺.",
       ],
-      answer: "4 OH⁻ + 3 C₂O₄²⁻ + 2 MnO₄⁻ → 6 CO₃²⁻ + 2 MnO₂ + 2 H₂O. Agente oxidante: MnO₄⁻. Agente redutor: C₂O₄²⁻. Elétrons transferidos: 6.",
+      answer: "2 CrO₄²⁻ + 3 S²⁻ + 8 H₂O → 2 Cr(OH)₃ + 3 S + 10 OH⁻. Agente oxidante: CrO₄²⁻. Agente redutor: S²⁻. Elétrons transferidos: 6.",
     },
     {
       statement:
-        "Quantos gramas de sulfito de sódio, Na₂SO₃, reagem por completo com 12,4 g de dicromato de potássio, K₂Cr₂O₇, em solução ácida? Os produtos incluem íons sulfato e cromo(III). M(K₂Cr₂O₇) = 294,2 g/mol e M(Na₂SO₃) = 126,1 g/mol.",
+        "Uma amostra de água oxigenada consome 0,790 g de permanganato de potássio, KMnO₄, em solução ácida. Que massa de H₂O₂ havia na amostra? Use a equação do primeiro exemplo. M(KMnO₄) = 158,03 g/mol e M(H₂O₂) = 34,01 g/mol.",
       steps: [
-        "Equação iônica: SO₃²⁻ + Cr₂O₇²⁻ → SO₄²⁻ + Cr³⁺ (o Na⁺ e o K⁺ são espectadores).",
-        "Oxidação: SO₃²⁻ + H₂O → SO₄²⁻ + 2 H⁺ + 2 e⁻. Redução: Cr₂O₇²⁻ + 14 H⁺ + 6 e⁻ → 2 Cr³⁺ + 7 H₂O.",
-        "mmc(2, 6) = 6: oxidação × 3, redução × 1. Somando e simplificando: 3 SO₃²⁻ + Cr₂O₇²⁻ + 8 H⁺ → 3 SO₄²⁻ + 2 Cr³⁺ + 4 H₂O. A proporção é 3 mol de sulfito para 1 mol de dicromato.",
-        "n(K₂Cr₂O₇) = 12,4 g ÷ 294,2 g/mol = 0,04215 mol.",
-        "n(Na₂SO₃) = 3 × 0,04215 mol = 0,1264 mol.",
-        "m(Na₂SO₃) = 0,1264 mol × 126,1 g/mol = 15,9 g.",
+        "Equação balanceada: 5 H₂O₂ + 2 MnO₄⁻ + 6 H⁺ → 5 O₂ + 2 Mn²⁺ + 8 H₂O (o K⁺ é espectador). A proporção é 5 mol de H₂O₂ para 2 mol de permanganato.",
+        "n(KMnO₄) = 0,790 g ÷ 158,03 g/mol = 0,004999 mol.",
+        "n(H₂O₂) = (5/2) × 0,004999 mol = 0,01250 mol.",
+        "m(H₂O₂) = 0,01250 mol × 34,01 g/mol = 0,425 g.",
       ],
-      answer: "Cerca de 15,9 g de Na₂SO₃.",
+      answer: "Cerca de 0,425 g de H₂O₂.",
     },
   ],
   simulation: {
@@ -202,7 +200,7 @@ Os íons espectadores (Na⁺, K⁺) entram na massa molar do composto, mas não 
     {
       id: "serie-atividade",
       prompt:
-        "Escolha um metal sólido e uma solução (um íon ou um ácido) e **preveja** se há reação olhando só a ordem da série. Teste os casos da aula: Cu + Zn²⁺, Cu + Ag⁺, Fe + Cu²⁺ e Fe + Al³⁺. Depois escolha H⁺ (ácido) como solução e descubra quais metais reagem com ácido: em que ponto da série fica o limite?",
+        "Escolha um metal sólido e uma solução (um íon ou um ácido) e **preveja** se há reação olhando só a ordem da série. Teste alguns pares: Cu + Zn²⁺, Cu + Ag⁺, Fe + Cu²⁺ e Fe + Al³⁺. Depois escolha H⁺ (ácido) como solução e descubra quais metais reagem com ácido: em que ponto da série fica o limite?",
     },
   ],
   mindmap: {
@@ -269,7 +267,7 @@ Os íons espectadores (Na⁺, K⁺) entram na massa molar do composto, mas não 
     "O termo 'redução' vem da metalurgia: aquecer um minério metálico (um óxido, por exemplo) para obter o metal fazia a massa diminuir, e o minério era 'reduzido' a metal. Lavoisier mostrou que a perda de massa era oxigênio saindo como gás; só depois se entendeu que o átomo do metal ganha elétrons.",
     "O Nox pode ser fracionário porque é uma média entre átomos do mesmo elemento. Na magnetita, Fe₃O₄, o ferro tem Nox médio +8/3: dois Fe³⁺ e um Fe²⁺.",
     "Os bafômetros mais antigos faziam o ar da respiração passar por uma solução de dicromato de potássio, que oxida o etanol a ácido acético e muda de cor no processo; um feixe de luz e um detector medem a mudança. O nome Breathalyzer é marca de aparelhos criados por Robert Borkenstein nos anos 1950.",
-    "No NaO₂ (superóxido de sódio) o oxigênio tem Nox −½. Nox fracionário parece estranho, mas vem da conta: Na é +1 e os dois O somam −1.",
+    "No KO₂, o superóxido de potássio usado para regenerar o oxigênio em equipamentos de respiração de circuito fechado, o oxigênio tem Nox −½. Nox fracionário parece estranho, mas vem da conta: K é +1 e os dois O somam −1.",
   ],
   applications: [
     {
@@ -368,12 +366,12 @@ Os íons espectadores (Na⁺, K⁺) entram na massa molar do composto, mas não 
     {
       id: "eletroquimica-1-q9",
       kind: "num",
-      prompt: "Em meio ácido, a reação Cu + NO₃⁻ → Cu²⁺ + NO balanceada consome quantos mols de H⁺ para 3 mol de Cu?",
-      answer: 8,
+      prompt: "Em meio ácido, a reação Zn + NO₃⁻ → Zn²⁺ + NH₄⁺ balanceada consome quantos mols de H⁺ para 4 mol de Zn?",
+      answer: 10,
       tolerance: 0.01,
       unit: "mol de H⁺",
       explanation:
-        "Oxidação: Cu → Cu²⁺ + 2 e⁻ (× 3). Redução: NO₃⁻ + 4 H⁺ + 3 e⁻ → NO + 2 H₂O (× 2). Somando: 3 Cu + 2 NO₃⁻ + 8 H⁺ → 3 Cu²⁺ + 2 NO + 4 H₂O. Os 8 H⁺ são os 2 × 4 da redução multiplicada por 2. Quem responde 4 esqueceu de multiplicar a redução pelo mmc.",
+        "Oxidação: Zn → Zn²⁺ + 2 e⁻ (× 4). Redução: o N vai de +5 a −3 e ganha 8 e⁻: NO₃⁻ + 10 H⁺ + 8 e⁻ → NH₄⁺ + 3 H₂O. Somando: 4 Zn + NO₃⁻ + 10 H⁺ → 4 Zn²⁺ + NH₄⁺ + 3 H₂O. Dos 10 H⁺, 6 viram água e 4 ficam no NH₄⁺. Quem esquece os 4 H do amônio responde 6.",
     },
   ],
   problemIds: ["quimica-redox-multiplicadores"],

@@ -5,7 +5,7 @@ import { avisarErro, repositorio } from "@/content/apoio";
 export const metadata: Metadata = { title: "Termos de uso e privacidade" };
 
 // Texto escrito pelo autor do site, sem revisão de advogado. Quando mudar algo aqui, atualize a data.
-const ATUALIZADO = "4 de dezembro de 2026";
+const ATUALIZADO = "5 de dezembro de 2026";
 
 function H2({ id, children }: { id: string; children: React.ReactNode }) {
   return (
@@ -36,8 +36,8 @@ export default function Termos() {
             departamento.
           </li>
           <li>
-            <strong>Os professores citados não participaram da criação do site</strong>, não revisaram o conteúdo e não respondem por ele. O
-            nome de cada um aparece só para indicar com quem eu cursei a matéria, como consta no SIGAA.
+            <strong>Os professores das matérias não participaram da criação do site</strong> e não respondem por ele. O site não usa
+            slides, listas, provas nem notas de aula deles.
           </li>
           <li>Não substitui as aulas, o material oficial da disciplina nem o que o professor da sua turma pede na prova.</li>
         </ul>
@@ -53,13 +53,12 @@ export default function Termos() {
           </li>
           <li>O site é oferecido como está, sem garantia de que esteja completo, correto ou no ar o tempo todo.</li>
           <li>
-            O texto foi escrito por mim com ajuda de IA, sem copiar o material usado como base. Quando uso a frase de um autor, ela vem entre aspas e com o nome dele. Livros, normas e o material da
-            turma que serviu de fonte estão listados no fim da página de cada matéria. Citações curtas com autor e origem, para fins de
+            O texto foi escrito por mim com ajuda de IA, sem copiar o material usado como base. Quando uso a frase de um autor, ela vem entre aspas e com o nome dele. Os livros, normas e textos
+            publicados que serviram de fonte estão listados no fim da página de cada matéria. Citações curtas com autor e origem, para fins de
             estudo, são permitidas pela Lei de Direitos Autorais, Lei 9.610/1998, art. 46, III.
           </li>
           <li>
-            Se você é autor de algum material citado, ou um professor citado, e quer que algo seja corrigido ou retirado, inclusive o seu
-            nome,{" "}
+            Se você é autor de alguma obra citada e quer que algo seja corrigido ou retirado,{" "}
             <a href={avisarErro} className="underline underline-offset-2" rel="noopener noreferrer">
               abra uma issue no GitHub
             </a>{" "}
@@ -115,7 +114,7 @@ export default function Termos() {
             </a>
             . Eu não tenho acesso a esses registros.
           </li>
-          <li>Os links para outros sites, como o GitHub e o ebook de Deep Learning, seguem as regras desses sites.</li>
+          <li>Os links para outros sites, como o GitHub, seguem as regras desses sites.</li>
         </ul>
       </section>
 

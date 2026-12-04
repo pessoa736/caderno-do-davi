@@ -61,7 +61,7 @@ $$ \\dfrac{4 - 7n^6}{n^6 + 3} = \\dfrac{4/n^6 - 7}{1 + 3/n^6} \\to -7
     },
     {
       title: "Limites que aparecem o tempo todo",
-      body: `Os seis limites abaixo, destacados na aula, resolvem a maior parte dos exercícios:
+      body: `Os seis limites abaixo, que o Thomas reúne num único teorema, resolvem a maior parte dos exercícios:
 
 1. ln(n)/n → 0
 2. ⁿ√n → 1

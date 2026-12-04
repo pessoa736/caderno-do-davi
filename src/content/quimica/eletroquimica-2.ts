@@ -54,7 +54,7 @@ Um eletrodo **ativo** participa da reação (Zn, Cu). Quando nenhum componente s
 
 $$ \\text{grafite} \\mid \\ce{I-(aq)} \\mid \\ce{I2(s)} \\parallel \\ce{MnO4-(aq)}, \\ce{H+(aq)}, \\ce{Mn^2+(aq)} \\mid \\text{grafite}
 
-Exemplo da aula: um eletrodo de Cr em Cr(NO₃)₃ e um de Ag em AgNO₃, com o Cr negativo em relação à Ag. O Cr é o ânodo: Cr → Cr³⁺ + 3 e⁻. A Ag⁺ reduz: Ag⁺ + e⁻ → Ag. Equação global: Cr + 3 Ag⁺ → Cr³⁺ + 3 Ag. Diagrama: Cr(s) │ Cr³⁺(aq) ║ Ag⁺(aq) │ Ag(s).`,
+Exemplo: um eletrodo de Ni em NiSO₄ e um de Ag em AgNO₃, com o Ni negativo em relação à Ag. O Ni é o ânodo: Ni → Ni²⁺ + 2 e⁻. A Ag⁺ reduz: Ag⁺ + e⁻ → Ag. Equação global: Ni + 2 Ag⁺ → Ni²⁺ + 2 Ag. Diagrama: Ni(s) │ Ni²⁺(aq) ║ Ag⁺(aq) │ Ag(s).`,
     },
     {
       title: "Potencial padrão de redução",
@@ -73,10 +73,10 @@ $$ E^\\circ_{\\text{cel}} = E^\\circ_{\\text{red}}(\\text{cátodo}) - E^\\circ_{
 - Uma redox espontânea ocorre entre um oxidante e qualquer redutor que esteja **abaixo** dele na tabela.
 - **E° é propriedade intensiva:** ao multiplicar uma semirreação para igualar os elétrons, nunca se multiplica o E° pelos coeficientes.
 
-Exemplos da aula: Ag⁺/Zn: 0,80 − (−0,76) = 1,56 V (2 e⁻). Cu²⁺/Zn: 0,34 − (−0,76) = 1,10 V (2 e⁻). Ag⁺/Mg: 0,80 − (−2,37) = 3,17 V (2 e⁻). Ordem decrescente de agente oxidante para MnO₂ (1,23 V), NO₃⁻ (0,96 V) e N₂ (−0,23 V): MnO₂ > NO₃⁻ > N₂.`,
+Exemplos com a tabela abaixo: Cu²⁺/Fe: 0,34 − (−0,44) = 0,78 V (2 e⁻). Ag⁺/Ni: 0,80 − (−0,28) = 1,08 V (2 e⁻). Cl₂/Zn: 1,36 − (−0,76) = 2,12 V (2 e⁻). Ordem decrescente de agente oxidante para Cl₂ (1,36 V), Fe³⁺ (0,77 V) e Ni²⁺ (−0,28 V): Cl₂ > Fe³⁺ > Ni²⁺.`,
     },
     {
-      title: "Tabela de potenciais de redução (aula)",
+      title: "Tabela de potenciais de redução",
       body: `Potenciais padrão de redução a 25 °C, em volts, do mais oxidante (topo) ao mais redutor (fim):
 
 - F₂ + 2 e⁻ → 2 F⁻: +2,87
@@ -100,7 +100,7 @@ Exemplos da aula: Ag⁺/Zn: 0,80 − (−0,76) = 1,56 V (2 e⁻). Cu²⁺/Zn: 0,
 - Na⁺ + e⁻ → Na: −2,71
 - Li⁺ + e⁻ → Li: −3,05
 
-> Algumas tabelas e exercícios diferem na segunda casa decimal (por exemplo Br₂ 1,07 V e I₂ 0,53 V em exercícios da aula). Use sempre os dados que o enunciado fornece.`,
+> Tabelas de livros diferentes divergem na segunda casa decimal (o Br₂ aparece com 1,06 ou 1,07 V, o I₂ com 0,53 ou 0,54 V). Use sempre os dados que o enunciado fornece.`,
     },
     {
       title: "ΔG°, K e a fem",
@@ -109,9 +109,9 @@ Exemplos da aula: Ag⁺/Zn: 0,80 − (−0,76) = 1,56 V (2 e⁻). Cu²⁺/Zn: 0,
 $$ \\Delta G = -nFE
 $$ \\Delta G^\\circ = -nFE^\\circ
 
-n é o número (positivo, sem unidade) de elétrons transferidos na equação **balanceada**, e F é a constante de Faraday, a carga de 1 mol de elétrons: 1 F = 96 500 C/mol = 96 500 J/(V·mol). A aula usa 96 500; o valor mais preciso é 96 485. **E > 0 e ΔG < 0** indicam reação espontânea.
+n é o número (positivo, sem unidade) de elétrons transferidos na equação **balanceada**, e F é a constante de Faraday, a carga de 1 mol de elétrons: 1 F = 96 500 C/mol = 96 500 J/(V·mol). Nas contas é comum usar 96 500; o valor mais preciso é 96 485. **E > 0 e ΔG < 0** indicam reação espontânea.
 
-Exemplo da aula: 4 Ag + O₂ + 4 H⁺ → 4 Ag⁺ + 2 H₂O. E° = 1,23 − 0,80 = +0,43 V e n = 4, então ΔG° = −4 · 96 500 · 0,43 = −1,66 × 10⁵ J/mol ≈ −166 kJ/mol: espontânea.
+Exemplo: 2 Cu + O₂ + 4 H⁺ → 2 Cu²⁺ + 2 H₂O. E° = 1,23 − 0,34 = +0,89 V e n = 4, então ΔG° = −4 · 96 500 · 0,89 = −3,44 × 10⁵ J/mol ≈ −344 kJ/mol: espontânea.
 
 No equilíbrio, ΔG° = −RT ln K. Igualando a −nFE°, a fem padrão se liga à constante de equilíbrio:
 
@@ -137,10 +137,10 @@ Exemplo: Daniell com [Zn²⁺] = 1,0 mol/L e [Cu²⁺] = 0,010 mol/L. Q = [Zn²�
       title: "Célula eletrolítica",
       body: `Na **célula eletrolítica**, a energia de uma fonte externa força uma reação redox **não espontânea** a acontecer. Como na pilha, a **oxidação ocorre no ânodo** e a **redução no cátodo**, e os elétrons fluem do ânodo para o cátodo. A diferença é a polaridade: a fonte externa empurra elétrons para o cátodo, que fica **negativo**, e os retira do ânodo, que fica **positivo**.
 
-Exemplo da aula, o par Cu e Sn (0,34 V e −0,14 V, que dá 0,48 V):
+Exemplo, o par Cu e Ni (0,34 V e −0,28 V, que dá 0,62 V):
 
-- **Voltaica** (Sn + Cu²⁺ → Sn²⁺ + Cu): ânodo Sn (oxidação, polo −), cátodo Cu (redução, polo +), E° = +0,48 V.
-- **Eletrolítica** (Cu + Sn²⁺ → Cu²⁺ + Sn): ânodo Cu (oxidação, polo +), cátodo Sn (redução, polo −), E° = −0,48 V. A fonte tem de fornecer pelo menos 0,48 V.
+- **Voltaica** (Ni + Cu²⁺ → Ni²⁺ + Cu): ânodo Ni (oxidação, polo −), cátodo Cu (redução, polo +), E° = +0,62 V.
+- **Eletrolítica** (Cu + Ni²⁺ → Cu²⁺ + Ni): ânodo Cu (oxidação, polo +), cátodo Ni (redução, polo −), E° = −0,62 V. A fonte tem de fornecer pelo menos 0,62 V.
 
 Usos: separar elementos de seus compostos (eletrólise do NaCl fundido), gerar H₂ a partir da água, extrair e purificar metais de minérios e a **galvanoplastia**, que deposita uma camada fina de um metal sobre outro para melhorar o aspecto ou a resistência à corrosão.`,
     },
@@ -154,7 +154,7 @@ $$ m = \\dfrac{n(e^-)}{z} \\times M
 
 z é o número de elétrons por íon (Mg²⁺: 2; Al³⁺: 3; Ag⁺: 1) e M é a massa molar. Roteiro: corrente e tempo → carga → mol de elétrons → mol de substância (pela semirreação) → massa.
 
-Exemplo da aula: 0,452 A durante 1,50 h em CaCl₂ fundido. t = 5 400 s; Q = 0,452 × 5 400 = 2 441 C; n(e⁻) = 2 441 / 96 500 = 0,0253 mol. Cátodo: Ca²⁺ + 2 e⁻ → Ca, então 0,0126 mol de Ca = 0,507 g. Ânodo: 2 Cl⁻ → Cl₂ + 2 e⁻, então 0,0126 mol de Cl₂ = 0,897 g.
+Exemplo: 1,50 A durante 2,00 h em CaCl₂ fundido. t = 7 200 s; Q = 1,50 × 7 200 = 10 800 C; n(e⁻) = 10 800 / 96 500 = 0,1119 mol. Cátodo: Ca²⁺ + 2 e⁻ → Ca, então 0,0560 mol de Ca = 2,24 g. Ânodo: 2 Cl⁻ → Cl₂ + 2 e⁻, então 0,0560 mol de Cl₂ = 3,97 g.
 
 > O tempo entra em **segundos** (A × s = C). E a massa por mol de elétrons é M/z: 9,0 g para o Al, 31,8 g para o Cu e 107,9 g para a Ag.`,
     },
@@ -165,7 +165,7 @@ Exemplo da aula: 0,452 A durante 1,50 h em CaCl₂ fundido. t = 5 400 s; Q = 0,4
 - **Primária:** não recarregável; acaba quando a reação atinge o equilíbrio.
 - **Secundária (acumulador):** recarregável; uma corrente externa inverte as reações dos eletrodos e restaura os reagentes.
 
-Exemplos da aula:
+Exemplos:
 
 - **Pilha alcalina (primária):** ânodo Zn + 2 OH⁻ → ZnO + H₂O + 2 e⁻; cátodo MnO₂ + 2 H₂O + 2 e⁻ → Mn(OH)₂ + 2 OH⁻; global Zn + MnO₂ + H₂O → ZnO + Mn(OH)₂, 1,5 V.
 - **Prata (primária):** Zn + Ag₂O → ZnO + 2 Ag, 1,6 V. A de mercúrio usa HgO como oxidante e dá 1,3 V.
@@ -183,42 +183,42 @@ Na **proteção catódica** um metal **mais ativo** que o ferro (zinco, magnési
   workedExamples: [
     {
       statement:
-        "Uma pilha tem um eletrodo de alumínio em Al(NO₃)₃ e um de cobre em Cu(NO₃)₂, com ponte salina de KNO₃. Escreva as semirreações, a equação global e o diagrama; calcule E° e ΔG°. (E°red: Al³⁺/Al = −1,66 V; Cu²⁺/Cu = +0,34 V)",
+        "Uma pilha tem um eletrodo de cromo em Cr(NO₃)₃ e um de cobre em Cu(NO₃)₂, com ponte salina de KNO₃. Escreva as semirreações, a equação global e o diagrama; calcule E° e ΔG°. (E°red: Cr³⁺/Cr = −0,74 V; Cu²⁺/Cu = +0,34 V)",
       steps: [
-        "O ânodo é o de **menor** E°red: o Al (−1,66 V) oxida. O cátodo é o Cu (+0,34 V): o Cu²⁺ reduz.",
-        "Semirreações: Al → Al³⁺ + 3 e⁻ (ânodo) e Cu²⁺ + 2 e⁻ → Cu (cátodo).",
-        "Iguale os elétrons: mmc(3, 2) = 6. Ânodo × 2 e cátodo × 3. Equação global: 2 Al + 3 Cu²⁺ → 2 Al³⁺ + 3 Cu, com n = 6 e⁻.",
-        "Diagrama: Al(s) │ Al³⁺(aq) ║ Cu²⁺(aq) │ Cu(s).",
-        "E° = E°cátodo − E°ânodo = 0,34 − (−1,66) = **+2,00 V**. Positivo: espontânea. Não se multiplica o E° por 2 nem por 3.",
-        "ΔG° = −n F E° = −6 × 96 500 × 2,00 = −1,16 × 10⁶ J/mol = **−1,16 × 10³ kJ/mol**.",
+        "O ânodo é o de **menor** E°red: o Cr (−0,74 V) oxida. O cátodo é o Cu (+0,34 V): o Cu²⁺ reduz.",
+        "Semirreações: Cr → Cr³⁺ + 3 e⁻ (ânodo) e Cu²⁺ + 2 e⁻ → Cu (cátodo).",
+        "Iguale os elétrons: mmc(3, 2) = 6. Ânodo × 2 e cátodo × 3. Equação global: 2 Cr + 3 Cu²⁺ → 2 Cr³⁺ + 3 Cu, com n = 6 e⁻.",
+        "Diagrama: Cr(s) │ Cr³⁺(aq) ║ Cu²⁺(aq) │ Cu(s).",
+        "E° = E°cátodo − E°ânodo = 0,34 − (−0,74) = **+1,08 V**. Positivo: espontânea. Não se multiplica o E° por 2 nem por 3.",
+        "ΔG° = −n F E° = −6 × 96 500 × 1,08 = −6,25 × 10⁵ J/mol = **−625 kJ/mol**.",
       ],
-      answer: "2 Al + 3 Cu²⁺ → 2 Al³⁺ + 3 Cu; Al(s) │ Al³⁺(aq) ║ Cu²⁺(aq) │ Cu(s); E° = +2,00 V; ΔG° ≈ −1,16 × 10³ kJ/mol.",
+      answer: "2 Cr + 3 Cu²⁺ → 2 Cr³⁺ + 3 Cu; Cr(s) │ Cr³⁺(aq) ║ Cu²⁺(aq) │ Cu(s); E° = +1,08 V; ΔG° ≈ −625 kJ/mol.",
     },
     {
       statement:
-        "Calcule a fem a 298 K da célula Cr₂O₇²⁻(aq) + 14 H⁺(aq) + 6 I⁻(aq) → 2 Cr³⁺(aq) + 3 I₂(s) + 7 H₂O(l), com E° = 0,79 V, quando [Cr₂O₇²⁻] = 2,0 mol/L, [H⁺] = 1,0 mol/L, [I⁻] = 1,0 mol/L e [Cr³⁺] = 1,0 × 10⁻⁵ mol/L.",
+        "Calcule a fem a 298 K da pilha 2 Al(s) + 3 Ni²⁺(aq) → 2 Al³⁺(aq) + 3 Ni(s), com E° = 1,38 V, quando [Al³⁺] = 0,20 mol/L e [Ni²⁺] = 0,010 mol/L.",
       steps: [
-        "Elétrons: cada Cr vai de +6 a +3 (3 e⁻), e são 2 Cr, então n = 6.",
-        "Q = produtos / reagentes, sem o I₂ (sólido) nem a H₂O (líquido puro): Q = [Cr³⁺]² / ([Cr₂O₇²⁻][H⁺]¹⁴[I⁻]⁶).",
-        "Q = (1,0 × 10⁻⁵)² / (2,0 × 1,0¹⁴ × 1,0⁶) = 1,0 × 10⁻¹⁰ / 2,0 = 5,0 × 10⁻¹¹.",
-        "log Q = log(5,0 × 10⁻¹¹) = −10,30.",
-        "E = E° − (0,0592 / n) log Q = 0,79 − (0,0592 / 6)(−10,30) = 0,79 + 0,102 = **0,89 V**.",
-        "Conferência: Q < 1 (muito pouco produto) deixa a pilha acima do padrão, então E > E° = 0,79 V.",
+        "Elétrons: 2 Al cedem 3 e⁻ cada, então n = 6.",
+        "Q = produtos / reagentes, sem os metais sólidos: Q = [Al³⁺]² / [Ni²⁺]³. Cada concentração vai elevada ao seu coeficiente.",
+        "Q = 0,20² / 0,010³ = 0,040 / 1,0 × 10⁻⁶ = 4,0 × 10⁴.",
+        "log Q = log(4,0 × 10⁴) = 4,60.",
+        "E = E° − (0,0592 / n) log Q = 1,38 − (0,0592 / 6)(4,60) = 1,38 − 0,045 = **1,33 V**.",
+        "Conferência: Q > 1 (produto em excesso, reagente escasso) deixa a pilha abaixo do padrão, então E < E° = 1,38 V.",
       ],
-      answer: "E ≈ 0,89 V.",
+      answer: "E ≈ 1,33 V.",
     },
     {
       statement:
-        "A eletrólise de MgCl₂ fundido forma Mg no cátodo: Mg²⁺ + 2 e⁻ → Mg. (a) Que massa de Mg se forma com 60,0 A durante 4,0 × 10³ s? (b) Quantos segundos são necessários para formar 50,0 g de Mg com 100 A? (M(Mg) = 24,31 g/mol)",
+        "A eletrólise de NaCl fundido forma sódio no cátodo: Na⁺ + e⁻ → Na. (a) Que massa de Na se forma com 15,0 A durante 3,00 × 10³ s? (b) Quantos segundos são necessários para formar 5,00 g de Na com a mesma corrente? (M(Na) = 22,99 g/mol)",
       steps: [
-        "(a) Carga: Q = I · t = 60,0 A × 4,0 × 10³ s = 2,40 × 10⁵ C.",
-        "n(e⁻) = 2,40 × 10⁵ C ÷ 96 500 C/mol = 2,487 mol.",
-        "Cada Mg²⁺ consome 2 e⁻: n(Mg) = 2,487 ÷ 2 = 1,244 mol, e m = 1,244 × 24,31 = **30,2 g**.",
-        "(b) n(Mg) = 50,0 g ÷ 24,31 g/mol = 2,057 mol, então n(e⁻) = 2 × 2,057 = 4,114 mol.",
-        "Q = 4,114 mol × 96 500 C/mol = 3,97 × 10⁵ C.",
-        "t = Q ÷ I = 3,97 × 10⁵ C ÷ 100 A = **3,97 × 10³ s** (cerca de 66 min).",
+        "(a) Carga: Q = I · t = 15,0 A × 3,00 × 10³ s = 4,50 × 10⁴ C.",
+        "n(e⁻) = 4,50 × 10⁴ C ÷ 96 500 C/mol = 0,4663 mol.",
+        "Cada Na⁺ consome 1 e⁻: n(Na) = 0,4663 mol, e m = 0,4663 × 22,99 = **10,7 g**.",
+        "(b) n(Na) = 5,00 g ÷ 22,99 g/mol = 0,2175 mol, então n(e⁻) = 0,2175 mol.",
+        "Q = 0,2175 mol × 96 500 C/mol = 2,099 × 10⁴ C.",
+        "t = Q ÷ I = 2,099 × 10⁴ C ÷ 15,0 A = **1,40 × 10³ s** (cerca de 23 min).",
       ],
-      answer: "(a) 30,2 g de Mg. (b) 3,97 × 10³ s.",
+      answer: "(a) 10,7 g de Na. (b) 1,40 × 10³ s.",
     },
   ],
   simulation: {
@@ -304,7 +304,7 @@ Na **proteção catódica** um metal **mais ativo** que o ferro (zinco, magnési
   ],
   curiosities: [
     "A pilha de Daniell foi inventada em 1836 por John Frederic Daniell, e o potencial padrão dela, a 25 °C, é 1,10 V: exatamente a diferença entre o Cu²⁺/Cu (+0,34 V) e o Zn²⁺/Zn (−0,76 V) da tabela.",
-    "Humphry Davy isolou o potássio e o sódio em 1807, usando eletricidade, e no ano seguinte o cálcio, o estrôncio, o bário, o magnésio e o boro. Os íons desses metais têm E°red muito negativo (Na⁺: −2,71 V e Li⁺: −3,05 V na tabela da aula): são muito difíceis de reduzir, e foi a eletrólise que forneceu a energia necessária.",
+    "Humphry Davy isolou o potássio e o sódio em 1807, usando eletricidade, e no ano seguinte o cálcio, o estrôncio, o bário, o magnésio e o boro. Os íons desses metais têm E°red muito negativo (Na⁺: −2,71 V e Li⁺: −3,05 V na tabela): são muito difíceis de reduzir, e foi a eletrólise que forneceu a energia necessária.",
     "O processo de obtenção do alumínio por eletrólise foi descoberto de forma independente e quase simultânea, em 1886, por Charles Martin Hall (EUA) e Paul Héroult (França), ambos com 22 anos. A alumina é dissolvida em criolita fundida e eletrolisada a 940–980 °C.",
     "A proteção catódica foi descrita por Humphry Davy em trabalhos apresentados à Royal Society, em 1824, e a primeira aplicação foi no navio HMS Samarang, no mesmo ano.",
     "A bateria de chumbo-ácido foi inventada em 1859 pelo físico francês Gaston Planté e foi o primeiro tipo de bateria recarregável.",

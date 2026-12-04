@@ -24,7 +24,8 @@ O banco da API tem 27 problemas; 18 têm versão Lua e aparecem na interface, os
 
 ## 2. Verificado (execução real, 02/12/2026)
 
-- [x] **Aviso de permissão (04/12, no PC):** a home diz, abaixo da legenda de Matérias, que estou pedindo permissão aos professores das matérias no ar; o Em breve diz que ainda vou pedir antes de cada uma entrar; a página da matéria e as referências do livro repetem o aviso. E2E **359/359**.
+- [x] **Sem material nem nome dos professores (05/12, no PC):** por decisão do Davi, o site deixou de usar slides, listas, provas e notas de aula, e tirou o nome dos professores e todo aviso de pedido de permissão; os e-mails aos professores não serão enviados. `teachers` e `teacherMaterial` saíram de `types.ts`; a página da matéria e o livro dizem que só obras publicadas são fonte. Química U3 refeita: 22 exercícios, 6 exemplos resolvidos, 5 questões de quiz, os 17 casos da simulação de redox e os testes do motor ganharam dados próprios (calculados em Python); a simulação de Le Chatelier usa Kc = 0,50 a 700 K para a amônia. CTS: os traços de TS vêm de Dagnino e as três dimensões, de Pacey (1983). DL: base Goodfellow e Nielsen; nenhum trecho de 8+ palavras igual ao ebook da disciplina. EG: saíram as menções à P3 e ao slide. `check-sobreposicao.py`: só sobram 4 citações entre aspas de textos publicados de terceiros. E2E **362/362**, que agora confere que nenhuma página cita professor nem permissão.
+- [x] ~~**Aviso de permissão (04/12, no PC):**~~ substituído em 05/12: a home diz, abaixo da legenda de Matérias, que estou pedindo permissão aos professores das matérias no ar; o Em breve diz que ainda vou pedir antes de cada uma entrar; a página da matéria e as referências do livro repetem o aviso. E2E **359/359**.
 - [x] **Modo livro e nome novo (04/12, no PC):** o projeto virou **Caderno do Davi**, porque "Estudos ECT" passava a ideia de um site de todas as matérias do curso. Repositório e endereço novos: `pessoa736/caderno-do-davi`, https://pessoa736.github.io/caderno-do-davi/. As chaves do localStorage e o `app` do arquivo de progresso continuam `estudos-ect` para não perder o progresso. Botão Livro no topo: `/livro` mostra o site como um livro de 531 páginas, com capa, sumário numerado, uma parte por matéria, abertura de cada parte com o sumário dela, uma página por informação (abertura do tópico, mapa, cada seção, cada exemplo, erros, cada simulação, quiz, exercícios, curiosidades, aplicações) e as referências por matéria no fim. Lua fica de fora. Só a página aberta fica montada; a página vive no `#hash` (`src/lib/livro.ts`), sem nada salvo. Setas do teclado, arrasto para o lado e botões viram a página; o botão vira Site e volta ao tópico e à aba equivalentes. Página gzip: 363 KB. E2E **357/357**, folheando as 531 páginas sem erro nem rolagem lateral.
 - [x] **Tema papel e carvão (04/12, no PC):** a partir de duas referências retrô do Davi. Paleta curta: creme e carvão, vermelho #B83A2D de destaque, verde #4E6851 para o certo e ocre para o que a simulação destaca, no lugar do amarelo. As matérias perderam a cor própria: título em tinta, sem faixa colorida, barra de progresso neutra; os tokens `--chem`, `--stat` etc. apontam para a paleta. Contorno por tipo: obrigatória em tinta, optativa verde e dupla, eletiva vermelha e tracejada. Fonte IBM Plex: Sans no texto, Serif nos títulos de página, Mono no código, servida pelo próprio site via `next/font`. Cantos menores, raio de 6 px. Contraste do texto conferido nos dois temas, todos acima de 4,5:1. E2E **347/347**.
 - [x] **Sem doação e fontes de Química (04/12, no PC):** a página `/apoiar` e o link do rodapé saíram, para os pedidos de autorização aos professores poderem dizer que o site não tem fins lucrativos; nos Termos, a seção 5 virou "Gratuito e sem fins lucrativos", e o E2E confere que nenhuma página aponta para /apoiar. A página de Química passou a citar também os slides da Unidade 3, que a análise de uso do material mostrou que serviram de base. E2E **347/347**.
@@ -167,8 +168,7 @@ Rascunho do texto da página:
 Antes de ativar:
 - [ ] Conferir o que muda ao receber doação como pessoa física (imposto de renda e imposto estadual sobre doação). Não é aconselhamento: é ir ver antes.
 - [x] Deixar escrito que o projeto é independente, sem vínculo oficial com a UFRN/ECT, e sem usar logo ou marca da universidade. Está no rodapé.
-- [ ] Os enunciados e as listas dos professores que serviram de fonte dos números estão reescritos com texto próprio e citados. Em 04/12: texto conferido contra os PDFs do vault com `scripts/check-sobreposicao.py` e corrigido; falta conferir o que não está no vault e pedir autorização aos professores, por causa do art. 46, IV da Lei 9.610/1998.
-- [ ] Página de agradecimentos aos professores das matérias cursadas, com nome e e-mail de quem autorizar pelos e-mails de 04/12; o e-mail também pode ir na página da matéria. Nada entra sem autorização.
+- [x] Nada do material dos professores no site (05/12): slides, listas, provas e notas de aula saíram como fonte; exemplos e exercícios que usavam dados deles foram refeitos com dados próprios. Conferido com `scripts/check-sobreposicao.py` contra os PDFs do vault e, em Deep Learning, contra o ebook público da disciplina. Sem isso, não há o que pedir pelo art. 46, IV da Lei 9.610/1998.
 - [ ] Escolher licença: código, por exemplo MIT, e texto, por exemplo CC BY 4.0. Até lá, `/termos` diz que não há licença. Pedir dinheiro em cima de material dos outros é o pior jeito de começar.
 
 ### Etapa G — conteúdo do zero ao ultra difícil (pedido de 04/12)
@@ -254,7 +254,7 @@ Entraram no site em 02/12/2026. A lista de tópicos de cada matéria sai do **cr
 
 **Piso das matérias novas**, cobrado pelo `npm test`: quiz ≥ 6, pelo menos 1 exemplo resolvido, mcq com 4 alternativas, slug válido e exercícios em todo tópico. CTS II fica isenta de exercícios porque não tem resposta numérica. A simulação e o Lua Lab **não** são exigidos no lote 1: as abas somem quando não há conteúdo. O E2E recebe os tópicos novos por `TOPICOS_NOVOS=calculo-2/sequencias,...` e, nesses tópicos, cobra só as abas Ler, Quiz e Curiosidades.
 
-### 9.1 Cálculo II (ECT3302, prof. Alexsandro Lima)
+### 9.1 Cálculo II (ECT3302)
 Livro-base: Thomas, vol. 2, 11ª ed.
 - Unidade 1 — geometria no espaço e funções vetoriais
   - [ ] Sistema de coordenadas 3D, vetores, produto escalar e vetorial
@@ -274,7 +274,7 @@ Livro-base: Thomas, vol. 2, 11ª ed.
 - Simulações candidatas: soma parcial × limite de uma série; polinômio de Taylor de grau n sobre f(x), com o resto visível; intervalo de convergência; e, para as Unidades 1 e 2, curvas paramétricas com T e N e curvas de nível com o gradiente.
 - Lua Lab candidato: somar uma série até uma tolerância; teste da razão numérico; Taylor de e^x com erro.
 
-### 9.2 Redes II (DCO3077, prof. Vítor Saraiva)
+### 9.2 Redes II (DCO3077)
 - [ ] Tópico 1 — CDN (cache, PoPs, hit ratio, anycast, Open Connect)
 - [ ] Tópico 2 — SSL/TLS e ACME (handshake, cadeia de certificados, desafios HTTP-01 e DNS-01)
 - [ ] Tópico 3 — Proxy reverso e balanceamento de carga (L4 × L7, algoritmos, health check, GSLB)
@@ -285,7 +285,7 @@ Livro-base: Thomas, vol. 2, 11ª ed.
 - Lua Lab candidato: Dijkstra; Bellman-Ford; processo de decisão do BGP; subnetting.
 - O vault também tem o projeto da disciplina (`redes 2/projeto`). Ele não entra no site.
 
-### 9.3 CTS II (ECT3308, prof.ª Erivania Morais)
+### 9.3 CTS II (ECT3308)
 - Unidade I — desenvolvimento
   - [x] `desenvolvimento` — Lisboa (1996) e Sen (cap. 1), (**lote de foco**)
   - [ ] Desenvolvimento sustentável, que bicho é esse? (Veiga & Zatz)
@@ -295,8 +295,8 @@ Livro-base: Thomas, vol. 2, 11ª ed.
 - Sem simulação numérica e sem aba Exercícios. O quiz é de argumentação, com distratores que são leituras erradas comuns: determinismo, neutralidade da técnica, "tecnologia social é tecnologia para pobre".
 - Ideia de formato próprio, para depois: estudo de caso guiado, ler o caso, escolher a leitura e ver o contra-argumento.
 
-### 9.4 Deep Learning (ECT3695, prof. Helton Maia)
-Base: ebook da disciplina (heltonmaia.com/deeplearning).
+### 9.4 Deep Learning (ECT3695)
+Base: Goodfellow, Bengio & Courville e Nielsen.
 - Unidade 1 — fundamentos e redes densas
   - [ ] IA e ML: histórico, pipeline de dados e pré-processamento
   - [ ] Fundamentos matemáticos (álgebra linear e cálculo para DL)
@@ -316,7 +316,7 @@ Base: ebook da disciplina (heltonmaia.com/deeplearning).
 - Simulações candidatas: descida do gradiente em superfície 2D com taxa de aprendizado; perceptron separando pontos, e falhando no XOR; backprop passo a passo numa rede 2-2-1; convolução 2D com kernel editável; grid-world de Q-learning.
 - Lua Lab candidato: forward de um MLP; uma época de backprop; convolução 2D; Q-learning tabular. Isso combina com o projeto `deeplearniglua` do vault.
 
-### 9.5 Expressão Gráfica (ECT3414, prof. Benjamim Monteiro)
+### 9.5 Expressão Gráfica (ECT3414)
 - Unidade 1
   - [ ] Normas: folha, legenda, linhas e escrita técnica (NBR 16752 e 16861)
   - [x] Escalas (dentro de `vistas-ortograficas`)

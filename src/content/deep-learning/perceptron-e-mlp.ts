@@ -59,7 +59,7 @@ Minsky e Papert formalizaram esse limite em 1969, no livro *Perceptrons*. A obra
     },
     {
       title: "MLP: camadas e forward pass",
-      body: `Um **perceptron multicamadas (MLP)** empilha camadas totalmente conectadas. Na notação da disciplina, para a camada l:
+      body: `Um **perceptron multicamadas (MLP)** empilha camadas totalmente conectadas. Na notação usual, para a camada l:
 
 $$ z^l = W^l a^{l-1} + b^l \\qquad a^l = \\sigma(z^l) \\qquad a^0 = x
 
