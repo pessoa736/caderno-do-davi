@@ -119,15 +119,11 @@ export default function Termos() {
         </ul>
       </section>
 
-      <section aria-labelledby="apoio" className="space-y-3">
-        <H2 id="apoio">5. Apoio financeiro</H2>
+      <section aria-labelledby="gratuito" className="space-y-3">
+        <H2 id="gratuito">5. Gratuito e sem fins lucrativos</H2>
         <p>
-          O site é e continua gratuito. Uma{" "}
-          <Link href="/apoiar" className="underline underline-offset-2">
-            contribuição
-          </Link>{" "}
-          é voluntária, ajuda a manter o projeto e não dá acesso a nada a mais. Ela é processada pela plataforma escolhida, como o GitHub
-          Sponsors, segundo as regras dela.
+          O site é gratuito e não tem fins lucrativos: não há anúncio, conteúdo pago nem pedido de doação. Mantê-lo no ar não custa nada,
+          porque a hospedagem de site estático no GitHub Pages é gratuita.
         </p>
       </section>
 

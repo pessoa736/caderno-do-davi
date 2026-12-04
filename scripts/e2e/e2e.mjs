@@ -61,7 +61,7 @@ const topicsNovos = process.env.TOPICOS_NOVOS
       .map((r) => r.slice(1))
       .sort();
 const topics = [...topicsU12, ...topicsNovos];
-if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set(topicsNovos.map((x) => x.split("/")[0]))].map((s) => "/" + s), "/playground", "/revisao", "/metodologia", "/apoiar", "/sobre", "/progresso", "/termos", ...topics.map((x) => "/" + x)]) {
+if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set(topicsNovos.map((x) => x.split("/")[0]))].map((s) => "/" + s), "/playground", "/revisao", "/metodologia", "/sobre", "/progresso", "/termos", ...topics.map((x) => "/" + x)]) {
   const e0 = errCount();
   await go(t);
   const sw = await ev("document.documentElement.scrollWidth");
@@ -158,6 +158,7 @@ await shot("home-unidades");
   check("home: o aviso do topo diz que os professores não participaram do site", /professores citados não participaram do site/.test(aviso) && /com quem cursei/.test(aviso), aviso.slice(0, 300));
   await go("/termos");
   const termos = await ev(`({h2:[...document.querySelectorAll("main h2")].length, t:document.body.innerText})`);
+  check("termos: sem fins lucrativos e nenhum link para /apoiar no site", /sem fins lucrativos/.test(termos.t) && !(await ev(`!!document.querySelector('a[href$="/apoiar"]')`)));
   check("termos: 7 seções, armazenamento local, professores e GitHub Pages", termos.h2 === 7 && /localStorage/.test(termos.t) && /não participaram da criação/.test(termos.t) && /GitHub Pages/.test(termos.t), String(termos.h2));
   await go("/sobre");
   const sobre = await ev(`document.body.innerText`);

@@ -159,11 +159,7 @@ export default function Sobre() {
           <a href={repositorio} className="underline underline-offset-2" rel="noopener noreferrer">
             código é público no GitHub
           </a>
-          . Se o site te ajudou e você quiser ajudar a mantê-lo,{" "}
-          <Link href="/apoiar" className="underline underline-offset-2">
-            veja como apoiar
-          </Link>
-          .
+          . O site é gratuito e sem fins lucrativos: não tem anúncio nem pedido de doação.
         </p>
       </section>
     </div>

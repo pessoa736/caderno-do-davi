@@ -2,8 +2,7 @@ import Link from "next/link";
 import { repositorio } from "@/content/apoio";
 
 // Rodapé de todas as páginas: aviso de origem do conteúdo e links "sobre o projeto".
-// Só texto pequeno e apagado, de propósito (ROADMAP, Etapa E): o pedido de apoio tem o mesmo
-// peso dos outros links e nunca aparece dentro da trilha de estudo.
+// Só texto pequeno e apagado, de propósito. Não há pedido de doação: o site é sem fins lucrativos.
 // No celular fica empilhado; do notebook para cima o aviso fica à esquerda e os links à direita.
 export function SiteFooter() {
   return (
@@ -37,10 +36,6 @@ export function SiteFooter() {
           <a href={repositorio} className="underline-offset-2 hover:underline" rel="noopener noreferrer">
             Código no GitHub
           </a>
-          <span aria-hidden>·</span>
-          <Link href="/apoiar" className="underline-offset-2 hover:underline">
-            Apoiar o projeto
-          </Link>
         </nav>
       </div>
     </footer>
