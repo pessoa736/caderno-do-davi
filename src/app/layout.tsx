@@ -4,6 +4,7 @@ import "katex/dist/katex.min.css";
 import "./globals.css";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ReviewBadge } from "@/components/review-badge";
+import { SiteFooter } from "@/components/site-footer";
 
 export const metadata: Metadata = {
   title: { default: "Estudos ECT", template: "%s · Estudos ECT" },
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </nav>
         </header>
         <main className="mx-auto max-w-3xl px-3 pb-24 pt-4 sm:px-4">{children}</main>
+        <SiteFooter />
       </body>
     </html>
   );

@@ -19,6 +19,8 @@ Cada tópico é uma página com abas, na mesma ordem em todas as matérias:
 
 As abas são navegação (o `#hash` guarda a aba); "Próxima etapa" no fim de cada uma sugere a ordem sem obrigar.
 
+Todas as páginas têm um rodapé discreto com o aviso de que o conteúdo foi escrito com ajuda de IA a partir do material dos professores, a nota de projeto independente e o link para `/apoiar`. As formas de apoio ficam em `src/content/apoio.ts`.
+
 ## Conteúdo hoje
 
 - **Química Geral** (10 tópicos): estrutura atômica · ligações químicas · teoria do orbital molecular · forças intermoleculares, líquidos e sólidos · estequiometria · gases ideais · equilíbrio químico · equilíbrio ácido-base e pH · eletroquímica 1 (oxirredução e balanceamento) · eletroquímica 2 (pilhas, potenciais e eletrólise).

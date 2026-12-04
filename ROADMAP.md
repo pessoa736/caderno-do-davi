@@ -24,6 +24,8 @@ O banco da API tem 27 problemas; 18 têm versão Lua e aparecem na interface, os
 
 ## 2. Verificado (execução real, 02/12/2026)
 
+- [x] **Rodapé e página `/apoiar` (04/12, no PC):** rodapé em todas as páginas com o aviso de que o conteúdo foi escrito com ajuda de IA a partir do material dos professores, a linha de projeto independente e os links Metodologia · Código no GitHub · Apoiar o projeto. A página `/apoiar` lê as opções de `src/content/apoio.ts`; hoje só o GitHub Sponsors está ligado. `npm test`: 7 matérias, 34 tópicos, 255 questões, 205 exercícios, 27 problemas, 214 fórmulas. `npm run typecheck` sem erros. `npm run build` lista `/apoiar` como estática. `ONLY=rotas npm run e2e` com `/apoiar` na lista: **196/196**, zero erro de runtime. Conferido a olho no navegador.
+
 - [x] **Unidades e lote de foco (03/12, Termux):** `npm test` dá 7 matérias, 34 tópicos, 255 questões, 205 exercícios, 27 problemas e 214 fórmulas TeX. O validador agora exige que todo tópico esteja em exatamente uma unidade, na ordem das aulas; recalcula as 20 respostas novas de Cálculo II por diferença finita e varredura (sem usar as fórmulas da resolução) e as 7 de perspectivas projetando vetores no plano perpendicular a (1, 1, 1). Testado plantando erros: sinal trocado no ex-dp-4, valor exato no lugar do aproximado no ex-ext-6, eixo errado no ex-per-7 e um tópico de Química fora de unidade; os quatro foram pegos. `npm run typecheck` sem erros. `npm run build`: 66 páginas. `GITHUB_PAGES=true npm run build`: 65 páginas em `out/`, com os 5 tópicos novos e sem `/api`. `ONLY=rotas TOPICOS_NOVOS=<16 tópicos> npm run e2e`: **313/313**, zero erro de runtime, incluindo duas checagens novas (Unidade 2 de Cálculo com âncora, tópico, foco e lacunas; home sem nenhuma data dd/mm e sem id repetido).
 
 - [x] **Fórmulas em TeX (KaTeX 0.19 + mhchem):** as 173 linhas `$$` do conteúdo viraram TeX, e 5 equações longas foram quebradas em duas linhas por causa do celular. Química usa `\ce{}`. Agora o md-lite também aceita `$...$` inline. O `npm test` renderiza as 180 fórmulas em modo estrito e procura, no código-fonte, barra simples antes de letra: em string TS, `\sum` vira `sum` sem erro. Testado tirando uma barra de `\\leftarrow`: sem essa checagem o teste passava, com ela pega arquivo e linha. Build: 61 páginas. E2E `ONLY=rotas`: 192/192, 0 erro de runtime. Conferido a olho em 412 px (Estática/produto de inércia e Química/eletroquímica 2): nenhum `.katex-error`, e fórmula longa rola dentro do quadro sem rolar a página.
@@ -122,14 +124,16 @@ Plano detalhado, tópico a tópico e na ordem do cronograma do SIGAA, na **seç�
 - [ ] Exportar/importar progresso (JSON) para trocar de aparelho.
 - [ ] PWA offline (estudar no ônibus sem internet).
 
-### Etapa E — página de apoio (só depois da revisão humana do conteúdo; o deploy no Pages já existe)
-Fica depois da revisão humana (seção 8): pedir dinheiro por um site cujo conteúdo ainda não foi revisado gasta a confiança que ele precisa para valer a pena.
+### Etapa E — página de apoio
+Planejada para depois da revisão humana do conteúdo. Em 04/12 o autor decidiu antecipar o rodapé e a página, com o aviso de IA no rodapé no lugar da revisão: quem lê sabe de onde o texto veio.
 
-- [ ] Página `/apoiar`, estática (cabe no GitHub Pages; links com `next/link`, por causa do `basePath`). Sem API, sem script de terceiros, sem rastreamento.
-- [ ] Texto curto que não cobra nada de ninguém (rascunho abaixo).
-- [ ] Pix com chave aleatória (não expõe CPF nem e-mail), QR code e "copia e cola" na própria página, qualquer valor. Plataforma externa (Ko-fi, Apoia.se, GitHub Sponsors) só se um dia quiser apoio recorrente ou de fora do Brasil: conferir taxas e se aceitam Pix antes de escolher.
-- [ ] Um único link de perfil (GitHub `pessoa736` ou Instagram/X `@pessoa736`; escolher um só).
-- [ ] Rodapé mínimo, que hoje não existe: "Metodologia · Código no GitHub · Apoiar o projeto", em texto pequeno e apagado, fora da barra fixa do topo. O apoio entra como um dos links de "sobre o projeto"; um rodapé só com o pedido vira espaço de anúncio.
+- [x] Página `/apoiar`, estática (cabe no GitHub Pages; links com `next/link`, por causa do `basePath`). Sem API, sem script de terceiros, sem rastreamento.
+- [x] Texto curto que não cobra nada de ninguém, a partir do rascunho abaixo; as formas gratuitas de ajudar vêm antes da doação.
+- [x] Opções de doação numa lista em `src/content/apoio.ts`: para ligar uma nova, preencher a URL e trocar `ativo` para `true`. Ligado hoje: **GitHub Sponsors**. O perfil `github.com/sponsors/pessoa736` ainda não foi aprovado; até lá o link cai no perfil comum do GitHub.
+- [ ] Pix com chave aleatória (não expõe CPF nem e-mail), QR code e "copia e cola" na própria página, qualquer valor.
+- [ ] Ko-fi ou equivalente para café avulso; conferir taxas antes de escolher.
+- [x] Rodapé mínimo: aviso de IA, projeto independente e "Metodologia · Código no GitHub · Apoiar o projeto", em texto pequeno e apagado, fora da barra fixa do topo.
+- [ ] `.github/FUNDING.yml` com `github: pessoa736`, só depois que o Sponsors for aprovado.
 - **Saída:** a página existe e o rodapé aponta para ela; mais nada no site muda.
 
 Como colocar sem forçar:
@@ -149,8 +153,19 @@ Rascunho do texto da página:
 
 Antes de ativar:
 - [ ] Conferir o que muda ao receber doação como pessoa física (imposto de renda e imposto estadual sobre doação). Não é aconselhamento: é ir ver antes.
-- [ ] Deixar escrito que o projeto é independente, sem vínculo oficial com a UFRN/ECT, e sem usar logo ou marca da universidade.
+- [x] Deixar escrito que o projeto é independente, sem vínculo oficial com a UFRN/ECT, e sem usar logo ou marca da universidade. Está no rodapé.
 - [ ] Os enunciados e as listas dos professores que serviram de fonte dos números estão reescritos com texto próprio e citados. Pedir dinheiro em cima de material dos outros é o pior jeito de começar.
+
+### Etapa G — conteúdo do zero ao ultra difícil (pedido de 04/12)
+O objetivo: cada matéria começa do nada absoluto, supondo que a pessoa não sabe nada, sem soar forçado, e sobe até questões de prova difíceis. Ordem de trabalho: as matérias com prova mais perto primeiro, que hoje são Cálculo II, Expressão Gráfica, Estática e Química.
+
+- [ ] **Níveis de dificuldade nas questões e exercícios:** campo `nivel` de 1 a 5 (fácil, médio, difícil, muito difícil, ultra difícil) em cada questão e exercício, exibido como rótulo discreto e usado para ordenar dentro do tópico. O validador cobra que cada tópico tenha os 5 níveis.
+- [ ] **Mais questões por tópico:** passar de 6 a 8 para 12 a 15, com pelo menos 2 no nível 5. Distratores continuam sendo erros conceituais reais.
+- [ ] **Bancos maiores:** mais exercícios numéricos por tópico, de 5 a 9 para 10 a 15, todos recalculados no `check-content.ts`; mais problemas na API, cada um com versão Lua.
+- [ ] **Mais simulações:** pelo menos uma por tópico com conta. Primeiras candidatas: Taylor e raio de convergência em Cálculo, peça 3D com as vistas em EG, treliça e cabos em Estática.
+- [ ] **Trilha "do zero":** um tópico 0 por matéria com os pré-requisitos, por exemplo o que é uma série antes dos testes de convergência, e uma seção "antes de começar" curta em cada tópico, que o leitor pode pular.
+- [ ] **Conteúdo didático mais dinâmico:** os exemplos resolvidos já revelam um passo por vez; falta pôr perguntas de previsão no meio da leitura e os exemplos com passos apagados da Etapa D.
+- **Saída por matéria:** todos os tópicos com os 5 níveis, a meta de questões e exercícios e ao menos uma simulação; `npm test`, `typecheck`, `build` e E2E de rotas verdes.
 
 ### Etapa E2 — fórmulas no texto corrido
 - [ ] Passar para `$...$` a notação matemática que ainda está em ASCII/Unicode no meio do texto, como `I_x`, `x_C`, `ΣF = 0` e `σ′(z)`. São cerca de 440 trechos com sublinhado. Os que mais têm: Estática/produto de inércia (130), exercises.ts (60) e os centroides (83). Nem todo sublinhado é fórmula: `LOCAL_PREF` e `AS_PATH` do BGP são nomes e ficam como `código`. Fazer arquivo por arquivo, olhando a página depois, e não por substituição automática.

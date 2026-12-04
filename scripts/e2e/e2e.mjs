@@ -55,7 +55,7 @@ const topicsU12 = ["quimica/estrutura-atomica", "quimica/ligacoes-quimicas", "qu
 // matérias novas (lote 1 da seção 9 do ROADMAP): sem Lua Lab ainda, e CTS sem simulação nem exercícios
 const topicsNovos = (process.env.TOPICOS_NOVOS ?? "").split(",").filter(Boolean);
 const topics = [...topicsU12, ...topicsNovos];
-if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set(topicsNovos.map((x) => x.split("/")[0]))].map((s) => "/" + s), "/playground", "/revisao", "/metodologia", ...topics.map((x) => "/" + x)]) {
+if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set(topicsNovos.map((x) => x.split("/")[0]))].map((s) => "/" + s), "/playground", "/revisao", "/metodologia", "/apoiar", ...topics.map((x) => "/" + x)]) {
   const e0 = errCount();
   await go(t);
   const sw = await ev("document.documentElement.scrollWidth");
