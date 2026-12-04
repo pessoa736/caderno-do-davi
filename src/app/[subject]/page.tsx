@@ -17,9 +17,9 @@ export default async function SubjectPage({ params }: { params: Promise<{ subjec
   const s = getSubject((await params).subject);
   if (!s) notFound();
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className={`text-2xl font-bold ${subjectColor[s.id]}`}>{s.title}</h1>
+    <div className="space-y-6 lg:space-y-8">
+      <div className="max-w-3xl">
+        <h1 className={`text-2xl font-bold lg:text-3xl ${subjectColor[s.id]}`}>{s.title}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{s.description}</p>
         <p className="mt-1 text-xs text-muted-foreground">Base: {s.reference}</p>
       </div>

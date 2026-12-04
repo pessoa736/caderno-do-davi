@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Lua Lab" };
 
 export default function PlaygroundIndex() {
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Lua Lab</h1>
         <p className="mt-1 text-sm text-muted-foreground">

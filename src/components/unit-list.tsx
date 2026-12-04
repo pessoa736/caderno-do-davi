@@ -31,13 +31,13 @@ export function UnitList({ subject: s, compact = false }: { subject: Subject; co
               )}
             </div>
             {u.topics.length > 0 && (
-              <div className="grid gap-2">
+              <div className="grid gap-2 lg:grid-cols-2 2xl:grid-cols-3">
                 {u.topics.map((slug) => {
                   const i = pos.get(slug)!;
                   const t = s.topics[i];
                   return (
-                    <Link key={slug} href={`/${s.id}/${slug}`}>
-                      <Card className="gap-1 py-3 transition-colors hover:bg-accent/50">
+                    <Link key={slug} href={`/${s.id}/${slug}`} className="block h-full">
+                      <Card className="h-full gap-1 py-3 transition-colors hover:bg-accent/50">
                         <CardHeader className="px-4">
                           <CardTitle className="flex items-center justify-between gap-2 text-base">
                             <span>

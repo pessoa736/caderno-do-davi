@@ -9,7 +9,7 @@ export function TopicProgress({ k, problemIds }: { k: string; problemIds: string
   const solved = problemIds.filter((p) => s.solved[p]).length;
   const done = (q ?? 0) >= 0.8 && solved === problemIds.length;
   return (
-    <span className="flex items-center gap-2 text-xs text-muted-foreground">
+    <span className="flex shrink-0 items-center gap-2 whitespace-nowrap text-xs text-muted-foreground">
       {q !== undefined && <span>quiz {Math.round(q * 100)}%</span>}
       {problemIds.length > 0 && (
         <span>

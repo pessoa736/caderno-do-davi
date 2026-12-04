@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Apoiar o projeto" };
 export default function Apoiar() {
   const ativas = opcoesApoio.filter((o) => o.ativo && o.url);
   return (
-    <div className="space-y-5">
+    <div className="mx-auto max-w-3xl space-y-5">
       <h1 className="text-2xl font-bold">Apoiar o projeto</h1>
 
       <div className="space-y-3 text-sm">

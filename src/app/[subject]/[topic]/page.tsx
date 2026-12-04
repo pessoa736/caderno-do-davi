@@ -13,6 +13,8 @@ import { TopicTabs, NextTab, type TabDef } from "@/components/topic/topic-tabs";
 import { VisitMarker } from "@/components/topic/visit-marker";
 import { SolvedMark } from "@/components/playground/solved-mark";
 import { TabsContent } from "@/components/ui/tabs";
+import { TopicSidebar } from "@/components/topic/topic-sidebar";
+import { TopicToc, type TocItem } from "@/components/topic/topic-toc";
 import { problems } from "@/content/problems";
 import { luaSpecs } from "@/content/problems/lua";
 import { exercises } from "@/content/exercises";
@@ -58,8 +60,21 @@ export default async function TopicPage({ params }: P) {
     ...(luaProbs.length ? [{ id: "lua", label: "Lua", icon: <Code2 className="size-4" /> }] : []),
   ];
 
+  // índice da aba Ler para a coluna da direita (só em tela muito larga); os ids ficam nas seções abaixo
+  const toc: TocItem[] = [
+    { id: "ler-preveja", label: "Antes de ler: preveja" },
+    { id: "ler-mapa", label: "Mapa mental" },
+    ...t.sections.map((sec, i) => ({ id: `ler-s${i + 1}`, label: sec.title })),
+    { id: "ler-exemplos", label: "Exemplos resolvidos" },
+    ...(t.commonMistakes.length ? [{ id: "ler-erros", label: "Erros comuns" }] : []),
+  ];
+
+  // Celular e tablet: só o artigo. Notebook largo (xl): lista de tópicos à esquerda.
+  // Tela muito larga (2xl, Full HD): índice da leitura à direita. O texto nunca passa de 48rem.
   return (
-    <article className="space-y-4">
+    <div className="xl:grid xl:grid-cols-[15rem_minmax(0,48rem)] xl:justify-center xl:gap-10 2xl:grid-cols-[16rem_minmax(0,48rem)_14rem] 2xl:gap-12">
+    <TopicSidebar subject={s} current={t.slug} />
+    <article className="min-w-0 space-y-4">
       <VisitMarker k={key} />
       <header className="space-y-1">
         <Link href={`/${s.id}`} className={`text-xs font-medium ${subjectColor[s.id]}`}>
@@ -80,32 +95,32 @@ export default async function TopicPage({ params }: P) {
             </ul>
             {t.prerequisites?.length ? <p className="mt-2 text-xs text-muted-foreground">Pré-requisitos: {t.prerequisites.join(", ")}</p> : null}
           </details>
-          <section className="space-y-2">
+          <section id="ler-preveja" className="scroll-mt-32 space-y-2">
             <H2>Antes de ler: preveja</H2>
             <Hook question={t.hook.question} answer={t.hook.answer} />
           </section>
-          <section className="space-y-2">
+          <section id="ler-mapa" className="scroll-mt-32 space-y-2">
             <H2>Mapa mental</H2>
             <p className="text-xs text-muted-foreground">Toque num nó para ver a nota; ± abre e fecha ramos.</p>
             <MindMap root={t.mindmap} />
           </section>
           <section className="space-y-4">
             <H2>Conteúdo</H2>
-            {t.sections.map((sec) => (
-              <div key={sec.title}>
+            {t.sections.map((sec, i) => (
+              <div key={sec.title} id={`ler-s${i + 1}`} className="scroll-mt-32">
                 <h3 className="font-semibold">{sec.title}</h3>
                 <Md text={sec.body} className="text-[15px]" />
               </div>
             ))}
           </section>
-          <section className="space-y-3">
+          <section id="ler-exemplos" className="scroll-mt-32 space-y-3">
             <H2>Exemplos resolvidos</H2>
             <p className="text-xs text-muted-foreground">Tente o próximo passo de cabeça antes de revelar.</p>
             {t.workedExamples.map((ex, i) => (
               <WorkedExampleView key={i} n={i + 1} ex={ex} />
             ))}
             {t.commonMistakes.length > 0 && (
-              <div className="rounded-xl border border-bad/40 bg-bad/5 p-3">
+              <div id="ler-erros" className="scroll-mt-32 rounded-xl border border-bad/40 bg-bad/5 p-3">
                 <h3 className="mb-1 flex items-center gap-2 font-semibold">
                   <AlertTriangle className="size-4 text-bad" /> Erros comuns
                 </h3>
@@ -214,5 +229,7 @@ export default async function TopicPage({ params }: P) {
         )}
       </nav>
     </article>
+    <TopicToc items={toc} />
+    </div>
   );
 }

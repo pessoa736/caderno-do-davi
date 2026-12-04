@@ -25,7 +25,7 @@ export default async function ProblemPage({ params }: P) {
   const pub = toPublic(p);
   const t = getTopic(p.subject, p.topic);
   return (
-    <div className="space-y-4">
+    <div className="mx-auto max-w-4xl space-y-4">
       <div className="space-y-1">
         {t && (
           <Link href={`/${p.subject}/${p.topic}`} className="text-xs text-muted-foreground underline-offset-2 hover:underline">

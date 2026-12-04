@@ -19,7 +19,9 @@ Cada tópico é uma página com abas, na mesma ordem em todas as matérias:
 
 As abas são navegação (o `#hash` guarda a aba); "Próxima etapa" no fim de cada uma sugere a ordem sem obrigar.
 
-Todas as páginas têm um rodapé discreto com o aviso de que o conteúdo foi escrito com ajuda de IA a partir do material dos professores, a nota de projeto independente e o link para `/apoiar`. As formas de apoio ficam em `src/content/apoio.ts`.
+Todas as páginas têm um rodapé discreto com o aviso de que o conteúdo foi escrito com ajuda de IA a partir do material dos professores, a nota de projeto independente e os links para `/sobre` e `/apoiar`. As formas de apoio ficam em `src/content/apoio.ts`. A página `/sobre` conta os números do site direto do conteúdo, no build.
+
+A home mostra a revisão do dia e um cartão por matéria, com progresso e a unidade em foco; os tópicos ficam na página da matéria. No celular é tudo uma coluna. No PC a casca vai até 1440 px, as listas viram grade e o tópico ganha a lista de tópicos da matéria à esquerda e, em Full HD, o índice da leitura à direita.
 
 ## Conteúdo hoje
 

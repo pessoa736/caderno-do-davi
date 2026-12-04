@@ -65,6 +65,8 @@
 }
 
 @theme inline {
+  /* largura máxima da casca do site em telas grandes: 1440 px cabe folgado num Full HD */
+  --container-shell: 90rem;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);

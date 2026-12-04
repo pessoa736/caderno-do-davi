@@ -16,7 +16,7 @@ const rows: [string, string, string][] = [
 
 export default function Metodologia() {
   return (
-    <div className="space-y-4">
+    <div className="mx-auto max-w-3xl space-y-4">
       <h1 className="text-2xl font-bold">Por que o site é assim</h1>
       <p className="text-sm text-muted-foreground">
         Releitura e grifar são as estratégias mais populares e das menos eficazes (Dunlosky et al., 2013). Aqui o tempo vai para recuperar, manipular e aplicar.

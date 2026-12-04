@@ -8,7 +8,7 @@ export default function ReviewPage() {
   // Todas as questões, com origem — o cliente filtra as vencidas e intercala as matérias.
   const pool = subjects.flatMap((s) => s.topics.flatMap((t) => t.quiz.map((q) => ({ q, from: `${s.short} · ${t.title}`, href: `/${s.id}/${t.slug}` }))));
   return (
-    <div className="space-y-4">
+    <div className="mx-auto max-w-3xl space-y-4">
       <div>
         <h1 className="text-2xl font-bold">Revisão de hoje</h1>
         <p className="mt-1 text-sm text-muted-foreground">

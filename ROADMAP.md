@@ -24,6 +24,7 @@ O banco da API tem 27 problemas; 18 têm versão Lua e aparecem na interface, os
 
 ## 2. Verificado (execução real, 02/12/2026)
 
+- [x] **Layout de PC, página `/sobre` e F.1 (04/12, no PC):** `npm test` verde, 7 matérias, 34 tópicos, 255 questões, 205 exercícios; `npm run typecheck` sem erros; `npm run build` com `/sobre` estática. `ONLY=rotas TOPICOS_NOVOS=<os 16 tópicos das matérias novas> npm run e2e`, com `/sobre` na lista: **317/317**, zero erro de runtime, sem rolagem horizontal em 412 px. Conferido a olho em 1920×1080: home em grade de 4 colunas, matéria em grade de 3 e tópico com lista à esquerda e índice à direita. O índice testado estando na aba Quiz: volta para Ler e para a seção logo abaixo da barra de abas.
 - [x] **Rodapé e página `/apoiar` (04/12, no PC):** rodapé em todas as páginas com o aviso de que o conteúdo foi escrito com ajuda de IA a partir do material dos professores, a linha de projeto independente e os links Metodologia · Código no GitHub · Apoiar o projeto. A página `/apoiar` lê as opções de `src/content/apoio.ts`; hoje só o GitHub Sponsors está ligado. `npm test`: 7 matérias, 34 tópicos, 255 questões, 205 exercícios, 27 problemas, 214 fórmulas. `npm run typecheck` sem erros. `npm run build` lista `/apoiar` como estática. `ONLY=rotas npm run e2e` com `/apoiar` na lista: **196/196**, zero erro de runtime. Conferido a olho no navegador.
 
 - [x] **Unidades e lote de foco (03/12, Termux):** `npm test` dá 7 matérias, 34 tópicos, 255 questões, 205 exercícios, 27 problemas e 214 fórmulas TeX. O validador agora exige que todo tópico esteja em exatamente uma unidade, na ordem das aulas; recalcula as 20 respostas novas de Cálculo II por diferença finita e varredura (sem usar as fórmulas da resolução) e as 7 de perspectivas projetando vetores no plano perpendicular a (1, 1, 1). Testado plantando erros: sinal trocado no ex-dp-4, valor exato no lugar do aproximado no ex-ext-6, eixo errado no ex-per-7 e um tópico de Química fora de unidade; os quatro foram pegos. `npm run typecheck` sem erros. `npm run build`: 66 páginas. `GITHUB_PAGES=true npm run build`: 65 páginas em `out/`, com os 5 tópicos novos e sem `/api`. `ONLY=rotas TOPICOS_NOVOS=<16 tópicos> npm run e2e`: **313/313**, zero erro de runtime, incluindo duas checagens novas (Unidade 2 de Cálculo com âncora, tópico, foco e lacunas; home sem nenhuma data dd/mm e sem id repetido).
@@ -82,7 +83,9 @@ O banco da API tem 27 problemas; 18 têm versão Lua e aparecem na interface, os
 ## 6. UX/UI — pendências (adiadas de propósito, conteúdo vem antes)
 
 - [ ] Barra de abas do tópico: 6 abas passam dos 412 px e a última (Lua) some no scroll horizontal. Testar só ícone nas inativas, grade 3×2 ou degradê nas bordas.
-- [ ] Home: o texto da trilha ainda cita "programar" como etapa; reescrever como etapa opcional (Lua).
+- [x] Home: o texto da trilha citava "programar" como etapa; agora diz que programar em Lua é opcional, no fim (04/12).
+- [x] **Layout para PC, pensado no Full HD (04/12).** A casca do site vai até 1440 px (`max-w-shell` no `globals.css`); texto corrido continua em `max-w-3xl`. Home e página da matéria viram grade de cartões. No tópico, do notebook largo para cima (`xl`, 1280 px) entra a lista de tópicos da matéria à esquerda; em tela muito larga (`2xl`, 1536 px, o Full HD) entra à direita o índice da aba Ler, que volta para Ler se outra aba estiver aberta. O texto do tópico nunca passa de 48rem. Abaixo de `lg` nada muda, a não ser a home da F.1.
+- [ ] Conferir o layout de PC em 1366×768, o notebook mais comum, e com zoom do navegador em 125%.
 - [ ] Mapa mental no primeiro viewport do celular corta nós à direita: ajustar zoom/ajuste à largura.
 - [ ] Lua Lab: avaliar se a barra fixa (Testar/Enviar/Dica) atrapalha a leitura dos blocos em telas pequenas (ela sobrepõe o conteúdo enquanto rola).
 - [ ] Rota `/playground` e item "Lua" do menu: renomear a rota para `/lua`.
@@ -177,9 +180,9 @@ Ordem prevista: navegação primeiro, porque com 7 matérias a home já ficou lo
 
 > Ponto a confirmar: o progresso e a revisão espaçada que já existem usam o `localStorage`, que fica no navegador e funciona no Pages. A regra acima vale para as funções novas. Se a ideia for tirar o `localStorage` também do que já existe, isso é uma decisão à parte, porque a revisão espaçada depende dele.
 
-#### F.1 Home organizada por matéria
-- [ ] Um cartão por matéria: nome, cor, número de tópicos, progresso e próxima prova, se houver.
-- [ ] Os tópicos saem da home e ficam só na página da matéria. A revisão do dia continua no topo.
+#### F.1 Home organizada por matéria (feito em 04/12)
+- [x] Um cartão por matéria (`subject-card.tsx`): nome, cor, número de tópicos, unidades, questões e exercícios, barra de tópicos dominados e "Continuar" no último tópico aberto. A "próxima prova" virou a **unidade em foco**, porque o site é público e não mostra datas de prova (seção 10). O progresso vem do mesmo `localStorage` de antes: nada novo é salvo.
+- [x] Os tópicos saíram da home e ficam só na página da matéria. A revisão do dia continua no topo; no PC ela fica ao lado do texto de abertura.
 
 #### F.2 Escolher os assuntos dentro da matéria
 - [x] Unidades do SIGAA na matéria (`Subject.units`, com os slugs de cada unidade, foco e lacunas). Ficou na matéria, e não um campo `unit` no `Topic`, para não mexer em 34 arquivos de tópico.
