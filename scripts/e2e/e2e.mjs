@@ -55,7 +55,7 @@ const topicsU12 = ["quimica/estrutura-atomica", "quimica/ligacoes-quimicas", "qu
 // matérias novas (lote 1 da seção 9 do ROADMAP): sem Lua Lab ainda, e CTS sem simulação nem exercícios
 const topicsNovos = (process.env.TOPICOS_NOVOS ?? "").split(",").filter(Boolean);
 const topics = [...topicsU12, ...topicsNovos];
-if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set(topicsNovos.map((x) => x.split("/")[0]))].map((s) => "/" + s), "/playground", "/revisao", "/metodologia", "/apoiar", "/sobre", ...topics.map((x) => "/" + x)]) {
+if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set(topicsNovos.map((x) => x.split("/")[0]))].map((s) => "/" + s), "/playground", "/revisao", "/metodologia", "/apoiar", "/sobre", "/progresso", ...topics.map((x) => "/" + x)]) {
   const e0 = errCount();
   await go(t);
   const sw = await ev("document.documentElement.scrollWidth");
@@ -145,6 +145,58 @@ await shot("home-unidades");
   const f = await ev(`(()=>{const t=document.body.innerText;const s=document.querySelector('[aria-labelledby="fontes"]');return {turma:/ECT3308, obrigatória, turma de 2026.2 com prof.ª Erivania Melo de Morais/.test(t), itens:s?s.querySelectorAll("li").length:0, aviso:/não revisou/.test(s?.innerText||"")}})()`);
   check("matéria: código, professora, fontes e aviso de que não revisou", f && f.turma && f.itens === 3 && f.aviso, JSON.stringify(f));
   await shot("materia-fontes");
+}
+// salvar e carregar o progresso, pela interface: copiar texto, apagar, colar, substituir; depois juntar
+{
+  const e0 = errCount();
+  const A = { cards: { "q-a": { box: 2, due: 20000, seen: 3, right: 2 } }, solved: { "p-a": 1 }, quizBest: { "quimica/x": 0.5 }, visited: { "quimica/x": 1 } };
+  await go("/progresso");
+  await ev(`localStorage.clear(); localStorage.setItem("estudos-ect:v1", ${JSON.stringify(JSON.stringify(A))}); localStorage.setItem("lua:prob-a", JSON.stringify({mode:"editor",placed:[],code:"return 42"})); true`);
+  await go("/progresso");
+  await tapText("Copiar como texto"); await sleep(400);
+  const salvo = await ev(`document.querySelector('textarea[aria-label="Progresso como texto"]')?.value||""`);
+  check("progresso: Copiar como texto gera o arquivo com o progresso e o código Lua", /"q-a"/.test(salvo) && /return 42/.test(salvo), salvo.slice(0, 160));
+  await ev(`localStorage.clear(); true`);
+  await go("/progresso");
+  const setTa = (v) => ev(`(()=>{const t=document.getElementById("texto-progresso");Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set.call(t,${JSON.stringify(v)});t.dispatchEvent(new Event("input",{bubbles:true}));return true})()`);
+  await setTa("isso não é um arquivo"); await sleep(150); await tapText("Ler o texto"); await sleep(300);
+  const erroTxt = await ev(`document.querySelector('[role=alert]')?.innerText||""`);
+  check("progresso: texto inválido dá erro legível e não muda nada", /não é um arquivo de progresso/.test(erroTxt) && (await ev(`localStorage.getItem("estudos-ect:v1")`)) === null, erroTxt);
+  await setTa(salvo); await sleep(150); await tapText("Ler o texto"); await sleep(300);
+  await ev(`window.confirm = () => true; true`);
+  await tapText("Substituir o deste navegador"); await sleep(400);
+  const depois = await ev(`({p: JSON.parse(localStorage.getItem("estudos-ect:v1")||"{}"), lua: localStorage.getItem("lua:prob-a")})`);
+  check("progresso: carregar de volta restaura igual ao salvo", JSON.stringify(depois.p) === JSON.stringify(A) && /return 42/.test(depois.lua || ""), JSON.stringify(depois));
+  // juntar: um arquivo com outra questão soma, sem apagar a q-a
+  const B = JSON.parse(salvo); B.progresso = { cards: { "q-b": { box: 1, due: 20001, seen: 1, right: 1 } }, solved: {}, quizBest: { "quimica/x": 0.9 }, visited: {} }; B.lua = {};
+  await setTa(JSON.stringify(B)); await sleep(150); await tapText("Ler o texto"); await sleep(300);
+  await tapText("Juntar com o deste navegador"); await sleep(400);
+  const junto = await ev(`JSON.parse(localStorage.getItem("estudos-ect:v1")||"{}")`);
+  check("progresso: juntar soma as questões e fica com a melhor nota", junto.cards?.["q-a"] && junto.cards?.["q-b"] && junto.quizBest?.["quimica/x"] === 0.9 && junto.solved?.["p-a"], JSON.stringify(junto));
+  await shot("progresso");
+  // caminho do arquivo: Baixar grava o .json; escolher esse arquivo no outro "aparelho" traz tudo de volta
+  {
+    const { mkdtempSync, readdirSync, readFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const dir = mkdtempSync(tmpdir() + "/e2e-progresso-");
+    await cdp("Page.setDownloadBehavior", { behavior: "allow", downloadPath: dir });
+    await tapText("Baixar arquivo de progresso");
+    let nome = null;
+    for (let i = 0; i < 30 && !nome; i++) { await sleep(200); nome = readdirSync(dir).find((f) => /^estudos-ect-progresso-\d{4}-\d{2}-\d{2}\.json$/.test(f)); }
+    const conteudo = nome ? readFileSync(`${dir}/${nome}`, "utf8") : "";
+    check("progresso: Baixar grava estudos-ect-progresso-AAAA-MM-DD.json com o progresso", !!nome && /"q-b"/.test(conteudo), nome ?? readdirSync(dir).join());
+    await ev(`localStorage.clear(); true`);
+    await go("/progresso");
+    const doc = await cdp("DOM.getDocument", {});
+    const { nodeId } = (await cdp("DOM.querySelector", { nodeId: doc.result.root.nodeId, selector: "#arquivo-progresso" })).result;
+    if (nome) await cdp("DOM.setFileInputFiles", { nodeId, files: [`${dir}/${nome}`] });
+    await sleep(500);
+    await tapText("Juntar com o deste navegador"); await sleep(400);
+    const doArquivo = await ev(`JSON.parse(localStorage.getItem("estudos-ect:v1")||"{}")`);
+    check("progresso: escolher o arquivo baixado e juntar traz tudo de volta", doArquivo.cards?.["q-a"] && doArquivo.cards?.["q-b"], JSON.stringify(doArquivo));
+  }
+  await ev(`localStorage.clear(); true`);
+  check("progresso: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || "));
 }
 await go("/calculo-2/extremos-e-lagrange"); await shot("t-novo-calculo");
 await go("/expressao-grafica/perspectivas"); await shot("t-novo-eg");

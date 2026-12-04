@@ -22,6 +22,10 @@ export function SiteFooter() {
             Sobre
           </Link>
           <span aria-hidden>·</span>
+          <Link href="/progresso" className="underline-offset-2 hover:underline">
+            Salvar o progresso
+          </Link>
+          <span aria-hidden>·</span>
           <Link href="/metodologia" className="underline-offset-2 hover:underline">
             Metodologia
           </Link>

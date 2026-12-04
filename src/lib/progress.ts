@@ -98,6 +98,11 @@ export function resetAll() {
   save(empty);
 }
 
+/** Troca o progresso inteiro, ao carregar um arquivo salvo (página /progresso). */
+export function replaceAll(next: State) {
+  save({ ...empty, ...next });
+}
+
 export function dueIds(s: State): string[] {
   const t = today();
   return Object.entries(s.cards)

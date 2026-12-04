@@ -97,7 +97,11 @@ export default function Sobre() {
         <p>
           Não há conta, anúncio, cookie nem ferramenta de rastreamento. O seu progresso, ou seja a fila de revisão, as notas dos quizzes,
           os problemas resolvidos e o tema claro ou escuro, fica guardado só neste navegador, no armazenamento local dele, e não vai para
-          nenhum servidor. Por isso, limpar os dados do navegador apaga o progresso, e outro aparelho começa do zero.
+          nenhum servidor. Por isso, limpar os dados do navegador apaga o progresso, e outro aparelho começa do zero, a não ser que você{" "}
+          <Link href="/progresso" className="underline underline-offset-2">
+            salve o progresso num arquivo e carregue no outro aparelho
+          </Link>
+          .
         </p>
         <p>Os programas em Lua também rodam no seu navegador.</p>
       </section>

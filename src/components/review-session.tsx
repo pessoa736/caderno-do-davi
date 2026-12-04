@@ -148,11 +148,16 @@ export function ReviewSession({ pool, subjects }: { pool: ReviewItem[]; subjects
             questão volta hoje; acertou, ela demora mais para voltar.
           </p>
         </section>
-        {Object.keys(st.cards).length > 0 && (
-          <button className="text-xs text-muted-foreground underline" onClick={() => confirm("Apagar todo o progresso local?") && resetAll()}>
-            zerar progresso
-          </button>
-        )}
+        <p className="flex flex-wrap gap-x-4 text-xs text-muted-foreground">
+          <Link href="/progresso" className="underline">
+            Salvar ou carregar o progresso
+          </Link>
+          {Object.keys(st.cards).length > 0 && (
+            <button className="underline" onClick={() => confirm("Apagar todo o progresso local?") && resetAll()}>
+              zerar progresso
+            </button>
+          )}
+        </p>
       </div>
     );
   }

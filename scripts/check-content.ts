@@ -578,6 +578,23 @@ let nEx = 0;
   }
 }
 
+// arquivo de progresso (/progresso): ida e volta sem perda, junção sem perder nada, lixo recusado
+{
+  const P = await import("../src/lib/progress-file.ts");
+  const a = { cards: { q1: { box: 2, due: 100, seen: 3, right: 2 }, q2: { box: 1, due: 90, seen: 1, right: 0 } }, solved: { p1: 500 }, quizBest: { "x/y": 0.5 }, visited: { "x/y": 10 } };
+  const b = { cards: { q1: { box: 1, due: 95, seen: 2, right: 1 }, q3: { box: 3, due: 120, seen: 4, right: 4 } }, solved: { p1: 300, p2: 700 }, quizBest: { "x/y": 0.75 }, visited: { "x/y": 20, "x/z": 5 } };
+  const ida = P.lerArquivo(JSON.stringify(P.montarArquivo(a, { p1: { code: "return 1" } })));
+  if (!ida.ok || JSON.stringify(ida.arquivo.progresso) !== JSON.stringify(a) || ida.arquivo.lua.p1?.code !== "return 1") err("progresso: salvar e carregar não devolve o mesmo progresso");
+  const j = P.juntar(a, b);
+  if (j.cards.q1.seen !== 3 || !j.cards.q2 || !j.cards.q3 || j.solved.p1 !== 300 || !j.solved.p2 || j.quizBest["x/y"] !== 0.75 || j.visited["x/y"] !== 10 || !j.visited["x/z"])
+    err(`progresso: juntar perdeu ou trocou algo: ${JSON.stringify(j)}`);
+  if (JSON.stringify(P.juntar(a, b)) !== JSON.stringify(P.juntar(P.juntar(a, b), b))) err("progresso: juntar duas vezes muda o resultado");
+  for (const lixo of ["nada", "{}", '{"app":"outro","versao":1,"progresso":{}}', '{"app":"estudos-ect","versao":99,"progresso":{}}'])
+    if (P.lerArquivo(lixo).ok) err(`progresso: aceitou arquivo inválido: ${lixo}`);
+  const ruim = P.lerArquivo(JSON.stringify({ app: "estudos-ect", versao: 1, progresso: { cards: { q: { box: 9, due: 1, seen: 1, right: 1 }, ok: a.cards.q1 } } }));
+  if (!ruim.ok || ruim.descartados !== 1 || !ruim.arquivo.progresso.cards.ok) err("progresso: registro com formato errado não foi descartado sozinho");
+}
+
 const nt = subjects.reduce((a, s) => a + s.topics.length, 0);
 console.log(`matérias=${subjects.length} tópicos=${nt} questões=${[...ids].length - problems.length} exercícios=${nEx} problemas=${problems.length}`);
 if (errors.length) {
