@@ -14,6 +14,7 @@ export const calculo2: Subject = {
     "Cálculo de várias variáveis e séries: vetores e geometria no espaço, funções vetoriais e curvatura, derivadas parciais, gradiente, extremos e multiplicadores de Lagrange, e sequências, séries e séries de Taylor. No site: Unidade 2 (várias variáveis) e Unidade 3 (sequências e séries).",
   reference: "Thomas – Cálculo, vol. 2 (11ª ed.), cap. 11 e 14",
   code: "ECT3302",
+  category: "obrigatoria",
   teachers: ["prof. Alexsandro Pereira Lima"],
   teacherMaterial: [
     { what: "Cronograma da turma no SIGAA", use: "Divisão em unidades e ordem dos tópicos." },

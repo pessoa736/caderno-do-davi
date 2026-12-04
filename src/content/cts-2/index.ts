@@ -12,6 +12,7 @@ export const cts2: Subject = {
   reference:
     "Lisboa – Desenvolvimento, uma idéia subdesenvolvida (1996); Sen – Desenvolvimento como Liberdade, cap. 1; Dagnino – A tecnologia social e seus desafios; Dagnino & Bagattolli – Como transformar a Tecnologia Social em política pública?; Oliveira & Cerqueira – Como sociedades fundadas na escravidão modulam o comportamento algorítmico",
   code: "ECT3308",
+  category: "obrigatoria",
   teachers: ["prof.ª Erivania Melo de Morais"],
   teacherMaterial: [
     { what: "Cronograma da turma no SIGAA", use: "Divisão em unidades e ordem dos tópicos." },

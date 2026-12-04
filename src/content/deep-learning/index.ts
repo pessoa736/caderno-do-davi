@@ -10,6 +10,7 @@ export const deepLearning: Subject = {
     "Do perceptron às arquiteturas modernas: MLP, funções de ativação e de perda, backpropagation, otimização e regularização, CNNs, autoencoders, Transformers e aprendizado por reforço. Por enquanto: os fundamentos da Unidade 1 (perceptron, MLP, ativação, perda e backpropagation).",
   reference: "Goodfellow, Bengio & Courville – Deep Learning",
   code: "ECT3695",
+  category: "optativa",
   teachers: ["prof. Helton Maia Peixoto"],
   teacherMaterial: [
     { what: "Cronograma da turma no SIGAA", use: "Divisão em unidades e ordem dos tópicos." },

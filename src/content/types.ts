@@ -106,6 +106,12 @@ export interface Unit {
   missing?: string[]; // assuntos da unidade que ainda não estão no site
 }
 
+/**
+ * Como a matéria entra no curso, pela legenda do histórico do SIGAA: sem marca = obrigatória,
+ * "*" = optativa (escolhida da lista do próprio curso), "#" = eletiva (de fora do currículo do curso).
+ */
+export type Categoria = "obrigatoria" | "optativa" | "eletiva";
+
 /** Um material dos professores usado no site. */
 export interface TeacherMaterial {
   what: string; // o material, como "Slides da aula 3.1, Sequências"
@@ -121,6 +127,7 @@ export interface Subject {
   reference: string; // bibliografia base: livros, normas, RFCs
   /** Código da matéria no SIGAA, como ECT3302. */
   code: string;
+  category: Categoria;
   /** Quem dá a matéria na turma que o autor cursa, como está no SIGAA, com "prof." ou "prof.ª" na frente. */
   teachers: string[];
   /**

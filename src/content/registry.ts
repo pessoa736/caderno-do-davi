@@ -1,4 +1,4 @@
-import type { Subject, SubjectId, Topic } from "./types";
+import type { Categoria, Subject, SubjectId, Topic } from "./types";
 import { quimica } from "./quimica/index";
 import { estatica } from "./estatica/index";
 import { calculo2 } from "./calculo-2/index";
@@ -16,7 +16,7 @@ const semestre: Subject[] = [quimica, estatica, calculo2, redes2, cts2, deepLear
 export const subjects: Subject[] = semestre.filter((s) => s.topics.length > 0);
 
 /** Matérias do semestre ainda sem tópico publicado. */
-export const upcoming: string[] = semestre.filter((s) => s.topics.length === 0).map((s) => s.title);
+const upcoming = semestre.filter((s) => s.topics.length === 0).map((s) => ({ title: s.title, category: s.category }));
 
 /**
  * "Em breve" da home: as matérias já cursadas que ainda não têm página, agrupadas por período,
@@ -24,10 +24,10 @@ export const upcoming: string[] = semestre.filter((s) => s.topics.length === 0).
  * página (mesmo código no SIGAA), ela sai daqui sozinha.
  */
 const noSite = new Set(subjects.map((s) => s.code));
-export const emBreve: { periodo: string; materias: string[] }[] = [
+export const emBreve: { periodo: string; materias: { title: string; category: Categoria }[] }[] = [
   ...[...new Set(cursadas.map((c) => c.semestre))].sort().map((p) => ({
     periodo: p,
-    materias: cursadas.filter((c) => c.semestre === p && !noSite.has(c.code)).map((c) => c.title),
+    materias: cursadas.filter((c) => c.semestre === p && !noSite.has(c.code)).map((c) => ({ title: c.title, category: c.category })),
   })),
   { periodo: "2026.2", materias: upcoming },
 ].filter((g) => g.materias.length);

@@ -11,6 +11,7 @@ export const expressaoGrafica: Subject = {
     "Desenho técnico segundo a ABNT: folha, linhas e escalas, vistas ortográficas no 1º e no 3º diedro, perspectivas, cotagem, cortes e seções, e a passagem para o CAD. No site: vistas, escalas, perspectivas isométrica e cavaleira, cortes, seções e cotagem, a base do desenho no papel.",
   reference: "ABNT NBR 16752, 16861, 17006, 17067 e 17068",
   code: "ECT3414",
+  category: "optativa",
   teachers: ["prof. Benjamim Monteiro da Silva Neto"],
   teacherMaterial: [
     { what: "Cronograma da turma no SIGAA", use: "Divisão em unidades e ordem dos tópicos." },

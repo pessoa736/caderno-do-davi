@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { docentes, getSubject, subjects, subjectColor } from "@/content/registry";
+import { categorias } from "@/content/categorias";
 import { MindMap } from "@/components/topic/mind-map";
 import { UnitList } from "@/components/unit-list";
 
@@ -23,7 +24,9 @@ export default async function SubjectPage({ params }: { params: Promise<{ subjec
         <h1 className={`text-2xl font-bold lg:text-3xl ${subjectColor[s.id]}`}>{s.title}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{s.description}</p>
         <p className="mt-1 text-sm">
-          <span className="text-muted-foreground">{s.code}, turma de 2026.2 com </span>
+          <span className="text-muted-foreground">
+            {s.code}, {categorias[s.category].nome.toLowerCase()}, turma de 2026.2 com{" "}
+          </span>
           {docentes(s)}
         </p>
       </div>

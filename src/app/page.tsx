@@ -4,6 +4,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { HomeReview } from "@/components/home-review";
 import { SubjectCard } from "@/components/subject-card";
+import { CategoriaLegenda } from "@/components/categoria-legenda";
+import { categorias } from "@/content/categorias";
+import { cn } from "@/lib/utils";
 
 // Home (ROADMAP F.1): a revisão do dia no topo e um cartão por matéria. Os tópicos ficam só na
 // página da matéria, para a home não crescer a cada tópico novo.
@@ -30,9 +33,12 @@ export default function Home() {
       </section>
 
       <section aria-labelledby="materias" className="space-y-3">
-        <h2 id="materias" className="text-lg font-semibold">
-          Matérias
-        </h2>
+        <div className="space-y-1.5">
+          <h2 id="materias" className="text-lg font-semibold">
+            Matérias
+          </h2>
+          <CategoriaLegenda />
+        </div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {subjects.map((s) => (
             <SubjectCard key={s.id} subject={s} />
@@ -46,7 +52,7 @@ export default function Home() {
             <h2 id="em-breve" className="text-lg font-semibold">
               Em breve
             </h2>
-            <p className="text-sm text-muted-foreground">Matérias que já cursei e que ainda vão ganhar página aqui.</p>
+            <p className="text-sm text-muted-foreground">Matérias que já cursei e que ainda vão ganhar página aqui. O contorno segue a legenda de Matérias.</p>
           </div>
           <Card className="py-3">
             <CardContent className="space-y-3 px-4">
@@ -55,9 +61,10 @@ export default function Home() {
                   <h3 className="shrink-0 text-sm font-medium text-muted-foreground sm:w-16">{g.periodo}</h3>
                   <ul className="flex flex-wrap gap-2">
                     {g.materias.map((m) => (
-                      <li key={m}>
-                        <Badge variant="secondary" className="whitespace-normal text-left">
-                          {m}
+                      <li key={m.title}>
+                        <Badge variant="outline" data-categoria={m.category} className={cn("whitespace-normal text-left", categorias[m.category].borda)}>
+                          {m.title}
+                          <span className="sr-only">, {categorias[m.category].nome.toLowerCase()}</span>
                         </Badge>
                       </li>
                     ))}

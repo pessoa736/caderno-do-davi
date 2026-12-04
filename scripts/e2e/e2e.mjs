@@ -134,8 +134,15 @@ await shot("home-unidades");
   check(`home: Em breve com as ${cursadas.length} matérias já cursadas, por período`, eb && eb.n === cursadas.length && eb.periodos.join() === "2025.2,2026.1", JSON.stringify(eb));
   const prof = await ev(`[...document.querySelectorAll('[aria-labelledby="materias"] article')].every(a=>/prof\\./.test(a.innerText))`);
   check("home: todo cartão de matéria mostra o professor", prof === true);
+  // contorno por categoria: obrigatória cheia, optativa tracejada, eletiva dupla (cartões e Em breve)
+  const bordas = await ev(`[...document.querySelectorAll("[data-categoria]")].map(e=>[e.dataset.categoria,getComputedStyle(e).borderTopStyle])`);
+  const esperado = { obrigatoria: "solid", optativa: "dashed", eletiva: "double" };
+  const tipos = new Set(bordas.map(([c]) => c));
+  check("home: contorno de cada matéria segue a categoria, com as três presentes", bordas.length === cursadas.length + 7 && tipos.size === 3 && bordas.every(([c, b]) => esperado[c] === b), JSON.stringify(bordas.filter(([c, b]) => esperado[c] !== b)));
+  const leg = await ev(`document.querySelector('[aria-label="Tipos de matéria"]')?.innerText||""`);
+  check("home: legenda dos tipos de matéria", /Obrigatória/.test(leg) && /Optativa/.test(leg) && /Eletiva/.test(leg), leg);
   await go("/cts-2");
-  const f = await ev(`(()=>{const t=document.body.innerText;const s=document.querySelector('[aria-labelledby="fontes"]');return {turma:/ECT3308, turma de 2026.2 com prof.ª Erivania Melo de Morais/.test(t), itens:s?s.querySelectorAll("li").length:0, aviso:/não revisou/.test(s?.innerText||"")}})()`);
+  const f = await ev(`(()=>{const t=document.body.innerText;const s=document.querySelector('[aria-labelledby="fontes"]');return {turma:/ECT3308, obrigatória, turma de 2026.2 com prof.ª Erivania Melo de Morais/.test(t), itens:s?s.querySelectorAll("li").length:0, aviso:/não revisou/.test(s?.innerText||"")}})()`);
   check("matéria: código, professora, fontes e aviso de que não revisou", f && f.turma && f.itens === 3 && f.aviso, JSON.stringify(f));
   await shot("materia-fontes");
 }

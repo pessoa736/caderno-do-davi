@@ -56,10 +56,12 @@ for (const s of subjects) {
   if (!/^[A-Z]{3}\d{4}$/.test(s.code)) err(`${s.id}: código do SIGAA inválido (${s.code})`);
   if (codigos.has(s.code)) err(`${s.id}: código ${s.code} repetido`);
   codigos.add(s.code);
+  if (!["obrigatoria", "optativa", "eletiva"].includes(s.category)) err(`${s.id}: categoria inválida (${s.category})`);
   if (!s.teachers.length) err(`${s.id}: sem professor`);
   for (const p of s.teachers) if (!/^prof\.(ª)? \S/.test(p)) err(`${s.id}: professor sem "prof." ou "prof.ª" na frente: ${p}`);
   for (const m of s.teacherMaterial) if (!m.what.trim() || !m.use.trim()) err(`${s.id}: material da turma sem descrição ou sem uso`);
 }
+for (const c of cursadas) if (!["obrigatoria", "optativa", "eletiva"].includes(c.category)) err(`cursadas: ${c.code} com categoria inválida`);
 for (const c of cursadas) if (!/^[A-Z]{3}\d{4}$/.test(c.code) || !/^\d{4}\.[12]$/.test(c.semestre)) err(`cursadas: ${c.code} ${c.semestre} inválido`);
 
 for (const s of subjects) {

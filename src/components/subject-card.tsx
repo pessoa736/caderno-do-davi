@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { Subject } from "@/content/types";
 import { docentes, subjectBg, subjectColor } from "@/content/registry";
+import { categorias } from "@/content/categorias";
+import { cn } from "@/lib/utils";
 import { luaSpecs } from "@/content/problems/lua";
 import { exercises } from "@/content/exercises";
 import { SubjectProgress, type TopicRef } from "@/components/subject-progress";
@@ -25,7 +27,13 @@ export function SubjectCard({ subject: s }: { subject: Subject }) {
   const level = alta.length ? "alta" : "media";
 
   return (
-    <article className="relative flex flex-col overflow-hidden rounded-xl border bg-card transition-colors focus-within:ring-2 focus-within:ring-ring hover:bg-accent/40">
+    <article
+      data-categoria={s.category}
+      className={cn(
+        "relative flex flex-col overflow-hidden rounded-xl bg-card transition-colors focus-within:ring-2 focus-within:ring-ring hover:bg-accent/40",
+        categorias[s.category].borda,
+      )}
+    >
       <div className={`h-1 ${subjectBg[s.id]}`} aria-hidden />
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="space-y-1">
@@ -34,7 +42,9 @@ export function SubjectCard({ subject: s }: { subject: Subject }) {
               {s.title}
             </Link>
           </h3>
-          <p className="text-xs text-muted-foreground">{docentes(s)}</p>
+          <p className="text-xs text-muted-foreground">
+            {categorias[s.category].nome}, com {docentes(s)}
+          </p>
           <p className="line-clamp-2 text-sm text-muted-foreground">{s.description}</p>
         </div>
         <p className="text-xs text-muted-foreground">

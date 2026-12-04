@@ -11,6 +11,7 @@ export const redes2: Subject = {
   reference:
     "RFC 2453 (RIPv2), RFC 2328 (OSPFv2), RFC 4271 (BGP-4), RFC 4456 e RFC 6793; documentação indicada no SIGAA (Juniper, Nokia, Huawei, MikroTik, Cloudflare); estudo de caso do RIPE NCC",
   code: "DCO3077",
+  category: "eletiva",
   teachers: ["prof. Vítor Saraiva Ramos"],
   teacherMaterial: [
     { what: "Cronograma da turma no SIGAA", use: "Divisão em unidades e ordem dos tópicos." },
