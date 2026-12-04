@@ -13,7 +13,8 @@ import { TopicTabs, NextTab, type TabDef } from "@/components/topic/topic-tabs";
 import { VisitMarker } from "@/components/topic/visit-marker";
 import { SolvedMark } from "@/components/playground/solved-mark";
 import { TabsContent } from "@/components/ui/tabs";
-import { TopicSidebar } from "@/components/topic/topic-sidebar";
+import { TopicList, TopicSidebar } from "@/components/topic/topic-sidebar";
+import { TopicDrawers } from "@/components/topic/topic-drawers";
 import { TopicToc, type TocItem } from "@/components/topic/topic-toc";
 import { problems } from "@/content/problems";
 import { luaSpecs } from "@/content/problems/lua";
@@ -69,12 +70,13 @@ export default async function TopicPage({ params }: P) {
     ...(t.commonMistakes.length ? [{ id: "ler-erros", label: "Erros comuns" }] : []),
   ];
 
-  // Celular e tablet: só o artigo. Notebook largo (xl): lista de tópicos à esquerda.
-  // Tela muito larga (2xl, Full HD): índice da leitura à direita. O texto nunca passa de 48rem.
+  // Notebook largo (xl): lista de tópicos à esquerda. Tela muito larga (2xl, Full HD): índice da
+  // leitura à direita. Abaixo disso, as duas viram gavetas laterais. O texto nunca passa de 48rem.
   return (
     <div className="xl:grid xl:grid-cols-[15rem_minmax(0,48rem)] xl:justify-center xl:gap-10 2xl:grid-cols-[16rem_minmax(0,48rem)_14rem] 2xl:gap-12">
     <TopicSidebar subject={s} current={t.slug} />
-    <article className="min-w-0 space-y-4">
+    {/* abaixo de xl, 8px a mais de cada lado: a aba das gavetas (20px) fica na margem, sem cobrir o texto */}
+    <article className="min-w-0 space-y-4 max-xl:px-2">
       <VisitMarker k={key} />
       <header className="space-y-1">
         <Link href={`/${s.id}`} className={`text-xs font-medium ${subjectColor[s.id]}`}>
@@ -230,6 +232,7 @@ export default async function TopicPage({ params }: P) {
       </nav>
     </article>
     <TopicToc items={toc} />
+    <TopicDrawers topics={<TopicList subject={s} current={t.slug} />} toc={toc} />
     </div>
   );
 }

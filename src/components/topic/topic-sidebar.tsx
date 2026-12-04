@@ -2,16 +2,11 @@ import Link from "next/link";
 import type { Subject } from "@/content/types";
 import { subjectColor } from "@/content/registry";
 
-/**
- * Navegação lateral do tópico, só do notebook largo para cima (xl, 1280 px): todos os tópicos da
- * matéria por unidade, com o atual marcado. No celular a navegação continua sendo a página da
- * matéria e os links de anterior e próximo no fim do tópico.
- */
-export function TopicSidebar({ subject: s, current }: { subject: Subject; current: string }) {
+/** Todos os tópicos da matéria por unidade, com o atual marcado. Usada na coluna e na gaveta. */
+export function TopicList({ subject: s, current, className = "" }: { subject: Subject; current: string; className?: string }) {
   const pos = new Map(s.topics.map((t, i) => [t.slug, i]));
   return (
-    <aside aria-label={`Tópicos de ${s.title}`} className="hidden xl:block">
-      <nav className="sticky top-16 max-h-[calc(100dvh-5rem)] space-y-4 overflow-y-auto pb-6 pr-2 text-sm [scrollbar-width:thin]">
+      <nav aria-label={`Tópicos de ${s.title}`} className={`space-y-4 text-sm ${className}`}>
         <Link href={`/${s.id}`} className={`block font-semibold leading-snug ${subjectColor[s.id]}`}>
           {s.title}
         </Link>
@@ -43,6 +38,17 @@ export function TopicSidebar({ subject: s, current }: { subject: Subject; curren
             </div>
           ))}
       </nav>
+  );
+}
+
+/**
+ * Coluna da esquerda, só do notebook largo para cima (xl, 1280 px). Abaixo disso a mesma lista
+ * abre numa gaveta lateral (topic-drawers.tsx).
+ */
+export function TopicSidebar({ subject, current }: { subject: Subject; current: string }) {
+  return (
+    <aside aria-label={`Tópicos de ${subject.title}`} className="hidden xl:block">
+      <TopicList subject={subject} current={current} className="sticky top-16 max-h-[calc(100dvh-5rem)] overflow-y-auto pb-6 pr-2 [scrollbar-width:thin]" />
     </aside>
   );
 }

@@ -154,6 +154,29 @@ await shot("home-unidades");
   await go("/sobre");
   const sobre = await ev(`document.body.innerText`);
   check("sobre: por que não tem login e por que é estático", /Por que não tem login/.test(sobre) && /condições financeiras/.test(sobre) && /estático/.test(sobre));
+  // gavetas laterais no celular: tópicos à esquerda, índice da leitura à direita, por toque
+  {
+    const e0 = errCount();
+    await go("/calculo-2/series-e-testes#quiz");
+    const estado = (lado) => ev(`document.querySelector('[data-gaveta="${lado}"]')?.dataset.aberta`);
+    await tap(`(b)=>b.dataset.gavetaAba==="direita"`); await sleep(400);
+    const itens = await ev(`[...document.querySelectorAll('[data-gaveta="direita"] li button')].map(b=>b.innerText)`);
+    check("gaveta direita: abre com o índice da aba Ler", (await estado("direita")) === "true" && itens.includes("Exemplos resolvidos"), JSON.stringify(itens));
+    await tap(`(b)=>b.closest('[data-gaveta="direita"]') && b.innerText==="Exemplos resolvidos"`); await sleep(1200);
+    const r = await ev(`({aba: location.hash, top: Math.round(document.getElementById("ler-exemplos").getBoundingClientRect().top), sw: document.documentElement.scrollWidth, ov: document.documentElement.style.overflow})`);
+    check("gaveta direita: item fecha a gaveta, volta para Ler e rola até a seção", (await estado("direita")) === "false" && r.aba === "#ler" && r.top >= 0 && r.top < 300 && r.ov === "", JSON.stringify(r));
+    await tap(`(b)=>b.dataset.gavetaAba==="esquerda"`); await sleep(400);
+    const atual = await ev(`document.querySelector('[data-gaveta="esquerda"] [aria-current=page]')?.innerText||""`);
+    check("gaveta esquerda: abre com os tópicos da matéria e o atual marcado", (await estado("esquerda")) === "true" && /Séries Infinitas/.test(atual), atual);
+    await shot("gaveta-topicos");
+    await ev(`document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"})); true`); await sleep(300);
+    check("gaveta: Esc fecha", (await estado("esquerda")) === "false");
+    await tap(`(b)=>b.dataset.gavetaAba==="esquerda"`); await sleep(400);
+    await tap(`(a)=>a.closest('[data-gaveta="esquerda"]') && /Sequências$/.test(a.innerText.trim()) && !/Séries/.test(a.innerText)`, "a"); await sleep(1800);
+    check("gaveta esquerda: tocar num tópico abre o tópico", /\/calculo-2\/sequencias$/.test(await ev("location.pathname")), await ev("location.pathname"));
+    const sw = await ev("document.documentElement.scrollWidth");
+    check("gaveta: sem rolagem horizontal e sem erro de runtime", sw <= VW && errCount() === e0, `${sw} ${errors.slice(e0).join(" || ")}`);
+  }
 }
 // salvar e carregar o progresso, pela interface: copiar texto, apagar, colar, substituir; depois juntar
 {
