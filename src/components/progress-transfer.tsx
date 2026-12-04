@@ -73,6 +73,18 @@ export function ProgressTransfer() {
   const r = resumo(st, lua);
   const vazio = Object.values(r).every((n) => n === 0);
 
+  // armazenamento persistente: pede ao navegador para não apagar os dados do site quando faltar espaço
+  type Persist = "sem-suporte" | "sim" | "nao" | "negado";
+  const [persist, setPersist] = useState<Persist | null>(null);
+  useEffect(() => {
+    if (!navigator.storage?.persisted) setPersist("sem-suporte");
+    else navigator.storage.persisted().then((p) => setPersist(p ? "sim" : "nao"));
+  }, []);
+  async function pedirPersistencia() {
+    const ok = await navigator.storage.persist();
+    setPersist(ok ? "sim" : "negado");
+  }
+
   const gerar = () => JSON.stringify(montarArquivo(st, atualLua()));
 
   function baixar() {
@@ -133,12 +145,41 @@ export function ProgressTransfer() {
         {vazio && <p className="text-sm text-muted-foreground">Ainda não há nada salvo aqui. Faça um quiz para começar, ou carregue um arquivo abaixo.</p>}
       </section>
 
+      <section aria-labelledby="guardar" className="space-y-3">
+        <h2 id="guardar" className="text-lg font-semibold">
+          Guardar neste navegador
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          O progresso já fica salvo sozinho no armazenamento do navegador. Mas o navegador pode apagar dados de sites quando falta espaço, e
+          o Safari, no iPhone, apaga os de sites que você não abre há uns 7 dias de uso. Dá para pedir que ele guarde de vez.
+        </p>
+        {persist === "sim" ? (
+          <p role="status" className="rounded-md border border-ok bg-ok/10 p-3 text-sm">
+            Este navegador vai manter o seu progresso, mesmo com pouco espaço. Limpar os dados do site à mão ainda apaga tudo.
+          </p>
+        ) : persist === "sem-suporte" ? (
+          <p className="text-sm">Este navegador não aceita o pedido. Salve um arquivo de vez em quando, logo abaixo.</p>
+        ) : (
+          <div className="space-y-2">
+            <Button variant="secondary" onClick={pedirPersistencia} disabled={persist === null}>
+              Pedir para não apagar o progresso
+            </Button>
+            {persist === "negado" && (
+              <p role="status" className="text-sm">
+                O navegador recusou. O Chrome costuma aceitar depois que você usa o site por alguns dias, ou se o site for instalado na tela
+                inicial. Enquanto isso, salve um arquivo de vez em quando.
+              </p>
+            )}
+          </div>
+        )}
+      </section>
+
       <section aria-labelledby="salvar" className="space-y-3">
         <h2 id="salvar" className="text-lg font-semibold">
           Salvar
         </h2>
         <p className="text-sm text-muted-foreground">
-          Gera um arquivo pequeno com tudo o que está acima. Guarde onde quiser: no Drive, mandando para você mesmo no WhatsApp ou por e-mail.
+          Gera um arquivo pequeno com o progresso deste navegador. Guarde onde quiser: no Drive, mandando para você mesmo no WhatsApp ou por e-mail.
         </p>
         <div className="flex flex-wrap gap-2">
           <Button onClick={baixar}>Baixar arquivo de progresso</Button>

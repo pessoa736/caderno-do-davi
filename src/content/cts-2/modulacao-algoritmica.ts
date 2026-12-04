@@ -51,7 +51,7 @@ O resultado é o **racismo algorítmico** (Tarcízio Silva): agressão, exclusã
 - O **racismo estrutural** (Silvio Almeida) naturalizou até interpretações acadêmicas, como a tese, revista a partir dos anos 1980, de que os escravizados seriam incapazes de formar família.
 - **Capitalismo e escravidão** (Eric Williams): o tráfico e as plantations financiaram bancos, seguradoras e a indústria inglesa.
 
-O fio que liga isso ao presente é econômico: **o algoritmo quer reter a atenção do usuário**, porque tempo de tela vira anúncio e lucro. Personalização, vigilância e classificação têm dimensão econômica, como no \"capitalismo de vigilância\" de Zuboff.
+O fio que liga isso ao presente é econômico. Nas palavras de Oliveira e Cerqueira, **\"o algoritmo quer reter a atenção do usuário\"**, porque tempo de tela vira anúncio e lucro. Personalização, vigilância e classificação têm dimensão econômica, como no \"capitalismo de vigilância\" de Zuboff.
 
 O texto também valoriza o diálogo entre **macro-história** (estruturas) e **micro-história** (experiências, redes de solidariedade, resistência). Os escravizados nunca foram passivos.`,
     },
@@ -212,7 +212,7 @@ A conclusão dos autores é a tese da aula: **soluções tecnológicas não bast
       ],
       correct: 1,
       explanation:
-        "\"O algoritmo quer reter a atenção do usuário, ou seja, seu tempo. Tempo é dinheiro.\" O texto liga isso ao capitalismo de vigilância (Zuboff) e à história de capitalismo e escravidão (Williams). Tratar a personalização como neutra é o mito que o texto desmonta.",
+        "Oliveira e Cerqueira: \"O algoritmo quer reter a atenção do usuário, ou seja, seu tempo. Tempo é dinheiro.\" O texto liga isso ao capitalismo de vigilância (Zuboff) e à história de capitalismo e escravidão (Williams). Tratar a personalização como neutra é o mito que o texto desmonta.",
     },
     {
       id: "modulacao-algoritmica-q4",

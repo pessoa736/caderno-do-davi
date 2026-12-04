@@ -15,7 +15,7 @@ export function SiteFooter() {
             das matérias, do material que os professores passaram na turma. A página de cada matéria diz o que foi
             usado. Pode ter erro: confira com o material oficial da disciplina.
           </p>
-          <p>Projeto independente de um estudante, sem vínculo oficial com a UFRN ou a ECT.</p>
+          <p>Projeto independente de um estudante, sem vínculo oficial com a UFRN ou a ECT. Os professores citados não participaram dele.</p>
         </div>
         <nav aria-label="Sobre o projeto" className="flex flex-wrap gap-x-3 gap-y-1 lg:shrink-0">
           <Link href="/sobre" className="underline-offset-2 hover:underline">
@@ -24,6 +24,10 @@ export function SiteFooter() {
           <span aria-hidden>·</span>
           <Link href="/progresso" className="underline-offset-2 hover:underline">
             Salvar o progresso
+          </Link>
+          <span aria-hidden>·</span>
+          <Link href="/termos" className="underline-offset-2 hover:underline">
+            Termos de uso
           </Link>
           <span aria-hidden>·</span>
           <Link href="/metodologia" className="underline-offset-2 hover:underline">

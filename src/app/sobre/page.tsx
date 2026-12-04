@@ -104,6 +104,39 @@ export default function Sobre() {
           .
         </p>
         <p>Os programas em Lua também rodam no seu navegador.</p>
+        <p>
+          As regras de uso e o que o site grava no seu navegador estão em{" "}
+          <Link href="/termos" className="underline underline-offset-2">
+            Termos de uso e privacidade
+          </Link>
+          .
+        </p>
+      </section>
+
+      <section className="space-y-3">
+        <H2>Por que não tem login</H2>
+        <p>
+          Login precisa de um servidor ligado o tempo todo e de um banco de dados para guardar contas e progresso. Isso custa dinheiro todo
+          mês, e eu não tenho condições financeiras de pagar a hospedagem de um projeto dinâmico. Também não tenho tempo de cuidar de um
+          servidor: atualizar, fazer backup, proteger as senhas e os dados de quem usa. Guardar dado pessoal dos outros é uma
+          responsabilidade, inclusive legal, que eu prefiro não assumir sem poder cuidar dela direito.
+        </p>
+        <p>
+          Por isso o site é <strong>estático</strong>: são só arquivos prontos, publicados de graça pelo GitHub Pages. Não há servidor meu
+          para cair, ser invadido ou vazar dados, porque não há dado nenhum guardado do meu lado.
+        </p>
+        <p>O preço dessa escolha aparece em três lugares:</p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            O progresso fica só no navegador em que você estuda. Para levar de um aparelho a outro, ou para não perder,{" "}
+            <Link href="/progresso" className="underline underline-offset-2">
+              salve e carregue o progresso num arquivo
+            </Link>
+            .
+          </li>
+          <li>Não dá para sincronizar sozinho entre celular e computador.</li>
+          <li>No Lua Lab, o botão Enviar, que corrige no servidor, não funciona aqui; o Testar funciona normalmente.</li>
+        </ul>
       </section>
 
       <section className="space-y-3">
@@ -124,7 +157,7 @@ export default function Sobre() {
           O site é estático e fica no GitHub Pages. Por dentro: Next.js e TypeScript, fórmulas com KaTeX e Lua 5.3 rodando num Web Worker
           com o fengari. O{" "}
           <a href={repositorio} className="underline underline-offset-2" rel="noopener noreferrer">
-            código é aberto
+            código é público no GitHub
           </a>
           . Se o site te ajudou e você quiser ajudar a mantê-lo,{" "}
           <Link href="/apoiar" className="underline underline-offset-2">

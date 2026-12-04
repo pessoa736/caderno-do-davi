@@ -16,7 +16,7 @@ export const topic: Topic = {
     question:
       "Uma cooperativa de costureiras compra as mesmas máquinas industriais de uma grande confecção e passa a se organizar por autogestão: sem patrão, decisões em assembleia. Para Dagnino, isso basta para ela ser um empreendimento de tecnologia social?",
     answer:
-      "**Não.** Para Dagnino, o problema não é só a organização do trabalho (o *orgware*). É também o **substrato tecnológico** (hardware e software) e o próprio **substrato científico** que produziu aquelas máquinas. Elas foram projetadas para grande escala, cadência ditada pela máquina, tarefas segmentadas e controle hierárquico. Operá-las sem patrão tende a recriar a figura do chefe. Ele cita a URSS dos anos 1920, que importou tecnologia capitalista e acabou criando o burocrata no lugar do patrão. Daí a frase: não basta que o empreendimento seja de cooperados e adote a autogestão, \"é necessário que disponha de TS\".",
+      "**Não.** Para Dagnino, o problema não é só a organização do trabalho (o *orgware*). É também o **substrato tecnológico**, hardware e software, e o **substrato científico** por trás daquelas máquinas. Elas foram projetadas para grande escala, cadência ditada pela máquina, tarefas segmentadas e controle hierárquico. Operá-las sem patrão tende a recriar a figura do chefe. Ele cita a URSS dos anos 1920, que importou tecnologia capitalista e acabou criando o burocrata no lugar do patrão. Daí a frase: não basta que o empreendimento seja de cooperados e adote a autogestão, \"é necessário que disponha de TS\".",
   },
   sections: [
     {
@@ -34,7 +34,7 @@ Daí a necessidade de \"sensibilizar\" essas instituições, e é esse o objetiv
       title: "Como é a tecnologia convencional",
       body: `As características da TC no texto:
 
-- **mais poupadora de mão de obra** do que seria conveniente, porque o lucro depende de reduzir o trabalho incorporado ao produto. O próprio indicador de produtividade, produção por mão de obra ocupada, é enviesado: \"enxugar\" pessoal aumenta a produtividade;
+- **poupa mão de obra além da conta**, porque o lucro depende de reduzir o trabalho incorporado ao produto. O próprio indicador de produtividade, produção por mão de obra ocupada, é enviesado: \"enxugar\" pessoal aumenta a produtividade;
 - **escalas ótimas sempre crescentes**: não existe fábrica de automóveis no estado da arte para 5 unidades por semana, e o pequeno produtor sempre fica em desvantagem;
 - **ambientalmente insustentável**: o dano ambiental e o desemprego são \"externalidades\" que não entram na conta;
 - **intensiva em insumos sintéticos** de grandes empresas, o que gera dependência;
@@ -60,7 +60,7 @@ Os slides da professora resumem a TS em quatro traços: **construção participa
     },
     {
       title: "Neutralidade, determinismo e a universidade",
-      body: `Por que a TC não serve? Porque **C&T não é neutra**: o desenvolvimento científico e tecnológico **reflete os padrões sociais, políticos, econômicos e ecológicos** da sociedade em que acontece. Ele é desbalanceado, só faz as perguntas que consegue resolver dentro dessa sociedade e tende a inibir a mudança social.
+      body: `Por que a TC não serve? Porque **C&T não é neutra**: o desenvolvimento científico e tecnológico **carrega as marcas da sociedade que o produz**: os padrões sociais, políticos, econômicos e ecológicos dela. Ele é desbalanceado, só faz as perguntas que consegue resolver dentro dessa sociedade e tende a inibir a mudança social.
 
 Duas visões que Dagnino critica:
 
@@ -162,7 +162,7 @@ A agenda resulta de três tipos de **conflito**:
     "Confundir encoberto com latente. No encoberto o grupo vê o problema e não consegue pautá-lo; no latente, nem chega a formulá-lo.",
   ],
   curiosities: [
-    "As 20 empresas que mais gastam em pesquisa no mundo gastam mais que França e Grã-Bretanha juntas. Dagnino usa o dado para mostrar quão monopolizada é a produção de C&T, e quão estranha é a ideia de que ela é neutra.",
+    "Juntas, as 20 empresas que mais investem em pesquisa no mundo gastam mais do que França e Grã-Bretanha. Dagnino usa o dado para mostrar quão monopolizada é a produção de C&T, e quão estranha é a ideia de que ela é neutra.",
     "O texto de Dagnino foi publicado originalmente em 2004, no livro \"Tecnologia social: uma estratégia para o desenvolvimento\", e republicado depois em coletâneas de 2010 e 2014.",
     "O Programa Um Milhão de Cisternas começou em julho de 2003, criado pela ASA a partir de uma proposta de 1999. Cada cisterna de placas guarda 16 mil litros, o suficiente para uma família de até 5 pessoas atravessar uma estiagem de até 8 meses.",
     "Os slides da disciplina citam projetos locais como exemplo: o biodigestor como solução socioambiental e a automação de irrigação inteligente do NEI/UFRN.",

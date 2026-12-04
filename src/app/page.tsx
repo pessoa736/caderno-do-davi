@@ -38,6 +38,10 @@ export default function Home() {
             Matérias
           </h2>
           <CategoriaLegenda />
+          <p className="text-xs text-muted-foreground">
+            Os professores não têm relação com a criação deste site e não revisaram o conteúdo. O nome de cada um aparece só para indicar com
+            quem eu cursei a matéria.
+          </p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {subjects.map((s) => (

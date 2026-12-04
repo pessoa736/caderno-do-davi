@@ -1,0 +1,158 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { avisarErro, repositorio } from "@/content/apoio";
+
+export const metadata: Metadata = { title: "Termos de uso e privacidade" };
+
+// Texto escrito pelo autor do site, sem revisão de advogado. Quando mudar algo aqui, atualize a data.
+const ATUALIZADO = "4 de dezembro de 2026";
+
+function H2({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <h2 id={id} className="scroll-mt-16 text-lg font-semibold">
+      {children}
+    </h2>
+  );
+}
+
+export default function Termos() {
+  return (
+    <div className="mx-auto max-w-3xl space-y-8 text-[15px] leading-relaxed">
+      <header className="space-y-2">
+        <h1 className="text-2xl font-bold tracking-tight lg:text-3xl">Termos de uso e privacidade</h1>
+        <p className="text-sm text-muted-foreground">Atualizado em {ATUALIZADO}.</p>
+        <p>
+          O Estudos ECT é um projeto pessoal e gratuito de um estudante. Ao usar o site, você concorda com o que está abaixo. Está escrito de
+          forma simples de propósito.
+        </p>
+      </header>
+
+      <section aria-labelledby="o-que-e" className="space-y-3">
+        <H2 id="o-que-e">1. O que o site é, e o que não é</H2>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Um material de apoio ao estudo, feito por mim, Davi, a partir das matérias que curso na ECT/UFRN.</li>
+          <li>
+            <strong>Não é um site oficial.</strong> Não tem vínculo com a UFRN, com a Escola de Ciências e Tecnologia nem com qualquer
+            departamento.
+          </li>
+          <li>
+            <strong>Os professores citados não participaram da criação do site</strong>, não revisaram o conteúdo e não respondem por ele. O
+            nome de cada um aparece só para indicar com quem eu cursei a matéria, como consta no SIGAA.
+          </li>
+          <li>Não substitui as aulas, o material oficial da disciplina nem o que o professor da sua turma pede na prova.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="conteudo" className="space-y-3">
+        <H2 id="conteudo">2. O conteúdo</H2>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            O texto foi escrito com ajuda de inteligência artificial e <strong>pode ter erros</strong>. As respostas dos exercícios são
+            conferidas por um teste automático, mas o texto não foi todo revisado. Confira com o material oficial antes de confiar numa
+            resposta para prova.
+          </li>
+          <li>O site é oferecido como está, sem garantia de que esteja completo, correto ou no ar o tempo todo.</li>
+          <li>
+            O conteúdo é texto próprio. Quando uso a frase de um autor, ela vem entre aspas e com o nome dele. Livros, normas e o material da
+            turma que serviu de fonte estão listados no fim da página de cada matéria. Citações curtas com autor e origem, para fins de
+            estudo, são permitidas pela Lei de Direitos Autorais, Lei 9.610/1998, art. 46, III.
+          </li>
+          <li>
+            Se você é autor de algum material citado, ou um professor citado, e quer que algo seja corrigido ou retirado, inclusive o seu
+            nome,{" "}
+            <a href={avisarErro} className="underline underline-offset-2" rel="noopener noreferrer">
+              abra uma issue no GitHub
+            </a>{" "}
+            e eu retiro.
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="navegador" className="space-y-3">
+        <H2 id="navegador">3. O que o site guarda no seu navegador</H2>
+        <p>
+          Para o site lembrar o seu progresso, ele usa o <strong>armazenamento local do navegador</strong>, o localStorage. É um espaço
+          dentro do próprio navegador, no seu aparelho; nada disso é enviado para mim nem para outro lugar. O site guarda:
+        </p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>a fila de revisão: quais questões você respondeu, quantas acertou e quando cada uma volta;</li>
+          <li>a melhor nota de cada quiz, os tópicos que você abriu e os problemas Lua que resolveu;</li>
+          <li>o código que você está escrevendo em cada problema do Lua Lab;</li>
+          <li>a escolha de tema claro ou escuro.</li>
+        </ul>
+        <p>
+          Nada disso identifica você: não há nome, e-mail, senha nem identificador de aparelho. Sem esse armazenamento o site funciona, mas
+          esquece tudo ao fechar.
+        </p>
+        <p>Você controla esses dados:</p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            <Link href="/progresso" className="underline underline-offset-2">
+              Salvar e carregar o progresso
+            </Link>{" "}
+            leva o progresso para um arquivo e de volta. Na mesma página dá para pedir ao navegador que não apague esses dados para liberar
+            espaço.
+          </li>
+          <li>Em Revisão, &ldquo;zerar progresso&rdquo; apaga tudo.</li>
+          <li>Limpar os dados de sites no navegador também apaga tudo. Em aba anônima, tudo some ao fechar.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="privacidade" className="space-y-3">
+        <H2 id="privacidade">4. Privacidade</H2>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Não há conta, login, cookie de rastreamento, anúncio nem ferramenta de estatística de visitas.</li>
+          <li>O site não carrega fontes, scripts nem imagens de outros serviços: tudo vem do próprio site.</li>
+          <li>
+            O site é hospedado pelo GitHub Pages. Como todo servidor, o do GitHub recebe o endereço IP de quem acessa, e o GitHub registra
+            esse endereço por motivo de segurança, segundo a{" "}
+            <a
+              href="https://docs.github.com/pt/site-policy/privacy-policies/github-general-privacy-statement"
+              className="underline underline-offset-2"
+              rel="noopener noreferrer"
+            >
+              declaração de privacidade do GitHub
+            </a>
+            . Eu não tenho acesso a esses registros.
+          </li>
+          <li>Os links para outros sites, como o GitHub e o ebook de Deep Learning, seguem as regras desses sites.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="apoio" className="space-y-3">
+        <H2 id="apoio">5. Apoio financeiro</H2>
+        <p>
+          O site é e continua gratuito. Uma{" "}
+          <Link href="/apoiar" className="underline underline-offset-2">
+            contribuição
+          </Link>{" "}
+          é voluntária, ajuda a manter o projeto e não dá acesso a nada a mais. Ela é processada pela plataforma escolhida, como o GitHub
+          Sponsors, segundo as regras dela.
+        </p>
+      </section>
+
+      <section aria-labelledby="codigo" className="space-y-3">
+        <H2 id="codigo">6. Código-fonte</H2>
+        <p>
+          O{" "}
+          <a href={repositorio} className="underline underline-offset-2" rel="noopener noreferrer">
+            código está público no GitHub
+          </a>{" "}
+          para quem quiser ler e aprender com ele. Ainda não há uma licença definida; até haver, para reaproveitar código ou texto do site em
+          outro projeto, peça antes.
+        </p>
+      </section>
+
+      <section aria-labelledby="mudancas" className="space-y-3">
+        <H2 id="mudancas">7. Mudanças e contato</H2>
+        <p>
+          Estes termos podem mudar; a data no topo mostra a última versão. Dúvidas, erros e pedidos de retirada:{" "}
+          <a href={avisarErro} className="underline underline-offset-2" rel="noopener noreferrer">
+            issue no GitHub
+          </a>
+          .
+        </p>
+      </section>
+    </div>
+  );
+}

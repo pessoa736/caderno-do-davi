@@ -135,7 +135,7 @@ Exemplo: Daniell com [Zn²⁺] = 1,0 mol/L e [Cu²⁺] = 0,010 mol/L. Q = [Zn²�
     },
     {
       title: "Célula eletrolítica",
-      body: `Uma **célula eletrolítica** usa energia elétrica para realizar uma reação redox **não espontânea**. Como na pilha, a **oxidação ocorre no ânodo** e a **redução no cátodo**, e os elétrons fluem do ânodo para o cátodo. A diferença é a polaridade: a fonte externa empurra elétrons para o cátodo, que fica **negativo**, e os retira do ânodo, que fica **positivo**.
+      body: `Na **célula eletrolítica**, a energia de uma fonte externa força uma reação redox **não espontânea** a acontecer. Como na pilha, a **oxidação ocorre no ânodo** e a **redução no cátodo**, e os elétrons fluem do ânodo para o cátodo. A diferença é a polaridade: a fonte externa empurra elétrons para o cátodo, que fica **negativo**, e os retira do ânodo, que fica **positivo**.
 
 Exemplo da aula, o par Cu e Sn (0,34 V e −0,14 V, que dá 0,48 V):
 
@@ -146,7 +146,7 @@ Usos: separar elementos de seus compostos (eletrólise do NaCl fundido), gerar H
     },
     {
       title: "Leis de Faraday: quanto se deposita",
-      body: `Faraday verificou que a massa de produto formado (ou de reagente consumido) num eletrodo é proporcional à **quantidade de eletricidade** transferida e à **massa molar** da substância. Para reduzir 1 mol de Mg²⁺ são necessários 2 mol de elétrons: Mg²⁺ + 2 e⁻ → Mg.
+      body: `Faraday mostrou que a massa que se forma ou se consome num eletrodo é proporcional à **quantidade de eletricidade** transferida e à **massa molar** da substância. Para reduzir 1 mol de Mg²⁺ são necessários 2 mol de elétrons: Mg²⁺ + 2 e⁻ → Mg.
 
 $$ Q\\ (\\text{C}) = I\\ (\\text{A}) \\times t\\ (\\text{s})
 $$ n(e^-) = \\dfrac{Q}{F} \\qquad F = 96\\,500\\ \\text{C/mol}

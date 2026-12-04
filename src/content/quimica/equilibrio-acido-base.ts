@@ -67,7 +67,7 @@ $$ \\text{pH} + \\text{pOH} = 14 \\quad (25\\,^\\circ\\text{C})
     },
     {
       title: "Ácidos e bases fortes",
-      body: `Ácidos e bases fortes são eletrólitos fortes: ionizam por completo. Numa solução de ácido forte, o ácido é a única fonte significativa de H⁺, então [H⁺] sai direto da concentração, **respeitando a estequiometria**:
+      body: `Ácidos e bases fortes são eletrólitos fortes: ionizam por completo. Numa solução de ácido forte, praticamente todo o H⁺ vem do próprio ácido, então [H⁺] sai direto da concentração, **respeitando a estequiometria**:
 
 - HNO₃ 4,0 × 10⁻³ mol/L → [H⁺] = 4,0 × 10⁻³ → pH = 2,40.
 - Ca(OH)₂ 5,0 × 10⁻³ mol/L → [OH⁻] = 2 × 5,0 × 10⁻³ = 1,0 × 10⁻² → pOH = 2,00 → pH = 12,00.

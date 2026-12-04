@@ -55,7 +55,7 @@ const topicsU12 = ["quimica/estrutura-atomica", "quimica/ligacoes-quimicas", "qu
 // matérias novas (lote 1 da seção 9 do ROADMAP): sem Lua Lab ainda, e CTS sem simulação nem exercícios
 const topicsNovos = (process.env.TOPICOS_NOVOS ?? "").split(",").filter(Boolean);
 const topics = [...topicsU12, ...topicsNovos];
-if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set(topicsNovos.map((x) => x.split("/")[0]))].map((s) => "/" + s), "/playground", "/revisao", "/metodologia", "/apoiar", "/sobre", "/progresso", ...topics.map((x) => "/" + x)]) {
+if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set(topicsNovos.map((x) => x.split("/")[0]))].map((s) => "/" + s), "/playground", "/revisao", "/metodologia", "/apoiar", "/sobre", "/progresso", "/termos", ...topics.map((x) => "/" + x)]) {
   const e0 = errCount();
   await go(t);
   const sw = await ev("document.documentElement.scrollWidth");
@@ -145,6 +145,15 @@ await shot("home-unidades");
   const f = await ev(`(()=>{const t=document.body.innerText;const s=document.querySelector('[aria-labelledby="fontes"]');return {turma:/ECT3308, obrigatória, turma de 2026.2 com prof.ª Erivania Melo de Morais/.test(t), itens:s?s.querySelectorAll("li").length:0, aviso:/não revisou/.test(s?.innerText||"")}})()`);
   check("matéria: código, professora, fontes e aviso de que não revisou", f && f.turma && f.itens === 3 && f.aviso, JSON.stringify(f));
   await shot("materia-fontes");
+  await go("/");
+  const aviso = await ev(`document.querySelector('[aria-labelledby="materias"]')?.innerText||""`);
+  check("home: aviso de que os professores não têm relação com o site", /não têm relação com a criação deste site/.test(aviso) && /com\s+quem eu cursei/.test(aviso), aviso.slice(0, 200));
+  await go("/termos");
+  const termos = await ev(`({h2:[...document.querySelectorAll("main h2")].length, t:document.body.innerText})`);
+  check("termos: 7 seções, armazenamento local, professores e GitHub Pages", termos.h2 === 7 && /localStorage/.test(termos.t) && /não participaram da criação/.test(termos.t) && /GitHub Pages/.test(termos.t), String(termos.h2));
+  await go("/sobre");
+  const sobre = await ev(`document.body.innerText`);
+  check("sobre: por que não tem login e por que é estático", /Por que não tem login/.test(sobre) && /condições financeiras/.test(sobre) && /estático/.test(sobre));
 }
 // salvar e carregar o progresso, pela interface: copiar texto, apagar, colar, substituir; depois juntar
 {
