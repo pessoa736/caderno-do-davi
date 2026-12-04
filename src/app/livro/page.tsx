@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { subjects } from "@/content/registry";
+import { ListaReferencias } from "@/components/referencia-abnt";
 import { categorias } from "@/content/categorias";
 import { exercises } from "@/content/exercises";
 import type { Subject, Topic } from "@/content/types";
@@ -181,15 +182,8 @@ export default function Livro() {
     conteudo: (
       <>
         <Titulo sobre={`Referências da ${parte}`}>{s.title}</Titulo>
-        <section className="space-y-1">
-          <h3 className="font-semibold">Livros, normas e documentos</h3>
-          <ul className="list-disc space-y-1 pl-5 text-[15px]">
-            {s.reference.split(/;\s*/).map((r) => (
-              <li key={r}>{r}</li>
-            ))}
-          </ul>
-        </section>
-        <p className="text-sm text-muted-foreground">O texto foi escrito por mim, com ajuda de IA, a partir dessas obras, sem copiar trechos. Slides, listas, provas e notas de aula da turma não são usados; a divisão em unidades segue o programa público da disciplina no SIGAA.</p>
+        <p className="text-sm text-muted-foreground">Por motivos legais, não usei os materiais disponibilizados pelos professores da turma, como slides, listas, provas e notas de aula: só as obras da bibliografia abaixo. O texto foi escrito por mim, com ajuda de IA, a partir delas, sem copiar trechos. A divisão em unidades segue o programa público da disciplina no SIGAA.</p>
+        <ListaReferencias referencias={s.referencias} className="text-[15px]" />
       </>
     ),
   }));

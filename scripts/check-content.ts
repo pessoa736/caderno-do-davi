@@ -57,6 +57,18 @@ for (const s of subjects) {
   if (codigos.has(s.code)) err(`${s.id}: código ${s.code} repetido`);
   codigos.add(s.code);
   if (!["obrigatoria", "optativa", "eletiva"].includes(s.category)) err(`${s.id}: categoria inválida (${s.category})`);
+  // referências na ABNT NBR 6023:2018: ao menos uma, cada uma com um título em destaque (**...**), terminada em ponto,
+  // em ordem alfabética (sem acento e sem caixa), com data de acesso quando há "Disponível em"
+  if (!s.referencias.length) err(`${s.id}: sem referências`);
+  const chave = (r: string) => r.replace(/\*\*/g, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+  for (const r of s.referencias) {
+    if ((r.match(/\*\*/g) ?? []).length !== 2) err(`${s.id}: referência sem exatamente um destaque **título**: ${r.slice(0, 60)}`);
+    if (!r.endsWith(".")) err(`${s.id}: referência não termina em ponto: ${r.slice(0, 60)}`);
+    if (/Disponível em:/.test(r) && !/Acesso em: \d{1,2} [a-z]{3,4}\. \d{4}\.$/.test(r)) err(`${s.id}: documento online sem "Acesso em: d mmm. aaaa.": ${r.slice(0, 60)}`);
+    if (!/^[A-ZÀ-Ý][A-ZÀ-Ý .,;()&'-]*[.,]/.test(r)) err(`${s.id}: a entrada deve começar pelo autor em maiúsculas: ${r.slice(0, 60)}`);
+  }
+  const ord = [...s.referencias].sort((a, b) => (chave(a) < chave(b) ? -1 : chave(a) > chave(b) ? 1 : 0)); // ordem de código: autor sozinho antes do mesmo autor com coautores
+  if (ord.join("|") !== s.referencias.join("|")) err(`${s.id}: referências fora da ordem alfabética`);
 }
 for (const c of cursadas) if (!["obrigatoria", "optativa", "eletiva"].includes(c.category)) err(`cursadas: ${c.code} com categoria inválida`);
 for (const c of cursadas) if (!/^[A-Z]{3}\d{4}$/.test(c.code) || !/^\d{4}\.[12]$/.test(c.semestre)) err(`cursadas: ${c.code} ${c.semestre} inválido`);

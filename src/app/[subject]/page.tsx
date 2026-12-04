@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getSubject, subjects, subjectColor } from "@/content/registry";
+import { ListaReferencias } from "@/components/referencia-abnt";
 import { categorias } from "@/content/categorias";
 import { MindMap } from "@/components/topic/mind-map";
 import { UnitList } from "@/components/unit-list";
@@ -52,17 +53,15 @@ export default async function SubjectPage({ params }: { params: Promise<{ subjec
         </div>
         <UnitList subject={s} />
       </section>
-      <section aria-labelledby="fontes" className="max-w-3xl space-y-2 border-t pt-4 text-sm">
+      <section aria-labelledby="fontes" className="max-w-3xl space-y-3 border-t pt-4 text-sm">
         <h2 id="fontes" className="font-semibold">
-          De onde vem o conteúdo
+          Referências
         </h2>
-        <p>
-          <span className="text-muted-foreground">Livros e referências: </span>
-          {s.reference}.
+        <p data-motivo-legal className="text-muted-foreground">
+          Por motivos legais, não usei os materiais disponibilizados pelos professores da turma, como slides, listas, provas e notas de aula: só as obras da bibliografia abaixo. O texto foi escrito por mim, com ajuda de IA, a partir delas, sem copiar trechos. A divisão em unidades segue o programa público da disciplina no SIGAA.
         </p>
-        <p data-sem-material-da-turma className="text-xs text-muted-foreground">
-          O texto foi escrito por mim, com ajuda de IA, a partir dessas obras, sem copiar trechos. Slides, listas, provas e notas de aula da turma não são usados; a divisão em unidades segue o programa público da disciplina no SIGAA.
-        </p>
+        <ListaReferencias referencias={s.referencias} />
+        <p className="text-xs text-muted-foreground">Referências no formato da ABNT NBR 6023:2018.</p>
       </section>
     </div>
   );

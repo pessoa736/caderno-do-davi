@@ -11,7 +11,8 @@ export function SiteFooter() {
         <div className="max-w-2xl space-y-2">
           <p>
             O conteúdo foi escrito com ajuda de inteligência artificial, a partir de livros-texto, normas e textos
-            publicados; a página de cada matéria lista as obras. Pode ter erro: confira com o material oficial da disciplina.
+            publicados. Por motivos legais, não usei os materiais disponibilizados pelos professores, só as bibliografias,
+            listadas na página de cada matéria. Pode ter erro: confira com o material oficial da disciplina.
           </p>
           <p>Projeto independente de um estudante, sem vínculo oficial com a UFRN ou a ECT.</p>
         </div>

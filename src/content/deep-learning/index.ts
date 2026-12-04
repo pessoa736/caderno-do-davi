@@ -8,7 +8,10 @@ export const deepLearning: Subject = {
   short: "Deep Learning",
   description:
     "Do perceptron às arquiteturas modernas: MLP, funções de ativação e de perda, backpropagation, otimização e regularização, CNNs, autoencoders, Transformers e aprendizado por reforço. Por enquanto: os fundamentos da Unidade 1 (perceptron, MLP, ativação, perda e backpropagation).",
-  reference: "Goodfellow, Bengio & Courville – Deep Learning (2016); Nielsen – Neural Networks and Deep Learning (2015)",
+  referencias: [
+    "GOODFELLOW, Ian; BENGIO, Yoshua; COURVILLE, Aaron. **Deep learning**. Cambridge, MA: MIT Press, 2016. Disponível em: https://www.deeplearningbook.org. Acesso em: 4 dez. 2026.",
+    "NIELSEN, Michael A. **Neural networks and deep learning**. [S. l.]: Determination Press, 2015. Disponível em: http://neuralnetworksanddeeplearning.com. Acesso em: 4 dez. 2026.",
+  ],
   code: "ECT3695",
   category: "optativa",
   topics: [perceptronEMlp, ativacaoPerdaBackprop],

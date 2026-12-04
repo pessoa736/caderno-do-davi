@@ -118,10 +118,12 @@ export interface Subject {
   short: string;
   description: string;
   /**
-   * Bibliografia base: livros, normas, RFCs e textos publicados. Só obra publicada entra aqui: o site
-   * não usa slides, listas, provas nem notas de aula dos professores (decisão do Davi em 04/12/2026).
+   * Bibliografia base: livros, normas, RFCs e textos publicados, uma entrada por obra, no formato da
+   * ABNT NBR 6023:2018 (versão corrigida 2:2020), em ordem alfabética, com o destaque do título entre
+   * **asteriscos duplos**. Só obra publicada entra aqui: por motivos legais o site não usa slides,
+   * listas, provas nem notas de aula dos professores (decisão do Davi em 04/12/2026).
    */
-  reference: string;
+  referencias: string[];
   /** Código da matéria no SIGAA, como ECT3302. */
   code: string;
   category: Categoria;

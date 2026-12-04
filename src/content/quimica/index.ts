@@ -16,7 +16,10 @@ export const quimica: Subject = {
   short: "Química",
   description:
     "Do átomo às reações: configuração eletrônica e tendências periódicas, ligações e geometria molecular, orbitais moleculares, forças intermoleculares, líquidos e sólidos, mol e estequiometria, comportamento dos gases, equilíbrio químico e ácido-base, e eletroquímica (oxirredução, pilhas e eletrólise), com rigor de nível universitário e foco em aplicações de engenharia.",
-  reference: "Atkins & Jones – Princípios de Química; Brown – Química: a Ciência Central",
+  referencias: [
+    "ATKINS, Peter; JONES, Loretta; LAVERMAN, Leroy. **Princípios de química**: questionando a vida moderna e o meio ambiente. 7. ed. Porto Alegre: Bookman, 2018.",
+    "BROWN, Theodore L. et al. **Química**: a ciência central. 13. ed. São Paulo: Pearson, 2016.",
+  ],
   code: "ECT3206",
   category: "obrigatoria",
   topics: [estruturaAtomica, ligacoesQuimicas, orbitalMolecular, solidosLiquidos, estequiometria, gasesIdeais, equilibrioQuimico, equilibrioAcidoBase, eletroquimica1, eletroquimica2],

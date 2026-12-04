@@ -9,7 +9,13 @@ export const expressaoGrafica: Subject = {
   short: "Expressão Gráfica",
   description:
     "Desenho técnico segundo a ABNT: folha, linhas e escalas, vistas ortográficas no 1º e no 3º diedro, perspectivas, cotagem, cortes e seções, e a passagem para o CAD. No site: vistas, escalas, perspectivas isométrica e cavaleira, cortes, seções e cotagem, a base do desenho no papel.",
-  reference: "ABNT NBR 16752, 16861, 17006, 17067 e 17068",
+  referencias: [
+    "ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. **NBR 16752**: desenho técnico: requisitos para apresentação em folhas de desenho. Rio de Janeiro: ABNT, 2020.",
+    "ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. **NBR 16861**: desenho técnico: requisitos para representação de linhas e escrita. Rio de Janeiro: ABNT, 2020.",
+    "ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. **NBR 17006**: desenho técnico: requisitos para representação dos métodos de projeção. Rio de Janeiro: ABNT, 2021.",
+    "ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. **NBR 17067**: desenho técnico: requisitos para as especificidades das representações ortográficas. Rio de Janeiro: ABNT, 2022.",
+    "ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. **NBR 17068**: desenho técnico: requisitos para representação de dimensões e tolerâncias. Rio de Janeiro: ABNT, 2022.",
+  ],
   code: "ECT3414",
   category: "optativa",
   topics: [vistasOrtograficas, perspectivas, cortesESecoes],
