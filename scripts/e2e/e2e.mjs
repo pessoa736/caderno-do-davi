@@ -134,9 +134,9 @@ await shot("home-unidades");
   check(`home: Em breve com as ${cursadas.length} matérias já cursadas, por período`, eb && eb.n === cursadas.length && eb.periodos.join() === "2025.2,2026.1", JSON.stringify(eb));
   const prof = await ev(`[...document.querySelectorAll('[aria-labelledby="materias"] article')].every(a=>/prof\\./.test(a.innerText))`);
   check("home: todo cartão de matéria mostra o professor", prof === true);
-  // contorno por categoria: obrigatória cheia, optativa tracejada, eletiva dupla (cartões e Em breve)
+  // contorno por categoria: obrigatória cheia, optativa dupla, eletiva tracejada (cartões e Em breve)
   const bordas = await ev(`[...document.querySelectorAll("[data-categoria]")].map(e=>[e.dataset.categoria,getComputedStyle(e).borderTopStyle])`);
-  const esperado = { obrigatoria: "solid", optativa: "dashed", eletiva: "double" };
+  const esperado = { obrigatoria: "solid", optativa: "double", eletiva: "dashed" };
   const tipos = new Set(bordas.map(([c]) => c));
   check("home: contorno de cada matéria segue a categoria, com as três presentes", bordas.length === cursadas.length + 7 && tipos.size === 3 && bordas.every(([c, b]) => esperado[c] === b), JSON.stringify(bordas.filter(([c, b]) => esperado[c] !== b)));
   const leg = await ev(`document.querySelector('[aria-label="Tipos de matéria"]')?.innerText||""`);
