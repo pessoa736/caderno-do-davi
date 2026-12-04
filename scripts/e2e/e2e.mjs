@@ -152,6 +152,12 @@ await shot("home-unidades");
   await go("/cts-2");
   const f = await ev(`(()=>{const t=document.body.innerText;const s=document.querySelector('[aria-labelledby="fontes"]');const li=s?[...s.querySelectorAll("[data-referencias] li")]:[];return {turma:/ECT3308, obrigatória, cursada em 2026.2/.test(t), semNome:!/prof\\.|permiss/i.test(t), motivo:/Por motivos legais, não usei os materiais disponibilizados pelos professores/.test(s?.innerText||""), refs:li.length, destaque:li.every(l=>l.querySelectorAll("strong").length===1), abnt:/NBR 6023/.test(s?.innerText||"")}})()`);
   check("matéria: motivo legal, sem nome de professor, 6 referências ABNT com título em destaque", f && f.turma && f.semNome && f.motivo && f.refs === 6 && f.destaque && f.abnt, JSON.stringify(f));
+  // simulações de Cálculo II: o palpite libera o gráfico, e nada passa da largura do celular
+  for (const t of ["sequencias", "series-e-testes", "series-de-potencia-e-taylor", "derivadas-parciais", "gradiente-e-plano-tangente", "extremos-e-lagrange"]) {
+    await go(`/calculo-2/${t}#simular`, 2500);
+    const r = await ev(`(async()=>{const p=document.querySelector('[role="tabpanel"][data-state="active"]');const b=p&&p.querySelector("[data-preveja] button");if(!b)return {botao:false};b.click();await new Promise(r=>setTimeout(r,600));return {botao:true,svg:p.querySelectorAll("svg[role=img]").length,largura:document.documentElement.scrollWidth<=window.innerWidth+1,leitura:!!p.querySelector("dl")}})()`);
+    check(`simulação de ${t}: palpite abre gráfico e leitura`, r && r.botao && r.svg >= 1 && r.leitura && r.largura, JSON.stringify(r));
+  }
   // "Como isso surgiu": slides dentro da aba Ler; só um visível, o botão avança, a última alegoria diz onde falha
   await go("/calculo-2/sequencias");
   const h0 = await ev(`(()=>{const d=document.querySelector("[data-historia]");if(!d)return null;const v=[...d.querySelectorAll("article")].filter(a=>!a.hidden);return {n:d.querySelectorAll("article").length,vis:v.length,cont:d.querySelector("[aria-live]").textContent.trim()}})()`);

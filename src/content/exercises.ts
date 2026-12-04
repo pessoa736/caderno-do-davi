@@ -1,6 +1,6 @@
 // Exercícios "de papel e lápis": resolve no caderno, digita o número, confere com a resolução.
 // Mais longos que o quiz; não entram na revisão espaçada (são prática deliberada).
-import type { Md } from "./types.ts";
+import type { Md, Nivel } from "./types.ts";
 import { exercisesU3 } from "./exercises-u3.ts";
 import { exercicios as exCalculo2 } from "./calculo-2/exercicios.ts";
 import { exercicios as exRedes2 } from "./redes-2/exercicios.ts";
@@ -10,7 +10,7 @@ import { exercicios as exExpressaoGrafica } from "./expressao-grafica/exercicios
 
 export interface Exercise {
   id: string;
-  level: 1 | 2 | 3;
+  level: Nivel; // 1 a 5, ver NOME_NIVEL
   statement: Md;
   answer: number;
   unit: string;

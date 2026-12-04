@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { Exercise } from "@/content/exercises";
+import { NOME_NIVEL } from "@/content/types";
 import { Md } from "@/lib/md";
 import { close, parseNum } from "@/lib/compare";
 import { Button } from "@/components/ui/button";
@@ -25,7 +26,8 @@ export function ExerciseCard({ ex, n }: { ex: Exercise; n: number }) {
     <div className={cn("space-y-3 rounded-xl border p-3", state === "ok" && "border-ok/60")}>
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         <span className="font-semibold">Exercício {n}</span>
-        <span>{"●".repeat(ex.level) + "○".repeat(3 - ex.level)}</span>
+        <span aria-hidden>{"●".repeat(ex.level) + "○".repeat(5 - ex.level)}</span>
+        <span>nível {ex.level}, {NOME_NIVEL[ex.level]}</span>
       </div>
       <Md text={ex.statement} className="text-[15px]" />
       <form

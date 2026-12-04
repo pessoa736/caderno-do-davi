@@ -14,6 +14,10 @@
 //   O npm test renderiza toda fórmula em modo estrito e acusa barra simples no código.
 export type Md = string;
 
+/** Dificuldade de questões e exercícios: 1 fácil, 2 médio, 3 difícil, 4 muito difícil, 5 ultra difícil. */
+export type Nivel = 1 | 2 | 3 | 4 | 5;
+export const NOME_NIVEL = ["", "fácil", "médio", "difícil", "muito difícil", "ultra difícil"] as const;
+
 /**
  * Seção "Como isso surgiu": uma linha do tempo, um slide por marco, seguida de alegorias.
  * Todo fato e toda data precisam estar conferidos numa obra das referências da matéria.
@@ -51,7 +55,13 @@ export type SimulationId =
   | "diagrama-om"
   | "celula-unitaria"
   | "pressao-vapor"
-  | "eletrolise-faraday";
+  | "eletrolise-faraday"
+  | "limite-epsilon"
+  | "somas-parciais"
+  | "taylor-raio"
+  | "fatias-parciais"
+  | "gradiente-direcional"
+  | "lagrange-circulo";
 
 export interface MindNode {
   label: string; // curto (≤ 28 caracteres) — cabe no celular
@@ -67,6 +77,7 @@ export type Question =
       options: string[]; // 4 alternativas, distratores = erros conceituais reais
       correct: number; // índice
       explanation: Md; // POR QUE a certa é certa e o erro típico por trás dos distratores
+      nivel?: Nivel;
     }
   | {
       id: string;
@@ -76,6 +87,7 @@ export type Question =
       tolerance: number; // relativa, ex: 0.02 = 2%
       unit?: string;
       explanation: Md;
+      nivel?: Nivel;
     };
 
 export interface WorkedExample {

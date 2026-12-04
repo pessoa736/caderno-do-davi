@@ -491,12 +491,69 @@ let nEx = 0;
     "ex-ext-5": (() => { let m = -Infinity; for (let i = -400; i <= 400; i++) for (let j = -400; j <= 400; j++) { const x = i / 200, y = j / 200; if (x * x + y * y <= 4) m = Math.max(m, x * x + y * y - 2 * x); } return m; })(),
     "ex-ext-6": 1 + dx(fe, 0, 0) * 0.1 + dy(fe, 0, 0) * 0.2 + 0.5 * (dxx(fe, 0, 0) * 0.01 + 2 * dxy(fe, 0, 0) * 0.02 + dxx((x, y) => fe(y, x), 0, 0) * 0.04),
     "ex-ext-7": minLocal((x, y) => x * x + x * y + y * y - 3 * x, -5, 5, -5, 5),
+    // lote da Etapa G (04/12): de novo por conta direta, sem as fórmulas da resolução
+    "ex-seq-8": (2 ** 500 + 3 ** 500) ** (1 / 500),
+    "ex-seq-9": 1e8 * (1 - Math.cos(2e-4)),
+    "ex-seq-10": (() => { let v = 1; for (let i = 0; i < 500; i++) v = (v * v + 6) / 5; return v; })(),
+    "ex-seq-11": Math.exp(1e10 * Math.log1p(1e-5) - 1e5) * 100,
+    "ex-ser-8": soma((n) => (2 ** n + 3 ** n) / 6 ** n, 1, 200),
+    "ex-ser-9": ((n: number) => Math.exp(soma((k) => Math.log(k), 1, n + 1) - (n + 1) * Math.log(n + 1) - soma((k) => Math.log(k), 1, n) + n * Math.log(n)) * 100)(1e5),
+    "ex-ser-10": soma((n) => 1 / n ** 2, 1, 10) + (1 / 11 + 1 / 10) / 2,
+    "ex-ser-11": soma((n) => n / fat(n + 1), 1, 60),
+    "ex-tay-8": soma((k) => ((-1) ** k * 0.5 ** (2 * k)) / fat(2 * k), 0, 2) * 100,
+    "ex-tay-9": (soma((i) => { const u = ((i + 0.5) / 1e5) ** 2; return u - u ** 3 / 6 + u ** 5 / 120; }, 0, 1e5 - 1) / 1e5) * 100,
+    "ex-tay-10": soma((n) => (-1) ** (n + 1) / (n * 2 ** n), 1, 200) * 100,
+    "ex-tay-11": soma((n) => (n + 1) / fat(n), 0, 60),
+    "ex-dp-8": (() => { const F = (x: number, z: number) => x * x * z + z ** 3 - 10; return (-((F(1 + H, 2) - F(1 - H, 2)) / (F(1, 2 + H) - F(1, 2 - H)))) * 100; })(),
+    "ex-dp-9": ((w: (t: number) => number) => (w(3 + H) - w(3 - H)) / (2 * H))((t) => Math.cos(t) ** 2 + Math.sin(t) ** 2 + t * t),
+    "ex-dp-10": dx((L, K) => 2 * L ** 0.6 * K ** 0.4, 32, 243),
+    "ex-dp-11": dxx((x) => Math.sqrt(25 - x * x), 3, 0) * 100,
+    "ex-gr-7": ((f: F2) => (f(2 + 0.6 * H, 0.8 * H) - f(2 - 0.6 * H, -0.8 * H)) / (2 * H))((x, y) => x * Math.exp(y)),
+    "ex-gr-8": 5 + dx(Math.hypot, 3, 4) * 0.02 + dy(Math.hypot, 3, 4) * -0.03,
+    "ex-gr-9": (() => { const n = [6, 3, 2], d = n[0] * 1 + n[1] * 2 + n[2] * 3; return (d / n[0]) * (d / n[1]) * (d / n[2]) / 6; })(),
+    "ex-gr-10": ((R: F2) => Math.abs(dx(R, 300, 600)) * 6 + Math.abs(dy(R, 300, 600)) * 12)((a, b) => 1 / (1 / a + 1 / b)),
+    "ex-ext-8": Math.sqrt(minLocal((x, y) => x * x + y * y + ((9 - x - 2 * y) / 2) ** 2, -5, 5, -5, 5)),
+    "ex-ext-9": Math.max(...Array.from({ length: 100000 }, (_, i) => { const t = (2 * Math.PI * i) / 100000, x = 5 * Math.cos(t), y = 5 * Math.sin(t); return 4 * x * x - 4 * x * y + y * y; })),
+    "ex-ext-10": Math.max(...Array.from({ length: 100000 }, (_, i) => { const t = (2 * Math.PI * i) / 100000; return 1 - Math.cos(t) - Math.sin(t); })),
   };
   for (const [id, v] of Object.entries(contas)) {
     const e = ans(id);
     if (!e) err(`cálculo: exercício inexistente ${id}`);
     else if (Math.abs(e.answer - v) > e.tolerance * Math.max(1, Math.abs(v))) err(`cálculo ${id}: resposta ${e.answer} ≠ conta ${v}`);
+  
+  // Etapa G: matérias feitas cumprem a meta por tópico; o nível, quando há, vai de 1 a 5
+  const etapaG = ["calculo-2"];
+  for (const s of subjects) for (const t of s.topics) {
+    const exs = exercises[`${s.id}/${t.slug}`] ?? [];
+    for (const q of t.quiz) if (q.nivel !== undefined && ![1, 2, 3, 4, 5].includes(q.nivel)) err(`${q.id}: nível ${q.nivel} fora de 1 a 5`);
+    for (const e of exs) if (![1, 2, 3, 4, 5].includes(e.level)) err(`${e.id}: nível ${e.level} fora de 1 a 5`);
+    if (!etapaG.includes(s.id)) continue;
+    const nq = t.quiz.length, n5 = t.quiz.filter((q) => q.nivel === 5).length;
+    if (nq < 12 || nq > 15 || n5 < 2) err(`${s.id}/${t.slug}: quiz com ${nq} questões e ${n5} no nível 5 (meta: 12 a 15, ao menos 2 no nível 5)`);
+    if (exs.length < 10 || exs.length > 15) err(`${s.id}/${t.slug}: ${exs.length} exercícios (meta: 10 a 15)`);
+    if (!t.simulation) err(`${s.id}/${t.slug}: sem simulação`);
   }
+
+  // contas das simulações de Cálculo II contra valores conhecidos
+  const calc = await import("../src/lib/calculo.ts");
+  const seq = (id: string) => calc.sequencias.find((x) => x.id === id)!;
+  const serie = (id: string) => calc.series.find((x) => x.id === id)!;
+  const fT = (id: string) => calc.funcoesTaylor.find((x) => x.id === id)!;
+  const perto = (a: number, b: number, tol: number, o: string) => { if (!(Math.abs(a - b) <= tol)) err(`lib/calculo: ${o}: ${a} ≠ ${b}`); };
+  perto(calc.nParaEps(seq("alt"), 0.01) ?? -1, 100, 0, "N de (−1)ⁿ/n com ε = 0,01");
+  perto(calc.nParaEps(seq("inv"), 0.001) ?? -1, 1000, 0, "N de 1/n com ε = 0,001");
+  perto(calc.somasParciais(serie("harm").termo, 10000)[10000], 9.787606, 1e-6, "H(10 000)");
+  perto(calc.somasParciais(serie("quad").termo, 10000)[10000], Math.PI ** 2 / 6 - 1e-4, 1e-8, "Σ 1/n² até 10 000");
+  perto(calc.taylor(fT("sen"), 9, 1), Math.sin(1), 3e-7, "P₉ de sen x em 1");
+  perto(calc.taylor(fT("exp"), 12, 2), Math.exp(2), 1e-4, "P₁₂ de eˣ em 2");
+  perto(calc.taylor(fT("ln"), 3, 0.1), 0.1 - 0.005 + 0.001 / 3, 1e-12, "P₃ de ln(1 + x) em 0,1");
+  if (Math.abs(calc.taylor(fT("inv"), 20, 1.5) - 1 / 3.25) < Math.abs(calc.taylor(fT("inv"), 10, 1.5) - 1 / 3.25)) err("lib/calculo: 1/(1 + x²) deveria piorar com o grau em x = 1,5");
+  for (const c of [...calc.campos, ...calc.lagranges]) for (const [x, y] of [[0.7, -1.3], [1.1, 0.4]]) {
+    perto(c.fx(x, y), dx(c.f, x, y), 1e-6, `${c.nome}: f_x`);
+    perto(c.fy(x, y), dy(c.f, x, y), 1e-6, `${c.nome}: f_y`);
+  }
+  perto(calc.lagranges[0].f(1, 2), 5, 0, "x + 2y em (1, 2)");
+}
 }
 
 // EG, Redes II e Deep Learning: respostas recalculadas por conta direta (Dijkstra e backprop incluídos)

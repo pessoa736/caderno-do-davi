@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import type { Question } from "@/content/types";
+import { NOME_NIVEL, type Question } from "@/content/types";
 import { Md } from "@/lib/md";
 import { close, parseNum } from "@/lib/compare";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,11 @@ export function QuestionCard({ q, onAnswer, onNext, nextLabel = "Próxima" }: { 
 
   return (
     <div className="space-y-3">
+      {q.nivel && (
+        <p className="text-xs text-muted-foreground">
+          <span aria-hidden>{"●".repeat(q.nivel) + "○".repeat(5 - q.nivel)}</span> nível {q.nivel}, {NOME_NIVEL[q.nivel]}
+        </p>
+      )}
       <Md text={q.prompt} className="font-medium" />
       {q.kind === "mcq" ? (
         <div className="grid gap-2">

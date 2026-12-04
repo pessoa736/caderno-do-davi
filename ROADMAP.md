@@ -181,6 +181,16 @@ O objetivo: cada matéria começa do nada absoluto, supondo que a pessoa não sa
 - [ ] **Mais simulações:** pelo menos uma por tópico com conta. Primeiras candidatas: Taylor e raio de convergência em Cálculo, peça 3D com as vistas em EG, treliça e cabos em Estática.
 - [ ] **Trilha "do zero":** um tópico 0 por matéria com os pré-requisitos, por exemplo o que é uma série antes dos testes de convergência, e uma seção "antes de começar" curta em cada tópico, que o leitor pode pular.
 - [ ] **Conteúdo didático mais dinâmico:** os exemplos resolvidos já revelam um passo por vez; falta pôr perguntas de previsão no meio da leitura e os exemplos com passos apagados da Etapa D.
+- **Ordem pedida em 04/12:** as matérias com Foco, pela data da prova, e antes da história de CTS da Etapa H. Pelo SIGAA: Cálculo em 07/12, a atividade de CTS em 07/12, EG em 08/12, a recuperação de Química em 11/12, a reposição de Estática em 16/12 e a de Deep Learning em 17/12. Redes II não tem data registrada. CTS não tem conta, então nela o lote é só quiz.
+- **Feito até agora:**
+  - [x] Cálculo II (04/12): 6 simulações novas, uma por tópico (faixa ε, somas parciais, Taylor e raio, fatias das parciais, gradiente e derivada direcional, Lagrange na circunferência), com o bloco "preveja" em `src/components/sims/preveja.tsx` e as contas em `src/lib/calculo.ts`, conferidas no `npm test`. Quiz de 45 para 77 questões, de 12 a 14 por tópico, as 32 novas com nível e ao menos 2 no nível 5 por tópico. Exercícios de 41 para 64, de 10 a 11 por tópico, níveis 3 a 5, cada um recalculado por conta direta no `check-content.ts`. O validador cobra a meta nas matérias da lista `etapaG`.
+  - [ ] Falta em Cálculo: dar nível às 45 questões antigas e ordenar por nível; o validador ainda não cobra os 5 níveis por tópico.
+  - [ ] CTS II, só quiz
+  - [ ] Expressão Gráfica
+  - [ ] Química Geral
+  - [ ] Estática
+  - [ ] Deep Learning
+  - [ ] Redes II
 - **Saída por matéria:** todos os tópicos com os 5 níveis, a meta de questões e exercícios e ao menos uma simulação; `npm test`, `typecheck`, `build` e E2E de rotas verdes.
 
 ### Etapa H — "Como isso surgiu": história, alegorias e slides (pedido de 04/12)
