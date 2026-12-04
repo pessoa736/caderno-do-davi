@@ -18,6 +18,8 @@ export interface State {
   visited: Record<string, number>;
 }
 
+// O projeto se chamava Estudos ECT. A chave e o "app" do arquivo de progresso ficam com o nome
+// antigo de propósito: trocar apagaria o progresso de quem já usa o site.
 const KEY = "estudos-ect:v1";
 const empty: State = { cards: {}, solved: {}, quizBest: {}, visited: {} };
 let cache: State | null = null;

@@ -91,7 +91,7 @@ export function ProgressTransfer() {
     const blob = new Blob([gerar()], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `estudos-ect-progresso-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `caderno-do-davi-progresso-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }

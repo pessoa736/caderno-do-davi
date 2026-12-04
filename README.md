@@ -1,12 +1,15 @@
-# Estudos ECT
+# Caderno do Davi
 
-Site de estudos de nível superior para a ECT/UFRN, começando pelo semestre 2026.2: **Química Geral**, **Estática**, **Cálculo II**, **Redes II**, **CTS II**, **Deep Learning** e **Expressão Gráfica**.
+Caderno de estudo pessoal do Davi nas matérias que ele cursa na ECT/UFRN, feito para ele e talvez para alguns colegas. Semestre 2026.2: **Química Geral**, **Estática**, **Cálculo II**, **Redes II**, **CTS II**, **Deep Learning** e **Expressão Gráfica**. No ar em https://pessoa736.github.io/caderno-do-davi/.
 
-> **Escopo.** Este site não tem todas as matérias da ECT. Hoje ele cobre só as que o autor está cursando no semestre 2026.2, e a ordem das matérias e dos tópicos segue a ordem em que ele as cursa, não a grade completa do curso.
+> **Escopo.** Não é um site de todas as matérias da ECT. Entram só as que o autor está cursando, na ordem em que as cursa, não a grade do curso. O projeto se chamava Estudos ECT até 04/12/2026; as chaves do progresso no navegador continuam com o nome antigo para ninguém perder o que já fez.
 
 Prioridades, nessa ordem: **metodologia > velocidade > aparência**. Veja [docs/METODOLOGIA.md](docs/METODOLOGIA.md) e [ROADMAP.md](ROADMAP.md).
 
 ## O que tem
+
+**Modo livro.** O botão Livro, no topo, mostra o site inteiro como um livro em `/livro`: capa, sumário com o número das páginas, uma parte por matéria, uma página por informação e as referências no fim. Os problemas em Lua ficam de fora. A página aberta fica no `#hash`, e o mesmo botão, que vira Site, volta ao tópico e à aba equivalentes.
+
 
 Cada tópico é uma página com abas, na mesma ordem em todas as matérias:
 
@@ -19,7 +22,7 @@ Cada tópico é uma página com abas, na mesma ordem em todas as matérias:
 
 As abas são navegação (o `#hash` guarda a aba); "Próxima etapa" no fim de cada uma sugere a ordem sem obrigar.
 
-Todas as páginas têm um rodapé discreto com o aviso de que o conteúdo foi escrito com ajuda de IA a partir do material dos professores, a nota de projeto independente e os links para `/sobre` e `/apoiar`. As formas de apoio ficam em `src/content/apoio.ts`. A página `/sobre` conta os números do site direto do conteúdo, no build.
+Todas as páginas têm um rodapé discreto com o aviso de que o conteúdo foi escrito com ajuda de IA a partir do material dos professores, a nota de projeto independente e os links para `/sobre`, `/progresso`, `/termos` e o código. A página `/sobre` conta os números do site direto do conteúdo, no build.
 
 A home mostra a revisão do dia e um cartão por matéria, com progresso e a unidade em foco; os tópicos ficam na página da matéria. No celular é tudo uma coluna. No PC a casca vai até 1440 px, as listas viram grade e o tópico ganha a lista de tópicos da matéria à esquerda e, em Full HD, o índice da leitura à direita.
 

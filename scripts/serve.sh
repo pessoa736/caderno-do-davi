@@ -9,8 +9,8 @@ set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 PORT=${PORT:-3123}
 RUN=${TMPDIR:-/tmp}
-PIDF=$RUN/estudos-ect.pid
-LOG=$RUN/estudos-ect.log
+PIDF=$RUN/caderno-do-davi.pid
+LOG=$RUN/caderno-do-davi.log
 alive() { [ -f "$PIDF" ] && kill -0 "$(cat "$PIDF")" 2>/dev/null; }
 
 case "${1:-status}" in

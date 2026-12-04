@@ -17,6 +17,9 @@ export default function Home() {
       <section className="space-y-4 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-end lg:gap-10 lg:space-y-0">
         <div className="max-w-3xl space-y-2">
           <h1 className="text-2xl font-bold tracking-tight lg:text-3xl">Semestre 2026.2 — ECT/UFRN</h1>
+          <p className="text-sm lg:text-base">
+            Meu caderno de estudo das matérias que estou cursando. Fiz para mim; se ajudar algum colega, melhor ainda.
+          </p>
           <p className="text-sm text-muted-foreground lg:text-base">
             Cada tópico segue a mesma trilha: <strong>prever → entender → ver resolvido → manipular → recuperar</strong>, e no fim,
             se quiser, programar a conta em Lua. Não pule o palpite inicial nem o quiz: é ali que o aprendizado acontece.{" "}
@@ -25,8 +28,8 @@ export default function Home() {
             </Link>
           </p>
           <p className="rounded-md border-l-4 border-primary/40 bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
-            <strong className="text-foreground">Aviso:</strong> este site ainda não tem todas as matérias da ECT. Por enquanto entram as que
-            estou cursando neste semestre, na ordem em que as curso, não na da grade do curso. As que já cursei estão em Em breve, no fim da página.
+            <strong className="text-foreground">Aviso:</strong> este não é um site de todas as matérias da ECT. Entram só as que
+            estou cursando, na ordem em que as curso, não na da grade do curso. As que já cursei estão em Em breve, no fim da página.
             Os professores citados não participaram do site: o nome de cada um só indica com quem cursei a matéria.
           </p>
         </div>

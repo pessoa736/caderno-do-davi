@@ -22,7 +22,7 @@ export default function Termos() {
         <h1 className="text-2xl font-bold tracking-tight lg:text-3xl">Termos de uso e privacidade</h1>
         <p className="text-sm text-muted-foreground">Atualizado em {ATUALIZADO}.</p>
         <p>
-          O Estudos ECT é um projeto pessoal e gratuito de um estudante. Ao usar o site, você concorda com o que está abaixo. Está escrito de
+          O Caderno do Davi é um projeto pessoal e gratuito de um estudante. Ao usar o site, você concorda com o que está abaixo. Está escrito de
           forma simples de propósito.
         </p>
       </header>

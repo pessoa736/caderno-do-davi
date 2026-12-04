@@ -5,6 +5,7 @@ import "./globals.css";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ReviewBadge } from "@/components/review-badge";
 import { SiteFooter } from "@/components/site-footer";
+import { LivroToggle } from "@/components/livro/livro-toggle";
 import { IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Serif } from "next/font/google";
 
 // IBM Plex: a família de terminal e manual técnico das referências retrô. O next/font baixa os
@@ -14,9 +15,9 @@ const plexSerif = IBM_Plex_Serif({ subsets: ["latin"], weight: ["500", "600"], v
 const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "Estudos ECT", template: "%s · Estudos ECT" },
+  title: { default: "Caderno do Davi", template: "%s · Caderno do Davi" },
   description:
-    "As matérias do semestre da ECT/UFRN em nível superior: teoria curta, simulações, quizzes com repetição espaçada, exercícios e problemas em Lua.",
+    "Caderno de estudo do Davi nas matérias que ele cursa na ECT/UFRN: teoria curta, simulações, quizzes com repetição espaçada e exercícios.",
 };
 
 export const viewport: Viewport = {
@@ -44,7 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/70">
           <nav className="mx-auto flex h-12 max-w-shell items-center gap-1 px-3 text-sm sm:px-4 lg:px-6">
             <Link href="/" className="mr-auto font-semibold tracking-tight">
-              Estudos<span className="text-muted-foreground">ECT</span>
+              Caderno<span className="text-muted-foreground"> do Davi</span>
             </Link>
             <Link href="/revisao" className="relative rounded-md px-2 py-1.5 hover:bg-accent">
               Revisão
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/sobre" className="rounded-md px-2 py-1.5 hover:bg-accent">
               Sobre
             </Link>
+            <LivroToggle />
             <ThemeToggle />
           </nav>
         </header>

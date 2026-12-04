@@ -7,7 +7,7 @@ import { avisarErro, repositorio } from "@/content/apoio";
 
 export const metadata: Metadata = {
   title: "Sobre",
-  description: "O que é o Estudos ECT, como o conteúdo é feito, o que acontece com os seus dados e quem faz o site.",
+  description: "O que é o Caderno do Davi, como o conteúdo é feito, o que acontece com os seus dados e quem faz o site.",
 };
 
 // Os números são contados do próprio conteúdo no build: a página nunca fica desatualizada.
@@ -34,7 +34,7 @@ export default function Sobre() {
   return (
     <div className="mx-auto max-w-3xl space-y-8 text-[15px] leading-relaxed">
       <header className="space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight lg:text-3xl">Sobre o Estudos ECT</h1>
+        <h1 className="text-2xl font-bold tracking-tight lg:text-3xl">Sobre o Caderno do Davi</h1>
         <p className="text-muted-foreground">
           Um site de estudo das matérias que estou cursando no Bacharelado em Ciências e Tecnologia da UFRN. Ele segue a ordem das aulas
           do semestre e fica aberto para quem estiver nas mesmas matérias.
@@ -142,7 +142,7 @@ export default function Sobre() {
       <section className="space-y-3">
         <H2>Quem faz</H2>
         <p>
-          Eu sou o Davi, estudante de Ciências e Tecnologia na UFRN. O Estudos ECT é um projeto independente, sem vínculo oficial com a
+          Eu sou o Davi, estudante de Ciências e Tecnologia na UFRN. O Caderno do Davi é um projeto independente, sem vínculo oficial com a
           UFRN ou a ECT. Meus outros projetos estão no{" "}
           <a href="https://pessoa736.github.io/" className="underline underline-offset-2">
             meu site

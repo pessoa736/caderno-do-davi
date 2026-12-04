@@ -61,7 +61,7 @@ const topicsNovos = process.env.TOPICOS_NOVOS
       .map((r) => r.slice(1))
       .sort();
 const topics = [...topicsU12, ...topicsNovos];
-if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set(topicsNovos.map((x) => x.split("/")[0]))].map((s) => "/" + s), "/playground", "/revisao", "/metodologia", "/sobre", "/progresso", "/termos", ...topics.map((x) => "/" + x)]) {
+if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set(topicsNovos.map((x) => x.split("/")[0]))].map((s) => "/" + s), "/playground", "/revisao", "/metodologia", "/sobre", "/livro", "/progresso", "/termos", ...topics.map((x) => "/" + x)]) {
   const e0 = errCount();
   await go(t);
   const sw = await ev("document.documentElement.scrollWidth");
@@ -125,7 +125,7 @@ await shot("home-unidades");
   await tapText("Revisão geral"); await sleep(400);
   const q = await ev(`(()=>{const t=document.body.innerText;return {pos:/\\b1\\/\\d+/.test(t), href:[...document.querySelectorAll("main a")].map(a=>a.getAttribute("href")).find(h=>/^\\/[a-z0-9-]+\\/[a-z0-9-]+$/.test(h)||/estudos-ect\\/[a-z0-9-]+\\/[a-z0-9-]+$/.test(h))}})()`);
   const slugU3 = new Set(subs.flatMap((s) => s.units.filter((u) => u.n === 3).flatMap((u) => u.topics.map((sl) => `/${s.id}/${sl}`))));
-  check("revisão geral: abre uma questão da unidade 3 de alguma matéria", q && q.pos && slugU3.has(String(q.href).replace(/^\/estudos-ect/, "")), JSON.stringify(q));
+  check("revisão geral: abre uma questão da unidade 3 de alguma matéria", q && q.pos && slugU3.has(String(q.href).replace(/^\/(estudos-ect|caderno-do-davi)/, "")), JSON.stringify(q));
   await shot("revisao-sessao");
   await go("/calculo-2");
   const links = await ev(`[...document.querySelectorAll("a")].map(a=>a.getAttribute("href")).filter(h=>h&&h.includes("/revisao?"))`);
@@ -163,6 +163,40 @@ await shot("home-unidades");
   await go("/sobre");
   const sobre = await ev(`document.body.innerText`);
   check("sobre: por que não tem login e por que é estático", /Por que não tem login/.test(sobre) && /condições financeiras/.test(sobre) && /estático/.test(sobre));
+  // modo livro: capa, sumário com número de página, setas, botão Livro/Site nos dois sentidos, e todas as páginas sem erro
+  {
+    const e0 = errCount();
+    await go("/livro");
+    const num = () => ev(`document.querySelector("[data-numero-pagina]")?.innerText`);
+    const pag = () => ev(`document.querySelector("[data-pagina]")?.dataset.pagina`);
+    check("livro: abre na capa com o nome do caderno", (await pag()) === "capa" && /Caderno do Davi/.test(await ev("document.querySelector('[data-pagina]').innerText")));
+    await tap(`(b)=>b.closest('[aria-label="Páginas do livro"]') && !b.disabled && b===b.parentElement.lastElementChild`); await sleep(400);
+    check("livro: Próxima vai para o sumário, página 2", (await pag()) === "sumario" && /p\. 2 de/.test(await num()), await num());
+    const alvo = await ev(`(()=>{const a=[...document.querySelectorAll('[data-pagina=sumario] li li a')].find(a=>a.innerText==="Momento de inércia de área");return a.parentElement.lastElementChild.innerText})()`);
+    await tap(`(a)=>a.innerText==="Momento de inércia de área"`, "[data-pagina=sumario] a"); await sleep(500);
+    check("livro: link do sumário abre o tópico na página que o sumário diz", (await pag()) === "estatica/momento-inercia" && (await num()) === `p. ${alvo} de ${(await num()).split(" de ")[1]}`, `${alvo} ${await num()}`);
+    await ev(`document.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true})); true`); await sleep(300);
+    check("livro: seta para a direita vira a página e atualiza o link", (await pag()) === "estatica/momento-inercia/mapa" && (await ev("location.hash")) === "#estatica/momento-inercia/mapa");
+    await go("/livro#estatica/momento-inercia/sim1");
+    await tap(`(b)=>b.dataset.livroToggle!==undefined`); await sleep(2000);
+    check("livro → site: a simulação do livro abre a aba Simular do tópico", (await ev("location.pathname+location.hash")).endsWith("/estatica/momento-inercia#simular"), await ev("location.pathname+location.hash"));
+    await go("/quimica/eletroquimica-2#quiz");
+    await tap(`(b)=>b.dataset.livroToggle!==undefined`); await sleep(2500);
+    check("site → livro: a aba Quiz abre a página de quiz do mesmo tópico", (await pag()) === "quimica/eletroquimica-2/quiz", await pag());
+    // folheia o livro inteiro: nenhuma página quebra, nem estoura a largura do celular
+    await go("/livro#sumario");
+    const total = Number((await num()).split(" de ")[1]);
+    let largura = 0, largaEm = "";
+    for (let k = 2; k < total; k++) {
+      await ev(`document.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true})); true`);
+      await sleep(40);
+      const w = await ev("document.documentElement.scrollWidth");
+      if (w > largura) { largura = w; largaEm = await pag(); }
+    }
+    await sleep(300);
+    check("livro: a última página é a das referências", /^referencias\//.test(await pag()) && (await num()) === `p. ${total} de ${total}`, `${await pag()} ${await num()}`);
+    check(`livro: as ${total} páginas abrem sem erro e sem rolagem lateral`, errCount() === e0 && largura <= VW, `${largura}px em ${largaEm}; ${errors.slice(e0).join(" || ").slice(0, 300)}`);
+  }
   // gavetas laterais no celular: tópicos à esquerda, índice da leitura à direita, por toque
   {
     const e0 = errCount();
@@ -223,9 +257,9 @@ await shot("home-unidades");
     await cdp("Page.setDownloadBehavior", { behavior: "allow", downloadPath: dir });
     await tapText("Baixar arquivo de progresso");
     let nome = null;
-    for (let i = 0; i < 30 && !nome; i++) { await sleep(200); nome = readdirSync(dir).find((f) => /^estudos-ect-progresso-\d{4}-\d{2}-\d{2}\.json$/.test(f)); }
+    for (let i = 0; i < 30 && !nome; i++) { await sleep(200); nome = readdirSync(dir).find((f) => /^caderno-do-davi-progresso-\d{4}-\d{2}-\d{2}\.json$/.test(f)); }
     const conteudo = nome ? readFileSync(`${dir}/${nome}`, "utf8") : "";
-    check("progresso: Baixar grava estudos-ect-progresso-AAAA-MM-DD.json com o progresso", !!nome && /"q-b"/.test(conteudo), nome ?? readdirSync(dir).join());
+    check("progresso: Baixar grava caderno-do-davi-progresso-AAAA-MM-DD.json com o progresso", !!nome && /"q-b"/.test(conteudo), nome ?? readdirSync(dir).join());
     await ev(`localStorage.clear(); true`);
     await go("/progresso");
     const doc = await cdp("DOM.getDocument", {});
