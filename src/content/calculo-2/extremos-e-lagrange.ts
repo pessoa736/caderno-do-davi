@@ -108,6 +108,7 @@ Ex.: para eˣcos y em (0, 0), f = 1, f_x = 1, f_y = 0, f_xx = 1, f_xy = 0, f_yy 
     },
   ],
   simulation: { id: "lagrange-circulo", prompt: "Preveja: na circunferência x² + y² = 5, onde x + 2y é máxima? Depois percorra a volta toda e veja o ponto ficar verde quando ∇f e ∇g se alinham." },
+  moreSimulations: [{ id: "forma-quadratica", prompt: "A forma ax² + bxy + cy², que é o que toda função lisa vira perto de um ponto crítico. **Preveja** o tipo de ponto com f_xx = 2, f_yy = 3 e f_xy = 4 (o botão do meio); depois mexa em b até a sela virar mínimo e anote onde D passa por zero." }],
   mindmap: {
     label: "Extremos",
     note: "Máximos e mínimos de f(x, y).",
@@ -174,49 +175,9 @@ Ex.: para eˣcos y em (0, 0), f = 1, f_x = 1, f_y = 0, f_xx = 1, f_xy = 0, f_yy 
   ],
   quiz: [
     {
-      id: "extremos-e-lagrange-q1",
-      kind: "mcq",
-      prompt: "Num ponto crítico, f_xx = 2, f_yy = 3 e f_xy = 4. O ponto é:",
-      options: ["Ponto de sela", "Mínimo local", "Máximo local", "O teste não decide"],
-      correct: 0,
-      explanation:
-        "D = 2·3 − 4² = −10 < 0: sela. Quem olha só f_xx > 0 marca mínimo, mas o termo misto domina.",
-    },
-    {
-      id: "extremos-e-lagrange-q2",
-      kind: "num",
-      prompt: "Qual é o valor mínimo local de f(x, y) = x² + xy + y² − 3x?",
-      answer: -3,
-      tolerance: 0.01,
-      explanation:
-        "f_x = 2x + y − 3 = 0 e f_y = x + 2y = 0 dão (2, −1). D = 2·2 − 1 = 3 > 0 e f_xx = 2 > 0: mínimo. f(2, −1) = 4 − 2 + 1 − 6 = −3.",
-    },
-    {
-      id: "extremos-e-lagrange-q3",
-      kind: "mcq",
-      prompt: "No teste da segunda derivada, D = 0 num ponto crítico. Isso quer dizer:",
-      options: [
-        "O teste não decide; é preciso estudar f perto do ponto.",
-        "O ponto é de sela.",
-        "O ponto é um extremo, mas não se sabe se máximo ou mínimo.",
-        "f é constante perto do ponto.",
-      ],
-      correct: 0,
-      explanation:
-        "Com D = 0, tudo pode acontecer: x⁴ + y⁴ tem mínimo na origem, −x⁴ − y⁴ tem máximo e x³ + y² não tem extremo, e as três dão D = 0.",
-    },
-    {
-      id: "extremos-e-lagrange-q4",
-      kind: "num",
-      prompt: "Pelo método de Lagrange, qual é o valor máximo de f(x, y) = xy sobre a circunferência x² + y² = 8?",
-      answer: 4,
-      tolerance: 0.01,
-      explanation:
-        "∇f = (y, x) = λ(2x, 2y) dá y = 2λx e x = 2λy, logo x² = y². Com x² + y² = 8: x² = 4. O máximo é em (2, 2) ou (−2, −2), com f = 4; o mínimo, −4, em (2, −2).",
-    },
-    {
       id: "extremos-e-lagrange-q5",
       kind: "mcq",
+      nivel: 1,
       prompt: "Geometricamente, a condição ∇f = λ∇g diz que, no ponto ótimo:",
       options: [
         "A curva de nível de f é tangente à curva de restrição g = k.",
@@ -229,22 +190,44 @@ Ex.: para eˣcos y em (0, 0), f = 1, f_x = 1, f_y = 0, f_xx = 1, f_xy = 0, f_yy 
         "Gradientes paralelos significam normais paralelas, ou seja, curvas tangentes. Se a curva de nível cruzasse a restrição, daria para andar sobre a restrição e aumentar f. ∇f não precisa ser zero.",
     },
     {
-      id: "extremos-e-lagrange-q6",
-      kind: "num",
-      prompt: "Qual é o máximo absoluto de f(x, y) = x² + y² − 2x no disco x² + y² ≤ 4?",
-      answer: 8,
-      tolerance: 0.01,
-      explanation:
-        "Interior: ∇f = (2x − 2, 2y) = 0 em (1, 0), f = −1. Fronteira: x² + y² = 4, então f = 4 − 2x, com x entre −2 e 2: máximo 8 em (−2, 0). Comparando, o máximo absoluto é 8.",
-    },
-    {
-      id: "extremos-e-lagrange-q7",
+      id: "extremos-e-lagrange-q13",
       kind: "mcq",
-      prompt: "Qual é o polinômio de Taylor de 2ª ordem de eˣcos y em (0, 0)?",
-      options: ["1 + x + (x² − y²)/2", "1 + x + y + (x² + y²)/2", "1 + x + x²/2", "1 + x − y²/2"],
+      nivel: 1,
+      prompt: "Um ponto crítico de f(x, y) é um ponto do domínio onde:",
+      options: [
+        "∇f = (0, 0) ou alguma derivada parcial não existe.",
+        "f atinge o seu valor máximo.",
+        "f vale zero.",
+        "o teste da segunda derivada dá D > 0.",
+      ],
       correct: 0,
       explanation:
-        "f = 1, f_x = 1, f_y = 0, f_xx = 1, f_xy = 0, f_yy = −1. Substituindo na fórmula: 1 + x + ½(x² − y²). A última alternativa esquece o x²/2.",
+        "Ponto crítico é só candidato: gradiente nulo ou parcial inexistente. Depois é que se decide se é máximo, mínimo ou sela; uma sela é ponto crítico e não é extremo.",
+    },
+    {
+      id: "extremos-e-lagrange-q1",
+      kind: "mcq",
+      nivel: 2,
+      prompt: "Num ponto crítico, f_xx = 2, f_yy = 3 e f_xy = 4. O ponto é:",
+      options: ["Ponto de sela", "Mínimo local", "Máximo local", "O teste não decide"],
+      correct: 0,
+      explanation:
+        "D = 2·3 − 4² = −10 < 0: sela. Quem olha só f_xx > 0 marca mínimo, mas o termo misto domina.",
+    },
+    {
+      id: "extremos-e-lagrange-q3",
+      kind: "mcq",
+      nivel: 2,
+      prompt: "No teste da segunda derivada, D = 0 num ponto crítico. Isso quer dizer:",
+      options: [
+        "O teste não decide; é preciso estudar f perto do ponto.",
+        "O ponto é de sela.",
+        "O ponto é um extremo, mas não se sabe se máximo ou mínimo.",
+        "f é constante perto do ponto.",
+      ],
+      correct: 0,
+      explanation:
+        "Com D = 0, tudo pode acontecer: x⁴ + y⁴ tem mínimo na origem, −x⁴ − y⁴ tem máximo e x³ + y² não tem extremo, e as três dão D = 0.",
     },
     {
       id: "extremos-e-lagrange-q8",
@@ -261,6 +244,51 @@ Ex.: para eˣcos y em (0, 0), f = 1, f_x = 1, f_y = 0, f_xx = 1, f_xy = 0, f_yy 
       explanation: "D = f_xx·f_yy − f_xy² = 6 − 1 = 5 > 0, e f_xx < 0: máximo local. Olhar só o sinal de D esquece que D > 0 serve para máximo e para mínimo; quem decide é o sinal de f_xx.",
     },
     {
+      id: "extremos-e-lagrange-q14",
+      kind: "mcq",
+      nivel: 2,
+      prompt: "Qual é o ponto crítico de f(x, y) = x² + y² − 4x + 6y?",
+      options: [
+        "(2, −3)",
+        "(−2, 3)",
+        "(4, −6)",
+        "(0, 0)",
+      ],
+      correct: 0,
+      explanation:
+        "f_x = 2x − 4 = 0 dá x = 2; f_y = 2y + 6 = 0 dá y = −3. Completando quadrados, f = (x − 2)² + (y + 3)² − 13: é um mínimo, de valor −13.",
+    },
+    {
+      id: "extremos-e-lagrange-q2",
+      kind: "num",
+      nivel: 3,
+      prompt: "Qual é o valor mínimo local de f(x, y) = x² + xy + y² − 3x?",
+      answer: -3,
+      tolerance: 0.01,
+      explanation:
+        "f_x = 2x + y − 3 = 0 e f_y = x + 2y = 0 dão (2, −1). D = 2·2 − 1 = 3 > 0 e f_xx = 2 > 0: mínimo. f(2, −1) = 4 − 2 + 1 − 6 = −3.",
+    },
+    {
+      id: "extremos-e-lagrange-q4",
+      kind: "num",
+      nivel: 3,
+      prompt: "Pelo método de Lagrange, qual é o valor máximo de f(x, y) = xy sobre a circunferência x² + y² = 8?",
+      answer: 4,
+      tolerance: 0.01,
+      explanation:
+        "∇f = (y, x) = λ(2x, 2y) dá y = 2λx e x = 2λy, logo x² = y². Com x² + y² = 8: x² = 4. O máximo é em (2, 2) ou (−2, −2), com f = 4; o mínimo, −4, em (2, −2).",
+    },
+    {
+      id: "extremos-e-lagrange-q7",
+      kind: "mcq",
+      nivel: 3,
+      prompt: "Qual é o polinômio de Taylor de 2ª ordem de eˣcos y em (0, 0)?",
+      options: ["1 + x + (x² − y²)/2", "1 + x + y + (x² + y²)/2", "1 + x + x²/2", "1 + x − y²/2"],
+      correct: 0,
+      explanation:
+        "f = 1, f_x = 1, f_y = 0, f_xx = 1, f_xy = 0, f_yy = −1. Substituindo na fórmula: 1 + x + ½(x² − y²). A última alternativa esquece o x²/2.",
+    },
+    {
       id: "extremos-e-lagrange-q9",
       kind: "num",
       nivel: 3,
@@ -268,6 +296,25 @@ Ex.: para eˣcos y em (0, 0), f = 1, f_x = 1, f_y = 0, f_xx = 1, f_xy = 0, f_yy 
       answer: 5,
       tolerance: 0.005,
       explanation: "Completando quadrados: (x − 1)² + (y − 2)² + 5. O mínimo é 5, em (1, 2). Pelo gradiente dá o mesmo: f_x = 2x − 2 = 0 e f_y = 2y − 4 = 0.",
+    },
+    {
+      id: "extremos-e-lagrange-q15",
+      kind: "num",
+      nivel: 3,
+      prompt: "Qual é o valor mínimo de x² + y² + z² sobre o plano x + y + z = 6?",
+      answer: 12,
+      tolerance: 0.005,
+      explanation: "Lagrange: (2x, 2y, 2z) = λ(1, 1, 1) dá x = y = z, e no plano cada um vale 2. Mínimo: 4 + 4 + 4 = 12. É o quadrado da distância da origem ao plano, 6/√3 = 2√3.",
+    },
+    {
+      id: "extremos-e-lagrange-q6",
+      kind: "num",
+      nivel: 4,
+      prompt: "Qual é o máximo absoluto de f(x, y) = x² + y² − 2x no disco x² + y² ≤ 4?",
+      answer: 8,
+      tolerance: 0.01,
+      explanation:
+        "Interior: ∇f = (2x − 2, 2y) = 0 em (1, 0), f = −1. Fronteira: x² + y² = 4, então f = 4 − 2x, com x entre −2 e 2: máximo 8 em (−2, 0). Comparando, o máximo absoluto é 8.",
     },
     {
       id: "extremos-e-lagrange-q10",

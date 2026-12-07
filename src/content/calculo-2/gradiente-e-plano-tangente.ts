@@ -100,6 +100,7 @@ f é **diferenciável** em (a, b) quando o erro dessa aproximação some mais r�
     },
   ],
   simulation: { id: "gradiente-direcional", prompt: "Preveja: girando a direção u em volta do ponto, quando a derivada direcional vale zero? Depois mova o ponto e compare o gráfico de baixo com |∇f|." },
+  moreSimulations: [{ id: "linearizacao", prompt: "Um corte da superfície e do plano tangente. **Preveja** o que acontece com o erro quando a distância cai à metade; depois diminua h e olhe o erro / h e o erro / h²." }],
   mindmap: {
     label: "Gradiente",
     note: "∇f = (fx, fy): o vetor das parciais.",
@@ -160,16 +161,9 @@ f é **diferenciável** em (a, b) quando o erro dessa aproximação some mais r�
   ],
   quiz: [
     {
-      id: "gradiente-e-plano-tangente-q1",
-      kind: "num",
-      prompt: "f(x, y) = x²y + 3y². Calcule a derivada direcional em (1, 2) na direção de v = (3, 4).",
-      answer: 12.8,
-      tolerance: 0.01,
-      explanation: "∇f(1, 2) = (4, 13). u = (0,6; 0,8). D_u f = 2,4 + 10,4 = 12,8. Sem normalizar v, sairia 64, cinco vezes mais.",
-    },
-    {
       id: "gradiente-e-plano-tangente-q2",
       kind: "mcq",
+      nivel: 1,
       prompt: "Em que direção f cresce mais rápido a partir de um ponto P?",
       options: [
         "Na direção de ∇f(P).",
@@ -182,16 +176,9 @@ f é **diferenciável** em (a, b) quando o erro dessa aproximação some mais r�
         "D_u f = |∇f|cos θ é máximo em θ = 0. O eixo da maior parcial só coincide com isso se a outra parcial for zero. Ao longo da curva de nível a taxa é zero, e −∇f é a direção de maior decrescimento.",
     },
     {
-      id: "gradiente-e-plano-tangente-q3",
-      kind: "num",
-      prompt: "T(x, y) = 100 − x² − 2y². Qual é a maior taxa de variação de T em (2, 1)?",
-      answer: 5.6569,
-      tolerance: 0.01,
-      explanation: "∇T = (−2x, −4y) = (−4, −4). A taxa máxima é |∇T| = √32 = 4√2 ≈ 5,657.",
-    },
-    {
       id: "gradiente-e-plano-tangente-q4",
       kind: "mcq",
+      nivel: 1,
       prompt: "Qual a relação entre ∇f(P) e a curva de nível de f que passa por P?",
       options: [
         "∇f(P) é perpendicular à curva de nível em P.",
@@ -204,31 +191,47 @@ f é **diferenciável** em (a, b) quando o erro dessa aproximação some mais r�
         "Ao longo da curva de nível f não varia, então D_u f = ∇f · u = 0 para u tangente: ∇f é perpendicular. Confundir com tangente é o erro clássico.",
     },
     {
-      id: "gradiente-e-plano-tangente-q5",
+      id: "gradiente-e-plano-tangente-q15",
+      kind: "mcq",
+      nivel: 1,
+      prompt: "Para f(x, y) = x² + y², quanto vale ∇f(1, 2)?",
+      options: [
+        "(2, 4)",
+        "(1, 2)",
+        "5",
+        "(2, 2)",
+      ],
+      correct: 0,
+      explanation:
+        "∇f = (f_x, f_y) = (2x, 2y) é um vetor. Em (1, 2): (2, 4). O número 5 é o valor de f no ponto, não o gradiente.",
+    },
+    {
+      id: "gradiente-e-plano-tangente-q1",
       kind: "num",
-      prompt:
-        "Use o plano tangente de f(x, y) = x² + y² em (1, 2) para estimar f(1,1; 1,9).",
-      answer: 4.8,
-      tolerance: 0.005,
-      explanation: "f(1, 2) = 5, f_x = 2, f_y = 4. f ≈ 5 + 2(0,1) + 4(−0,1) = 4,8. O valor exato é 4,82.",
+      nivel: 2,
+      prompt: "f(x, y) = x²y + 3y². Calcule a derivada direcional em (1, 2) na direção de v = (3, 4).",
+      answer: 12.8,
+      tolerance: 0.01,
+      explanation: "∇f(1, 2) = (4, 13). u = (0,6; 0,8). D_u f = 2,4 + 10,4 = 12,8. Sem normalizar v, sairia 64, cinco vezes mais.",
+    },
+    {
+      id: "gradiente-e-plano-tangente-q3",
+      kind: "num",
+      nivel: 2,
+      prompt: "T(x, y) = 100 − x² − 2y². Qual é a maior taxa de variação de T em (2, 1)?",
+      answer: 5.6569,
+      tolerance: 0.01,
+      explanation: "∇T = (−2x, −4y) = (−4, −4). A taxa máxima é |∇T| = √32 = 4√2 ≈ 5,657.",
     },
     {
       id: "gradiente-e-plano-tangente-q6",
       kind: "mcq",
+      nivel: 2,
       prompt: "O plano tangente à superfície F(x, y, z) = k em P tem vetor normal:",
       options: ["∇F(P)", "(F_x, F_y, −1) em P", "(1, 1, 1)", "O vetor posição de P"],
       correct: 0,
       explanation:
         "A superfície é uma superfície de nível de F, e o gradiente é normal a ela. (f_x, f_y, −1) é a normal no caso particular z = f(x, y). O vetor posição só é normal na esfera centrada na origem.",
-    },
-    {
-      id: "gradiente-e-plano-tangente-q7",
-      kind: "num",
-      prompt:
-        "V = πr²h. Com r = 5 cm e h = 10 cm, estime pela diferencial a variação de V quando r aumenta 0,1 cm e h aumenta 0,2 cm (em cm³).",
-      answer: 47.124,
-      tolerance: 0.01,
-      explanation: "dV = 2πrh·dr + πr²·dh = 2π·50·0,1 + π·25·0,2 = 10π + 5π = 15π ≈ 47,12 cm³.",
     },
     {
       id: "gradiente-e-plano-tangente-q8",
@@ -238,6 +241,26 @@ f é **diferenciável** em (a, b) quando o erro dessa aproximação some mais r�
       answer: 10,
       tolerance: 0.005,
       explanation: "∇f = (2x, 2y) = (6, 8) e |∇f| = √(36 + 64) = 10. O gradiente aponta para fora, se afastando da origem, onde f cresce.",
+    },
+    {
+      id: "gradiente-e-plano-tangente-q5",
+      kind: "num",
+      nivel: 3,
+      prompt:
+        "Use o plano tangente de f(x, y) = x² + y² em (1, 2) para estimar f(1,1; 1,9).",
+      answer: 4.8,
+      tolerance: 0.005,
+      explanation: "f(1, 2) = 5, f_x = 2, f_y = 4. f ≈ 5 + 2(0,1) + 4(−0,1) = 4,8. O valor exato é 4,82.",
+    },
+    {
+      id: "gradiente-e-plano-tangente-q7",
+      kind: "num",
+      nivel: 3,
+      prompt:
+        "V = πr²h. Com r = 5 cm e h = 10 cm, estime pela diferencial a variação de V quando r aumenta 0,1 cm e h aumenta 0,2 cm (em cm³).",
+      answer: 47.124,
+      tolerance: 0.01,
+      explanation: "dV = 2πrh·dr + πr²·dh = 2π·50·0,1 + π·25·0,2 = 10π + 5π = 15π ≈ 47,12 cm³.",
     },
     {
       id: "gradiente-e-plano-tangente-q9",
@@ -272,16 +295,6 @@ f é **diferenciável** em (a, b) quando o erro dessa aproximação some mais r�
       explanation: "z = 5 + 2(x − 1) + 4(y − 2). No eixo z, x = y = 0: z = 5 − 2 − 8 = −5. O plano passa abaixo da origem porque a superfície curva para cima e o plano fica por baixo dela.",
     },
     {
-      id: "gradiente-e-plano-tangente-q12",
-      kind: "num",
-      nivel: 5,
-      prompt: "As superfícies x² + y² + z² = 9 e z = x² + y² − 3 se cruzam em (2, 1, 2). Qual é o ângulo entre elas nesse ponto, em graus? É o ângulo entre os vetores normais.",
-      answer: 54.415,
-      tolerance: 0.002,
-      explanation: "Normais: ∇(x² + y² + z²) = (4, 2, 4) e ∇(x² + y² − z) = (4, 2, −1). cos θ = (16 + 4 − 4)/(6·√21) ≈ 0,5819, então θ ≈ 54,41°. Escrever a segunda superfície como F = x² + y² − z − 3 = 0 é o passo que costuma faltar.",
-      unit: "°",
-    },
-    {
       id: "gradiente-e-plano-tangente-q13",
       kind: "mcq",
       nivel: 4,
@@ -294,6 +307,16 @@ f é **diferenciável** em (a, b) quando o erro dessa aproximação some mais r�
       ],
       correct: 2,
       explanation: "∇T = (2x, −2y) = (2, −2). Sem variação é perpendicular ao gradiente: (1, 1)/√2. A primeira é a direção do gradiente, onde mais esquenta; a segunda, a oposta, onde mais esfria. T valer 0 no ponto não diz nada sobre como T muda.",
+    },
+    {
+      id: "gradiente-e-plano-tangente-q12",
+      kind: "num",
+      nivel: 5,
+      prompt: "As superfícies x² + y² + z² = 9 e z = x² + y² − 3 se cruzam em (2, 1, 2). Qual é o ângulo entre elas nesse ponto, em graus? É o ângulo entre os vetores normais.",
+      answer: 54.415,
+      tolerance: 0.002,
+      explanation: "Normais: ∇(x² + y² + z²) = (4, 2, 4) e ∇(x² + y² − z) = (4, 2, −1). cos θ = (16 + 4 − 4)/(6·√21) ≈ 0,5819, então θ ≈ 54,41°. Escrever a segunda superfície como F = x² + y² − z − 3 = 0 é o passo que costuma faltar.",
+      unit: "°",
     },
     {
       id: "gradiente-e-plano-tangente-q14",

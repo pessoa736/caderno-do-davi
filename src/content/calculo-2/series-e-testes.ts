@@ -152,6 +152,7 @@ $$ |S - s_n| \\le u_{n+1}
     },
   ],
   simulation: { id: "somas-parciais", prompt: "Preveja: a soma dos 10 000 primeiros termos da série harmônica passa de 10? Depois compare as cinco séries: quais encostam numa linha e quais sobem sem parar, mesmo devagar." },
+  moreSimulations: [{ id: "teste-integral", prompt: "O teste da integral desenhado: os termos de Σ 1/nᵖ como retângulos e a curva 1/xᵖ. **Preveja** se Σ 1/n^1,1 tem teto; depois passe p por 1 e veja a faixa entre as duas integrais segurar a soma, ou subir sem parar." }],
   mindmap: {
     label: "Séries e testes",
     note: "Σ aₙ = limite das somas parciais sₙ.",
@@ -229,6 +230,7 @@ $$ |S - s_n| \\le u_{n+1}
     {
       id: "series-e-testes-q1",
       kind: "num",
+      nivel: 1,
       prompt: "Calcule Σₙ₌₀^∞ (3/4)ⁿ.",
       answer: 4,
       tolerance: 0.001,
@@ -238,6 +240,7 @@ $$ |S - s_n| \\le u_{n+1}
     {
       id: "series-e-testes-q2",
       kind: "mcq",
+      nivel: 1,
       prompt: "Se aₙ → 0, o que se pode concluir sobre Σ aₙ?",
       options: [
         "Converge.",
@@ -252,6 +255,7 @@ $$ |S - s_n| \\le u_{n+1}
     {
       id: "series-e-testes-q3",
       kind: "mcq",
+      nivel: 2,
       prompt: "A série Σ 1/n^1,01:",
       options: [
         "diverge, porque é praticamente a harmônica",
@@ -264,17 +268,9 @@ $$ |S - s_n| \\le u_{n+1}
         "p = 1,01 > 1: converge, ainda que muito devagar. A fronteira é exata: qualquer p acima de 1 basta. \"Praticamente a harmônica\" é intuição numérica, não prova. O teste da razão dá ρ = 1 e não decide nada. E o teste da integral se aplica, sim: é dele que sai o critério da p-série.",
     },
     {
-      id: "series-e-testes-q4",
-      kind: "num",
-      prompt: "Calcule Σₙ₌₁^∞ 1/((n+1)(n+2)).",
-      answer: 0.5,
-      tolerance: 0.01,
-      explanation:
-        "1/((n+1)(n+2)) = 1/(n+1) − 1/(n+2). Telescopando: sₙ = 1/2 − 1/(n+2) → 1/2. Quem responde 1 usou a telescópica de 1/(n(n+1)), que começa em 1/1, e não reparou que esta começa em 1/2.",
-    },
-    {
       id: "series-e-testes-q5",
       kind: "mcq",
+      nivel: 2,
       prompt: "Aplicando o teste da razão a Σ 1/n², obtém-se ρ = 1. Conclusão:",
       options: [
         "A série converge, porque ρ ≤ 1.",
@@ -289,6 +285,7 @@ $$ |S - s_n| \\le u_{n+1}
     {
       id: "series-e-testes-q6",
       kind: "mcq",
+      nivel: 2,
       prompt: "A série harmônica alternada Σ (−1)ⁿ⁺¹/n é:",
       options: [
         "absolutamente convergente",
@@ -301,32 +298,6 @@ $$ |S - s_n| \\le u_{n+1}
         "Leibniz garante convergência: 1/n é positiva, decrescente e → 0. A soma é ln 2. Mas Σ |aₙ| = Σ 1/n diverge, então a convergência é condicional. A terceira opção esquece que os sinais alternados cancelam. A quarta confunde com (−1)ⁿ, cujos termos não vão a zero.",
     },
     {
-      id: "series-e-testes-q7",
-      kind: "num",
-      prompt:
-        "Para Σ (−1)ⁿ⁺¹/n², qual o menor número de termos n que, pela estimativa de Leibniz, garante erro menor que 0,001?",
-      answer: 31,
-      tolerance: 0.001,
-      unit: "termos",
-      explanation:
-        "|S − sₙ| ≤ 1/(n+1)² < 0,001 exige (n+1)² > 1000, ou n + 1 ≥ 32 (31² = 961 não basta). Logo n = 31. Quem responde 32 confundiu n com n + 1: o erro é limitado pelo primeiro termo DESPREZADO, não pelo último somado.",
-    },
-    {
-      id: "series-e-testes-q8",
-      kind: "mcq",
-      prompt:
-        "Para decidir Σ (2n² + 3n)/√(5 + n⁵) pela comparação no limite, a melhor bₙ e a conclusão são:",
-      options: [
-        "bₙ = 1/n², e a série converge",
-        "bₙ = 1/√n, e a série diverge",
-        "bₙ = 1/n, e o teste é inconclusivo",
-        "bₙ = n², e a série diverge",
-      ],
-      correct: 1,
-      explanation:
-        "Termos dominantes: 2n²/n^(5/2) = 2/√n. Então aₙ/bₙ → 2 ∈ (0, ∞), e as séries andam juntas: Σ 1/√n é uma p-série com p = 1/2 e diverge. A primeira opção olhou só o n² do numerador. A terceira escolheu bₙ sem calcular, e com bₙ = 1/n o limite seria ∞, que também mostraria divergência. A quarta compara com uma série cujos termos nem vão a zero.",
-    },
-    {
       id: "series-e-testes-q9",
       kind: "num",
       nivel: 2,
@@ -334,6 +305,28 @@ $$ |S - s_n| \\le u_{n+1}
       answer: 1.5,
       tolerance: 0.005,
       explanation: "Geométrica com a = 2 e r = −1/3, e |r| < 1: soma = a/(1 − r) = 2/(4/3) = 1,5. O erro comum é usar 1 + r no lugar de 1 − r e trocar o sinal de r duas vezes.",
+    },
+    {
+      id: "series-e-testes-q4",
+      kind: "num",
+      nivel: 3,
+      prompt: "Calcule Σₙ₌₁^∞ 1/((n+1)(n+2)).",
+      answer: 0.5,
+      tolerance: 0.01,
+      explanation:
+        "1/((n+1)(n+2)) = 1/(n+1) − 1/(n+2). Telescopando: sₙ = 1/2 − 1/(n+2) → 1/2. Quem responde 1 usou a telescópica de 1/(n(n+1)), que começa em 1/1, e não reparou que esta começa em 1/2.",
+    },
+    {
+      id: "series-e-testes-q7",
+      kind: "num",
+      nivel: 3,
+      prompt:
+        "Para Σ (−1)ⁿ⁺¹/n², qual o menor número de termos n que, pela estimativa de Leibniz, garante erro menor que 0,001?",
+      answer: 31,
+      tolerance: 0.001,
+      unit: "termos",
+      explanation:
+        "|S − sₙ| ≤ 1/(n+1)² < 0,001 exige (n+1)² > 1000, ou n + 1 ≥ 32 (31² = 961 não basta). Logo n = 31. Quem responde 32 confundiu n com n + 1: o erro é limitado pelo primeiro termo DESPREZADO, não pelo último somado.",
     },
     {
       id: "series-e-testes-q10",
@@ -350,6 +343,31 @@ $$ |S - s_n| \\le u_{n+1}
       explanation: "A integral cresce como ln(ln x), devagar mas sem teto. O primeiro distrator compara na direção errada: ser menor que uma série divergente não prova nada. O segundo esquece que termo indo a 0 é necessário, não suficiente; o quarto, que o termo indo a 0 impede usar o teste do termo para divergir.",
     },
     {
+      id: "series-e-testes-q14",
+      kind: "num",
+      nivel: 3,
+      prompt: "Pelo teste da integral, Σₙ₌₁^∞ 1/n² ≤ 1 + ∫₁^∞ dx/x². Quanto vale essa cota superior?",
+      answer: 2,
+      tolerance: 0.005,
+      explanation: "∫₁^∞ x⁻² dx = [−1/x]₁^∞ = 1, então a soma fica abaixo de 1 + 1 = 2. O valor exato é π²/6 ≈ 1,645, dentro da cota. Na simulação do teste da integral, é a linha tracejada com p = 2.",
+    },
+    {
+      id: "series-e-testes-q8",
+      kind: "mcq",
+      nivel: 4,
+      prompt:
+        "Para decidir Σ (2n² + 3n)/√(5 + n⁵) pela comparação no limite, a melhor bₙ e a conclusão são:",
+      options: [
+        "bₙ = 1/n², e a série converge",
+        "bₙ = 1/√n, e a série diverge",
+        "bₙ = 1/n, e o teste é inconclusivo",
+        "bₙ = n², e a série diverge",
+      ],
+      correct: 1,
+      explanation:
+        "Termos dominantes: 2n²/n^(5/2) = 2/√n. Então aₙ/bₙ → 2 ∈ (0, ∞), e as séries andam juntas: Σ 1/√n é uma p-série com p = 1/2 e diverge. A primeira opção olhou só o n² do numerador. A terceira escolheu bₙ sem calcular, e com bₙ = 1/n o limite seria ∞, que também mostraria divergência. A quarta compara com uma série cujos termos nem vão a zero.",
+    },
+    {
       id: "series-e-testes-q11",
       kind: "mcq",
       nivel: 4,
@@ -362,6 +380,15 @@ $$ |S - s_n| \\le u_{n+1}
       ],
       correct: 1,
       explanation: "Pelo teste de Leibniz ela converge: 1/√n decresce e vai a 0. Mas Σ 1/√n é uma série p com p = 1/2 ≤ 1 e diverge, então a convergência não é absoluta. O terceiro distrator confunde as duas séries: a dos módulos diverge, a original não.",
+    },
+    {
+      id: "series-e-testes-q15",
+      kind: "num",
+      nivel: 4,
+      prompt: "Somando só os N primeiros termos de Σ 1/n², o resto fica Rₙ ≤ ∫_N^∞ dx/x² = 1/N. Qual é o menor N que garante resto ≤ 0,01?",
+      answer: 100,
+      tolerance: 0.005,
+      explanation: "1/N ≤ 0,01 quando N ≥ 100. A cota vem de pôr os termos que faltam como retângulos por baixo da curva 1/x², a partir de x = N. O resto real com N = 100 é cerca de 0,00995.",
     },
     {
       id: "series-e-testes-q12",

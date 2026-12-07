@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import { Arrow, Chip, Knob, Readout, rad, deg } from "./controls";
-import { Preveja } from "./preveja";
 import { MapaCampo } from "./campo";
 import { fmt } from "@/lib/compare";
 import { lagranges, caminho } from "@/lib/calculo";
@@ -34,12 +33,7 @@ export default function LagrangeCirculo() {
   const seta = 0.9;
 
   return (
-    <Preveja
-      pergunta={<>na circunferência x² + y² = 5, em que ponto f(x, y) = x + 2y é máxima?</>}
-      opcoes={["(1, 2)", "(2, 1)", "(0, √5)", "(√5, 0)"]}
-      certa={0}
-      porque={<>nos quatro pontos f vale 5, 4, cerca de 4,47 e cerca de 2,24. Em (1, 2), ∇f = (1, 2) e ∇g = (2, 4) apontam na mesma direção, com λ = 1/2: é a condição de Lagrange.</>}
-    >
+    <div className="space-y-3">
       <div className="flex flex-wrap gap-1">
         {lagranges.map((x, i) => (
           <Chip key={x.id} on={i === pi} onClick={() => setPi(i)}>
@@ -71,6 +65,12 @@ export default function LagrangeCirculo() {
         Seta vermelha: ∇f. Seta preta: ∇g, sempre perpendicular à circunferência. Quando as duas ficam na mesma reta, o ponto fica verde: é candidato a máximo ou mínimo.
         Embaixo, f ao longo da volta toda.
       </p>
-    </Preveja>
+      <details className="text-xs text-muted-foreground">
+        <summary className="cursor-pointer select-none">Resposta do desafio</summary>
+        <p className="pt-1">
+          <strong>(1, 2).</strong> Nos quatro pontos f vale 5, 4, cerca de 4,47 e cerca de 2,24. Em (1, 2), ∇f = (1, 2) e ∇g = (2, 4) apontam na mesma direção, com λ = 1/2: é a condição de Lagrange.
+        </p>
+      </details>
+    </div>
   );
 }

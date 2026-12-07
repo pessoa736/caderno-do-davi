@@ -130,3 +130,13 @@
 .formula { @apply my-3 overflow-x-auto overflow-y-hidden rounded-md border bg-muted/50 px-3 py-2 text-center; }
 .formula .katex-display { margin: 0.25rem 0; }
 .formula .katex { font-size: 1.05em; }
+
+/* Rascunho encaixado à direita (do tablet para cima): a página anda para a esquerda em vez de ficar por baixo do quadro */
+:root {
+  --rascunho-largura: min(44rem, 50vw);
+}
+@media (min-width: 768px) {
+  html[data-rascunho="doca"] body {
+    padding-right: var(--rascunho-largura);
+  }
+}

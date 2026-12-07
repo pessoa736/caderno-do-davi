@@ -152,11 +152,15 @@ await shot("home-unidades");
   await go("/cts-2");
   const f = await ev(`(()=>{const t=document.body.innerText;const s=document.querySelector('[aria-labelledby="fontes"]');const li=s?[...s.querySelectorAll("[data-referencias] li")]:[];return {turma:/ECT3308, obrigatória, cursada em 2026.2/.test(t), semNome:!/prof\\.|permiss/i.test(t), motivo:/Por motivos legais, não usei os materiais disponibilizados pelos professores/.test(s?.innerText||""), refs:li.length, destaque:li.every(l=>l.querySelectorAll("strong").length===1), abnt:/NBR 6023/.test(s?.innerText||"")}})()`);
   check("matéria: motivo legal, sem nome de professor, 6 referências ABNT com título em destaque", f && f.turma && f.semNome && f.motivo && f.refs === 6 && f.destaque && f.abnt, JSON.stringify(f));
-  // simulações de Cálculo II: o palpite libera o gráfico, e nada passa da largura do celular
-  for (const t of ["sequencias", "series-e-testes", "series-de-potencia-e-taylor", "derivadas-parciais", "gradiente-e-plano-tangente", "extremos-e-lagrange"]) {
-    await go(`/calculo-2/${t}#simular`, 2500);
-    const r = await ev(`(async()=>{const p=document.querySelector('[role="tabpanel"][data-state="active"]');const b=p&&p.querySelector("[data-preveja] button");if(!b)return {botao:false};b.click();await new Promise(r=>setTimeout(r,600));return {botao:true,svg:p.querySelectorAll("svg[role=img]").length,largura:document.documentElement.scrollWidth<=window.innerWidth+1,leitura:!!p.querySelector("dl")}})()`);
-    check(`simulação de ${t}: palpite abre gráfico e leitura`, r && r.botao && r.svg >= 1 && r.leitura && r.largura, JSON.stringify(r));
+  // simulações de Cálculo II: as duas de cada tópico aparecem já com gráfico (sem palpite), e um botão muda a leitura como a conta diz
+  for (const [t, botao, espera] of [["sequencias", null, null], ["series-e-testes", null, null], ["series-de-potencia-e-taylor", "x = R", "diverge (extremo)"], ["derivadas-parciais", null, null], ["gradiente-e-plano-tangente", null, null], ["extremos-e-lagrange", "Sela", "sela"]]) {
+    await go(`/calculo-2/${t}#simular`, 3000);
+    const r = await ev(`(async()=>{const p=document.querySelector('[role="tabpanel"][data-state="active"]');if(!p)return null;const b=${JSON.stringify(botao)}&&[...p.querySelectorAll("button")].find(x=>x.innerText.trim()===${JSON.stringify(botao)});if(b){b.click();await new Promise(r=>setTimeout(r,400));}return {preveja:p.querySelectorAll("[data-preveja]").length,svg:p.querySelectorAll("svg[role=img]").length,dl:p.querySelectorAll("dl").length,resposta:p.querySelectorAll("details").length,leitura:${JSON.stringify(espera)}===null||[...p.querySelectorAll("dl")].some(d=>d.innerText.includes(${JSON.stringify(espera)})),largura:document.documentElement.scrollWidth<=window.innerWidth+1}})()`);
+    for (let i = 0; i < 2; i++) {
+      await ev(`[...document.querySelectorAll('[role="tabpanel"][data-state="active"] .rounded-xl.border.p-3')][${i}]?.scrollIntoView({block:"start"})`);
+      await sleep(300); await shot(`calc-${t}-${i + 1}`);
+    }
+    check(`simulações de calculo-2/${t}: 2 gráficos no ar sem palpite${botao ? `, "${botao}" leva a ${espera}` : ""}`, r && r.preveja === 0 && r.svg >= 3 && r.dl >= 2 && r.resposta >= 1 && r.leitura && r.largura, JSON.stringify(r));
   }
   // simulações de CTS II: o gráfico e as leituras aparecem sem palpite, e um botão de cada tópico muda a leitura como o modelo diz
   for (const [t, nSims, botao, espera] of [["desenvolvimento", 2, "Só renda", "Região A"], ["tecnologia-social", 2, "Grande empresa", "geração 4"], ["modulacao-algoritmica", 3, null, null]]) {
@@ -168,6 +172,75 @@ await shot("home-unidades");
       await sleep(300); await shot(`cts-${t}-${i + 1}`);
     }
     check(`simulações de cts-2/${t}: ${nSims} gráficos no ar sem palpite${botao ? `, "${botao}" leva a ${espera}` : ""}`, r && r.preveja === 0 && r.svg >= nSims && r.dl >= nSims && r.leitura && r.largura, JSON.stringify(r));
+  }
+  // Rascunho: abre em tela cheia no celular; caneta desenha com pressão, dedo só move depois da caneta (palma não risca),
+  // dois dedos dão zoom, borracha apaga, desfazer/refazer, retângulo, e fechar/abrir não perde o desenho
+  {
+    await go("/calculo-2/derivadas-parciais", 2500);
+    await tap(`(b)=>b.hasAttribute("data-rascunho-abrir")`);
+    await waitFor(`!!document.querySelector("[data-rascunho] canvas")?.width`, 8000);
+    await sleep(400);
+    const qd = () => ev(`(()=>{const s=document.querySelector("[data-rascunho]");const c=s&&s.querySelector("[data-elementos]");return s&&c?{vis:getComputedStyle(s).display!=="none",largura:Math.round(s.getBoundingClientRect().width),n:+c.dataset.elementos,vista:c.dataset.vista}:null})()`);
+    const canv = await ev(`(()=>{const b=document.querySelector("[data-rascunho] canvas").getBoundingClientRect();return {x:Math.round(b.x),y:Math.round(b.y),w:Math.round(b.width),h:Math.round(b.height)}})()`);
+    const ink = () => ev(`(()=>{const c=document.querySelector("[data-rascunho] canvas");const d=c.getContext("2d").getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4*7)if(d[i]>200)n++;return n})()`);
+    const caneta = async (pts, botoes = 1) => {
+      const [x0, y0] = pts[0];
+      await cdp("Input.dispatchMouseEvent", { type: "mouseMoved", x: canv.x + x0, y: canv.y + y0, button: "none", buttons: 0, pointerType: "pen" }); // a caneta chega pairando
+      await cdp("Input.dispatchMouseEvent", { type: "mousePressed", x: canv.x + x0, y: canv.y + y0, button: "left", buttons: botoes, clickCount: 1, pointerType: "pen", force: 0.8 });
+      for (const [x, y] of pts.slice(1)) await cdp("Input.dispatchMouseEvent", { type: "mouseMoved", x: canv.x + x, y: canv.y + y, button: "left", buttons: botoes, pointerType: "pen", force: 0.8 });
+      const [x1, y1] = pts[pts.length - 1];
+      await cdp("Input.dispatchMouseEvent", { type: "mouseReleased", x: canv.x + x1, y: canv.y + y1, button: "left", buttons: 0, clickCount: 1, pointerType: "pen" });
+      await sleep(150);
+    };
+    const linha = (xa, ya, xb, yb, n = 12) => Array.from({ length: n + 1 }, (_, i) => [Math.round(xa + ((xb - xa) * i) / n), Math.round(ya + ((yb - ya) * i) / n)]);
+    const clica = (rotulo) => ev(`(()=>{const b=document.querySelector('[data-rascunho] button[aria-label=${JSON.stringify(rotulo)}]');if(!b||b.disabled)return false;b.click();return true})()`);
+    const q0 = await qd();
+    const tinta0 = await ink();
+    await caneta(linha(60, 200, 300, 260));
+    const q1 = await qd();
+    const tinta1 = await ink();
+    check("rascunho: abre em tela cheia no celular e a caneta desenha", q0 && q0.vis && q0.largura === VW && q0.n === 0 && q1.n === 1 && tinta1 > tinta0 + 20, JSON.stringify([q0, q1, tinta0, tinta1]));
+    // um dedo depois da caneta: move o quadro, não risca
+    const cx = canv.x + 200, cy = canv.y + 400;
+    await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: cx, y: cy, id: 1 }] });
+    for (let k = 1; k <= 6; k++) await cdp("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: cx + 10 * k, y: cy + 8 * k, id: 1 }] });
+    await cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await sleep(150);
+    const q2 = await qd();
+    // dois dedos afastando: zoom
+    await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: cx - 30, y: cy, id: 1 }, { x: cx + 30, y: cy, id: 2 }] });
+    for (let k = 1; k <= 6; k++) await cdp("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: cx - 30 - 8 * k, y: cy, id: 1 }, { x: cx + 30 + 8 * k, y: cy, id: 2 }] });
+    await cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await sleep(150);
+    const q3 = await qd();
+    const z = (q) => +q.vista.split(",")[2];
+    check("rascunho: com caneta, o dedo move sem riscar e dois dedos dão zoom", q2.n === 1 && q2.vista !== q1.vista && z(q3) > z(q2) * 1.3, JSON.stringify([q1.vista, q2, q3.vista]));
+    await clica("Zoom 100 %");
+    await sleep(150);
+    const desf = await clica("Desfazer");
+    await sleep(150);
+    const q4 = await qd();
+    await clica("Refazer");
+    await sleep(150);
+    const q5 = await qd();
+    check("rascunho: desfazer e refazer", desf && q4.n === 0 && q5.n === 1, JSON.stringify([q4, q5]));
+    await clica("Borracha");
+    await caneta(linha(180, 150, 180, 320));
+    const q6 = await qd();
+    await clica("Retângulo");
+    await caneta(linha(80, 420, 260, 520, 6));
+    await clica("Caneta");
+    await caneta(linha(90, 600, 330, 560).map(([x, y], i) => [x, y + (i % 2 ? 14 : -14)]));
+    const q7 = await qd();
+    await shot("rascunho");
+    await clica("Fechar rascunho");
+    await sleep(200);
+    const fechado = await ev(`getComputedStyle(document.querySelector("[data-rascunho]")).display`);
+    await tap(`(b)=>b.hasAttribute("data-rascunho-abrir")`);
+    await sleep(300);
+    const q8 = await qd();
+    check("rascunho: borracha apaga, retângulo entra, e fechar e abrir de novo não perde o desenho", q6.n === 0 && q7.n === 2 && fechado === "none" && q8.vis && q8.n === 2, JSON.stringify([q6, q7, fechado, q8]));
+    await clica("Fechar rascunho");
   }
   // "Como isso surgiu": slides dentro da aba Ler; só um visível, o botão avança, a última alegoria diz onde falha
   await go("/calculo-2/sequencias");

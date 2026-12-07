@@ -101,6 +101,97 @@ export const lagranges: (Campo & { r: number })[] = [
   { id: "prod", nome: "xy em x² + y² = 8", f: (x, y) => x * y, fx: (_, y) => y, fy: (x) => x, r: Math.sqrt(8) },
 ];
 
+// ---------- Recorrência aₙ₊₁ = g(aₙ): diagrama de teia ----------
+
+export interface Recorrencia {
+  id: string;
+  nome: string;
+  g: (a: number, r: number) => number; // r: parâmetro (só a logística usa)
+  a1: number;
+  janela: [number, number]; // mesma janela para a e para g(a)
+  L: (r: number) => number | null; // ponto fixo para onde converge, ou null se não converge
+}
+
+/** Ponto fixo atrator da logística: 1 − 1/r, para 1 < r < 3. Fora disso: r ≤ 1 vai a 0; r ≥ 3 oscila. */
+const logisticaL = (r: number) => (r <= 1 ? 0 : r < 3 ? 1 - 1 / r : null);
+
+export const recorrencias: Recorrencia[] = [
+  { id: "raiz", nome: "√(2 + aₙ)", g: (a) => Math.sqrt(2 + a), a1: 0, janela: [0, 2.6], L: () => 2 },
+  { id: "frac", nome: "2 + 1/aₙ", g: (a) => 2 + 1 / a, a1: 2, janela: [1.8, 2.7], L: () => 1 + Math.SQRT2 },
+  { id: "cos", nome: "cos aₙ", g: (a) => Math.cos(a), a1: 1, janela: [0, 1.1], L: () => 0.7390851332151607 },
+  { id: "log", nome: "r·aₙ(1 − aₙ)", g: (a, r) => r * a * (1 - a), a1: 0.2, janela: [0, 1], L: logisticaL },
+];
+
+/** a[0] = a₁, a[k] = g(a[k−1]). */
+export function iterar(rc: Recorrencia, r: number, n: number, a1 = rc.a1): number[] {
+  const a = [a1];
+  for (let k = 1; k < n; k++) a.push(rc.g(a[k - 1], r));
+  return a;
+}
+
+// ---------- Teste da integral para Σ 1/nᵖ ----------
+
+/** ∫ₐᵇ x⁻ᵖ dx (a, b > 0). */
+export function integralP(p: number, a: number, b: number): number {
+  return Math.abs(p - 1) < 1e-12 ? Math.log(b / a) : (b ** (1 - p) - a ** (1 - p)) / (1 - p);
+}
+
+/** Σₙ₌₁ᴺ 1/nᵖ. */
+export function somaP(p: number, N: number): number {
+  let s = 0;
+  for (let n = N; n >= 1; n--) s += n ** -p; // de trás para frente: menos erro de arredondamento
+  return s;
+}
+
+// ---------- Séries de potências em torno de 0 ----------
+
+export interface SeriePotencia {
+  id: string;
+  nome: string;
+  termo: (n: number, x: number) => number; // n começa em n0
+  n0: number;
+  R: number; // raio
+  esq: boolean; // converge em x = −R?
+  dir: boolean; // converge em x = R?
+  soma: ((x: number) => number) | null; // fórmula fechada, quando há
+}
+
+export const seriesPotencia: SeriePotencia[] = [
+  { id: "geo", nome: "Σ xⁿ", termo: (n, x) => x ** n, n0: 0, R: 1, esq: false, dir: false, soma: (x) => 1 / (1 - x) },
+  { id: "log", nome: "Σ xⁿ/n", termo: (n, x) => x ** n / n, n0: 1, R: 1, esq: true, dir: false, soma: (x) => -Math.log(1 - x) },
+  { id: "log2", nome: "Σ xⁿ/(n·2ⁿ)", termo: (n, x) => (x / 2) ** n / n, n0: 1, R: 2, esq: true, dir: false, soma: (x) => -Math.log(1 - x / 2) },
+  { id: "quad", nome: "Σ xⁿ/n²", termo: (n, x) => x ** n / n ** 2, n0: 1, R: 1, esq: true, dir: true, soma: null },
+];
+
+/** s[k] = soma dos k primeiros termos (a partir de n0); s[0] = 0. */
+export function somasPotencia(sp: SeriePotencia, x: number, n: number): number[] {
+  const s = [0];
+  for (let k = 0; k < n; k++) s.push(s[k] + sp.termo(sp.n0 + k, x));
+  return s;
+}
+
+export function convergeEm(sp: SeriePotencia, x: number): boolean {
+  const a = Math.abs(x);
+  if (Math.abs(a - sp.R) < 1e-9) return x < 0 ? sp.esq : sp.dir;
+  return a < sp.R;
+}
+
+// ---------- Linearização e forma quadrática ----------
+
+/** Plano tangente de c em (a, b), avaliado em (x, y). */
+export function linear(c: Campo, a: number, b: number, x: number, y: number): number {
+  return c.f(a, b) + c.fx(a, b) * (x - a) + c.fy(a, b) * (y - b);
+}
+
+export type TipoCritico = "mínimo" | "máximo" | "sela" | "inconclusivo";
+
+/** f = ax² + bxy + cy² na origem: f_xx = 2a, f_yy = 2c, f_xy = b, e D = 4ac − b². */
+export function classifica(a: number, b: number, c: number): { D: number; tipo: TipoCritico } {
+  const D = 4 * a * c - b * b;
+  const tipo: TipoCritico = Math.abs(D) < 1e-9 ? "inconclusivo" : D < 0 ? "sela" : a > 0 ? "mínimo" : "máximo";
+  return { D, tipo };
+}
+
 // ---------- SVG ----------
 
 /** Caminho SVG de uma lista de pontos; pula os não finitos, começando um trecho novo depois deles. */

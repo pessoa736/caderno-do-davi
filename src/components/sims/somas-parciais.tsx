@@ -2,7 +2,6 @@
 import { useMemo, useState } from "react";
 import { Slider } from "@/components/ui/slider";
 import { Chip, Readout, HALO } from "./controls";
-import { Preveja } from "./preveja";
 import { fmt } from "@/lib/compare";
 import { series, somasParciais, caminho } from "@/lib/calculo";
 
@@ -23,12 +22,7 @@ export default function SomasParciais() {
   const ks = Array.from({ length: 160 }, (_, i) => Math.max(1, Math.round(10 ** ((i / 159) * m))));
 
   return (
-    <Preveja
-      pergunta={<>a série harmônica 1 + 1/2 + 1/3 + … diverge. Somando os 10 000 primeiros termos, o total passa de 10?</>}
-      opcoes={["sim, passa bem de 10", "não, fica abaixo de 10"]}
-      certa={1}
-      porque={<>a soma dos 10 000 primeiros termos é cerca de 9,79. Ela cresce como ln n, devagar demais para ver no papel, mas sem teto: para passar de 20 seriam precisos uns 270 milhões de termos.</>}
-    >
+    <div className="space-y-3">
       <div className="flex flex-wrap gap-1">
         {series.map((x, i) => (
           <Chip key={x.id} on={i === si} onClick={() => setSi(i)}>
@@ -67,6 +61,12 @@ export default function SomasParciais() {
         ]}
       />
       <p className="text-xs text-muted-foreground">O eixo n está em escala log: cada marca é 10 vezes a anterior. A linha tracejada é a soma da série, quando ela existe.</p>
-    </Preveja>
+      <details className="text-xs text-muted-foreground">
+        <summary className="cursor-pointer select-none">Resposta do desafio</summary>
+        <p className="pt-1">
+          <strong>Não, fica abaixo de 10.</strong> A soma dos 10 000 primeiros termos é cerca de 9,79. Ela cresce como ln n, devagar demais para ver no papel, mas sem teto: para passar de 20 seriam precisos uns 270 milhões de termos.
+        </p>
+      </details>
+    </div>
   );
 }

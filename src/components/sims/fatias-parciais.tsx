@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import { Chip, Knob, Readout } from "./controls";
-import { Preveja } from "./preveja";
 import { fmt } from "@/lib/compare";
 import { campos, caminho } from "@/lib/calculo";
 
@@ -42,12 +41,7 @@ export default function FatiasParciais() {
   const [y0, setY0] = useState(1);
   const c = campos[ci];
   return (
-    <Preveja
-      pergunta={<>na sela z = x² − y², no ponto (1, 1): as derivadas parciais f_x e f_y têm sinais…</>}
-      opcoes={["os dois positivos", "os dois negativos", "opostos", "as duas são zero"]}
-      certa={2}
-      porque={<>f_x = 2x = 2 e f_y = −2y = −2. Andando no sentido de x a sela sobe; no sentido de y ela desce. Cada parcial olha uma fatia só.</>}
-    >
+    <div className="space-y-3">
       <div className="flex flex-wrap gap-1">
         {campos.map((x, i) => (
           <Chip key={x.id} on={i === ci} onClick={() => setCi(i)}>
@@ -71,6 +65,12 @@ export default function FatiasParciais() {
         ]}
       />
       <p className="text-xs text-muted-foreground">Cada gráfico é um corte da superfície; a reta vermelha é a tangente ao corte, e a inclinação dela é a derivada parcial.</p>
-    </Preveja>
+      <details className="text-xs text-muted-foreground">
+        <summary className="cursor-pointer select-none">Resposta do desafio</summary>
+        <p className="pt-1">
+          <strong>Opostos.</strong> F_x = 2x = 2 e f_y = −2y = −2. Andando no sentido de x a sela sobe; no sentido de y ela desce. Cada parcial olha uma fatia só.
+        </p>
+      </details>
+    </div>
   );
 }

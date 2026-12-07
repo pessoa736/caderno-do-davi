@@ -126,6 +126,7 @@ O **método de Newton**, xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ), é uma sequê
     },
   ],
   simulation: { id: "limite-epsilon", prompt: "Preveja: com ε = 0,01, a partir de que n todos os termos de (−1)ⁿ/n ficam na faixa? Depois diminua ε, troque a sequência e veja o N crescer, sem nunca deixar de existir." },
+  moreSimulations: [{ id: "teia-recorrencia", prompt: "Diagrama de teia de uma recorrência aₙ₊₁ = g(aₙ). **Preveja** para onde vai aₙ₊₁ = √(2 + aₙ) começando em 0; depois troque para 2 + 1/aₙ e veja a teia virar espiral. Na logística, leve r de 2,8 a 3,2 e descubra quando o limite deixa de existir." }],
   mindmap: {
     label: "Sequências",
     note: "Função dos inteiros positivos: o que acontece com aₙ quando n → ∞?",
@@ -208,6 +209,7 @@ O **método de Newton**, xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ), é uma sequê
     {
       id: "sequencias-q1",
       kind: "num",
+      nivel: 1,
       prompt: "Calcule lim (4 − 7n⁶)/(n⁶ + 3) quando n → ∞.",
       answer: -7,
       tolerance: 0.01,
@@ -217,6 +219,7 @@ O **método de Newton**, xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ), é uma sequê
     {
       id: "sequencias-q2",
       kind: "mcq",
+      nivel: 1,
       prompt: "A sequência aₙ = (−1)ⁿ/n:",
       options: [
         "converge para 0, pelo teorema do confronto",
@@ -231,6 +234,7 @@ O **método de Newton**, xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ), é uma sequê
     {
       id: "sequencias-q3",
       kind: "num",
+      nivel: 2,
       prompt: "Calcule lim (1 + 3/n)ⁿ quando n → ∞. Dê o valor numérico.",
       answer: 20.0855,
       tolerance: 0.01,
@@ -240,6 +244,7 @@ O **método de Newton**, xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ), é uma sequê
     {
       id: "sequencias-q4",
       kind: "mcq",
+      nivel: 2,
       prompt: "Sobre o teorema da sequência monótona, qual afirmação é verdadeira?",
       options: [
         "Toda sequência limitada converge.",
@@ -252,46 +257,14 @@ O **método de Newton**, xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ), é uma sequê
         "É preciso ter as duas hipóteses juntas. (−1)ⁿ é limitada e diverge, o que derruba a primeira. aₙ = n é crescente e diverge, o que derruba a segunda. (−1)ⁿ/n converge e não é monótona, o que derruba a quarta: a recíproca do teorema é falsa.",
     },
     {
-      id: "sequencias-q5",
-      kind: "num",
-      prompt: "Calcule lim (√(n² + n) − n) quando n → ∞.",
-      answer: 0.5,
-      tolerance: 0.01,
-      explanation:
-        "Pelo conjugado: n/(√(n² + n) + n) = 1/(√(1 + 1/n) + 1) → 1/2. Responder 0 vem de achar que √(n² + n) ≈ n e que a diferença some. Mas a diferença entre dois termos que crescem pode ficar finita: aqui ela tende a 1/2.",
-    },
-    {
-      id: "sequencias-q6",
-      kind: "num",
-      prompt:
-        "Seja a₁ = 0 e aₙ₊₁ = √(2 + aₙ). A sequência é crescente e limitada por 2. Qual é o seu limite?",
-      answer: 2,
-      tolerance: 0.001,
-      explanation:
-        "Como ela converge, L = √(2 + L), logo L² − L − 2 = 0, ou (L − 2)(L + 1) = 0. Fica L = 2, porque L = −1 é negativo e todos os termos são ≥ 0. Quem resolve só L = 2 + L acaba numa equação sem solução, por ter esquecido a raiz.",
-    },
-    {
       id: "sequencias-q7",
       kind: "mcq",
+      nivel: 2,
       prompt: "Quanto vale lim ⁿ√n = lim n^(1/n)?",
       options: ["0", "1", "e", "∞"],
       correct: 1,
       explanation:
         "ln(n^(1/n)) = ln(n)/n → 0, logo n^(1/n) → e⁰ = 1. A base cresce, o que leva a pensar em ∞, mas a raiz n-ésima encolhe mais depressa. Pensar em 0 é confundir com 1/n. Pensar em e é confundir com (1 + 1/n)ⁿ.",
-    },
-    {
-      id: "sequencias-q8",
-      kind: "mcq",
-      prompt: "A sequência aₙ = 10ⁿ/n!:",
-      options: [
-        "diverge para ∞, porque 10ⁿ é exponencial",
-        "converge para 0",
-        "converge para 10",
-        "oscila",
-      ],
-      correct: 1,
-      explanation:
-        "É o limite xⁿ/n! → 0 com x = 10. Os primeiros termos crescem até n = 10, e depois cada novo fator 10/(n+1) é menor que 1, então os termos despencam. A primeira opção julga pelo começo da sequência, mas o limite só depende da cauda. Fatorial vence exponencial.",
     },
     {
       id: "sequencias-q9",
@@ -308,13 +281,40 @@ O **método de Newton**, xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ), é uma sequê
       explanation: "Exponencial com base maior que 1 vence qualquer potência: n²/2ⁿ → 0. O primeiro distrator olha só o numerador; o terceiro trata ∞/∞ como 1, e ∞/∞ é indeterminação, não resultado.",
     },
     {
-      id: "sequencias-q10",
+      id: "sequencias-q5",
       kind: "num",
-      nivel: 4,
-      prompt: "Calcule lim (1 + 1/n²)ⁿ quando n → ∞.",
-      answer: 1,
-      tolerance: 0.005,
-      explanation: "Escreva (1 + 1/n²)ⁿ = [(1 + 1/n²)^(n²)]^(1/n). O colchete tende a e, e o expoente 1/n tende a 0: o limite é e⁰ = 1. A armadilha é responder e: o expoente precisa crescer na mesma ordem que o denominador, n² e n², para dar e.",
+      nivel: 3,
+      prompt: "Calcule lim (√(n² + n) − n) quando n → ∞.",
+      answer: 0.5,
+      tolerance: 0.01,
+      explanation:
+        "Pelo conjugado: n/(√(n² + n) + n) = 1/(√(1 + 1/n) + 1) → 1/2. Responder 0 vem de achar que √(n² + n) ≈ n e que a diferença some. Mas a diferença entre dois termos que crescem pode ficar finita: aqui ela tende a 1/2.",
+    },
+    {
+      id: "sequencias-q6",
+      kind: "num",
+      nivel: 3,
+      prompt:
+        "Seja a₁ = 0 e aₙ₊₁ = √(2 + aₙ). A sequência é crescente e limitada por 2. Qual é o seu limite?",
+      answer: 2,
+      tolerance: 0.001,
+      explanation:
+        "Como ela converge, L = √(2 + L), logo L² − L − 2 = 0, ou (L − 2)(L + 1) = 0. Fica L = 2, porque L = −1 é negativo e todos os termos são ≥ 0. Quem resolve só L = 2 + L acaba numa equação sem solução, por ter esquecido a raiz.",
+    },
+    {
+      id: "sequencias-q8",
+      kind: "mcq",
+      nivel: 3,
+      prompt: "A sequência aₙ = 10ⁿ/n!:",
+      options: [
+        "diverge para ∞, porque 10ⁿ é exponencial",
+        "converge para 0",
+        "converge para 10",
+        "oscila",
+      ],
+      correct: 1,
+      explanation:
+        "É o limite xⁿ/n! → 0 com x = 10. Os primeiros termos crescem até n = 10, e depois cada novo fator 10/(n+1) é menor que 1, então os termos despencam. A primeira opção julga pelo começo da sequência, mas o limite só depende da cauda. Fatorial vence exponencial.",
     },
     {
       id: "sequencias-q11",
@@ -329,6 +329,33 @@ O **método de Newton**, xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ), é uma sequê
       ],
       correct: 2,
       explanation: "Para o limite 0 vale: |aₙ| → 0 implica aₙ → 0. Para outro valor não: 3·(−1)ⁿ tem módulo sempre 3 e fica pulando entre 3 e −3. O segundo distrator parece prudente, mas a sequência pode não escolher nenhum dos dois.",
+    },
+    {
+      id: "sequencias-q10",
+      kind: "num",
+      nivel: 4,
+      prompt: "Calcule lim (1 + 1/n²)ⁿ quando n → ∞.",
+      answer: 1,
+      tolerance: 0.005,
+      explanation: "Escreva (1 + 1/n²)ⁿ = [(1 + 1/n²)^(n²)]^(1/n). O colchete tende a e, e o expoente 1/n tende a 0: o limite é e⁰ = 1. A armadilha é responder e: o expoente precisa crescer na mesma ordem que o denominador, n² e n², para dar e.",
+    },
+    {
+      id: "sequencias-q14",
+      kind: "num",
+      nivel: 4,
+      prompt: "Calcule lim (2ⁿ + 3ⁿ)^(1/n) quando n → ∞.",
+      answer: 3,
+      tolerance: 0.005,
+      explanation: "Ponha 3ⁿ em evidência: (2ⁿ + 3ⁿ)^(1/n) = 3·(1 + (2/3)ⁿ)^(1/n). Como 1 ≤ (1 + (2/3)ⁿ)^(1/n) ≤ 2^(1/n) → 1, o confronto dá 3: vence a parcela maior.",
+    },
+    {
+      id: "sequencias-q15",
+      kind: "num",
+      nivel: 4,
+      prompt: "Calcule lim (n/(n + 1))ⁿ quando n → ∞. Dê 4 casas decimais.",
+      answer: 0.3679,
+      tolerance: 0.001,
+      explanation: "(n/(n + 1))ⁿ = 1/(1 + 1/n)ⁿ → 1/e ≈ 0,3679. Parece tender a 1, porque a base tende a 1, mas 1^∞ é indeterminação.",
     },
     {
       id: "sequencias-q12",

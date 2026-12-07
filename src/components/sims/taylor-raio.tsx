@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import { Chip, Knob, Readout, HALO } from "./controls";
-import { Preveja } from "./preveja";
 import { fmt } from "@/lib/compare";
 import { funcoesTaylor, taylor, caminho } from "@/lib/calculo";
 
@@ -23,12 +22,7 @@ export default function TaylorRaio() {
   const p = (x: number) => taylor(F, n, x);
 
   return (
-    <Preveja
-      pergunta={<>para f(x) = 1/(1 + x²), aumentar o grau do polinômio de Maclaurin melhora a aproximação em x = 1,5?</>}
-      opcoes={["sim, sempre melhora", "não, piora cada vez mais"]}
-      certa={1}
-      porque={<>a série 1 − x² + x⁴ − … só converge para |x| &lt; 1. Em x = 1,5 os termos crescem como 2,25ᵏ, e cada grau a mais afasta o polinômio da função, mesmo ela sendo suave na reta toda.</>}
-    >
+    <div className="space-y-3">
       <div className="flex flex-wrap gap-1">
         {funcoesTaylor.map((x, i) => (
           <Chip key={x.id} on={i === fi} onClick={() => setFi(i)}>
@@ -71,6 +65,12 @@ export default function TaylorRaio() {
       <p className="text-xs text-muted-foreground">
         Dentro da faixa, subir o grau cola a curva tracejada na contínua. Fora dela, não adianta: para sen x e eˣ a faixa é a reta toda.
       </p>
-    </Preveja>
+      <details className="text-xs text-muted-foreground">
+        <summary className="cursor-pointer select-none">Resposta do desafio</summary>
+        <p className="pt-1">
+          <strong>Não, piora cada vez mais.</strong> A série 1 − x² + x⁴ − … só converge para |x| &lt; 1. Em x = 1,5 os termos crescem como 2,25ᵏ, e cada grau a mais afasta o polinômio da função, mesmo ela sendo suave na reta toda.
+        </p>
+      </details>
+    </div>
   );
 }

@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { Slider } from "@/components/ui/slider";
 import { Chip, Readout, HALO } from "./controls";
-import { Preveja } from "./preveja";
 import { fmt } from "@/lib/compare";
 import { sequencias, nParaEps } from "@/lib/calculo";
 
@@ -23,12 +22,7 @@ export default function LimiteEpsilon() {
   const faixa = Math.max(1, sy(s.L - eps) - sy(s.L + eps));
 
   return (
-    <Preveja
-      pergunta={<>na sequência aₙ = (−1)ⁿ/n, que tende a 0, com tolerância ε = 0,01: a partir de que n todos os termos ficam a menos de 0,01 do limite?</>}
-      opcoes={["n > 10", "n > 100", "n > 1000", "nunca"]}
-      certa={1}
-      porque={<>|aₙ − 0| = 1/n, e 1/n &lt; 0,01 quando n &gt; 100. É isso que a definição pede: para cada ε existe um N, e depois dele nenhum termo sai da faixa.</>}
-    >
+    <div className="space-y-3">
       <div className="flex flex-wrap gap-1">
         {sequencias.map((x, i) => (
           <Chip key={x.id} on={i === si} onClick={() => setSi(i)}>
@@ -70,6 +64,12 @@ export default function LimiteEpsilon() {
         Pontos vermelhos estão fora da faixa L ± ε; a linha tracejada vertical marca N, o último termo fora. Diminua ε: a faixa estreita e o N cresce, mas para essas
         sequências sempre existe.
       </p>
-    </Preveja>
+      <details className="text-xs text-muted-foreground">
+        <summary className="cursor-pointer select-none">Resposta do desafio</summary>
+        <p className="pt-1">
+          <strong>N &gt; 100.</strong> |aₙ − 0| = 1/n, e 1/n &lt; 0,01 quando n &gt; 100. É isso que a definição pede: para cada ε existe um N, e depois dele nenhum termo sai da faixa.
+        </p>
+      </details>
+    </div>
   );
 }

@@ -525,7 +525,7 @@ let nEx = 0;
   // Etapa G: matérias feitas cumprem a meta por tópico; o nível, quando há, vai de 1 a 5
   const etapaG = ["calculo-2", "cts-2"];
   const semExercicios = ["cts-2"]; // CTS é argumentativa: a meta dela é quiz e simulação
-  const cincoNiveis = ["cts-2"]; // matérias já niveladas por inteiro: toda questão com nível, e os 5 níveis em cada tópico
+  const cincoNiveis = ["calculo-2", "cts-2"]; // matérias já niveladas por inteiro: toda questão com nível, e os 5 níveis em cada tópico
   for (const s of subjects) for (const t of s.topics) {
     const exs = exercises[`${s.id}/${t.slug}`] ?? [];
     for (const q of t.quiz) if (q.nivel !== undefined && ![1, 2, 3, 4, 5].includes(q.nivel)) err(`${q.id}: nível ${q.nivel} fora de 1 a 5`);
@@ -562,6 +562,85 @@ let nEx = 0;
     perto(c.fy(x, y), dy(c.f, x, y), 1e-6, `${c.nome}: f_y`);
   }
   perto(calc.lagranges[0].f(1, 2), 5, 0, "x + 2y em (1, 2)");
+  // teia: cada recorrência vai para o ponto fixo que a simulação anuncia, e ele é mesmo fixo (g(L) = L)
+  const rc = (id: string) => calc.recorrencias.find((x) => x.id === id)!;
+  for (const [id, r] of [["raiz", 0], ["frac", 0], ["cos", 0], ["log", 2.8], ["log", 0.8]] as const) {
+    const L = rc(id).L(r)!;
+    perto(rc(id).g(L, r), L, 1e-12, `${id}: g(L) = L`);
+    perto(calc.iterar(rc(id), r, 200).at(-1)!, L, 1e-9, `${id} (r = ${r}) converge para L`);
+  }
+  perto(rc("frac").L(0)!, 2.4142, 5e-5, "2 + 1/aₙ vai a 1 + √2 (questão de sequências)");
+  const lg = calc.iterar(rc("log"), 3.2, 400);
+  if (rc("log").L(3.2) !== null || Math.abs(lg[399] - lg[398]) < 0.1 || Math.abs(lg[399] - lg[397]) > 1e-9) err("lib/calculo: logística com r = 3,2 deveria oscilar entre dois valores");
+  // teste da integral: ∫₁^{N+1} ≤ S_N ≤ 1 + ∫₁^N
+  for (const p of [0.5, 1, 1.5, 2, 3]) for (const N of [1, 10, 500]) {
+    const S = calc.somaP(p, N);
+    if (!(calc.integralP(p, 1, N + 1) <= S + 1e-12 && S <= 1 + calc.integralP(p, 1, N) + 1e-12)) err(`lib/calculo: teste da integral falha em p = ${p}, N = ${N}`);
+  }
+  perto(calc.integralP(1, 1, Math.E), 1, 1e-12, "∫₁ᵉ 1/x");
+  perto(calc.integralP(2, 1, 1e12), 1, 1e-11, "∫₁^∞ 1/x²");
+  // séries de potências: somas parciais encostam na fórmula fechada; extremos conforme a teoria
+  const sp = (id: string) => calc.seriesPotencia.find((x) => x.id === id)!;
+  for (const s of calc.seriesPotencia) if (s.soma) for (const x of [-0.9 * s.R, 0.5 * s.R]) perto(calc.somasPotencia(s, x, 2000)[2000], s.soma(x), 1e-6, `${s.nome} em x = ${x}`);
+  perto(calc.somasPotencia(sp("log"), -1, 200000)[200000], -Math.LN2, 1e-5, "Σ xⁿ/n em x = −1 soma −ln 2");
+  if (calc.convergeEm(sp("geo"), 1) || calc.convergeEm(sp("geo"), -1) || !calc.convergeEm(sp("log"), -1) || calc.convergeEm(sp("log"), 1) || !calc.convergeEm(sp("quad"), 1) || !calc.convergeEm(sp("log2"), -2) || calc.convergeEm(sp("log2"), 2.1)) err("lib/calculo: extremos das séries de potências");
+  // linearização: em x² + y² o erro é exatamente a distância ao quadrado; o caso do plano tangente do quiz dá 4,8
+  const parab = calc.campos.find((c) => c.id === "parab")!;
+  perto(calc.linear(parab, 1, 2, 1.1, 1.9), 4.8, 1e-12, "L(1,1; 1,9) de x² + y² em (1, 2)");
+  perto(parab.f(1.3, 1.6) - calc.linear(parab, 1, 2, 1.3, 1.6), 0.3 ** 2 + 0.4 ** 2, 1e-12, "erro da linearização de x² + y²");
+  // forma quadrática: D = 4ac − b² e a classificação do teste da segunda derivada
+  const cl = (a: number, b: number, c: number) => calc.classifica(a, b, c).tipo;
+  if (cl(1, 0, 1) !== "mínimo" || cl(-1, 1, -1) !== "máximo" || cl(1, 0, -1) !== "sela" || cl(1, 4, 1.5) !== "sela" || cl(1, 2, 1) !== "inconclusivo") err("lib/calculo: classificação de ax² + bxy + cy²");
+  // questões numéricas novas de Cálculo II, refeitas pela conta
+  const quizCalc = subjects.find((s) => s.id === "calculo-2")!.topics.flatMap((t) => t.quiz);
+  const contaQ: Record<string, number> = {
+    "derivadas-parciais-q15": 2 * Math.PI * 5 * 10 * 0.2 + Math.PI * 25 * -0.5,
+    "extremos-e-lagrange-q15": minLocal((x, y) => x * x + y * y + (6 - x - y) ** 2, -10, 10, -10, 10),
+    "sequencias-q14": (2 ** 400 + 3 ** 400) ** (1 / 400),
+    "sequencias-q15": (1e7 / (1e7 + 1)) ** 1e7,
+    "series-e-testes-q14": 1 + calc.integralP(2, 1, 1e15),
+    "series-e-testes-q15": Array.from({ length: 1000 }, (_, i) => i + 1).find((N) => 1 / N <= 0.01)!,
+    "series-de-potencia-e-taylor-q14": calc.taylor(fT("exp"), 30, 2),
+    "series-de-potencia-e-taylor-q15": calc.somasPotencia({ ...calc.seriesPotencia[0], termo: (n, x) => n * x ** n }, 0.5, 200)[200],
+  };
+  for (const [id, v] of Object.entries(contaQ)) {
+    const q = quizCalc.find((x) => x.id === id);
+    if (!q || q.kind !== "num") err(`cálculo: questão numérica inexistente ${id}`);
+    else if (Math.abs(q.answer - v) > q.tolerance * Math.max(1, Math.abs(v))) err(`cálculo ${id}: resposta ${q.answer} ≠ conta ${v}`);
+  }
+}
+
+// Rascunho: zoom e pinça mantêm o ponto sob o cursor; traço com pedaços todos no mesmo sentido; borracha e histórico
+{
+  const Q = await import("../src/lib/rascunho.ts");
+  const ok = (cond: boolean, msg: string) => cond || err(`lib/rascunho: ${msg}`);
+  const v = { x: 30, y: -20, z: 1.5 };
+  const w = Q.paraMundo(v, 200, 140);
+  const v2 = Q.zoomEm(v, 2, 200, 140);
+  const w2 = Q.paraMundo(v2, 200, 140);
+  ok(Math.abs(w[0] - w2[0]) < 1e-9 && Math.abs(w[1] - w2[1]) < 1e-9 && v2.z === 3, "zoom deveria manter o ponto sob o cursor");
+  ok(Q.zoomEm(v, 100, 0, 0).z === Q.ZMAX && Q.zoomEm(v, 1e-3, 0, 0).z === Q.ZMIN, "zoom deveria respeitar os limites");
+  const p = Q.pinca(v, [100, 100], 50, [160, 120], 100);
+  const a = Q.paraMundo(v, 100, 100), b = Q.paraMundo(p, 160, 120);
+  ok(p.z === 3 && Math.abs(a[0] - b[0]) < 1e-9 && Math.abs(a[1] - b[1]) < 1e-9, "pinça deveria levar o ponto entre os dedos junto com eles");
+  const zig: [number, number, number][] = [[0, 0, 0.2], [10, 0, 1], [10, 10, 0.5], [0, 5, 0.7], [-3, -8, 0]];
+  ok(Q.quadsDoTraco(zig, 4).every((q) => Q.area(q) > 0), "quadriláteros do traço deveriam ter todos área positiva (o mesmo sentido dos círculos)");
+  ok(Math.abs(Q.larguraNa(4, 1) - 4) < 1e-12 && Math.abs(Q.larguraNa(4, 0) - 1.4) < 1e-12, "largura com pressão: 35 % a 100 %");
+  const traco = { id: 1, tipo: "caneta" as const, cor: "tinta" as const, largura: 2, pts: zig };
+  const ret = { id: 2, tipo: "retangulo" as const, cor: "azul" as const, largura: 2, a: [0, 0] as [number, number], b: [40, 20] as [number, number] };
+  ok(Q.encosta(traco, 5, 1, 1) && !Q.encosta(traco, 50, 50, 5), "borracha no traço");
+  ok(Q.encosta(ret, 40, 10, 2) && !Q.encosta(ret, 20, 10, 2), "borracha no retângulo: a borda apaga, o miolo vazio não");
+  const c = Q.caixa([traco, ret])!;
+  ok(c.x0 <= -3 && c.x1 >= 40 && c.y0 <= -8 && c.y1 >= 20, "caixa deveria conter todos os elementos");
+  let h = Q.historiaVazia();
+  h = Q.fazer(h, [traco]);
+  h = Q.fazer(h, [traco, ret]);
+  h = Q.desfazer(h);
+  ok(h.atual.length === 1 && h.depois.length === 1, "desfazer");
+  h = Q.refazer(h);
+  ok(h.atual.length === 2 && h.depois.length === 0, "refazer");
+  h = Q.fazer(Q.desfazer(h), []);
+  ok(h.depois.length === 0 && h.antes.length === 2, "fazer algo novo depois de desfazer descarta o refazer");
 }
 
 // CTS II: os modelos das simulações dizem o que o "preveja" de cada uma promete, e as questões numéricas batem com eles

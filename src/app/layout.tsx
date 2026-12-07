@@ -6,6 +6,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { ReviewBadge } from "@/components/review-badge";
 import { SiteFooter } from "@/components/site-footer";
 import { LivroToggle } from "@/components/livro/livro-toggle";
+import { Rascunho } from "@/components/rascunho/rascunho";
 import { IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Serif } from "next/font/google";
 
 // IBM Plex: a família de terminal e manual técnico das referências retrô. O next/font baixa os
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
         <main className="mx-auto w-full max-w-shell flex-1 px-3 pb-24 pt-4 sm:px-4 lg:px-6 lg:pt-8">{children}</main>
         <SiteFooter />
+        <Rascunho />
       </body>
     </html>
   );

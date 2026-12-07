@@ -10,6 +10,8 @@ Prioridades, nessa ordem: **metodologia > velocidade > aparência**. Veja [docs/
 
 **Como isso surgiu.** Nos tópicos de Cálculo II, a aba Ler abre com a história do assunto em slides: uma linha do tempo com datas e pessoas e, no fim, alegorias que dizem onde deixam de valer. As outras matérias estão no ROADMAP.
 
+**Rascunho.** Um botão no canto de toda página abre um quadro para fazer contas à mão, como no Excalidraw: caneta com pressão (mesa digitalizadora), marca-texto, borracha, linha, seta, retângulo, elipse, zoom, desfazer e PNG. Com caneta, o dedo só move o quadro, então a palma pode encostar. Nada fica salvo: some ao recarregar.
+
 **Modo livro.** O botão Livro, no topo, mostra o site inteiro como um livro em `/livro`: capa, sumário com o número das páginas, uma parte por matéria, uma página por informação e as referências no fim. Os problemas em Lua ficam de fora. A página aberta fica no `#hash`, e o mesmo botão, que vira Site, volta ao tópico e à aba equivalentes.
 
 
@@ -37,7 +39,7 @@ Os quatro últimos de Química (Unidade 3) seguem os livros de Brown e de Atkins
 
 **Fontes.** O site não usa slides, listas, provas nem notas de aula dos professores, e não cita o nome deles: só livros, normas, RFCs e textos publicados, listados no fim de cada matéria. Exemplos e exercícios têm dados próprios ou de tabela. `scripts/check-sobreposicao.py` compara o texto com os PDFs do vault antes de publicar.
 
-- **Cálculo II** (6 tópicos): Unidade 2, derivadas parciais e regra da cadeia · gradiente, derivada direcional e plano tangente · extremos, sela e Lagrange; Unidade 3, sequências · séries e testes de convergência · séries de potência e Taylor.
+- **Cálculo II** (6 tópicos): Unidade 2, derivadas parciais e regra da cadeia · gradiente, derivada direcional e plano tangente · extremos, sela e Lagrange; Unidade 3, sequências · séries e testes de convergência · séries de potência e Taylor. 12 simulações com gráfico (duas por tópico) e 90 questões, do nível 1 ao 5.
 - **Redes II** (2 tópicos): roteamento interior (RIP, OSPF, IS-IS) · roteamento exterior (BGP).
 - **CTS II** (3 tópicos): desenvolvimento (Lisboa e Sen) · tecnologia social · modulação algorítmica. 7 simulações com gráfico e 45 questões de interpretação, do nível 1 ao 5; sem exercícios numéricos.
 - **Deep Learning** (2 tópicos): perceptron e MLP · ativação, perda e backpropagation.

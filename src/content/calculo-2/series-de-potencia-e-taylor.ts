@@ -129,6 +129,7 @@ Se a série truncada for **alternada** (sen x, cos x, ln(1 + x) e arctan x com x
     },
   ],
   simulation: { id: "taylor-raio", prompt: "Preveja: para 1/(1 + x²), subir o grau melhora a aproximação em x = 1,5? Depois compare com sen x e eˣ, que convergem na reta toda, e com ln(1 + x)." },
+  moreSimulations: [{ id: "intervalo-convergencia", prompt: "O intervalo de convergência na reta e as somas parciais no x escolhido. **Preveja** se Σ xⁿ/n converge em x = −1 e em x = 1; depois teste os extremos das outras séries e um x um pouco fora do raio." }],
   mindmap: {
     label: "Potência e Taylor",
     note: "Funções escritas como polinômios infinitos.",
@@ -205,6 +206,7 @@ Se a série truncada for **alternada** (sen x, cos x, ln(1 + x) e arctan x com x
     {
       id: "series-de-potencia-e-taylor-q1",
       kind: "num",
+      nivel: 1,
       prompt: "Qual é o raio de convergência de Σ xⁿ/5ⁿ?",
       answer: 5,
       tolerance: 0.001,
@@ -214,6 +216,7 @@ Se a série truncada for **alternada** (sen x, cos x, ln(1 + x) e arctan x com x
     {
       id: "series-de-potencia-e-taylor-q2",
       kind: "mcq",
+      nivel: 1,
       prompt: "O raio de convergência de Σ xⁿ/n! é:",
       options: ["0", "1", "e", "∞"],
       correct: 3,
@@ -221,17 +224,9 @@ Se a série truncada for **alternada** (sen x, cos x, ln(1 + x) e arctan x com x
         "Pela razão: |x|/(n+1) → 0 < 1 para todo x, logo R = ∞. É a série de eˣ, que vale em toda a reta. Quem responde 1 decorou o raio da geométrica. Quem responde e confundiu a soma (em x = 1) com o raio. Quem responde 0 achou que o fatorial atrapalha, quando na verdade é ele que garante a convergência.",
     },
     {
-      id: "series-de-potencia-e-taylor-q3",
-      kind: "mcq",
-      prompt: "O intervalo de convergência de Σₙ₌₁ xⁿ/n é:",
-      options: ["(−1, 1)", "[−1, 1)", "(−1, 1]", "[−1, 1]"],
-      correct: 1,
-      explanation:
-        "R = 1. Em x = 1 vira a harmônica, que diverge. Em x = −1 vira Σ (−1)ⁿ/n, que converge por Leibniz. Então o intervalo é [−1, 1). A opção (−1, 1) esqueceu de testar os extremos. (−1, 1] é o intervalo de ln(1 + x), que é parecido mas troca os sinais.",
-    },
-    {
       id: "series-de-potencia-e-taylor-q4",
       kind: "num",
+      nivel: 2,
       prompt:
         "Na série de Maclaurin de cos x, o termo em x⁴ é x⁴/k. Qual é o valor de k?",
       answer: 24,
@@ -242,6 +237,7 @@ Se a série truncada for **alternada** (sen x, cos x, ln(1 + x) e arctan x com x
     {
       id: "series-de-potencia-e-taylor-q5",
       kind: "num",
+      nivel: 2,
       prompt: "Para f(x) = e^(2x), quanto vale f⁽⁵⁾(0)?",
       answer: 32,
       tolerance: 0.001,
@@ -249,22 +245,9 @@ Se a série truncada for **alternada** (sen x, cos x, ln(1 + x) e arctan x com x
         "Cada derivada multiplica por 2: f⁽ⁿ⁾(x) = 2ⁿe^(2x), então f⁽⁵⁾(0) = 2⁵ = 32. Pela série, e^(2x) = Σ (2x)ⁿ/n!: o coeficiente de x⁵ é 32/5!, e f⁽⁵⁾(0) = coeficiente × 5! = 32. Quem responde 32/120 parou no coeficiente e não multiplicou de volta por 5!.",
     },
     {
-      id: "series-de-potencia-e-taylor-q6",
-      kind: "mcq",
-      prompt: "Derivando termo a termo 1/(1 − x) = Σₙ₌₀ xⁿ (|x| < 1), obtém-se:",
-      options: [
-        "1/(1 − x)² = Σₙ₌₁ n xⁿ⁻¹, com raio 1",
-        "1/(1 − x)² = Σₙ₌₁ n xⁿ⁻¹, com raio 1/2",
-        "ln(1 − x) = Σ xⁿ⁺¹/(n+1)",
-        "1/(1 − x)² = Σ xⁿ⁻¹, com raio 1",
-      ],
-      correct: 0,
-      explanation:
-        "A derivada de xⁿ é n xⁿ⁻¹, e a de 1/(1 − x) é 1/(1 − x)². O raio continua 1, porque derivar não muda o raio. A segunda opção inventa que o raio encolhe. A terceira é integração, e ainda com o sinal errado, já que −ln(1 − x) = Σ xⁿ⁺¹/(n+1). A quarta esqueceu o fator n da regra da potência.",
-    },
-    {
       id: "series-de-potencia-e-taylor-q7",
       kind: "num",
+      nivel: 2,
       prompt: "Use sen x ≈ x − x³/6 para aproximar sen(0,2). Dê 5 casas decimais.",
       answer: 0.19867,
       tolerance: 0.00002,
@@ -274,6 +257,7 @@ Se a série truncada for **alternada** (sen x, cos x, ln(1 + x) e arctan x com x
     {
       id: "series-de-potencia-e-taylor-q8",
       kind: "mcq",
+      nivel: 2,
       prompt: "No resto de Lagrange Rₙ(x) = f⁽ⁿ⁺¹⁾(c)/(n+1)! · (x − a)ⁿ⁺¹, o número c é:",
       options: [
         "igual ao centro a",
@@ -295,6 +279,31 @@ Se a série truncada for **alternada** (sen x, cos x, ln(1 + x) e arctan x com x
       explanation: "Teste da razão: |aₙ₊₁/aₙ| = |x − 1|·n/(4(n + 1)) → |x − 1|/4. Converge para |x − 1| < 4: raio 4. O centro 1 não muda o raio, só onde o intervalo fica.",
     },
     {
+      id: "series-de-potencia-e-taylor-q3",
+      kind: "mcq",
+      nivel: 3,
+      prompt: "O intervalo de convergência de Σₙ₌₁ xⁿ/n é:",
+      options: ["(−1, 1)", "[−1, 1)", "(−1, 1]", "[−1, 1]"],
+      correct: 1,
+      explanation:
+        "R = 1. Em x = 1 vira a harmônica, que diverge. Em x = −1 vira Σ (−1)ⁿ/n, que converge por Leibniz. Então o intervalo é [−1, 1). A opção (−1, 1) esqueceu de testar os extremos. (−1, 1] é o intervalo de ln(1 + x), que é parecido mas troca os sinais.",
+    },
+    {
+      id: "series-de-potencia-e-taylor-q6",
+      kind: "mcq",
+      nivel: 3,
+      prompt: "Derivando termo a termo 1/(1 − x) = Σₙ₌₀ xⁿ (|x| < 1), obtém-se:",
+      options: [
+        "1/(1 − x)² = Σₙ₌₁ n xⁿ⁻¹, com raio 1",
+        "1/(1 − x)² = Σₙ₌₁ n xⁿ⁻¹, com raio 1/2",
+        "ln(1 − x) = Σ xⁿ⁺¹/(n+1)",
+        "1/(1 − x)² = Σ xⁿ⁻¹, com raio 1",
+      ],
+      correct: 0,
+      explanation:
+        "A derivada de xⁿ é n xⁿ⁻¹, e a de 1/(1 − x) é 1/(1 − x)². O raio continua 1, porque derivar não muda o raio. A segunda opção inventa que o raio encolhe. A terceira é integração, e ainda com o sinal errado, já que −ln(1 − x) = Σ xⁿ⁺¹/(n+1). A quarta esqueceu o fator n da regra da potência.",
+    },
+    {
       id: "series-de-potencia-e-taylor-q10",
       kind: "mcq",
       nivel: 3,
@@ -309,13 +318,13 @@ Se a série truncada for **alternada** (sen x, cos x, ln(1 + x) e arctan x com x
       explanation: "Troque x por −x na geométrica 1/(1 − x) = Σ xⁿ. O primeiro distrator esquece o sinal; o terceiro esquece que a geométrica só converge com |x| < 1; o quarto é a série de ln(1 + x), a integral de 1/(1 + x).",
     },
     {
-      id: "series-de-potencia-e-taylor-q11",
+      id: "series-de-potencia-e-taylor-q14",
       kind: "num",
-      nivel: 5,
-      prompt: "Para f(x) = x·sen(x²), quanto vale f⁽⁷⁾(0), a sétima derivada na origem?",
-      answer: -840,
-      tolerance: 0.005,
-      explanation: "Não derive sete vezes: use a série. sen u = u − u³/6 + …, então x·sen(x²) = x³ − x⁷/6 + … O coeficiente de x⁷ é f⁽⁷⁾(0)/7!, logo f⁽⁷⁾(0) = −7!/6 = −840.",
+      nivel: 3,
+      prompt: "Use a série de eˣ para calcular Σₙ₌₀^∞ 2ⁿ/n!. Dê 3 casas decimais.",
+      answer: 7.389,
+      tolerance: 0.001,
+      explanation: "eˣ = Σ xⁿ/n! para todo x real; com x = 2, a soma é e² ≈ 7,389.",
     },
     {
       id: "series-de-potencia-e-taylor-q12",
@@ -326,6 +335,24 @@ Se a série truncada for **alternada** (sen x, cos x, ln(1 + x) e arctan x com x
       tolerance: 0.001,
       explanation: "O erro depois de N termos é no máximo o primeiro termo desprezado, já multiplicado por 4: 4/(2N + 1). Pedir 4/(2N + 1) < 0,01 dá 2N + 1 > 400, ou seja, N ≥ 200. A série converge, mas devagar demais para ser útil.",
       unit: "termos",
+    },
+    {
+      id: "series-de-potencia-e-taylor-q15",
+      kind: "num",
+      nivel: 4,
+      prompt: "Derivando Σ xⁿ = 1/(1 − x) e multiplicando por x, obtém-se Σₙ₌₁ n·xⁿ = x/(1 − x)² para |x| < 1. Quanto vale Σₙ₌₁^∞ n/2ⁿ?",
+      answer: 2,
+      tolerance: 0.005,
+      explanation: "Com x = 1/2, dentro do raio 1: (1/2)/(1/2)² = 2. Derivar termo a termo não muda o raio de convergência.",
+    },
+    {
+      id: "series-de-potencia-e-taylor-q11",
+      kind: "num",
+      nivel: 5,
+      prompt: "Para f(x) = x·sen(x²), quanto vale f⁽⁷⁾(0), a sétima derivada na origem?",
+      answer: -840,
+      tolerance: 0.005,
+      explanation: "Não derive sete vezes: use a série. sen u = u − u³/6 + …, então x·sen(x²) = x³ − x⁷/6 + … O coeficiente de x⁷ é f⁽⁷⁾(0)/7!, logo f⁽⁷⁾(0) = −7!/6 = −840.",
     },
     {
       id: "series-de-potencia-e-taylor-q13",

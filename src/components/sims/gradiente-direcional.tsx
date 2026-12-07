@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import { Arrow, Chip, Knob, Readout, rad, deg } from "./controls";
-import { Preveja } from "./preveja";
 import { MapaCampo } from "./campo";
 import { fmt } from "@/lib/compare";
 import { campos, caminho } from "@/lib/calculo";
@@ -28,12 +27,7 @@ export default function GradienteDirecional() {
   const gsy = (v: number) => GH / 2 - (v / Math.max(g, 1e-9)) * (GH / 2 - 6);
 
   return (
-    <Preveja
-      pergunta={<>com o ponto fixo, você gira a direção u. Em que posição a derivada direcional D_u f vale zero?</>}
-      opcoes={["u na direção de ∇f", "u perpendicular a ∇f", "u oposto a ∇f", "nunca vale zero"]}
-      certa={1}
-      porque={<>D_u f = ∇f · u = |∇f| cos θ, e o cosseno zera a 90°. Andar perpendicular ao gradiente é andar sobre a curva de nível: a função não muda.</>}
-    >
+    <div className="space-y-3">
       <div className="flex flex-wrap gap-1">
         {campos.map((x, i) => (
           <Chip key={x.id} on={i === ci} onClick={() => setCi(i)}>
@@ -69,6 +63,12 @@ export default function GradienteDirecional() {
         Seta vermelha: direção do gradiente. Seta preta: u. Faixas de tom: curvas de nível. Embaixo, D_u f para cada ângulo de 0° a 360°: o máximo é |∇f|, quando u aponta
         como o gradiente.
       </p>
-    </Preveja>
+      <details className="text-xs text-muted-foreground">
+        <summary className="cursor-pointer select-none">Resposta do desafio</summary>
+        <p className="pt-1">
+          <strong>U perpendicular a ∇f.</strong> D_u f = ∇f · u = |∇f| cos θ, e o cosseno zera a 90°. Andar perpendicular ao gradiente é andar sobre a curva de nível: a função não muda.
+        </p>
+      </details>
+    </div>
   );
 }
