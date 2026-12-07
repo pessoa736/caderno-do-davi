@@ -2,7 +2,8 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Lock } from "lucide-react";
+import { TRAVADAS, useLeitura } from "./leitura";
 
 export interface TabDef {
   id: string;
@@ -15,6 +16,9 @@ const Ctx = createContext<{ tabs: TabDef[]; go: (id: string) => void }>({ tabs: 
 /** Abas do tópico, sincronizadas com o #hash (links e "voltar" funcionam). */
 export function TopicTabs({ tabs, children }: { tabs: TabDef[]; children: React.ReactNode }) {
   const [tab, setTab] = useState(tabs[0].id);
+  const leitura = useLeitura();
+  const setAba = leitura?.setAba;
+  useEffect(() => setAba?.(tab), [tab, setAba]);
   useEffect(() => {
     const read = () => {
       const h = location.hash.slice(1);
@@ -37,7 +41,7 @@ export function TopicTabs({ tabs, children }: { tabs: TabDef[]; children: React.
             <TabsList className="h-11 w-max">
               {tabs.map((t) => (
                 <TabsTrigger key={t.id} value={t.id} className="h-9 gap-1.5 px-3 text-[13px]">
-                  {t.icon}
+                  {leitura && !leitura.liberado && TRAVADAS.includes(t.id) ? <Lock className="size-4" aria-label="travada até a leitura" data-travada /> : t.icon}
                   {t.label}
                 </TabsTrigger>
               ))}

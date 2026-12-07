@@ -610,6 +610,19 @@ let nEx = 0;
   }
 }
 
+// Leitura antes da prática: contagem de palavras, fórmula mais lenta que texto, e todo tópico entre 1 e 20 minutos
+{
+  const L = await import("../src/lib/leitura.ts");
+  const ok = (cond: boolean, msg: string) => cond || err(`lib/leitura: ${msg}`);
+  ok(L.palavras("A **soma** de duas parcelas, em `código`.") === 7, `palavras de texto: ${L.palavras("A **soma** de duas parcelas, em `código`.")}`);
+  ok(L.palavras("seja $x$ e $$\\int_0^1 x^2\\,dx = \\frac{1}{3}$$") === 2 + 1 + 3, `fórmulas: ${L.palavras("seja $x$ e $$\\int_0^1 x^2\\,dx = \\frac{1}{3}$$")}`);
+  ok(L.relogio(0) === "0:00" && L.relogio(605) === "10:05", "relógio m:ss");
+  for (const s of subjects) for (const t of s.topics) {
+    const seg = L.tempoLeitura(t);
+    ok(seg % 30 === 0 && seg >= 60 && seg <= 20 * 60, `${s.id}/${t.slug}: ${seg} s de leitura (esperado de 1 a 20 min, em passos de 30 s)`);
+  }
+}
+
 // Rascunho: zoom e pinça mantêm o ponto sob o cursor; traço com pedaços todos no mesmo sentido; borracha e histórico
 {
   const Q = await import("../src/lib/rascunho.ts");

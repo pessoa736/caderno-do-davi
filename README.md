@@ -10,6 +10,8 @@ Prioridades, nessa ordem: **metodologia > velocidade > aparência**. Veja [docs/
 
 **Como isso surgiu.** Nos tópicos de Cálculo II, a aba Ler abre com a história do assunto em slides: uma linha do tempo com datas e pessoas e, no fim, alegorias que dizem onde deixam de valer. As outras matérias estão no ROADMAP.
 
+**Leia antes de praticar.** Em cada tópico, Simular, Quiz e Exercícios abrem depois do tempo médio de leitura da aba Ler. O cronômetro só conta com a aba Ler aberta, o texto na tela e a tela ligada (o site pede ao aparelho para não apagar); recarregar zera.
+
 **Rascunho.** Um botão no canto de toda página abre um quadro para fazer contas à mão, como no Excalidraw: caneta com pressão (mesa digitalizadora), marca-texto, borracha, linha, seta, retângulo, elipse, zoom, desfazer e PNG. Com caneta, o dedo só move o quadro, então a palma pode encostar. Nada fica salvo: some ao recarregar.
 
 **Modo livro.** O botão Livro, no topo, mostra o site inteiro como um livro em `/livro`: capa, sumário com o número das páginas, uma parte por matéria, uma página por informação e as referências no fim. Os problemas em Lua ficam de fora. A página aberta fica no `#hash`, e o mesmo botão, que vira Site, volta ao tópico e à aba equivalentes.

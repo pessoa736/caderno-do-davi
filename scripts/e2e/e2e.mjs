@@ -50,6 +50,10 @@ const VW = 412;
 await cdp("Runtime.enable"); await cdp("Page.enable"); await cdp("Log.enable");
 await cdp("Emulation.setDeviceMetricsOverride", { width: VW, height: 892, deviceScaleFactor: 1, mobile: true });
 await cdp("Emulation.setTouchEmulationEnabled", { enabled: true });
+await cdp("Emulation.setFocusEmulationEnabled", { enabled: true }); // headless sem foco: o cronômetro de leitura pausaria
+// as abas de prática abrem só depois do tempo de leitura; o resto do E2E entra nelas direto (a trava tem teste próprio, abaixo)
+const LIVRE = "window.__E2E_LEITURA_LIVRE = true";
+let livreId = (await cdp("Page.addScriptToEvaluateOnNewDocument", { source: LIVRE })).result.identifier;
 
 const topicsU12 = ["quimica/estrutura-atomica", "quimica/ligacoes-quimicas", "quimica/orbital-molecular", "quimica/solidos-liquidos", "quimica/estequiometria", "quimica/gases-ideais", "quimica/equilibrio-quimico", "quimica/equilibrio-acido-base", "quimica/eletroquimica-1", "quimica/eletroquimica-2", "estatica/vetores-forca", "estatica/equilibrio-particula", "estatica/momento", "estatica/equilibrio-corpo-rigido", "estatica/centroide", "estatica/centroide-integracao", "estatica/momento-inercia", "estatica/produto-inercia"];
 // matérias novas (lote 1 da seção 9 do ROADMAP): sem Lua Lab ainda, e CTS sem exercícios
@@ -172,6 +176,46 @@ await shot("home-unidades");
       await sleep(300); await shot(`cts-${t}-${i + 1}`);
     }
     check(`simulações de cts-2/${t}: ${nSims} gráficos no ar sem palpite${botao ? `, "${botao}" leva a ${espera}` : ""}`, r && r.preveja === 0 && r.svg >= nSims && r.dl >= nSims && r.leitura && r.largura, JSON.stringify(r));
+  }
+  // Leitura antes da prática: Simular, Quiz e Exercícios travados com cadeado; o cronômetro só conta na aba Ler com o texto na tela;
+  // pausa em outra aba e com o texto fora da tela; no fim do tempo (relógio acelerado) as abas abrem
+  {
+    await cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier: livreId });
+    await go("/calculo-2/sequencias", 2500);
+    const lt = () => ev(`(()=>{const d=document.querySelector("[data-leitura]");return d?{lib:d.dataset.liberado,s:+(d.dataset.segundos??-1),cont:d.dataset.contando,txt:d.innerText.replace(/\\s+/g," ").slice(0,160),cadeados:document.querySelectorAll("[data-travada]").length,travas:document.querySelectorAll("[data-trava]").length}:null})()`);
+    await ev(`document.querySelector("[data-leitura-texto] h2")?.scrollIntoView({block:"start"})`);
+    await sleep(3600);
+    const l0 = await lt();
+    await shot("leitura-contando");
+    check("leitura: aviso, cronômetro contando na aba Ler e cadeado em Simular, Quiz e Exercícios", l0 && l0.lib === "false" && l0.s >= 2 && l0.cont === "true" && l0.cadeados === 3 && /tela não pode apagar/.test(await ev(`document.querySelector("[data-leitura-texto]").parentElement.innerText`)), JSON.stringify(l0));
+    await tapText("Quiz");
+    await sleep(2500);
+    const l1 = await lt();
+    const trava = await ev(`(()=>{const p=document.querySelector('[role="tabpanel"][data-state="active"]');return {trava:!!p?.querySelector("[data-trava]"),questoes:p?.querySelectorAll("[data-question],fieldset").length??0,texto:p?.querySelector("[data-trava]")?.innerText.replace(/\\s+/g," ")}})()`);
+    check("leitura: na aba Quiz o tempo para e só aparece o cadeado com o tempo que falta", l1.s - l0.s <= 1.5 && trava.trava && /Faltam/.test(trava.texto ?? ""), JSON.stringify([l0.s, l1.s, trava]));
+    await tapText("Ir para a leitura", "button");
+    await sleep(600);
+    await ev(`window.scrollTo(0, document.body.scrollHeight)`);
+    await sleep(2500);
+    const l2 = await lt();
+    await sleep(2000);
+    const l3 = await lt();
+    check("leitura: com o texto fora da tela o tempo pausa e diz por quê", l3.s === l2.s && l3.cont === "false" && /pausado/.test(l3.txt), JSON.stringify([l2, l3]));
+    await ev(`document.querySelector("[data-leitura-texto] h2")?.scrollIntoView({block:"start"})`);
+    await sleep(300);
+    // relógio acelerado 200× (só o E2E define, antes de a página carregar): os minutos de leitura passam em segundos, ainda batida a batida
+    const rapido = (await cdp("Page.addScriptToEvaluateOnNewDocument", { source: "window.__E2E_LEITURA_ESCALA = 200" })).result.identifier;
+    await go("/calculo-2/sequencias", 2000);
+    await ev(`document.querySelector("[data-leitura-texto] h2")?.scrollIntoView({block:"start"})`);
+    await waitFor(`document.querySelector("[data-leitura]")?.dataset.liberado==="true"`, 20000, 300);
+    await cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier: rapido });
+    const l4 = await lt();
+    await tapText("Quiz");
+    await sleep(800);
+    const q = await ev(`(()=>{const p=document.querySelector('[role="tabpanel"][data-state="active"]');return {trava:!!p?.querySelector("[data-trava]"),primeira:(p?.innerText??"").includes("1/15")}})()`);
+    check("leitura: cumprido o tempo, o aviso vira 'liberados', os cadeados somem e o quiz aparece", l4 && l4.lib === "true" && l4.cadeados === 0 && !q.trava && q.primeira, JSON.stringify([l4, q]));
+    await shot("leitura-liberada");
+    livreId = (await cdp("Page.addScriptToEvaluateOnNewDocument", { source: LIVRE })).result.identifier;
   }
   // Rascunho: abre em tela cheia no celular; caneta desenha com pressão, dedo só move depois da caneta (palma não risca),
   // dois dedos dão zoom, borracha apaga, desfazer/refazer, retângulo, e fechar/abrir não perde o desenho

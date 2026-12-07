@@ -140,3 +140,43 @@
     padding-right: var(--rascunho-largura);
   }
 }
+
+/* Barra de rolagem no tema papel e carvão: fina, polegar na cor da tinta, trilho transparente.
+   color-scheme faz o navegador desenhar controles nativos (e a barra, onde o estilo não chega) no modo certo. */
+:root {
+  color-scheme: light;
+  --rolagem: color-mix(in oklab, var(--foreground) 28%, transparent);
+  --rolagem-forte: color-mix(in oklab, var(--foreground) 48%, transparent);
+}
+.dark {
+  color-scheme: dark;
+}
+@supports (scrollbar-color: auto) {
+  html {
+    scrollbar-color: var(--rolagem) transparent;
+    scrollbar-width: thin;
+  }
+}
+/* Safari e navegadores sem scrollbar-color */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--rolagem);
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--rolagem-forte);
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}

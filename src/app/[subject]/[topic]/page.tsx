@@ -11,6 +11,8 @@ import { Quiz } from "@/components/topic/quiz";
 import { ExerciseCard } from "@/components/topic/exercise-card";
 import { SimulationSlot } from "@/components/sims/slot";
 import { TopicTabs, NextTab, type TabDef } from "@/components/topic/topic-tabs";
+import { LeituraProvider, LeituraAviso, Trava } from "@/components/topic/leitura";
+import { tempoLeitura } from "@/lib/leitura";
 import { VisitMarker } from "@/components/topic/visit-marker";
 import { SolvedMark } from "@/components/playground/solved-mark";
 import { TabsContent } from "@/components/ui/tabs";
@@ -88,8 +90,11 @@ export default async function TopicPage({ params }: P) {
         <p className="text-sm text-muted-foreground">{t.summary}</p>
       </header>
 
+      <LeituraProvider chave={key} meta={tempoLeitura(t)}>
       <TopicTabs tabs={tabs}>
         <TabsContent value="ler" forceMount className={keep}>
+          <LeituraAviso />
+          <div data-leitura-texto className="space-y-4">
           <details className="rounded-lg border px-3 py-2 text-sm">
             <summary className="cursor-pointer font-medium">Ao final você deve conseguir…</summary>
             <ul className="mt-2 list-disc space-y-1 pl-5">
@@ -142,11 +147,13 @@ export default async function TopicPage({ params }: P) {
               </div>
             )}
           </section>
+          </div>
           <NextTab from="ler" />
         </TabsContent>
 
         {t.simulation && (
           <TabsContent value="simular" className="space-y-3">
+            <Trava>
             <div className="rounded-xl border-l-4 border-hl bg-hl/10 px-3 py-2">
               <div className="text-xs font-semibold uppercase text-muted-foreground">Desafio: preveja antes de mexer</div>
               <Md text={t.simulation.prompt} className="text-sm [&>p]:my-1" />
@@ -161,22 +168,27 @@ export default async function TopicPage({ params }: P) {
                 <SimulationSlot id={m.id} />
               </div>
             ))}
+            </Trava>
             <NextTab from="simular" />
           </TabsContent>
         )}
 
         <TabsContent value="quiz" forceMount className={keep}>
           <p className="text-xs text-muted-foreground">Responda sem olhar o conteúdo — lembrar é o que fixa. Erros voltam na Revisão.</p>
-          <Quiz questions={t.quiz} quizKey={key} />
+          <Trava>
+            <Quiz questions={t.quiz} quizKey={key} />
+          </Trava>
           <NextTab from="quiz" />
         </TabsContent>
 
         {exs.length > 0 && (
           <TabsContent value="exercicios" forceMount className={keep}>
             <p className="text-xs text-muted-foreground">Resolva no caderno, digite o resultado e confira. A resolução abre passo a passo.</p>
-            {exs.map((ex, i) => (
-              <ExerciseCard key={ex.id} ex={ex} n={i + 1} />
-            ))}
+            <Trava>
+              {exs.map((ex, i) => (
+                <ExerciseCard key={ex.id} ex={ex} n={i + 1} />
+              ))}
+            </Trava>
             <NextTab from="exercicios" />
           </TabsContent>
         )}
@@ -221,6 +233,7 @@ export default async function TopicPage({ params }: P) {
           </TabsContent>
         )}
       </TopicTabs>
+      </LeituraProvider>
 
       <nav className="grid grid-cols-2 gap-2 border-t pt-4">
         {prev ? (
