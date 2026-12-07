@@ -33,6 +33,13 @@ const sims: Partial<Record<SimulationId, React.ComponentType>> = {
   "fatias-parciais": dynamic(() => import("./fatias-parciais"), { ssr: false, loading }),
   "gradiente-direcional": dynamic(() => import("./gradiente-direcional"), { ssr: false, loading }),
   "lagrange-circulo": dynamic(() => import("./lagrange-circulo"), { ssr: false, loading }),
+  "pesos-desenvolvimento": dynamic(() => import("./pesos-desenvolvimento"), { ssr: false, loading }),
+  planetas: dynamic(() => import("./planetas"), { ssr: false, loading }),
+  "agenda-decisoria": dynamic(() => import("./agenda-decisoria"), { ssr: false, loading }),
+  "escala-otima": dynamic(() => import("./escala-otima"), { ssr: false, loading }),
+  "acuracia-grupos": dynamic(() => import("./acuracia-grupos"), { ssr: false, loading }),
+  "variavel-substituta": dynamic(() => import("./variavel-substituta"), { ssr: false, loading }),
+  "ciclo-retroalimentacao": dynamic(() => import("./ciclo-retroalimentacao"), { ssr: false, loading }),
 };
 
 export function SimulationSlot({ id }: { id: SimulationId }) {

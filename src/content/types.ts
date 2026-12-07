@@ -61,7 +61,14 @@ export type SimulationId =
   | "taylor-raio"
   | "fatias-parciais"
   | "gradiente-direcional"
-  | "lagrange-circulo";
+  | "lagrange-circulo"
+  | "pesos-desenvolvimento"
+  | "planetas"
+  | "agenda-decisoria"
+  | "escala-otima"
+  | "acuracia-grupos"
+  | "variavel-substituta"
+  | "ciclo-retroalimentacao";
 
 export interface MindNode {
   label: string; // curto (≤ 28 caracteres) — cabe no celular

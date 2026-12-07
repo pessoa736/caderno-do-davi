@@ -52,7 +52,7 @@ await cdp("Emulation.setDeviceMetricsOverride", { width: VW, height: 892, device
 await cdp("Emulation.setTouchEmulationEnabled", { enabled: true });
 
 const topicsU12 = ["quimica/estrutura-atomica", "quimica/ligacoes-quimicas", "quimica/orbital-molecular", "quimica/solidos-liquidos", "quimica/estequiometria", "quimica/gases-ideais", "quimica/equilibrio-quimico", "quimica/equilibrio-acido-base", "quimica/eletroquimica-1", "quimica/eletroquimica-2", "estatica/vetores-forca", "estatica/equilibrio-particula", "estatica/momento", "estatica/equilibrio-corpo-rigido", "estatica/centroide", "estatica/centroide-integracao", "estatica/momento-inercia", "estatica/produto-inercia"];
-// matérias novas (lote 1 da seção 9 do ROADMAP): sem Lua Lab ainda, e CTS sem simulação nem exercícios
+// matérias novas (lote 1 da seção 9 do ROADMAP): sem Lua Lab ainda, e CTS sem exercícios
 // sem TOPICOS_NOVOS, entram todos os tópicos do build fora de Química e Estática (lidos do manifesto do next build)
 const topicsNovos = process.env.TOPICOS_NOVOS
   ? process.env.TOPICOS_NOVOS.split(",").filter(Boolean)
@@ -157,6 +157,17 @@ await shot("home-unidades");
     await go(`/calculo-2/${t}#simular`, 2500);
     const r = await ev(`(async()=>{const p=document.querySelector('[role="tabpanel"][data-state="active"]');const b=p&&p.querySelector("[data-preveja] button");if(!b)return {botao:false};b.click();await new Promise(r=>setTimeout(r,600));return {botao:true,svg:p.querySelectorAll("svg[role=img]").length,largura:document.documentElement.scrollWidth<=window.innerWidth+1,leitura:!!p.querySelector("dl")}})()`);
     check(`simulação de ${t}: palpite abre gráfico e leitura`, r && r.botao && r.svg >= 1 && r.leitura && r.largura, JSON.stringify(r));
+  }
+  // simulações de CTS II: o gráfico e as leituras aparecem sem palpite, e um botão de cada tópico muda a leitura como o modelo diz
+  for (const [t, nSims, botao, espera] of [["desenvolvimento", 2, "Só renda", "Região A"], ["tecnologia-social", 2, "Grande empresa", "geração 4"], ["modulacao-algoritmica", 3, null, null]]) {
+    await go(`/cts-2/${t}#simular`, 3000);
+    const r = await ev(`(async()=>{const p=document.querySelector('[role="tabpanel"][data-state="active"]');if(!p)return null;const b=${JSON.stringify(botao)}&&[...p.querySelectorAll("button")].find(x=>x.innerText.includes(${JSON.stringify(botao)}));if(b){b.click();await new Promise(r=>setTimeout(r,400));}return {preveja:p.querySelectorAll("[data-preveja]").length,svg:p.querySelectorAll("svg[role=img]").length,dl:p.querySelectorAll("dl").length,leitura:${JSON.stringify(espera)}===null||[...p.querySelectorAll("dl")].some(d=>d.innerText.includes(${JSON.stringify(espera)})),largura:document.documentElement.scrollWidth<=window.innerWidth+1}})()`);
+    // uma captura por simulação, com ela centralizada na tela do celular
+    for (let i = 0; i < nSims; i++) {
+      await ev(`[...document.querySelectorAll('[role="tabpanel"][data-state="active"] .rounded-xl.border.p-3')][${i}]?.scrollIntoView({block:"start"})`);
+      await sleep(300); await shot(`cts-${t}-${i + 1}`);
+    }
+    check(`simulações de cts-2/${t}: ${nSims} gráficos no ar sem palpite${botao ? `, "${botao}" leva a ${espera}` : ""}`, r && r.preveja === 0 && r.svg >= nSims && r.dl >= nSims && r.leitura && r.largura, JSON.stringify(r));
   }
   // "Como isso surgiu": slides dentro da aba Ler; só um visível, o botão avança, a última alegoria diz onde falha
   await go("/calculo-2/sequencias");

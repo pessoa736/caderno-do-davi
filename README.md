@@ -39,7 +39,7 @@ Os quatro últimos de Química (Unidade 3) seguem os livros de Brown e de Atkins
 
 - **Cálculo II** (6 tópicos): Unidade 2, derivadas parciais e regra da cadeia · gradiente, derivada direcional e plano tangente · extremos, sela e Lagrange; Unidade 3, sequências · séries e testes de convergência · séries de potência e Taylor.
 - **Redes II** (2 tópicos): roteamento interior (RIP, OSPF, IS-IS) · roteamento exterior (BGP).
-- **CTS II** (3 tópicos): desenvolvimento (Lisboa e Sen) · tecnologia social · modulação algorítmica. Quiz só de interpretação, sem exercícios numéricos.
+- **CTS II** (3 tópicos): desenvolvimento (Lisboa e Sen) · tecnologia social · modulação algorítmica. 7 simulações com gráfico e 45 questões de interpretação, do nível 1 ao 5; sem exercícios numéricos.
 - **Deep Learning** (2 tópicos): perceptron e MLP · ativação, perda e backpropagation.
 - **Expressão Gráfica** (3 tópicos): vistas ortográficas, linhas e escalas · perspectivas isométrica e cavaleira · cortes, seções e cotagem.
 

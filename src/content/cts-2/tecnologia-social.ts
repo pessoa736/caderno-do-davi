@@ -64,8 +64,10 @@ Dagnino lista como a TS é, ou deveria ser: **adaptada a pequeno tamanho**; **li
 
 Duas visões que Dagnino critica:
 
-- **Neutralidade:** C&T seria livre de valores. Na versão passiva, não favorece ninguém. Na versão ativa, que se aproxima do determinismo, molda a sociedade.
+- **Neutralidade:** C&T seria livre de valores. Na versão passiva, não favorece ninguém. Na versão ativa, que se aproxima do determinismo, molda a sociedade: é a frase de que o capitalismo veio da máquina a vapor, como o feudalismo teria vindo do estribo e do arado.
 - **Determinismo tecnológico:** a técnica avançaria de modo inexorável, linear e \"darwinista\", e a última tecnologia seria sempre a melhor. É a base do discurso da \"tecnologia de ponta\".
+
+A posição de Dagnino é a da **construção social** da C&T (Hughes, Bijker, Feenberg): é o contexto social, econômico e político que determina o tipo de conhecimento gerado. Na universidade, porém, a maioria dos professores, de direita ou de esquerda, vê a ciência como neutra e intrinsecamente positiva.
 
 A metáfora do texto: para quem acredita na neutralidade, a ciência é a **espada** do Capitão Gancho, que serve a quem a pegar, até ao Peter Pan. Para Dagnino, ela se parece mais com a **vassoura de bruxa**, que só voa com a sua bruxa e derruba quem tentar montá-la.
 
@@ -88,7 +90,9 @@ A agenda resulta de três tipos de **conflito**:
 
 1. **Abertos:** entre atores com poder semelhante, e explícitos.
 2. **Encobertos:** o ator mais fraco percebe o problema, mas não consegue colocá-lo na agenda.
-3. **Latentes:** mecanismos ideológicos impedem até que o mais fraco formule o problema como problema.`,
+3. **Latentes:** mecanismos ideológicos impedem até que o mais fraco formule o problema como problema.
+
+Por trás das agendas está o **modelo cognitivo** da política: o jeito como o ator dominante descreve, explica e prescreve. Na PCT latino-americana, esse ator é a comunidade de pesquisa, e o modelo dela (neutralidade, determinismo, \"excelência\") virou o da política inteira. Por isso os autores dizem que não basta defender melhor a agenda da TS: é preciso diminuir o peso dos outros atores e **mudar o próprio modelo cognitivo**, que define tanto as agendas quanto os pesos.`,
     },
   ],
   workedExamples: [
@@ -118,6 +122,18 @@ A agenda resulta de três tipos de **conflito**:
       ],
       answer:
         "Conflito latente. O primeiro passo é tornar o problema formulável pelo próprio grupo; só depois faz sentido disputar a agenda decisória.",
+    },
+  ],
+  simulation: {
+    id: "agenda-decisoria",
+    prompt:
+      "A agenda decisória da PCT como média ponderada de quatro agendas, começando com os 2 % de Dagnino e Bagattolli. **Preveja** o que acontece com a fatia da C&T social se o orçamento dobrar; depois acione a força centrípeta, a centrífuga e as duas juntas, e compare.",
+  },
+  moreSimulations: [
+    {
+      id: "escala-otima",
+      prompt:
+        "Quatro gerações de uma tecnologia, cada uma mais cara de instalar e mais barata por unidade. **Preveja** qual geração sai mais barata para uma cooperativa que produz 5 unidades por semana; depois leve o volume até o da grande empresa e veja a resposta mudar.",
     },
   ],
   mindmap: {
@@ -180,6 +196,7 @@ A agenda resulta de três tipos de **conflito**:
     {
       id: "tecnologia-social-q1",
       kind: "mcq",
+      nivel: 1,
       prompt: "Para Dagnino, por que a tecnologia convencional (TC) não é adequada à inclusão social?",
       options: [
         "Porque é cara demais para os pobres.",
@@ -192,23 +209,39 @@ A agenda resulta de três tipos de **conflito**:
         "O argumento é sobre valores e características embutidos na TC, não sobre preço nem origem. \"Cara demais\" reduz TS a preço. \"Estrangeira\" troca o critério de valores por nacionalidade. A última opção é justamente o discurso determinista da \"tecnologia de ponta\" que Dagnino critica.",
     },
     {
-      id: "tecnologia-social-q2",
+      id: "tecnologia-social-q7",
       kind: "mcq",
-      prompt:
-        "Uma cooperativa adota autogestão, mas mantém as mesmas máquinas e o mesmo processo de uma fábrica convencional. Segundo Dagnino:",
+      nivel: 1,
+      prompt: "Qual destas NÃO é uma característica de TS segundo Dagnino?",
       options: [
-        "Já é um empreendimento de TS, porque a gestão é coletiva.",
-        "Não basta: além da organização do trabalho (orgware), o substrato tecnológico e o científico também precisam ser transformados.",
-        "Só será TS se o produto for vendido a baixo preço.",
-        "Só será TS se o Estado financiar a cooperativa.",
+        "Adaptada a pequeno tamanho.",
+        "Liberadora da criatividade do produtor direto.",
+        "Escala ótima de produção sempre crescente.",
+        "Orientada para o mercado interno de massa.",
       ],
-      correct: 1,
+      correct: 2,
       explanation:
-        "É o ponto em que Dagnino diz se diferenciar da literatura de economia solidária: o problema não é só o orgware, mas o hardware, o software e a ciência que os produziu. As outras opções trocam o critério de valores e controle do produtor por gestão, preço ou fonte de financiamento.",
+        "Escala ótima crescente é uma característica da TC: ela coloca o pequeno produtor sempre em desvantagem. As outras três estão na lista de Dagnino sobre como a TS é, ou deveria ser.",
+    },
+    {
+      id: "tecnologia-social-q9",
+      kind: "mcq",
+      nivel: 1,
+      prompt: "Na fórmula AD = c.C + g.G + e.E + s.S, o que representam as letras maiúsculas C, G, E e S?",
+      options: [
+        "As agendas da comunidade de pesquisa, do governo, das empresas e dos movimentos sociais.",
+        "O peso político de cada um desses quatro atores.",
+        "Os custos de cada linha do orçamento de C&T.",
+        "Quatro setores da economia: comércio, governo, exportação e serviços.",
+      ],
+      correct: 0,
+      explanation:
+        "As maiúsculas são as agendas (o que cada ator quer pôr na política) e as minúsculas são os pesos relativos, o poder político de cada um. Inverter as duas é o erro mais comum, e é ele que confunde \"aumentar S\" com \"aumentar s\".",
     },
     {
       id: "tecnologia-social-q3",
       kind: "mcq",
+      nivel: 2,
       prompt: "A metáfora da \"vassoura de bruxa\" serve, no texto, para mostrar que:",
       options: [
         "a ciência é perigosa e deve ser controlada.",
@@ -223,6 +256,7 @@ A agenda resulta de três tipos de **conflito**:
     {
       id: "tecnologia-social-q4",
       kind: "mcq",
+      nivel: 2,
       prompt: "O \"modelo ofertista-linear\" atribuído à universidade consiste em:",
       options: [
         "pesquisa básica → aplicada → desenvolvimento tecnológico → desenvolvimento econômico e social, com a universidade responsável só por ofertar conhecimento.",
@@ -235,8 +269,55 @@ A agenda resulta de três tipos de **conflito**:
         "Nessa cadeia linear, tudo depende da pesquisa básica de excelência, e se a sociedade não usa o conhecimento \"o problema é da sociedade\". A segunda opção descreve o contrário, que é o que Dagnino propõe. A terceira confunde com a visão empresarial. A quarta é parte da saída, não o diagnóstico.",
     },
     {
+      id: "tecnologia-social-q10",
+      kind: "mcq",
+      nivel: 2,
+      prompt: "Por que Dagnino diz que o indicador usual de produtividade, produção por mão de obra ocupada, não é neutro?",
+      options: [
+        "Porque uma empresa que \"enxuga\" pessoal parece mais produtiva, mesmo que só tenha passado a tarefa de dois para um trabalhador.",
+        "Porque ele é calculado em dólar, e não em reais.",
+        "Porque ele mede só a produção agrícola.",
+        "Porque ele ignora o preço das máquinas importadas.",
+      ],
+      correct: 0,
+      explanation:
+        "Diminuir o denominador aumenta a \"produtividade\". Medido em dinheiro, o viés piora: trocar trabalhadores antigos por mais baratos também conta como ganho. Daí a conclusão de que os indicadores para avaliar tecnologias autogestionárias terão de ser outros.",
+    },
+    {
+      id: "tecnologia-social-q13",
+      kind: "mcq",
+      nivel: 2,
+      prompt: "Dagnino diz que a agenda de pesquisa da universidade é formada \"por omissão\". O que isso significa?",
+      options: [
+        "Que não há uma agenda programada: o resultado é um conjunto amorfo de projetos, decidido por prestígio, que acaba sempre aderente à TC.",
+        "Que a universidade omite os resultados das pesquisas à sociedade.",
+        "Que o governo decide toda a agenda e a universidade só executa.",
+        "Que a universidade se recusa a fazer pesquisa aplicada.",
+      ],
+      correct: 0,
+      explanation:
+        "Sem planejamento, o que vale é o faro, o prestígio e o poder de quem lidera, e a publicação no exterior. A soma dos projetos vira a política \"por default\". É por isso que Dagnino acha possível introduzir ali \"uma cunha de racionalidade\" a favor da TS.",
+    },
+    {
+      id: "tecnologia-social-q2",
+      kind: "mcq",
+      nivel: 3,
+      prompt:
+        "Uma cooperativa adota autogestão, mas mantém as mesmas máquinas e o mesmo processo de uma fábrica convencional. Segundo Dagnino:",
+      options: [
+        "Já é um empreendimento de TS, porque a gestão é coletiva.",
+        "Não basta: além da organização do trabalho (orgware), o substrato tecnológico e o científico também precisam ser transformados.",
+        "Só será TS se o produto for vendido a baixo preço.",
+        "Só será TS se o Estado financiar a cooperativa.",
+      ],
+      correct: 1,
+      explanation:
+        "É o ponto em que Dagnino diz se diferenciar da literatura de economia solidária: o problema não é só o orgware, mas o hardware, o software e a ciência que os produziu. As outras opções trocam o critério de valores e controle do produtor por gestão, preço ou fonte de financiamento.",
+    },
+    {
       id: "tecnologia-social-q5",
       kind: "mcq",
+      nivel: 3,
       prompt: "Na fórmula AD = c.C + g.G + e.E + s.S, \"aumentar s\" significa:",
       options: [
         "aumentar o número de tecnologias sociais existentes.",
@@ -251,6 +332,7 @@ A agenda resulta de três tipos de **conflito**:
     {
       id: "tecnologia-social-q6",
       kind: "mcq",
+      nivel: 3,
       prompt:
         "Agricultores sabem que um agrotóxico os adoece, reclamam entre si, mas não conseguem pautar o tema no conselho que decide os financiamentos de pesquisa. É um conflito:",
       options: ["aberto", "encoberto", "latente", "inexistente, porque não chegou à agenda"],
@@ -259,22 +341,25 @@ A agenda resulta de três tipos de **conflito**:
         "O grupo percebe o problema, mas é fraco demais para incluí-lo na agenda decisória: isso é o conflito encoberto. Seria aberto se a disputa fosse explícita entre atores de poder semelhante. Seria latente se o problema nem fosse percebido como problema. \"Inexistente\" é exatamente o engano que a categoria quer evitar.",
     },
     {
-      id: "tecnologia-social-q7",
+      id: "tecnologia-social-q11",
       kind: "mcq",
-      prompt: "Qual destas NÃO é uma característica de TS segundo Dagnino?",
+      nivel: 3,
+      prompt:
+        "\"O capitalismo surgiu por causa da máquina a vapor, assim como o feudalismo foi viabilizado pelo estribo e pelo arado.\" Para Dagnino, essa frase exemplifica:",
       options: [
-        "Adaptada a pequeno tamanho.",
-        "Liberadora da criatividade do produtor direto.",
-        "Escala ótima de produção sempre crescente.",
-        "Orientada para o mercado interno de massa.",
+        "a neutralidade na versão passiva: a técnica não favorece ninguém.",
+        "a neutralidade na versão ativa, que se aproxima do determinismo tecnológico: a técnica determina a forma da sociedade.",
+        "a adequação sociotécnica.",
+        "a construção social da tecnologia, de Bijker e Feenberg.",
       ],
-      correct: 2,
+      correct: 1,
       explanation:
-        "Escala ótima crescente é uma característica da TC: ela coloca o pequeno produtor sempre em desvantagem. As outras três estão na lista de Dagnino sobre como a TS é, ou deveria ser.",
+        "Na versão ativa, a C&T, vista como livre de valores, determinaria a dinâmica social: a sucessão dos modos de produção viria do desenvolvimento das forças produtivas. A versão passiva diz o oposto, que a técnica não muda nada. A construção social, que Dagnino aceita, é a tese contrária: é a sociedade que molda a C&T.",
     },
     {
       id: "tecnologia-social-q8",
       kind: "mcq",
+      nivel: 4,
       prompt:
         "Para Dagnino e Bagattolli, deslocar a PCT&I em direção à TS exige:",
       options: [
@@ -286,6 +371,53 @@ A agenda resulta de três tipos de **conflito**:
       correct: 2,
       explanation:
         "As considerações finais falam em duas forças complementares. A centrípeta nucleia o segmento da comunidade de pesquisa já simpático à TS. A centrífuga enfraquece o \"alto clero da ciência dura\" e libera recursos. Escolher só uma é ler metade da conclusão. A última opção é o determinismo que o texto rejeita.",
+    },
+    {
+      id: "tecnologia-social-q12",
+      kind: "mcq",
+      nivel: 4,
+      prompt: "Por que, segundo Dagnino, a tecnologia capitalista importada pela URSS nos anos 1920 acabou criando a figura do burocrata?",
+      options: [
+        "Porque, segmentada e hierarquizada, ela exigia alguém que controlasse o processo inteiro; sem patrão, surgiu um sucedâneo do gerente, que reproduziu a diferenciação social.",
+        "Porque os engenheiros soviéticos não sabiam operar as máquinas.",
+        "Porque a tecnologia era neutra e serviu igualmente bem ao socialismo.",
+        "Porque o Estado proibiu a importação de mais máquinas.",
+      ],
+      correct: 0,
+      explanation:
+        "É a vassoura de bruxa na história: a tecnologia trazia embutida a necessidade de um chefe. Autores marxistas críticos do socialismo real leem a degeneração burocrática do Estado soviético como efeito disso. A terceira opção é a tese da neutralidade, que o exemplo serve para derrubar.",
+    },
+    {
+      id: "tecnologia-social-q14",
+      kind: "mcq",
+      nivel: 5,
+      prompt:
+        "Uma prefeitura compra, para uma cooperativa de catadores, prensas de altíssima capacidade que só a assistência técnica do fabricante sabe consertar, e cria um conselho em que os catadores votam como usá-las. Pela análise de Dagnino:",
+      options: [
+        "Mudou o orgware, mas o substrato tecnológico continua de TC: escala crescente, dependência de quem conserta, controle fora do produtor direto. Falta adequação sociotécnica.",
+        "É TS, porque as decisões são coletivas.",
+        "É TS, porque o dinheiro é público.",
+        "O único problema é as prensas serem importadas; uma marca nacional resolveria.",
+      ],
+      correct: 0,
+      explanation:
+        "O conselho democratiza a gestão, mas Dagnino insiste que não basta ser de cooperados nem adotar a autogestão: é preciso dispor de TS. A máquina desenhada para grande escala, cuja manutenção o produtor não controla, recria a dependência. Origem nacional ou estrangeira e fonte do dinheiro não são o critério.",
+    },
+    {
+      id: "tecnologia-social-q15",
+      kind: "mcq",
+      nivel: 5,
+      prompt:
+        "Movimentos de agricultores familiares ganham assento no conselho que divide recursos de pesquisa, mas lá dentro continuam valendo só a \"excelência\" e a publicação no exterior como critério. Segundo Dagnino e Bagattolli, o que aconteceu e o que falta?",
+      options: [
+        "Cresceu s (força centrífuga), mas o modelo cognitivo da PCT, o da comunidade de pesquisa, não mudou; falta a força centrípeta, convencer pesquisadores de que essas demandas são problemas científicos legítimos.",
+        "Cresceu S, a agenda; falta só mais orçamento.",
+        "Nada mudou, porque assento em conselho não altera pesos.",
+        "Já basta: com assento no conselho, a TS virou política pública.",
+      ],
+      correct: 0,
+      explanation:
+        "Ter voz aumenta o peso s, mas o modelo cognitivo do ator dominante define o que conta como boa pesquisa e filtra a agenda S. O texto diz que é preciso alterar o próprio modelo cognitivo da PCT e acionar as duas forças juntas. Mais orçamento não muda proporções, e dizer que nada mudou ignora que o peso político cresceu.",
     },
   ],
   problemIds: [],

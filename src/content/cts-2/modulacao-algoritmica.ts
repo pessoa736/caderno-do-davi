@@ -115,6 +115,23 @@ A conclusão dos autores é a tese central do texto: **soluções tecnológicas 
         "A técnica não é neutra: carrega dados, objetivos e escolhas sociais. Mais dados são necessários, mas insuficientes. É preciso incluir grupos afetados, auditar, explicar e regular.",
     },
   ],
+  simulation: {
+    id: "acuracia-grupos",
+    prompt:
+      "Um sistema anuncia quase 97 % de acerto. **Preveja** quanto ele pode errar para o grupo que quase não aparece na base de teste; depois mexa na composição do teste e do treino, separadamente, e veja qual das duas muda o sistema e qual só muda o número anunciado.",
+  },
+  moreSimulations: [
+    {
+      id: "variavel-substituta",
+      prompt:
+        "Um modelo de seleção sem a coluna \"grupo\". **Preveja** se tirar a coluna deixa as aprovações iguais; depois leve a segregação entre os bairros de 0 a 100 % e veja quando a diferença aparece.",
+    },
+    {
+      id: "ciclo-retroalimentacao",
+      prompt:
+        "Dois bairros com a mesma taxa real de ocorrências e um sistema que manda patrulhas para onde há mais registros. **Preveja** se a divisão se corrige sozinha; depois mude a concentração k e a diferença inicial.",
+    },
+  ],
   mindmap: {
     label: "Modulação algorítmica",
     note: "Sistemas técnicos reproduzem estruturas sociais racializadas.",
@@ -173,22 +190,9 @@ A conclusão dos autores é a tese central do texto: **soluções tecnológicas 
   ],
   quiz: [
     {
-      id: "modulacao-algoritmica-q1",
-      kind: "mcq",
-      prompt: "Segundo Oliveira e Cerqueira, o comportamento racista identificado na IA é fruto:",
-      options: [
-        "exclusivamente da intenção de programadores racistas.",
-        "não só da arquitetura construída por quem a projetou, mas também do que ela aprende com os usuários: ela espelha a sociedade.",
-        "de falhas aleatórias de hardware.",
-        "apenas de dados insuficientes, que se resolvem coletando mais dados.",
-      ],
-      correct: 1,
-      explanation:
-        "É a premissa declarada do texto: a IA reproduz tanto a visão de quem a constrói quanto o cotidiano social que aprende. A primeira opção exige intenção, mas o argumento é estrutural. A quarta reduz tudo a quantidade de dados, quando o problema inclui o que os dados refletem e o objetivo do sistema.",
-    },
-    {
       id: "modulacao-algoritmica-q2",
       kind: "mcq",
+      nivel: 1,
       prompt: "Por que a opacidade dos sistemas de decisão automatizada é um problema central?",
       options: [
         "Porque torna os sistemas mais lentos.",
@@ -201,22 +205,9 @@ A conclusão dos autores é a tese central do texto: **soluções tecnológicas 
         "O texto fala de sistemas \"dos quais se conhece apenas a entrada e a saída\", o que torna a decisão opaca aos afetados e dificulta a accountability. As outras opções confundem opacidade com desempenho, com aprendizado ou com uma regra jurídica que não existe.",
     },
     {
-      id: "modulacao-algoritmica-q3",
-      kind: "mcq",
-      prompt: "Qual é a ligação que o texto faz entre capitalismo e personalização algorítmica?",
-      options: [
-        "Nenhuma: a personalização é uma escolha técnica neutra.",
-        "O algoritmo busca reter a atenção do usuário, porque tempo de uso vira propaganda e lucro; o caráter econômico está embutido na customização.",
-        "As plataformas personalizam para proteger a privacidade.",
-        "A personalização foi criada para combater o racismo.",
-      ],
-      correct: 1,
-      explanation:
-        "Oliveira e Cerqueira: \"O algoritmo quer reter a atenção do usuário, ou seja, seu tempo. Tempo é dinheiro.\" O texto liga isso ao capitalismo de vigilância (Zuboff) e à história de capitalismo e escravidão (Williams). Tratar a personalização como neutra é o mito que o texto desmonta.",
-    },
-    {
       id: "modulacao-algoritmica-q4",
       kind: "mcq",
+      nivel: 1,
       prompt: "Os três pilares de uma IA de confiança, segundo a Comissão Europeia citada no texto, são:",
       options: [
         "rápida, barata e precisa",
@@ -229,8 +220,69 @@ A conclusão dos autores é a tese central do texto: **soluções tecnológicas 
         "Legal (respeita a lei), ética (princípios e valores) e sólida, porque mesmo com boa intenção pode causar dano não intencional. As demais misturam critérios de mercado ou de licença. A última mistura dois métodos técnicos com lucro, que não é pilar.",
     },
     {
+      id: "modulacao-algoritmica-q9",
+      kind: "mcq",
+      nivel: 1,
+      prompt: "No texto, o que é aprendizado de máquina?",
+      options: [
+        "A abordagem de IA mais bem-sucedida, em que o sistema aprende por inferência a partir de um conjunto de dados, com técnicas estatísticas.",
+        "Um programa em que cada regra é escrita à mão pelo programador.",
+        "Um robô que aprende sozinho, sem precisar de dados.",
+        "O nome dado ao armazenamento de dados na Web 2.0.",
+      ],
+      correct: 0,
+      explanation:
+        "É a definição que o texto usa, a partir de Das e Behera. Por isso os dados importam tanto: o que o modelo aprende vem deles. Regras escritas à mão são justamente o que o aprendizado de máquina substitui, e nenhum sistema aprende sem dados.",
+    },
+    {
+      id: "modulacao-algoritmica-q11",
+      kind: "mcq",
+      nivel: 1,
+      prompt: "Por que os autores escrevem \"escravizado\" no lugar de \"escravo\"?",
+      options: [
+        "Para reforçar que a condição era imposta, compulsória, e não uma identidade.",
+        "Porque \"escravo\" é um termo técnico de computação.",
+        "Porque a norma da ABNT exige.",
+        "Para diferenciar a escravidão brasileira da africana.",
+      ],
+      correct: 0,
+      explanation:
+        "As notas do texto dizem que a troca reforça o caráter compulsório da condição; pelo mesmo motivo usam \"escravizador\" no lugar de \"senhor\". As outras opções inventam motivos técnicos ou normativos.",
+    },
+    {
+      id: "modulacao-algoritmica-q1",
+      kind: "mcq",
+      nivel: 2,
+      prompt: "Segundo Oliveira e Cerqueira, o comportamento racista identificado na IA é fruto:",
+      options: [
+        "exclusivamente da intenção de programadores racistas.",
+        "não só da arquitetura construída por quem a projetou, mas também do que ela aprende com os usuários: ela espelha a sociedade.",
+        "de falhas aleatórias de hardware.",
+        "apenas de dados insuficientes, que se resolvem coletando mais dados.",
+      ],
+      correct: 1,
+      explanation:
+        "É a premissa declarada do texto: a IA reproduz tanto a visão de quem a constrói quanto o cotidiano social que aprende. A primeira opção exige intenção, mas o argumento é estrutural. A quarta reduz tudo a quantidade de dados, quando o problema inclui o que os dados refletem e o objetivo do sistema.",
+    },
+    {
+      id: "modulacao-algoritmica-q3",
+      kind: "mcq",
+      nivel: 2,
+      prompt: "Qual é a ligação que o texto faz entre capitalismo e personalização algorítmica?",
+      options: [
+        "Nenhuma: a personalização é uma escolha técnica neutra.",
+        "O algoritmo busca reter a atenção do usuário, porque tempo de uso vira propaganda e lucro; o caráter econômico está embutido na customização.",
+        "As plataformas personalizam para proteger a privacidade.",
+        "A personalização foi criada para combater o racismo.",
+      ],
+      correct: 1,
+      explanation:
+        "Oliveira e Cerqueira: \"O algoritmo quer reter a atenção do usuário, ou seja, seu tempo. Tempo é dinheiro.\" O texto liga isso ao capitalismo de vigilância (Zuboff) e à história de capitalismo e escravidão (Williams). Tratar a personalização como neutra é o mito que o texto desmonta.",
+    },
+    {
       id: "modulacao-algoritmica-q5",
       kind: "mcq",
+      nivel: 2,
       prompt: "Qual destes é um método NÃO técnico para uma IA de confiança?",
       options: [
         "Métodos de explicação",
@@ -245,6 +297,7 @@ A conclusão dos autores é a tese central do texto: **soluções tecnológicas 
     {
       id: "modulacao-algoritmica-q6",
       kind: "mcq",
+      nivel: 2,
       prompt: "A conclusão central de Oliveira e Cerqueira é que:",
       options: [
         "com regulação adequada, o problema está resolvido.",
@@ -259,6 +312,7 @@ A conclusão dos autores é a tese central do texto: **soluções tecnológicas 
     {
       id: "modulacao-algoritmica-q7",
       kind: "mcq",
+      nivel: 3,
       prompt:
         "Por que o texto recorre à história da escravidão e do pós-abolição para falar de algoritmos?",
       options: [
@@ -274,6 +328,7 @@ A conclusão dos autores é a tese central do texto: **soluções tecnológicas 
     {
       id: "modulacao-algoritmica-q8",
       kind: "mcq",
+      nivel: 3,
       prompt:
         "Conectando com Dagnino: dizer que \"algoritmo é só matemática, portanto neutro\" é um exemplo de:",
       options: [
@@ -285,6 +340,77 @@ A conclusão dos autores é a tese central do texto: **soluções tecnológicas 
       correct: 1,
       explanation:
         "É a imagem da espada, que serviria a qualquer um. Os dois textos mostram que a técnica carrega os valores e as estruturas da sociedade que a produz e que a alimenta com dados. Adequação sociotécnica é justamente a resposta a essa tese, não um exemplo dela.",
+    },
+    {
+      id: "modulacao-algoritmica-q10",
+      kind: "num",
+      nivel: 3,
+      prompt:
+        "A base de teste de um sistema de reconhecimento tem 90 % de pessoas do grupo A e 10 % do grupo B. O sistema erra 1 % das vezes para A e 23 % para B. Qual acurácia média ele anuncia, em %?",
+      answer: 96.8,
+      tolerance: 0.002,
+      unit: "%",
+      explanation:
+        "Erro médio = 0,9 × 1 % + 0,1 × 23 % = 0,9 % + 2,3 % = 3,2 %, então a acurácia é 96,8 %. Um número perto de 97 % convive com um erro 23 vezes maior para um grupo, porque a média pesa pela composição da base. Numa população meio a meio, a mesma máquina acertaria só 88 %. É o que o Gender Shades mostrou ao separar as métricas por grupo.",
+    },
+    {
+      id: "modulacao-algoritmica-q12",
+      kind: "mcq",
+      nivel: 4,
+      prompt: "Bianca Kremer diz que, \"mesmo que essa tecnologia erre, ela está acertando alguém\". O que a frase quer dizer?",
+      options: [
+        "Que os erros não se distribuem ao acaso: recaem sobre um grupo bem definido e reforçam a persecução penal e o superencarceramento da população negra.",
+        "Que todo erro de um sistema é compensado por um acerto em outro caso.",
+        "Que a tecnologia acerta na média, e por isso pode ser usada.",
+        "Que o erro é sempre culpa do usuário, e não do sistema.",
+      ],
+      correct: 0,
+      explanation:
+        "O \"acertar alguém\" é atingir. Como as tecnologias são produzidas por pessoas de raça e classe bem definidas, o erro tem endereço. A terceira opção é exatamente o raciocínio da média que esconde o grupo prejudicado.",
+    },
+    {
+      id: "modulacao-algoritmica-q13",
+      kind: "num",
+      nivel: 4,
+      prompt:
+        "Um modelo de seleção não recebe a coluna \"grupo\", só o bairro. Ele aprendeu do histórico a aprovar 40 % dos candidatos do bairro X e 10 % dos do bairro Y. Se 20 % dos candidatos do grupo B moram em X, qual é a taxa de aprovação do grupo B, em %?",
+      answer: 16,
+      tolerance: 0.02,
+      unit: "%",
+      explanation:
+        "0,2 × 40 % + 0,8 × 10 % = 8 % + 8 % = 16 %. Se 80 % do grupo A mora em X, o grupo A tem 0,8 × 40 % + 0,2 × 10 % = 34 %. O bairro funciona como variável substituta do grupo: tirar a coluna não tirou o padrão dos dados.",
+    },
+    {
+      id: "modulacao-algoritmica-q14",
+      kind: "mcq",
+      nivel: 5,
+      prompt:
+        "Uma empresa audita seu modelo de policiamento preditivo, iguala as taxas de erro entre grupos e publica a documentação. O sistema continua sendo usado para decidir onde patrulhar, em bairros que já eram os mais vigiados. Pelo texto, isso basta?",
+      options: [
+        "Não: os métodos técnicos ajudam, mas os dados registram onde a polícia já olhava, e o uso reproduz a seletividade penal. É preciso governança, participação dos afetados e combate ao racismo estrutural.",
+        "Sim: com erro igual entre grupos, o sistema ficou neutro.",
+        "Sim, desde que o código seja aberto.",
+        "Não, e a única saída é proibir qualquer IA na segurança pública.",
+      ],
+      correct: 0,
+      explanation:
+        "O texto conclui que soluções baseadas em tecnologia não bastam e cita as listas preditivas de Amsterdam como caso. Testes e documentação são métodos técnicos; faltam os não técnicos: responsabilização, participação, regulação. Proibir não é a proposta dos autores, e código aberto não resolve dado enviesado.",
+    },
+    {
+      id: "modulacao-algoritmica-q15",
+      kind: "mcq",
+      nivel: 5,
+      prompt:
+        "Juntando Sen e Oliveira e Cerqueira: um sistema automatizado nega um benefício social, e a pessoa só recebe a mensagem \"negado\", sem saber por quê nem a quem recorrer. Que privação de liberdade, no sentido de Sen, a opacidade produz?",
+      options: [
+        "Uma privação de processo: a pessoa não consegue contestar nem participar da decisão, e é tratada como paciente, não como agente, além de poder perder a oportunidade real que o benefício daria.",
+        "Nenhuma, se a decisão estiver certa: para Sen só o resultado conta.",
+        "Só uma privação de renda, resolvida pagando o benefício depois.",
+        "Nenhuma, porque Sen trata só de fome e democracia.",
+      ],
+      correct: 0,
+      explanation:
+        "Sen diz que processos e oportunidades contam, e que a pessoa deve ser agente. A opacidade de quem só vê entrada e saída tira a possibilidade de entender e contestar, mesmo que o resultado estivesse certo. Reduzir tudo à renda é o erro que Sen critica no próprio capítulo.",
     },
   ],
   problemIds: [],

@@ -520,9 +520,12 @@ let nEx = 0;
     const e = ans(id);
     if (!e) err(`cálculo: exercício inexistente ${id}`);
     else if (Math.abs(e.answer - v) > e.tolerance * Math.max(1, Math.abs(v))) err(`cálculo ${id}: resposta ${e.answer} ≠ conta ${v}`);
-  
+  }
+
   // Etapa G: matérias feitas cumprem a meta por tópico; o nível, quando há, vai de 1 a 5
-  const etapaG = ["calculo-2"];
+  const etapaG = ["calculo-2", "cts-2"];
+  const semExercicios = ["cts-2"]; // CTS é argumentativa: a meta dela é quiz e simulação
+  const cincoNiveis = ["cts-2"]; // matérias já niveladas por inteiro: toda questão com nível, e os 5 níveis em cada tópico
   for (const s of subjects) for (const t of s.topics) {
     const exs = exercises[`${s.id}/${t.slug}`] ?? [];
     for (const q of t.quiz) if (q.nivel !== undefined && ![1, 2, 3, 4, 5].includes(q.nivel)) err(`${q.id}: nível ${q.nivel} fora de 1 a 5`);
@@ -530,8 +533,14 @@ let nEx = 0;
     if (!etapaG.includes(s.id)) continue;
     const nq = t.quiz.length, n5 = t.quiz.filter((q) => q.nivel === 5).length;
     if (nq < 12 || nq > 15 || n5 < 2) err(`${s.id}/${t.slug}: quiz com ${nq} questões e ${n5} no nível 5 (meta: 12 a 15, ao menos 2 no nível 5)`);
-    if (exs.length < 10 || exs.length > 15) err(`${s.id}/${t.slug}: ${exs.length} exercícios (meta: 10 a 15)`);
+    if (!semExercicios.includes(s.id) && (exs.length < 10 || exs.length > 15)) err(`${s.id}/${t.slug}: ${exs.length} exercícios (meta: 10 a 15)`);
     if (!t.simulation) err(`${s.id}/${t.slug}: sem simulação`);
+    if (cincoNiveis.includes(s.id)) {
+      for (const q of t.quiz) if (q.nivel === undefined) err(`${q.id}: sem nível`);
+      const faltam = [1, 2, 3, 4, 5].filter((n) => !t.quiz.some((q) => q.nivel === n));
+      if (faltam.length) err(`${s.id}/${t.slug}: faltam questões dos níveis ${faltam.join(", ")}`);
+      if (t.quiz.some((q, i) => i > 0 && (q.nivel ?? 0) < (t.quiz[i - 1].nivel ?? 0))) err(`${s.id}/${t.slug}: quiz fora da ordem de nível`);
+    }
   }
 
   // contas das simulações de Cálculo II contra valores conhecidos
@@ -554,6 +563,43 @@ let nEx = 0;
   }
   perto(calc.lagranges[0].f(1, 2), 5, 0, "x + 2y em (1, 2)");
 }
+
+// CTS II: os modelos das simulações dizem o que o "preveja" de cada uma promete, e as questões numéricas batem com eles
+{
+  const C = await import("../src/lib/cts.ts");
+  const ok = (cond: boolean, msg: string) => cond || err(`lib/cts: ${msg}`);
+  const iguais = { renda: 1, vida: 1, escola: 1, voz: 1 };
+  ok(C.ranking(iguais)[0].r.id === "B", "com pesos iguais a região B deveria ficar em 1º (é a resposta do preveja)");
+  ok(C.ranking({ renda: 1, vida: 0, escola: 0, voz: 0 })[0].r.id === "A", "só com renda a região A deveria ficar em 1º");
+  ok(C.regioes.every((r) => r.renda <= C.regioes.find((x) => x.id === "A")!.renda), "A deveria ser a região mais rica");
+  for (const r of C.regioes) for (const v of Object.values(C.normalizar(r))) ok(v >= 0 && v <= 1, `${r.id}: dimensão normalizada fora de [0, 1]`);
+  for (const [s, x] of [[0.02, 0], [0.2, 0.3], [0.6, 0.6]]) {
+    const a = C.agenda(s, x);
+    ok(Math.abs(a.c + a.g + a.e + a.s - 1) < 1e-12, `agenda(${s}, ${x}): os pesos não somam 1`);
+    ok(Math.abs(a.social - (s + a.c * x)) < 1e-12, `agenda(${s}, ${x}): fatia social ≠ s + c·x`);
+  }
+  ok(C.agenda(0.02, 0).social === 0.02, "o ponto de partida do texto é s.S = 2 %");
+  const r = C.acuracia(0.1, 0.1);
+  ok(Math.abs(r.anunciada - 0.9676) < 1e-9 && r.e2 > 0.2 && r.e1 === 0.01, `caso do preveja de acurácia: anunciada ${r.anunciada}, e2 ${r.e2}`);
+  ok(C.acuracia(0.1, 0.5).anunciada < r.anunciada && C.acuracia(0.1, 0.5).e2 === r.e2, "mudar só a base de teste deveria mudar o número anunciado e não o erro do grupo");
+  ok(C.acuracia(0.5, 0.5).e1 === C.acuracia(0.5, 0.5).e2, "com treino meio a meio os erros deveriam se igualar");
+  const p = C.substituta(0.6);
+  ok(Math.abs(p.a - 0.34) < 1e-12 && Math.abs(p.b - 0.16) < 1e-12, `substituta(0,6): ${p.a} e ${p.b} (o preveja diz 34 % e 16 %)`);
+  ok(C.substituta(0).a === C.substituta(0).b, "sem segregação as aprovações deveriam ser iguais");
+  const k1 = C.ciclo(0.55, 1, 30), k15 = C.ciclo(0.55, 1.5, 30);
+  ok(k1.every((v) => Math.abs(v - 0.55) < 1e-12), "com k = 1 a divisão deveria ficar congelada no valor inicial");
+  ok(k15.every((v, i) => i === 0 || v > k15[i - 1]) && k15[30] > 0.7, "com k = 1,5 a divisão deveria crescer a cada rodada");
+  ok(Math.abs(C.planetas(0, 5) - 1) < 1e-12 && C.planetas(1, 5) > 2.5 && C.planetas(0.5, 5) < C.planetas(1, 5), "planetas: hoje = 1 Terra, e cresce com a adoção");
+  ok(C.melhorGeracao(5).g === 1 && C.melhorGeracao(1000).g === 4, "escala: a mais antiga deveria ganhar em 5 un./semana e o estado da arte em 1000");
+  ok(C.custoUnitario(C.geracoes[3], 5) / C.custoUnitario(C.geracoes[0], 5) > 9, "escala: em 5 un./semana o estado da arte deveria custar cerca de dez vezes mais (o texto da simulação diz isso)");
+  for (let q = 1; q < 1000; q++) ok(C.melhorGeracao(q + 1).g >= C.melhorGeracao(q).g, `escala: a melhor geração deveria só subir com o volume (q = ${q})`);
+  // questões numéricas do quiz, recalculadas pelo modelo
+  const quiz = subjects.find((s) => s.id === "cts-2")!.topics.flatMap((t) => t.quiz);
+  const num = (id: string) => { const q = quiz.find((x) => x.id === id); return q && q.kind === "num" ? q : undefined; };
+  const q10 = num("modulacao-algoritmica-q10"), q13 = num("modulacao-algoritmica-q13");
+  ok(!!q10 && Math.abs(q10.answer - 100 * C.acuraciaMedia(0.1, 0.01, 0.23)) <= q10.tolerance * q10.answer, "modulacao-algoritmica-q10: resposta ≠ modelo");
+  ok(!!q13 && Math.abs(q13.answer - 100 * C.aprovacao(0.2, 0.4, 0.1)) <= q13.tolerance * q13.answer, "modulacao-algoritmica-q13: resposta ≠ modelo");
+  ok(!!q13 && Math.abs(100 * C.substituta(0.6).b - q13.answer) < 1e-9, "modulacao-algoritmica-q13 deveria ser o mesmo caso da simulação (segregação 60 %)");
 }
 
 // EG, Redes II e Deep Learning: respostas recalculadas por conta direta (Dijkstra e backprop incluídos)
