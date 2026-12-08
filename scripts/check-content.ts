@@ -810,6 +810,156 @@ let nEx = 0;
   if (!ruim.ok || ruim.descartados !== 1 || !ruim.arquivo.progresso.cards.ok) err("progresso: registro com formato errado não foi descartado sozinho");
 }
 
+// grade curricular (/grade): dados do SIGAA coerentes, requisitos legíveis, planejador sem violar requisito, índices
+{
+  const D = await import("../src/content/grade/dados.ts");
+  const G = await import("../src/lib/grade.ts");
+  const P = await import("../src/lib/progress-file.ts");
+  const ge = (m: string) => err(`grade: ${m}`);
+
+  // leitor de expressões: precedência (E antes de OU), parênteses e erro em lixo
+  const e1 = G.lerExpr("( ECT3101 OU ECT2101 ) E ( ECT3102 )");
+  if (!G.satisfaz(e1, (c) => c === "ECT2101" || c === "ECT3102") || G.satisfaz(e1, (c) => c === "ECT3101")) ge("E/OU com parênteses avaliado errado");
+  const e2 = G.lerExpr("AAA0001 E AAA0002 OU AAA0003");
+  if (!G.satisfaz(e2, (c) => c === "AAA0003") || G.satisfaz(e2, (c) => c === "AAA0001")) ge("precedência: E tem de ligar antes de OU");
+  if (G.lerExpr("-") !== null || G.lerExpr(null) !== null) ge("\"-\" tem de virar sem requisito");
+  for (const lixo of ["( ECT3101", "ECT3101 E", "foo"])
+    try {
+      G.lerExpr(lixo);
+      ge(`aceitou expressão inválida: ${lixo}`);
+    } catch {}
+
+  for (const e of Object.values(D.estruturas)) {
+    const pre = `grade ${e.id}:`;
+    const codes = [...e.obrigatorias.map((o) => o.code), ...e.optativas];
+    if (new Set(codes).size !== codes.length) err(`${pre} código repetido na estrutura`);
+    for (const c of codes) if (!D.componentes[c]) err(`${pre} ${c} sem detalhe`);
+    const chObrig = e.obrigatorias.reduce((a, o) => a + (D.componentes[o.code]?.ch ?? 0), 0);
+    if (chObrig + e.chOptMin + e.chCompl !== e.chTotal) err(`${pre} obrigatórias ${chObrig} h + optativas ${e.chOptMin} h + complementares ${e.chCompl} h ≠ ${e.chTotal} h`);
+    for (const c of codes)
+      for (const k of ["pre", "co"] as const)
+        try {
+          G.lerExpr(D.componentes[c][k]);
+        } catch (x) {
+          err(`${pre} ${c}.${k}: ${(x as Error).message}`);
+        }
+    const g = G.montarGrade(e, D.componentes);
+    try {
+      G.arvore(g, codes);
+    } catch (x) {
+      err(`${pre} ${(x as Error).message}`);
+    }
+    // obrigatória cujo pré-requisito obrigatório (sem alternativa) está num semestre ideal igual ou posterior
+    const obrig = new Map(e.obrigatorias.map((o) => [o.code, o.nivel]));
+    for (const o of e.obrigatorias) {
+      const r = G.precisa(g.itens.get(o.code)!.pre, () => false, (c) => obrig.has(c));
+      for (const d of r ?? []) if (obrig.get(d)! >= o.nivel) err(`${pre} ${o.code} (${o.nivel}º) depende de ${d} (${obrig.get(d)}º)`);
+    }
+
+    // planejador: do zero, no prazo padrão, tem de dar e não violar nada
+    const zero = { feitas: [], quero: [], meta: e.prazoPadrao, chMax: e.chMaxPeriodo };
+    const p0 = G.planejar(g, zero);
+    for (const m of G.conferirPlano(g, zero, p0)) err(`${pre} plano do zero: ${m}`);
+    if (!p0.metaPossivel || p0.semestres.length > e.prazoPadrao) err(`${pre} do zero não fecha em ${e.prazoPadrao} semestres (deu ${p0.semestres.length})`);
+    const chPlano = p0.semestres.flat().reduce((a, v) => a + v.ch, 0);
+    if (chPlano !== chObrig + e.chOptMin) err(`${pre} plano do zero soma ${chPlano} h, esperado ${chObrig + e.chOptMin} h`);
+    if (p0.minimo < p0.cadeiaCritica.length) err(`${pre} mínimo ${p0.minimo} menor que a cadeia crítica ${p0.cadeiaCritica.length}`);
+    // meta impossível: diz que não dá e devolve o plano mais curto, ainda válido
+    const um = { ...zero, meta: 1 };
+    const p1 = G.planejar(g, um);
+    if (p1.metaPossivel || p1.semestres.length !== p1.minimo) err(`${pre} meta de 1 semestre deveria ser impossível`);
+    for (const m of G.conferirPlano(g, um, p1)) err(`${pre} plano com meta impossível: ${m}`);
+
+    // sorteio: históricos e escolhas aleatórias (semente fixa) nunca geram plano que viola requisito
+    let semente = 7;
+    const rnd = () => ((semente = (semente * 1103515245 + 12345) % 2147483648) / 2147483648);
+    for (let k = 0; k < 120; k++) {
+      const ent = {
+        feitas: codes.filter(() => rnd() < 0.25),
+        quero: e.optativas.filter(() => rnd() < 0.03),
+        meta: 1 + Math.floor(rnd() * 9),
+        chMax: 120 + 30 * Math.floor(rnd() * 13),
+      };
+      const p = G.planejar(g, ent);
+      const errs = G.conferirPlano(g, ent, p);
+      if (errs.length) {
+        err(`${pre} sorteio ${k}: ${errs.slice(0, 3).join("; ")}`);
+        break;
+      }
+      if (p.metaPossivel && p.semestres.length > ent.meta) {
+        err(`${pre} sorteio ${k}: disse que a meta ${ent.meta} dá, mas o plano tem ${p.semestres.length}`);
+        break;
+      }
+    }
+  }
+
+  // planejador num caso pequeno feito à mão: A → B → C em cadeia, D correquisito de B
+  {
+    const comps = {
+      A: { code: "AAA0001", name: "A", ch: 60, pre: null, co: null, equiv: null },
+      B: { code: "AAA0002", name: "B", ch: 60, pre: "( AAA0001 )", co: "( AAA0004 )", equiv: null },
+      C: { code: "AAA0003", name: "C", ch: 60, pre: "( AAA0002 )", co: null, equiv: null },
+      D: { code: "AAA0004", name: "D", ch: 30, pre: null, co: null, equiv: null },
+      E: { code: "AAA0005", name: "E", ch: 60, pre: "( AAA0001 OU XXX9999 )", co: null, equiv: null },
+      F: { code: "AAA0006", name: "F", ch: 60, pre: "( XXX9999 )", co: null, equiv: null },
+    };
+    const porCode = Object.fromEntries(Object.values(comps).map((c) => [c.code, c]));
+    const est = { ...Object.values(D.estruturas)[0], chOptMin: 60, obrigatorias: ["AAA0001", "AAA0002", "AAA0003", "AAA0004"].map((code, i) => ({ code, nivel: [1, 2, 3, 2][i] })), optativas: ["AAA0005", "AAA0006"] };
+    const g = G.montarGrade(est, porCode);
+    const p = G.planejar(g, { feitas: [], quero: ["AAA0005", "AAA0006"], meta: 2, chMax: 480 });
+    if (p.metaPossivel || p.minimo !== 3) err(`grade: cadeia A→B→C precisa de 3 semestres, deu mínimo ${p.minimo}`);
+    const sem = (c: string) => p.semestres.findIndex((s) => s.some((v) => v.code === c));
+    if (!(sem("AAA0001") < sem("AAA0002") && sem("AAA0002") < sem("AAA0003"))) err("grade: cadeia fora de ordem no plano");
+    if (sem("AAA0004") > sem("AAA0002")) err("grade: correquisito D ficou depois de B");
+    if (!p.semRequisito.some((s) => s.code === "AAA0006") || sem("AAA0006") !== -1) err("grade: F depende de código fora da grade e não podia entrar no plano");
+    if (sem("AAA0005") < 1) err("grade: E (A ou fora da grade) tem de vir depois de A");
+    if (p.chOptFalta !== 0) err(`grade: E cobre as 60 h de optativa, sobrou ${p.chOptFalta}`);
+    const p3 = G.planejar(g, { feitas: [], quero: [], meta: 3, chMax: 480 });
+    if (!p3.metaPossivel || p3.semestres.flat().filter((v) => v.motivo === "livre").length !== 1) err("grade: sem optativa marcada, falta 1 \"optativa a escolher\" de 60 h");
+    const pa = G.planejar(g, { feitas: ["AAA0001"], quero: [], meta: 1, chMax: 90 });
+    for (const m of G.conferirPlano(g, { feitas: ["AAA0001"], quero: [], meta: 1, chMax: 90 }, pa)) err(`grade: teto de 90 h: ${m}`);
+  }
+
+  // índices: caso sintético conferido à mão (Python)
+  // aprovadas: 8,0×60, 6,5×90, 9,0×30, sem nota×30; reprovada 60; trancada 30; P = 2, CHM 2400, DP 6
+  {
+    const r = G.indices(
+      [
+        { ch: 60, nota: 8, situacao: "aprovado" },
+        { ch: 90, nota: 6.5, situacao: "aprovado" },
+        { ch: 30, nota: 9, situacao: "aprovado" },
+        { ch: 30, nota: null, situacao: "aprovado" },
+        { ch: 60, nota: 3.2, situacao: "reprovado" },
+        { ch: 30, nota: null, situacao: "trancado" },
+      ],
+      2,
+      2400,
+      6,
+    );
+    const perto = (a: number | null, b: number) => a !== null && Math.abs(a - b) < 1e-9;
+    if (!perto(r.mc, (8 * 60 + 6.5 * 90 + 9 * 30) / 180)) err(`grade: MC ${r.mc}`);
+    if (!perto(r.fech, 210 / 300)) err(`grade: FECH ${r.fech}`);
+    if (!perto(r.fepl, 210 / 800)) err(`grade: FEPL ${r.fepl}`);
+    if (!perto(r.iea, ((8 * 60 + 6.5 * 90 + 9 * 30) / 180) * (210 / 300) * (210 / 800))) err(`grade: IEA ${r.iea}`);
+    if (G.indices([], 0, 2400, 6).iea !== null) err("grade: sem linha, IEA tem de ficar vazio");
+  }
+
+  // arquivo de progresso com a grade: ida e volta, junção e arquivo antigo sem grade
+  {
+    const vazio = { cards: {}, solved: {}, quizBest: {}, visited: {} };
+    const ga = { estrutura: "computacao" as const, marcas: { ECT3101: "feita" as const, DCA3606: "quero" as const }, meta: 5, chMax: 360, periodos: 3, linhas: [{ id: "a", code: "ECT3101", nome: "x", ch: 60, nota: "7,5", situacao: "aprovado" as const }] };
+    const gb = { estrutura: "generalista" as const, marcas: { DCA3606: "feita" as const, ECT3102: "quero" as const }, meta: 3, chMax: 0, periodos: 1, linhas: [] };
+    const ida = P.lerArquivo(JSON.stringify(P.montarArquivo(vazio, {}, ga)));
+    if (!ida.ok || JSON.stringify(ida.arquivo.grade) !== JSON.stringify(ga)) err("grade: salvar e carregar não devolve a mesma grade");
+    const j = P.juntarGrade(ga, gb)!;
+    if (j.marcas.DCA3606 !== "feita" || j.marcas.ECT3101 !== "feita" || j.marcas.ECT3102 !== "quero" || j.estrutura !== "computacao" || j.linhas.length !== 1) err(`grade: juntar grades errado: ${JSON.stringify(j)}`);
+    const antigo = P.lerArquivo(JSON.stringify({ app: "estudos-ect", versao: 1, progresso: vazio, lua: {} }));
+    if (!antigo.ok || antigo.arquivo.grade !== undefined) err("grade: arquivo antigo sem grade tem de continuar valendo");
+    const sujo = P.lerArquivo(JSON.stringify({ app: "estudos-ect", versao: 1, progresso: vazio, grade: { ...ga, marcas: { A: "talvez", B: "feita" }, linhas: [{ id: 1 }] } }));
+    if (!sujo.ok || sujo.descartados !== 2 || sujo.arquivo.grade?.marcas.B !== "feita") err("grade: marca ou linha estranha não foi descartada sozinha");
+  }
+}
+
 const nt = subjects.reduce((a, s) => a + s.topics.length, 0);
 console.log(`matérias=${subjects.length} tópicos=${nt} questões=${[...ids].length - problems.length} exercícios=${nEx} problemas=${problems.length}`);
 if (errors.length) {

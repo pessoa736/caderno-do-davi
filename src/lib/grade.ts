@@ -1,0 +1,477 @@
+// Grade curricular: requisitos, árvore, planejador de semestres e índices acadêmicos da UFRN.
+// Funções puras, sem React nem localStorage, para o `npm test` chamar direto (imports relativos com .ts).
+import type { Componente, Estrutura } from "../content/grade/tipos.ts";
+
+// ---------------------------------------------------------------------------------------------
+// Expressões de requisito do SIGAA: "( ECT3207 )", "( ECT3101 OU ECT2101 ) E ( ECT3102 )", "-".
+// ---------------------------------------------------------------------------------------------
+
+export type Expr = string | { op: "E" | "OU"; args: Expr[] };
+
+const CODIGO = /^[A-Z]{3}\d{4}(\.\d)?$/;
+
+/** Lê a expressão do SIGAA. "-" ou vazio = sem requisito (null). Lança erro se não entender. */
+export function lerExpr(s: string | null | undefined): Expr | null {
+  if (!s) return null;
+  const t = s.replace(/\(/g, " ( ").replace(/\)/g, " ) ").trim().split(/\s+/).filter(Boolean);
+  if (t.length === 0 || (t.length === 1 && t[0] === "-")) return null;
+  let i = 0;
+  // OU tem a menor precedência, E fica entre os dois: a E b OU c = (a E b) OU c
+  const ou = (): Expr => {
+    const args = [e()];
+    while (t[i] === "OU") {
+      i++;
+      args.push(e());
+    }
+    return args.length === 1 ? args[0] : { op: "OU", args };
+  };
+  const e = (): Expr => {
+    const args = [atomo()];
+    while (t[i] === "E") {
+      i++;
+      args.push(atomo());
+    }
+    return args.length === 1 ? args[0] : { op: "E", args };
+  };
+  const atomo = (): Expr => {
+    const x = t[i++];
+    if (x === "(") {
+      const r = ou();
+      if (t[i++] !== ")") throw new Error(`parêntese sem fechar em "${s}"`);
+      return r;
+    }
+    if (x && CODIGO.test(x)) return x;
+    throw new Error(`não entendi "${x}" em "${s}"`);
+  };
+  const r = ou();
+  if (i !== t.length) throw new Error(`sobrou "${t.slice(i).join(" ")}" em "${s}"`);
+  return r;
+}
+
+export function codigosDe(e: Expr | null, out = new Set<string>()): Set<string> {
+  if (!e) return out;
+  if (typeof e === "string") out.add(e);
+  else for (const a of e.args) codigosDe(a, out);
+  return out;
+}
+
+export function satisfaz(e: Expr | null, tem: (c: string) => boolean): boolean {
+  if (!e) return true;
+  if (typeof e === "string") return tem(e);
+  return e.op === "E" ? e.args.every((a) => satisfaz(a, tem)) : e.args.some((a) => satisfaz(a, tem));
+}
+
+/** Texto curto para a interface: "ECT3207 e (ECT3101 ou ECT2101)". */
+export function exprTexto(e: Expr | null, nome?: (c: string) => string, raiz = true): string {
+  if (!e) return "nenhum";
+  if (typeof e === "string") return nome ? nome(e) : e;
+  const s = e.args.map((a) => exprTexto(a, nome, false)).join(e.op === "E" ? " e " : " ou ");
+  return raiz ? s : `(${s})`;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Grade montada: componentes da estrutura com requisitos já lidos.
+// ---------------------------------------------------------------------------------------------
+
+export interface Item {
+  code: string;
+  name: string;
+  ch: number;
+  nivel: number | null; // semestre ideal (só obrigatórias)
+  obrigatoria: boolean;
+  pre: Expr | null;
+  co: Expr | null;
+  equiv: string | null;
+  obs?: string;
+}
+
+export interface Grade {
+  estrutura: Estrutura;
+  itens: Map<string, Item>;
+  /** quem tem `code` no pré-requisito (para a frente na árvore) */
+  libera: Map<string, string[]>;
+  /** quem tem `code` no correquisito */
+  coDe: Map<string, string[]>;
+}
+
+export function montarGrade(estrutura: Estrutura, comps: Record<string, Componente>): Grade {
+  const itens = new Map<string, Item>();
+  const add = (code: string, nivel: number | null, obrigatoria: boolean) => {
+    const c = comps[code];
+    if (!c) throw new Error(`componente ${code} da estrutura ${estrutura.id} sem detalhe`);
+    itens.set(code, { code, name: c.name, ch: c.ch, nivel, obrigatoria, pre: lerExpr(c.pre), co: lerExpr(c.co), equiv: c.equiv, obs: c.obs });
+  };
+  for (const o of estrutura.obrigatorias) add(o.code, o.nivel, true);
+  for (const code of estrutura.optativas) if (!itens.has(code)) add(code, null, false);
+  const libera = new Map<string, string[]>();
+  const coDe = new Map<string, string[]>();
+  for (const it of itens.values()) {
+    for (const c of codigosDe(it.pre)) if (itens.has(c)) libera.set(c, [...(libera.get(c) ?? []), it.code]);
+    for (const c of codigosDe(it.co)) if (itens.has(c)) coDe.set(c, [...(coDe.get(c) ?? []), it.code]);
+  }
+  return { estrutura, itens, libera, coDe };
+}
+
+/**
+ * Pré-requisitos "efetivos" dentro da grade: para cada OU, o ramo que já está feito; senão o ramo
+ * que está no conjunto `alvo` (o que vai ser cursado) com menos coisa; senão null (não dá dentro da grade).
+ * Devolve o conjunto mínimo de códigos que precisam ser cursados antes.
+ */
+export function precisa(e: Expr | null, feito: (c: string) => boolean, possivel: (c: string) => boolean): Set<string> | null {
+  if (!e) return new Set();
+  if (typeof e === "string") return feito(e) ? new Set() : possivel(e) ? new Set([e]) : null;
+  if (e.op === "E") {
+    const out = new Set<string>();
+    for (const a of e.args) {
+      const r = precisa(a, feito, possivel);
+      if (!r) return null;
+      r.forEach((x) => out.add(x));
+    }
+    return out;
+  }
+  let melhor: Set<string> | null = null;
+  for (const a of e.args) {
+    const r = precisa(a, feito, possivel);
+    if (r && (!melhor || r.size < melhor.size)) melhor = r;
+    if (melhor && melhor.size === 0) break;
+  }
+  return melhor;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Árvore: camada de cada componente = maior cadeia de pré-requisitos dentro do conjunto mostrado.
+// ---------------------------------------------------------------------------------------------
+
+export interface No {
+  code: string;
+  camada: number;
+  deps: string[]; // pré-requisitos mostrados (arestas cheias)
+  cos: string[]; // correquisitos mostrados (arestas tracejadas)
+}
+
+export function arvore(g: Grade, codigos: string[]): No[] {
+  const mostra = new Set(codigos);
+  const deps = new Map<string, string[]>();
+  for (const c of codigos) {
+    const it = g.itens.get(c)!;
+    deps.set(c, [...codigosDe(it.pre)].filter((x) => mostra.has(x) && x !== c));
+  }
+  const camada = new Map<string, number>();
+  const visit = (c: string, pilha: Set<string>): number => {
+    if (camada.has(c)) return camada.get(c)!;
+    if (pilha.has(c)) throw new Error(`ciclo de pré-requisito em ${c}`);
+    pilha.add(c);
+    const d = deps.get(c)!;
+    const v = d.length ? 1 + Math.max(...d.map((x) => visit(x, pilha))) : 0;
+    pilha.delete(c);
+    camada.set(c, v);
+    return v;
+  };
+  for (const c of codigos) visit(c, new Set());
+  return codigos.map((c) => ({
+    code: c,
+    camada: camada.get(c)!,
+    deps: deps.get(c)!,
+    cos: [...codigosDe(g.itens.get(c)!.co)].filter((x) => mostra.has(x) && x !== c),
+  }));
+}
+
+/**
+ * Posição de cada nó: coluna = camada, linha = ordem dentro da coluna. A ordem começa pela
+ * `chave` (semestre ideal, código) e passa duas vezes pelo baricentro dos pré-requisitos, o que
+ * diminui cruzamento de setas sem biblioteca de grafo.
+ */
+export function posicoes(nos: No[], chave: (code: string) => string): Map<string, { col: number; lin: number }> {
+  const cols: string[][] = [];
+  for (const n of nos) (cols[n.camada] ??= []).push(n.code);
+  cols.forEach((c) => c.sort((a, b) => chave(a).localeCompare(chave(b))));
+  const porCode = new Map(nos.map((n) => [n.code, n]));
+  const lin = new Map<string, number>();
+  const marca = () => cols.forEach((c) => c.forEach((code, i) => lin.set(code, i)));
+  marca();
+  for (let passo = 0; passo < 2; passo++) {
+    for (let k = 1; k < cols.length; k++) {
+      const bari = (code: string) => {
+        const d = porCode.get(code)!.deps;
+        return d.length ? d.reduce((a, x) => a + lin.get(x)!, 0) / d.length : lin.get(code)!;
+      };
+      const b = new Map(cols[k].map((c) => [c, bari(c)]));
+      cols[k].sort((x, y) => b.get(x)! - b.get(y)! || chave(x).localeCompare(chave(y)));
+      marca();
+    }
+  }
+  const out = new Map<string, { col: number; lin: number }>();
+  cols.forEach((c, col) => c.forEach((code, i) => out.set(code, { col, lin: i })));
+  return out;
+}
+
+/** Tudo o que vem antes (ancestrais) e tudo o que vem depois (descendentes) de `code` na árvore. */
+export function cadeia(nos: No[], code: string): { antes: Set<string>; depois: Set<string> } {
+  const porCode = new Map(nos.map((n) => [n.code, n]));
+  const filhos = new Map<string, string[]>();
+  for (const n of nos) for (const d of [...n.deps, ...n.cos]) filhos.set(d, [...(filhos.get(d) ?? []), n.code]);
+  const antes = new Set<string>();
+  const pilha = [code];
+  while (pilha.length) {
+    const n = porCode.get(pilha.pop()!);
+    if (!n) continue;
+    for (const d of [...n.deps, ...n.cos]) if (!antes.has(d)) antes.add(d), pilha.push(d);
+  }
+  const depois = new Set<string>();
+  pilha.push(code);
+  while (pilha.length) for (const f of filhos.get(pilha.pop()!) ?? []) if (!depois.has(f)) depois.add(f), pilha.push(f);
+  return { antes, depois };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Planejador
+// ---------------------------------------------------------------------------------------------
+
+export interface EntradaPlano {
+  feitas: string[]; // aprovadas (ou cursando, se a pessoa quiser contar como feitas)
+  quero: string[]; // optativas que pretende pagar
+  meta: number; // semestres que faltam, na vontade da pessoa
+  chMax: number; // teto de carga horária por semestre
+}
+
+export interface Vaga {
+  code: string; // código real ou "OPT-n" para optativa a escolher
+  name: string;
+  ch: number;
+  motivo: "obrigatoria" | "quero" | "requisito" | "livre";
+  requisitoDe?: string; // quando entrou só por ser pré-requisito de outra
+}
+
+export interface Plano {
+  semestres: Vaga[][];
+  /** menor número de semestres possível com este teto de carga horária */
+  minimo: number;
+  /** cadeia de pré-requisitos mais longa entre o que falta (o que trava o mínimo) */
+  cadeiaCritica: string[];
+  metaPossivel: boolean;
+  chFalta: number;
+  chOptFalta: number; // optativas que faltam além das marcadas, cobertas por "optativa a escolher"
+  semRequisito: { code: string; falta: string }[]; // marcadas que dependem de algo fora da grade
+  avisos: string[];
+}
+
+const OPT_LIVRE_CH = 60;
+
+/** Conjunto do que falta cursar, com pré-requisitos de optativas puxados para dentro. */
+export function oQueFalta(g: Grade, ent: Pick<EntradaPlano, "feitas" | "quero">) {
+  const feitas = new Set(ent.feitas);
+  const alvo = new Map<string, Vaga>();
+  for (const it of g.itens.values()) if (it.obrigatoria && !feitas.has(it.code)) alvo.set(it.code, { code: it.code, name: it.name, ch: it.ch, motivo: "obrigatoria" });
+  for (const c of ent.quero) {
+    const it = g.itens.get(c);
+    if (it && !feitas.has(c) && !alvo.has(c)) alvo.set(c, { code: c, name: it.name, ch: it.ch, motivo: "quero" });
+  }
+  const semRequisito: { code: string; falta: string }[] = [];
+  // puxa pré e correquisitos que faltam, até parar de mudar
+  for (let mudou = true; mudou; ) {
+    mudou = false;
+    for (const v of [...alvo.values()]) {
+      const it = g.itens.get(v.code)!;
+      for (const e of [it.pre, it.co]) {
+        const r = precisa(e, (c) => feitas.has(c) || alvo.has(c), (c) => g.itens.has(c));
+        if (!r) {
+          if (!semRequisito.some((s) => s.code === v.code)) semRequisito.push({ code: v.code, falta: exprTexto(e) });
+          continue;
+        }
+        for (const c of r) {
+          const x = g.itens.get(c)!;
+          alvo.set(c, { code: c, name: x.name, ch: x.ch, motivo: "requisito", requisitoDe: v.code });
+          mudou = true;
+        }
+      }
+    }
+  }
+  // o que depende de algo fora da grade não entra no plano
+  for (const s of semRequisito) alvo.delete(s.code);
+  return { alvo, semRequisito, feitas };
+}
+
+function deps(g: Grade, code: string, feitas: Set<string>, alvo: Map<string, Vaga>, e: "pre" | "co"): string[] {
+  const it = g.itens.get(code);
+  if (!it) return [];
+  const r = precisa(it[e], (c) => feitas.has(c), (c) => alvo.has(c));
+  return r ? [...r] : [];
+}
+
+export function planejar(g: Grade, ent: EntradaPlano): Plano {
+  const { alvo, semRequisito, feitas } = oQueFalta(g, ent);
+  const avisos: string[] = [];
+
+  // optativas: quanto falta para o mínimo da estrutura, depois do que já foi feito e do que foi marcado
+  const chOpt = (codes: Iterable<string>) => [...codes].reduce((a, c) => a + (g.itens.get(c) && !g.itens.get(c)!.obrigatoria ? g.itens.get(c)!.ch : 0), 0);
+  const chOptFalta = Math.max(0, g.estrutura.chOptMin - chOpt(feitas) - chOpt([...alvo.values()].filter((v) => v.motivo !== "obrigatoria").map((v) => v.code)));
+  for (let i = 0; i * OPT_LIVRE_CH < chOptFalta; i++) {
+    const code = `OPT-${i + 1}`;
+    alvo.set(code, { code, name: "Optativa a escolher", ch: Math.min(OPT_LIVRE_CH, chOptFalta - i * OPT_LIVRE_CH), motivo: "livre" });
+  }
+
+  const pre = new Map<string, string[]>();
+  const co = new Map<string, string[]>();
+  for (const c of alvo.keys()) {
+    pre.set(c, deps(g, c, feitas, alvo, "pre"));
+    co.set(c, deps(g, c, feitas, alvo, "co"));
+  }
+
+  // altura: quantos semestres, contando o dele, a cadeia de pré-requisitos que começa nele ainda precisa.
+  // Correquisito tem de vir no mesmo semestre ou antes, então herda a altura de quem o pede (sem
+  // recursão: correquisito mútuo, como Engenharia de Software e Banco de Dados, é permitido).
+  const dependentes = new Map<string, string[]>();
+  for (const [c, ds] of pre) for (const d of ds) dependentes.set(d, [...(dependentes.get(d) ?? []), c]);
+  const hPreMemo = new Map<string, number>();
+  const hPre = (c: string, pilha = new Set<string>()): number => {
+    if (hPreMemo.has(c)) return hPreMemo.get(c)!;
+    if (pilha.has(c)) throw new Error(`ciclo de pré-requisito em ${c}`);
+    pilha.add(c);
+    const filhos = dependentes.get(c) ?? [];
+    const h = 1 + (filhos.length ? Math.max(...filhos.map((f) => hPre(f, pilha))) : 0);
+    pilha.delete(c);
+    hPreMemo.set(c, h);
+    return h;
+  };
+  const alturaMemo = new Map<string, number>();
+  for (const c of alvo.keys()) alturaMemo.set(c, hPre(c));
+  for (const [x, cs] of co) for (const c of cs) if (alturaMemo.has(c)) alturaMemo.set(c, Math.max(alturaMemo.get(c)!, hPre(x)));
+  const altura = (c: string) => alturaMemo.get(c)!;
+
+  const chMax = Math.max(ent.chMax, Math.max(0, ...[...alvo.values()].map((v) => v.ch)));
+  if (chMax > ent.chMax) avisos.push(`Uma matéria sozinha passa do teto de ${ent.chMax} h; o teto foi subido para ${chMax} h.`);
+
+  const nivel = (c: string) => g.itens.get(c)?.nivel ?? 99;
+  const ordem = (a: string, b: string) =>
+    altura(b) - altura(a) || nivel(a) - nivel(b) || prioridadeMotivo(alvo.get(a)!) - prioridadeMotivo(alvo.get(b)!) || a.localeCompare(b);
+
+  const encher = (meta: number | null): Vaga[][] => {
+    const feito = new Set<string>(); // agendado em semestre anterior
+    const sems: Vaga[][] = [];
+    const resta = () => [...alvo.keys()].filter((c) => !feito.has(c));
+    for (let s = 0; resta().length && s < 40; s++) {
+      const faltam = resta();
+      const chResta = faltam.reduce((a, c) => a + alvo.get(c)!.ch, 0);
+      const semRest = meta === null ? Infinity : Math.max(1, meta - s);
+      const alvoCh = meta === null ? chMax : Math.min(chMax, Math.ceil(chResta / semRest));
+      const pronto = (c: string) => pre.get(c)!.every((d) => feito.has(d));
+      const agora = new Set<string>();
+      let ch = 0;
+      const tenta = (c: string, forcar: boolean): boolean => {
+        if (agora.has(c) || feito.has(c) || !pronto(c)) return agora.has(c);
+        // correquisitos entram junto, se ainda não foram
+        const pacote = [c, ...co.get(c)!.filter((d) => !feito.has(d) && !agora.has(d))];
+        if (pacote.some((d) => !pronto(d) || co.get(d)!.some((x) => x !== c && !feito.has(x) && !agora.has(x) && !pacote.includes(x)))) return false;
+        const soma = pacote.reduce((a, d) => a + alvo.get(d)!.ch, 0);
+        if (ch + soma > chMax) return false;
+        if (!forcar && ch >= alvoCh) return false;
+        pacote.forEach((d) => agora.add(d));
+        ch += soma;
+        return true;
+      };
+      const cands = faltam.filter(pronto).sort(ordem);
+      // primeiro o que está no caminho crítico (sem ele a meta escapa), depois enche até a carga alvo
+      for (const c of cands) if (meta !== null && altura(c) >= semRest) tenta(c, true);
+      for (const c of cands) tenta(c, false);
+      if (agora.size === 0) {
+        // nada coube: algo com correquisito impossível, ou teto baixo demais
+        avisos.push(`Não consegui encaixar: ${faltam.join(", ")}.`);
+        break;
+      }
+      const sem = [...agora].sort(ordem).map((c) => alvo.get(c)!);
+      sems.push(sem);
+      agora.forEach((c) => feito.add(c));
+    }
+    return sems;
+  };
+
+  const rapido = encher(null);
+  const minimo = rapido.length;
+  const meta = Math.max(1, Math.round(ent.meta));
+  const metaPossivel = meta >= minimo;
+  const semestres = metaPossivel ? encher(meta) : rapido;
+  // se a meta folgada acabou passando dela (greedy), fica com o mais rápido
+  const final = semestres.length > Math.max(meta, minimo) ? rapido : semestres;
+
+  // cadeia crítica: segue sempre o dependente mais alto
+  const cadeiaCritica: string[] = [];
+  let atual = [...alvo.keys()].filter((c) => pre.get(c)!.length === 0).sort((a, b) => altura(b) - altura(a))[0];
+  while (atual) {
+    cadeiaCritica.push(atual);
+    atual = (dependentes.get(atual) ?? []).sort((a, b) => altura(b) - altura(a))[0];
+  }
+
+  const chFalta = [...alvo.values()].reduce((a, v) => a + v.ch, 0);
+  return { semestres: final, minimo, cadeiaCritica, metaPossivel, chFalta, chOptFalta, semRequisito, avisos };
+}
+
+function prioridadeMotivo(v: Vaga) {
+  return { requisito: 0, obrigatoria: 1, quero: 2, livre: 3 }[v.motivo];
+}
+
+/** Confere um plano: pré-requisito sempre em semestre anterior, correquisito no mesmo ou antes, teto respeitado. */
+export function conferirPlano(g: Grade, ent: EntradaPlano, p: Plano): string[] {
+  const erros: string[] = [];
+  const feitas = new Set(ent.feitas);
+  const quando = new Map<string, number>();
+  p.semestres.forEach((s, i) => s.forEach((v) => quando.set(v.code, i)));
+  const ate = (i: number, inclusive: boolean) => (c: string) => feitas.has(c) || (quando.has(c) && (inclusive ? quando.get(c)! <= i : quando.get(c)! < i));
+  p.semestres.forEach((s, i) => {
+    const ch = s.reduce((a, v) => a + v.ch, 0);
+    if (ch > Math.max(ent.chMax, ...s.map((v) => v.ch))) erros.push(`semestre ${i + 1} com ${ch} h, acima do teto`);
+    for (const v of s) {
+      const it = g.itens.get(v.code);
+      if (!it) continue;
+      if (!satisfaz(it.pre, ate(i, false))) erros.push(`${v.code} no semestre ${i + 1} sem o pré-requisito ${exprTexto(it.pre)}`);
+      if (!satisfaz(it.co, ate(i, true))) erros.push(`${v.code} no semestre ${i + 1} sem o correquisito ${exprTexto(it.co)}`);
+    }
+  });
+  for (const it of g.itens.values())
+    if (it.obrigatoria && !feitas.has(it.code) && !quando.has(it.code) && !p.semRequisito.some((s) => s.code === it.code))
+      erros.push(`obrigatória ${it.code} ficou fora do plano`);
+  return erros;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Índices acadêmicos (Resolução nº 016/2023-CONSEPE, Anexo II; vale desde 2024.1)
+// ---------------------------------------------------------------------------------------------
+
+export type Situacao = "aprovado" | "reprovado" | "trancado" | "cancelado";
+
+export interface LinhaIndice {
+  ch: number;
+  nota: number | null; // média final, 0 a 10; null se não for numérica
+  situacao: Situacao;
+}
+
+export interface Indices {
+  mc: number | null;
+  fech: number | null;
+  fepl: number | null;
+  iea: number | null;
+  chAprovada: number;
+  chUtilizada: number;
+  chPrevista: number;
+}
+
+/**
+ * MC = Σ(nᵢ·cᵢ)/Σcᵢ nas aprovadas com nota numérica.
+ * FECH = CH aprovada / CH em que houve matrícula (aprovadas, reprovadas, trancadas e canceladas).
+ * FEPL = CH acumulada / (P · CHM/DP).
+ * IEA = MC · FECH · FEPL.
+ * Aproveitadas, dispensadas e cursadas antes do início do curso ficam de fora: não as inclua.
+ */
+export function indices(linhas: LinhaIndice[], P: number, CHM: number, DP: number): Indices {
+  const ok = linhas.filter((l) => Number.isFinite(l.ch) && l.ch > 0);
+  const aprov = ok.filter((l) => l.situacao === "aprovado");
+  const comNota = aprov.filter((l) => l.nota !== null && Number.isFinite(l.nota));
+  const chNota = comNota.reduce((a, l) => a + l.ch, 0);
+  const mc = chNota ? comNota.reduce((a, l) => a + l.nota! * l.ch, 0) / chNota : null;
+  const chAprovada = aprov.reduce((a, l) => a + l.ch, 0);
+  const chUtilizada = ok.reduce((a, l) => a + l.ch, 0);
+  const fech = chUtilizada ? chAprovada / chUtilizada : null;
+  const chPrevista = P > 0 && DP > 0 ? (P * CHM) / DP : 0;
+  const fepl = chPrevista ? chAprovada / chPrevista : null;
+  const iea = mc !== null && fech !== null && fepl !== null ? mc * fech * fepl : null;
+  return { mc, fech, fepl, iea, chAprovada, chUtilizada, chPrevista };
+}

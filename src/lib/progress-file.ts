@@ -1,6 +1,7 @@
 // Arquivo de progresso: o que sai em "Salvar" e entra em "Carregar" na página /progresso.
 // Funções puras, sem tocar no localStorage, para o teste conseguir chamar direto.
 import type { Card, State } from "./progress";
+import type { GradeState } from "./grade-store";
 
 export const APP = "estudos-ect";
 export const VERSAO = 1;
@@ -14,10 +15,11 @@ export interface ArquivoProgresso {
   salvoEm: string; // ISO 8601
   progresso: State;
   lua: LuaSalvo;
+  grade?: GradeState; // marcas, plano e índices da página /grade (arquivos antigos não têm)
 }
 
-export function montarArquivo(progresso: State, lua: LuaSalvo, agora = new Date()): ArquivoProgresso {
-  return { app: APP, versao: VERSAO, salvoEm: agora.toISOString(), progresso, lua };
+export function montarArquivo(progresso: State, lua: LuaSalvo, grade?: GradeState, agora = new Date()): ArquivoProgresso {
+  return { app: APP, versao: VERSAO, salvoEm: agora.toISOString(), progresso, lua, ...(grade ? { grade } : {}) };
 }
 
 const obj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -62,7 +64,53 @@ export function lerArquivo(texto: string): Leitura {
     visited: filtra(p.visited, isNum, descartados),
   };
   const lua = filtra(d.lua, isLua, descartados);
-  return { ok: true, arquivo: { app: APP, versao: VERSAO, salvoEm: typeof d.salvoEm === "string" ? d.salvoEm : "", progresso, lua }, descartados: descartados.n };
+  const grade = d.grade === undefined ? undefined : lerGrade(d.grade, descartados);
+  return {
+    ok: true,
+    arquivo: { app: APP, versao: VERSAO, salvoEm: typeof d.salvoEm === "string" ? d.salvoEm : "", progresso, lua, ...(grade ? { grade } : {}) },
+    descartados: descartados.n,
+  };
+}
+
+const SITUACOES = ["aprovado", "reprovado", "trancado", "cancelado"];
+const inteiro = (v: unknown, min: number, max: number, padrao: number) => (num(v) && Number.isInteger(v) && (v as number) >= min && (v as number) <= max ? (v as number) : padrao);
+
+/** Grade salva: marca estranha e linha com formato errado são descartadas; o resto passa. */
+function lerGrade(v: unknown, descartados: { n: number }): GradeState | undefined {
+  if (!obj(v)) {
+    descartados.n++;
+    return undefined;
+  }
+  const marcas = filtra(v.marcas, (x): x is "feita" | "quero" => x === "feita" || x === "quero", descartados);
+  const linhas: GradeState["linhas"] = [];
+  if (Array.isArray(v.linhas))
+    for (const l of v.linhas) {
+      if (obj(l) && typeof l.id === "string" && typeof l.code === "string" && typeof l.nome === "string" && num(l.ch) && typeof l.nota === "string" && SITUACOES.includes(l.situacao as string))
+        linhas.push({ id: l.id, code: l.code, nome: l.nome, ch: l.ch as number, nota: l.nota, situacao: l.situacao as GradeState["linhas"][number]["situacao"] });
+      else descartados.n++;
+    }
+  return {
+    estrutura: v.estrutura === "computacao" ? "computacao" : "generalista",
+    marcas,
+    meta: inteiro(v.meta, 1, 14, 4),
+    chMax: inteiro(v.chMax, 0, 1000, 0),
+    periodos: inteiro(v.periodos, 0, 20, 0),
+    linhas,
+  };
+}
+
+const gradeVaziaDe = (g?: GradeState) => !g || (Object.keys(g.marcas).length === 0 && g.linhas.length === 0);
+
+/**
+ * Junta duas grades: as marcas somam, e "paguei" ganha de "quero" (quem pagou não volta a querer).
+ * Estrutura, meta, teto, períodos e as linhas dos índices ficam as deste navegador, a não ser que ele não tenha nada.
+ */
+export function juntarGrade(a: GradeState | undefined, b: GradeState | undefined): GradeState | undefined {
+  if (gradeVaziaDe(a)) return b ?? a;
+  if (gradeVaziaDe(b)) return a;
+  const marcas = { ...b!.marcas };
+  for (const [k, m] of Object.entries(a!.marcas)) if (marcas[k] !== "feita") marcas[k] = m;
+  return { ...a!, marcas, linhas: a!.linhas.length ? a!.linhas : b!.linhas };
 }
 
 /**
@@ -87,8 +135,9 @@ export function juntar(a: State, b: State): State {
 }
 
 /** Quanto há num progresso, para mostrar antes de salvar ou carregar. */
-export function resumo(p: State, lua: LuaSalvo) {
+export function resumo(p: State, lua: LuaSalvo, grade?: GradeState) {
   return {
+    materias: grade ? Object.keys(grade.marcas).length : 0,
     questoes: Object.keys(p.cards).length,
     quizzes: Object.keys(p.quizBest).length,
     problemas: Object.keys(p.solved).length,
