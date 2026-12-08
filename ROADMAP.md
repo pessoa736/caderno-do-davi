@@ -373,3 +373,18 @@ Base: Goodfellow, Bengio & Courville e Nielsen.
 - Lote de foco: Cálculo II, Unidade 2 (não tinha nenhum tópico; agora tem 3); Expressão Gráfica, perspectivas; CTS II, Unidade I. Química e Estática já tinham todas as unidades; só ganharam a organização.
 - Fora deste lote: Redes II, tópicos 1 a 4; Deep Learning, Unidades 2 e 3; Cálculo II, Unidade 1.
 - [ ] Conferir a convenção da cavaleira no slide da aula 10 de EG: o site usa 30° → 2/3, 45° → 1/2, 60° → 1/3 e avisa da convenção internacional (*cavalier* 1, *cabinet* 1/2).
+
+## 11. Grade curricular de C&T e planejador de curso (pedido de 08/12/2026)
+
+Ferramenta, não conteúdo de estudo: não muda o escopo do site (as matérias com página continuam só as do semestre do autor). Página nova `/grade`, toda no navegador, sem backend, nada enviado para fora.
+
+- [ ] **Dados das duas estruturas curriculares** do Bacharelado em Ciências e Tecnologia da UFRN, tiradas do SIGAA público: a **generalista** e a **ênfase em Tecnologias de Computação**. Por componente: código, nome, carga horária, semestre ideal, tipo (obrigatória, optativa), pré-requisitos e correquisitos, com as expressões E/OU do SIGAA preservadas. Arquivo em `src/content/grade/`, com a fonte e a data da consulta anotadas.
+- [ ] **Validador** no `npm test`: código único, todo pré e correquisito aponta para um componente existente, sem ciclo, semestre ideal coerente com os pré-requisitos, soma de carga horária batendo com o total da estrutura.
+- [ ] **Lista das matérias** por semestre ideal, com filtro por estrutura (generalista ou ênfase) e busca; ao tocar numa matéria, mostra pré-requisitos, correquisitos e o que ela libera.
+- [ ] **Árvore de pré-requisitos** a partir das matérias iniciais (sem pré-requisito): camadas por profundidade, setas de pré-requisito cheias e de correquisito tracejadas; tocar numa matéria acende a cadeia para trás (o que precisa) e para frente (o que libera). SVG próprio, sem biblioteca de grafo, legível em 412 px (rolagem horizontal só dentro da árvore).
+- [ ] **Histórico e plano:** marcar o que já foi cursado (aprovada) e, separado, o que a pessoa pretende pagar (optativas, ordem de preferência). Só depois de marcar, o planejador mostra o resultado. Fica no localStorage e entra no `/progresso` (salvar e carregar).
+- [ ] **Planejador:** dada a meta de semestres para concluir, calcula quantas matérias e quanta carga horária por semestre, e quais matérias em cada um, respeitando pré e correquisitos e o teto de carga por semestre; prioriza o caminho crítico (a cadeia de pré-requisitos mais longa) para não atrasar o fim. Se a meta for impossível, diz o mínimo de semestres possível e por quê (a cadeia que trava). Algoritmo puro em `src/lib/grade.ts`, testado no `npm test` (plano nunca viola pré-requisito, correquisito no mesmo semestre ou antes, meta mínima igual à profundidade da cadeia).
+- [ ] **Calculadora de índices acadêmicos** da UFRN: MC (média de conclusão), IECH (eficiência em carga horária), IEPL (eficiência no período letivo) e IEA = MC × IECH × IEPL, pelas fórmulas do Regulamento dos Cursos de Graduação (Resolução 171/2013-CONSEPE), com a fórmula e a fonte na página. Entrada manual (nota final, carga horária, situação) ou aproveitando as matérias marcadas. Funções puras com casos conferidos à mão em Python.
+- [ ] **E2E** da página: lista, árvore com toque e destaque, marcar histórico, planejador com meta possível e impossível, calculadora; zero exceções e sem rolagem lateral em 412 px.
+- **Privacidade:** histórico e notas ficam só no navegador; nada do histórico real do autor entra no repositório.
+- **Risco:** a estrutura no SIGAA pode mudar (o currículo novo, de códigos ECT31xx, é recente). A página mostra a data da consulta e o código da estrutura.
