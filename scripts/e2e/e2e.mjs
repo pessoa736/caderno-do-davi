@@ -1,7 +1,7 @@
 // E2E no celular (viewport 412x892, toque real via Input.dispatchTouchEvent): rotas, abas do tópico,
 // exercícios e Lua Lab completo (todos os problemas montados por blocos + armadilha + editor).
 // Não rode direto: `npm run e2e` (scripts/e2e/run.sh) sobe app + 1 Chromium e derruba tudo no fim.
-// Seções: ONLY=rotas,exercicios,lua,sims (padrão: todas).
+// Seções: ONLY=rotas,exercicios,lua,sims,grade (padrão: todas).
 import fs from "node:fs";
 const BASE = process.env.E2E_BASE ?? "http://localhost:3123";
 const ROOT = new URL("../..", import.meta.url).pathname.replace(/\/$/, "");
@@ -65,7 +65,7 @@ const topicsNovos = process.env.TOPICOS_NOVOS
       .map((r) => r.slice(1))
       .sort();
 const topics = [...topicsU12, ...topicsNovos];
-if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set(topicsNovos.map((x) => x.split("/")[0]))].map((s) => "/" + s), "/playground", "/revisao", "/metodologia", "/sobre", "/livro", "/progresso", "/termos", ...topics.map((x) => "/" + x)]) {
+if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set(topicsNovos.map((x) => x.split("/")[0]))].map((s) => "/" + s), "/playground", "/revisao", "/metodologia", "/sobre", "/livro", "/progresso", "/termos", "/grade", ...topics.map((x) => "/" + x)]) {
   const e0 = errCount();
   await go(t);
   const sw = await ev("document.documentElement.scrollWidth");
@@ -801,6 +801,127 @@ if (only("sims")) {
   // texto: fórmulas e mapa mental dos tópicos novos
   await go("/estatica/produto-inercia"); await shot("ler-produto-inercia");
   await go("/estatica/centroide"); await shot("ler-centroide");
+}
+
+// /grade: matérias, árvore, plano e índices, com toque de verdade e contas conferidas pelo motor em node
+if (only("grade")) {
+  const D = await import(`${ROOT}/src/content/grade/dados.ts`);
+  const G = await import(`${ROOT}/src/lib/grade.ts`);
+  const e0 = errCount();
+  const semRolagem = async (onde) => { const sw = await ev("document.documentElement.scrollWidth"); check(`grade ${onde}: sem rolagem horizontal`, sw <= VW, `scrollWidth=${sw}`); };
+  const marcas = () => ev(`JSON.parse(localStorage.getItem("caderno:grade:v1")||"{}").marcas||{}`);
+  const setInput = (sel, v) => ev(`(()=>{const i=document.querySelector(${JSON.stringify(sel)});if(!i)return false;Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(i,${JSON.stringify(String(v))});i.dispatchEvent(new Event("input",{bubbles:true}));return true})()`);
+  const setSel = (sel, v) => ev(`(()=>{const s=document.querySelector(${JSON.stringify(sel)});if(!s)return false;Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(s,${JSON.stringify(v)});s.dispatchEvent(new Event("change",{bubbles:true}));return true})()`);
+  const painel = `[...document.querySelectorAll("[role=tabpanel]")].find(p=>p.dataset.state==="active")`;
+  await go("/grade"); await ev(`localStorage.removeItem("caderno:grade:v1")`); await go("/grade#materias");
+  await waitFor(`document.querySelector("[data-grade-pronta]")`);
+  const geral = D.estruturas.generalista;
+  const abas = await ev(`[...document.querySelectorAll("[role=tab]")].map(x=>x.innerText.trim()).join("|")`);
+  check("grade: abas Matérias|Árvore|Plano|Índices", abas === "Matérias|Árvore|Plano|Índices", abas);
+  const info = await ev(`document.querySelector("[data-estrutura-info]")?.innerText||""`);
+  check("grade: mostra estrutura 03, vigor 2024.1, data da consulta e a fonte", /Estrutura 03/.test(info) && /2024\.1/.test(info) && /consultado em \d{2}\/\d{2}\/\d{4}/.test(info), info);
+  const nObrig = await ev(`document.querySelectorAll("[data-nivel] li[data-code]").length`);
+  check(`grade generalista: ${geral.obrigatorias.length} obrigatórias listadas por semestre`, nObrig === geral.obrigatorias.length, `${nObrig}`);
+  await semRolagem("[Matérias]");
+  const cab = await ev(`({logo:document.querySelector("header nav a").getBoundingClientRect().height, nav:document.querySelector("header nav").scrollWidth})`);
+  check("grade: cabeçalho com o link Grade cabe numa linha em 412 px", cab.logo < 30 && cab.nav <= VW, JSON.stringify(cab));
+  await shot("grade-materias");
+
+  // detalhe: pré-requisito com nome e ementa carregada sob demanda
+  await tap(`(b)=>b.closest("li")?.dataset.code==="ECT3302"`, "[data-nivel] li button[aria-expanded]");
+  const det = await waitFor(`(()=>{const d=document.querySelector('[data-detalhe="ECT3302"]');return d && !/carregando/.test(d.innerText) ? d.innerText : null})()`);
+  check("grade: Cálculo II mostra Cálculo I (ECT3207) como pré-requisito e a ementa", det && /Cálculo Diferencial e Integral I \(ECT3207\)/.test(det) && /Séries de potência/i.test(det), String(det).slice(0, 300));
+
+  // marcar: Paguei nas 7 do 1º semestre; Quero em Inteligência Artificial (optativa com pré-requisito de optativa)
+  for (const o of geral.obrigatorias.filter((x) => x.nivel === 1)) await tap(`(b)=>b.dataset.marca==="feita" && b.closest("li")?.dataset.code==="${o.code}"`, "[data-nivel] button");
+  await setInput('input[aria-label="Buscar optativa"]', "inteligencia artificial"); await sleep(300);
+  await tap(`(b)=>b.dataset.marca==="quero" && b.closest("li")?.dataset.code==="DCA3606"`, "[data-lista=optativas] button");
+  await sleep(200);
+  let m = await marcas();
+  check("grade: marcas salvas (7 pagas do 1º semestre + DCA3606 quero)", Object.values(m).filter((x) => x === "feita").length === 7 && m.DCA3606 === "quero", JSON.stringify(m));
+  const pressed = await ev(`document.querySelector('[data-nivel] li[data-code="ECT3101"] button[data-marca=feita]')?.getAttribute("aria-pressed")`);
+  check("grade: botão Paguei fica pressionado", pressed === "true", pressed);
+
+  // trocar de estrutura
+  await tap(`(b)=>b.dataset.estrutura==="computacao"`, "button"); await sleep(400);
+  const nComp = await ev(`document.querySelectorAll("[data-nivel] li[data-code]").length`);
+  const md = await ev(`!!document.querySelector('[data-nivel="2"] li[data-code="DCA3206"]')`);
+  check(`grade ênfase: ${D.estruturas.computacao.obrigatorias.length} obrigatórias e Matemática Discreta no 2º semestre`, nComp === D.estruturas.computacao.obrigatorias.length && md, `${nComp} ${md}`);
+  await semRolagem("[Matérias, ênfase]");
+  await tap(`(b)=>b.dataset.estrutura==="generalista"`, "button"); await sleep(400);
+
+  // árvore
+  await tapText("Árvore", "[role=tab]"); await sleep(600);
+  const arv = await ev(`(()=>{const nos=[...document.querySelectorAll("[data-no]")];const x=(c)=>{const g=document.querySelector('[data-no="'+c+'"]');return g?Number(g.getAttribute("transform").match(/translate\\(([\\d.]+)/)[1]):null};return {codes:nos.map(n=>n.dataset.no), x1:x("ECT3101"), x2:x("ECT3207"), x3:x("ECT3302")}})()`);
+  const g = G.montarGrade(geral, D.componentes);
+  const naArvore = new Set(arv?.codes ?? []);
+  const faltaReq = [...naArvore].filter((c) => [...G.codigosDe(g.itens.get(c).pre)].some((d) => g.itens.has(d) && !naArvore.has(d)));
+  check("grade árvore: obrigatórias + DCA3606, e todo pré-requisito da grade de quem aparece também aparece", geral.obrigatorias.every((o) => naArvore.has(o.code)) && naArvore.has("DCA3606") && faltaReq.length === 0, `faltam: ${faltaReq.join(",")}`);
+  check("grade árvore: Matemática Básica → Cálculo I → Cálculo II em colunas crescentes", arv && arv.x1 < arv.x2 && arv.x2 < arv.x3, JSON.stringify(arv && [arv.x1, arv.x2, arv.x3]));
+  const contorno = await ev(`({feita:document.querySelector('[data-no="ECT3101"] rect')?.getAttribute("stroke"), livre:document.querySelector('[data-no="ECT3207"] rect')?.getAttribute("stroke-width")})`);
+  check("grade árvore: paga em verde, liberada (Cálculo I) com contorno grosso", contorno.feita === "var(--green)" && contorno.livre === "2", JSON.stringify(contorno));
+  await semRolagem("[Árvore]");
+  await shot("grade-arvore");
+  await tap(`(g)=>g.dataset.no==="ECT3207"`, "[data-no]"); await sleep(300);
+  const hl = await ev(`({sel:document.querySelector("[data-selecionada]")?.dataset.selecionada, depois:document.querySelector('[data-no="ECT3302"]').getAttribute("opacity"), fora:document.querySelector('[data-no="ECT3105"]').getAttribute("opacity")})`);
+  check("grade árvore: tocar em Cálculo I acende Cálculo II e apaga Leitura e Escrita I", hl.sel === "ECT3207" && hl.depois === "1" && hl.fora === "0.25", JSON.stringify(hl));
+  await shot("grade-arvore-destaque");
+
+  // plano: nada antes de montar; depois confere com o motor em node
+  await tapText("Plano", "[role=tab]"); await sleep(400);
+  check("grade plano: resultado só aparece depois de Montar plano", (await ev(`!!document.querySelector("[data-plano]")`)) === false);
+  await setInput("#meta", 5); await sleep(100);
+  await tap(`(b)=>b.dataset.acao==="montar"`); await sleep(500);
+  const lerPlano = () => ev(`[...document.querySelectorAll("[data-semestre]")].map(s=>({resumo:s.querySelector("[data-resumo]").innerText, codes:[...s.querySelectorAll("li[data-code]")].map(l=>l.dataset.code)}))`);
+  let pl = await lerPlano();
+  m = await marcas();
+  const ent = { feitas: Object.keys(m).filter((c) => m[c] === "feita"), quero: Object.keys(m).filter((c) => m[c] === "quero"), meta: 5, chMax: geral.chMaxPeriodo };
+  const esperado = G.planejar(g, ent);
+  check("grade plano: mesmos semestres e matérias que o motor calcula", JSON.stringify(pl.map((s) => s.codes)) === JSON.stringify(esperado.semestres.map((s) => s.map((v) => v.code))), JSON.stringify(pl.map((s) => s.codes)).slice(0, 300));
+  const doDom = { semestres: pl.map((s) => s.codes.map((c) => ({ code: c, ch: c.startsWith("OPT-") ? 60 : g.itens.get(c).ch }))), semRequisito: esperado.semRequisito };
+  check("grade plano: o que aparece na tela não viola pré nem correquisito", G.conferirPlano(g, ent, doDom).length === 0, G.conferirPlano(g, ent, doDom).join("; "));
+  const somas = pl.every((s, i) => s.resumo === `${s.codes.length} ${s.codes.length === 1 ? "matéria" : "matérias"} · ${esperado.semestres[i].reduce((a, v) => a + v.ch, 0)} h`);
+  check("grade plano: cada semestre diz quantas matérias e quantas horas", somas, pl.map((s) => s.resumo).join(" | "));
+  check("grade plano: nada que já foi pago volta ao plano; DCA3606 e o pré-requisito DCA3303 entram", pl.flatMap((s) => s.codes).every((c) => !ent.feitas.includes(c)) && pl.flatMap((s) => s.codes).includes("DCA3606") && pl.flatMap((s) => s.codes).includes("DCA3303"), "");
+  check("grade plano: veredito de meta possível", (await ev(`document.querySelector("[data-veredito]")?.dataset.veredito`)) === "possivel");
+  await semRolagem("[Plano]");
+  await shot("grade-plano");
+  await tap(`(b)=>b.getAttribute("aria-label")==="menos Semestres que faltam"`); for (let k = 0; k < 4; k++) await tap(`(b)=>b.getAttribute("aria-label")==="menos Semestres que faltam"`);
+  await sleep(400);
+  const imp = await ev(`({v:document.querySelector("[data-veredito]")?.dataset.veredito, t:document.querySelector("[data-veredito]")?.innerText, meta:document.querySelector("#meta").value})`);
+  const min = G.planejar(g, { ...ent, meta: 1 }).minimo;
+  check(`grade plano: meta de 1 semestre é impossível e diz o mínimo (${min})`, imp.meta === "1" && imp.v === "impossivel" && imp.t.includes(`O mínimo é ${min} semestres`), JSON.stringify(imp));
+  await shot("grade-plano-impossivel");
+
+  // índices: trazer as pagas, notas, períodos; conferir com o motor
+  await tapText("Índices", "[role=tab]"); await sleep(400);
+  await tap(`(b)=>b.dataset.acao==="trazer"`); await sleep(300);
+  const nLinhas = await ev(`document.querySelectorAll("[data-linha]").length`);
+  check("grade índices: trouxe as 7 matérias marcadas como pagas", nLinhas === 7, `${nLinhas}`);
+  const notas = ["7,5", "8", "6,2", "9.1", "5", "10", "7"];
+  for (let i = 0; i < notas.length; i++) await setInput(`input[aria-label="média da linha ${i + 1}"]`, notas[i]);
+  await setSel('select[aria-label="situação da linha 5"]', "reprovado");
+  await setInput("#periodos", 1); await sleep(300);
+  const lido = await ev(`Object.fromEntries([...document.querySelectorAll("[data-indice]")].map(d=>[d.dataset.indice, d.querySelector("dd").innerText]))`);
+  const pagas1 = geral.obrigatorias.filter((o) => o.nivel === 1).map((o) => o.code);
+  const ordem = Object.keys(m).filter((c) => m[c] === "feita" && g.itens.has(c));
+  const linhas = ordem.map((c, i) => ({ ch: g.itens.get(c).ch, nota: Number(notas[i].replace(",", ".")), situacao: i === 4 ? "reprovado" : "aprovado" }));
+  const r = G.indices(linhas, 1, geral.chTotal, geral.prazoPadrao);
+  const f4 = (v) => v.toLocaleString("pt-BR", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+  check("grade índices: MC, FECH, FEPL e IEA iguais ao motor (4 casas)", ordem.length === 7 && pagas1.every((c) => ordem.includes(c)) && lido.MC === f4(r.mc) && lido.FECH === f4(r.fech) && lido.FEPL === f4(r.fepl) && lido.IEA === f4(r.iea), `${JSON.stringify(lido)} vs ${f4(r.mc)} ${f4(r.fech)} ${f4(r.fepl)} ${f4(r.iea)}`);
+  await setInput('input[aria-label="média da linha 1"]', "11"); await sleep(200);
+  const inval = await ev(`({inv:document.querySelector('input[aria-label="média da linha 1"]').getAttribute("aria-invalid"), t:document.querySelector("[data-contas]").innerText})`);
+  check("grade índices: média 11 é marcada como inválida e avisada", inval.inv === "true" && /inválida/.test(inval.t), JSON.stringify(inval));
+  await setInput('input[aria-label="média da linha 1"]', "7,5");
+  await semRolagem("[Índices]");
+  await shot("grade-indices");
+
+  // tudo isso vai junto no arquivo de progresso
+  await go("/progresso");
+  const pr = await ev(`document.body.innerText`);
+  check("grade: /progresso conta as matérias marcadas na grade", new RegExp(`${Object.keys(m).length}\\s+matérias marcadas na grade`).test(pr), (pr.match(/\d+\s+matérias marcadas na grade/) || [""])[0]);
+  check("grade: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || "));
+  await ev(`localStorage.removeItem("caderno:grade:v1")`);
 }
 
 const failed = results.filter((r) => !r.ok);
