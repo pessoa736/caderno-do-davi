@@ -8,6 +8,8 @@ Prioridades, nessa ordem: **metodologia > velocidade > aparência**. Veja [docs/
 
 ## O que tem
 
+**Grade curricular de C&T (`/grade`).** Ferramenta à parte do conteúdo de estudo: as duas estruturas curriculares do C&T diurno (generalista e ênfase em Tecnologia de Computação, estrutura 03, de 2024.1), tiradas do SIGAA público. Lista as matérias por semestre ideal com pré-requisitos, correquisitos, o que cada uma libera e a ementa; desenha a árvore de pré-requisitos a partir das matérias sem requisito; monta um plano até o fim do curso a partir do que a pessoa já pagou, das optativas que ela quer e da meta de semestres; e calcula MC, FECH, FEPL e IEA pela Resolução nº 016/2023-CONSEPE. As marcas ficam só no navegador e vão junto no arquivo de `/progresso`. Para atualizar os dados: `python3 scripts/grade/raspar-sigaa.py && python3 scripts/grade/gerar.py raw.json` (cerca de 400 pedidos ao SIGAA, um por vez).
+
 **Como isso surgiu.** Nos tópicos de Cálculo II, a aba Ler abre com a história do assunto em slides: uma linha do tempo com datas e pessoas e, no fim, alegorias que dizem onde deixam de valer. As outras matérias estão no ROADMAP.
 
 **Leia antes de praticar.** Em cada tópico, Simular, Quiz e Exercícios abrem depois do tempo médio de leitura da aba Ler. O cronômetro só conta com a aba Ler aberta, o texto na tela e a tela ligada (o site pede ao aparelho para não apagar); recarregar zera.
