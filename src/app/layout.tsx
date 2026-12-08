@@ -45,17 +45,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-dvh flex-col">
         <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/70">
           <nav className="mx-auto flex h-12 max-w-shell items-center gap-1 px-3 text-sm sm:px-4 lg:px-6">
-            <Link href="/" className="mr-auto font-semibold tracking-tight">
+            <Link href="/" className="mr-auto whitespace-nowrap font-semibold tracking-tight">
               Caderno<span className="text-muted-foreground"> do Davi</span>
             </Link>
-            <Link href="/revisao" className="relative rounded-md px-2 py-1.5 hover:bg-accent">
+            <Link href="/revisao" className="relative rounded-md px-1.5 py-1.5 hover:bg-accent sm:px-2">
               Revisão
               <ReviewBadge />
             </Link>
-            <Link href="/playground" className="rounded-md px-2 py-1.5 hover:bg-accent">
+            <Link href="/grade" className="rounded-md px-1.5 py-1.5 hover:bg-accent sm:px-2">
+              Grade
+            </Link>
+            <Link href="/playground" className="rounded-md px-1.5 py-1.5 hover:bg-accent sm:px-2">
               Lua
             </Link>
-            <Link href="/sobre" className="rounded-md px-2 py-1.5 hover:bg-accent">
+            <Link href="/sobre" className="rounded-md px-1.5 py-1.5 hover:bg-accent sm:px-2">
               Sobre
             </Link>
             <LivroToggle />

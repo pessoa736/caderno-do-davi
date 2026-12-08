@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { replaceAll, useProgress } from "@/lib/progress";
-import { juntar, lerArquivo, montarArquivo, resumo, type ArquivoProgresso, type LuaSalvo } from "@/lib/progress-file";
+import { juntar, juntarGrade, lerArquivo, montarArquivo, resumo, type ArquivoProgresso, type LuaSalvo } from "@/lib/progress-file";
+import { gradeVazia, trocarGrade, useGrade } from "@/lib/grade-store";
 import { Button } from "@/components/ui/button";
 
 // Código salvo do Lua Lab: uma chave `lua:<id>` por problema (ver lua-lab.tsx).
@@ -33,6 +34,7 @@ function Resumo({ r }: { r: ReturnType<typeof resumo> }) {
     [r.topicos, "tópicos abertos"],
     [r.problemas, "problemas Lua resolvidos"],
     [r.codigos, "códigos Lua em andamento"],
+    [r.materias, "matérias marcadas na grade"],
   ] as const;
   return (
     <ul className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3">
@@ -52,6 +54,7 @@ const dataBR = (iso: string) => {
 
 export function ProgressTransfer() {
   const st = useProgress();
+  const grade = useGrade();
   const [texto, setTexto] = useState<string | null>(null);
   const [copiado, setCopiado] = useState(false);
   const [colado, setColado] = useState("");
@@ -70,7 +73,7 @@ export function ProgressTransfer() {
   useEffect(() => {
     atualLua();
   }, []);
-  const r = resumo(st, lua);
+  const r = resumo(st, lua, grade);
   const vazio = Object.values(r).every((n) => n === 0);
 
   // armazenamento persistente: pede ao navegador para não apagar os dados do site quando faltar espaço
@@ -85,7 +88,7 @@ export function ProgressTransfer() {
     setPersist(ok ? "sim" : "negado");
   }
 
-  const gerar = () => JSON.stringify(montarArquivo(st, atualLua()));
+  const gerar = () => JSON.stringify(montarArquivo(st, atualLua(), grade));
 
   function baixar() {
     const blob = new Blob([gerar()], { type: "application/json" });
@@ -128,6 +131,8 @@ export function ProgressTransfer() {
     if (modo === "substituir" && !confirm("Apagar o progresso deste navegador e ficar só com o do arquivo?")) return;
     replaceAll(modo === "juntar" ? juntar(st, lido.arquivo.progresso) : lido.arquivo.progresso);
     gravarLua(lido.arquivo.lua, modo === "substituir");
+    if (modo === "substituir") trocarGrade(lido.arquivo.grade ?? gradeVazia);
+    else trocarGrade(juntarGrade(grade, lido.arquivo.grade) ?? gradeVazia);
     atualLua();
     setFeito(modo === "juntar" ? "Pronto: o progresso do arquivo foi juntado ao deste navegador." : "Pronto: este navegador agora tem só o progresso do arquivo.");
     setLido(null);
@@ -248,7 +253,7 @@ export function ProgressTransfer() {
             <p className="text-sm">
               Arquivo salvo em <strong>{dataBR(lido.arquivo.salvoEm)}</strong>, com:
             </p>
-            <Resumo r={resumo(lido.arquivo.progresso, lido.arquivo.lua)} />
+            <Resumo r={resumo(lido.arquivo.progresso, lido.arquivo.lua, lido.arquivo.grade)} />
             {lido.descartados > 0 && (
               <p className="text-xs text-muted-foreground">{lido.descartados} registros com formato estranho foram ignorados.</p>
             )}
