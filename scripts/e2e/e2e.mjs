@@ -308,6 +308,7 @@ await shot("home-unidades");
   const termos = await ev(`({h2:[...document.querySelectorAll("main h2")].length, t:document.body.innerText})`);
   check("termos: sem fins lucrativos e nenhum link para /apoiar no site", /sem fins lucrativos/.test(termos.t) && !(await ev(`!!document.querySelector('a[href$="/apoiar"]')`)));
   check("termos: 7 seções, armazenamento local, professores e GitHub Pages", termos.h2 === 7 && /localStorage/.test(termos.t) && /não participaram da criação/.test(termos.t) && /não usa\s+slides/.test(termos.t) && /GitHub Pages/.test(termos.t), String(termos.h2));
+  check("termos: a grade e o PDF do histórico estão no que o site guarda", /paga, pagando ou quero/.test(termos.t) && /PDF do histórico[^.]*não é enviado/.test(termos.t));
   await go("/sobre");
   const sobre = await ev(`document.body.innerText`);
   check("sobre: por que não tem login e por que é estático", /Por que não tem login/.test(sobre) && /condições financeiras/.test(sobre) && /estático/.test(sobre));
