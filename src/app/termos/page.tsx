@@ -5,7 +5,7 @@ import { avisarErro, repositorio } from "@/content/apoio";
 export const metadata: Metadata = { title: "Termos de uso e privacidade" };
 
 // Texto escrito pelo autor do site, sem revisão de advogado. Quando mudar algo aqui, atualize a data.
-const ATUALIZADO = "4 de dezembro de 2026";
+const ATUALIZADO = "8 de dezembro de 2026";
 
 function H2({ id, children }: { id: string; children: React.ReactNode }) {
   return (
@@ -78,8 +78,19 @@ export default function Termos() {
           <li>a fila de revisão: quais questões você respondeu, quantas acertou e quando cada uma volta;</li>
           <li>a melhor nota de cada quiz, os tópicos que você abriu e os problemas Lua que resolveu;</li>
           <li>o código que você está escrevendo em cada problema do Lua Lab;</li>
+          <li>
+            na{" "}
+            <Link href="/grade" className="underline underline-offset-2">
+              Grade
+            </Link>
+            : as matérias que você marcou como paga, pagando ou quero, o ritmo do plano e as notas que você pôs na calculadora de índices;
+          </li>
           <li>a escolha de tema claro ou escuro.</li>
         </ul>
+        <p>
+          O PDF do histórico que você escolhe na Grade é lido pelo próprio navegador e não é enviado para lugar nenhum. O arquivo não fica
+          guardado: ficam só as marcas e as linhas de notas tiradas dele, sem nome, matrícula nem CPF.
+        </p>
         <p>
           Nada disso identifica você: não há nome, e-mail, senha nem identificador de aparelho. Sem esse armazenamento o site funciona, mas
           esquece tudo ao fechar.

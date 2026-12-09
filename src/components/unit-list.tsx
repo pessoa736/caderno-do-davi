@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { Subject } from "@/content/types";
-import { luaSpecs } from "@/content/problems/lua";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { TopicProgress } from "@/components/topic-progress";
 
@@ -49,7 +48,7 @@ export function UnitList({ subject: s, compact = false }: { subject: Subject; co
                               <span className="mr-2 text-muted-foreground">{i + 1}.</span>
                               {t.title}
                             </span>
-                            <TopicProgress k={`${s.id}/${slug}`} problemIds={t.problemIds.filter((id) => luaSpecs[id])} />
+                            <TopicProgress k={`${s.id}/${slug}`} />
                           </CardTitle>
                           <CardDescription>{t.summary}</CardDescription>
                         </CardHeader>

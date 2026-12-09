@@ -871,6 +871,7 @@ let nEx = 0;
     for (const m of G.conferirPlano(g, um, p1)) err(`${pre} plano com meta impossível: ${m}`);
 
     // sorteio: históricos e escolhas aleatórias (semente fixa) nunca geram plano que viola requisito
+    // (um terço dos sorteios também tem teto de matérias por semestre, como os perfis)
     let semente = 7;
     const rnd = () => ((semente = (semente * 1103515245 + 12345) % 2147483648) / 2147483648);
     for (let k = 0; k < 120; k++) {
@@ -879,6 +880,7 @@ let nEx = 0;
         quero: e.optativas.filter(() => rnd() < 0.03),
         meta: 1 + Math.floor(rnd() * 9),
         chMax: 120 + 30 * Math.floor(rnd() * 13),
+        ...(k % 3 === 0 ? { maxMaterias: 3 + Math.floor(rnd() * 7) } : {}),
       };
       const p = G.planejar(g, ent);
       const errs = G.conferirPlano(g, ent, p);
@@ -889,6 +891,23 @@ let nEx = 0;
       if (p.metaPossivel && p.semestres.length > ent.meta) {
         err(`${pre} sorteio ${k}: disse que a meta ${ent.meta} dá, mas o plano tem ${p.semestres.length}`);
         break;
+      }
+    }
+
+    // perfis de ritmo: do zero e com metade das obrigatórias feitas, cada perfil respeita o teto de matérias e de
+    // horas, não viola requisito, cabe no próprio mínimo, e um perfil mais leve nunca termina antes de um mais pesado
+    for (const feitas of [[], e.obrigatorias.filter((_, i) => i % 2 === 0).map((o) => o.code)]) {
+      let antes = 0;
+      for (const perfil of ["impossivel", "semvida", "adequado", "trabalho", "eterno"] as const) {
+        const ent = G.entradaDoPerfil(g, { feitas, quero: [] }, perfil);
+        const p = G.planejar(g, ent);
+        const max = G.PERFIS.find((x) => x.id === perfil)!.max;
+        for (const m of G.conferirPlano(g, ent, p)) err(`${pre} perfil ${perfil}: ${m}`);
+        if (max && p.semestres.some((s) => s.length > max)) err(`${pre} perfil ${perfil}: semestre com mais de ${max} matérias`);
+        if (!p.metaPossivel || p.semestres.length !== p.minimo) err(`${pre} perfil ${perfil}: ${p.semestres.length} semestres, mínimo ${p.minimo}`);
+        if (p.semestres.length < antes) err(`${pre} perfil ${perfil} termina em ${p.semestres.length}, antes do perfil mais pesado (${antes})`);
+        if (perfil === "eterno" && feitas.length === 0 && p.semestres.length < Math.ceil(p.nFalta / 4)) err(`${pre} perfil eterno: ${p.nFalta} matérias em ${p.semestres.length} semestres com no máximo 4`);
+        antes = p.semestres.length;
       }
     }
   }
@@ -918,6 +937,11 @@ let nEx = 0;
     if (!p3.metaPossivel || p3.semestres.flat().filter((v) => v.motivo === "livre").length !== 1) err("grade: sem optativa marcada, falta 1 \"optativa a escolher\" de 60 h");
     const pa = G.planejar(g, { feitas: ["AAA0001"], quero: [], meta: 1, chMax: 90 });
     for (const m of G.conferirPlano(g, { feitas: ["AAA0001"], quero: [], meta: 1, chMax: 90 }, pa)) err(`grade: teto de 90 h: ${m}`);
+    // teto de matérias: o conferidor acusa semestre acima dele, e o plano com teto 1 põe uma matéria por semestre
+    const um = G.planejar(g, { feitas: [], quero: [], meta: 1, chMax: 480, maxMaterias: 1 });
+    if (um.semestres.some((s) => s.length > 1) || G.conferirPlano(g, { feitas: [], quero: [], meta: 1, chMax: 480, maxMaterias: 1 }, um).length) err("grade: teto de 1 matéria por semestre não foi respeitado");
+    const estourado = { ...um, semestres: [um.semestres.flat()] };
+    if (!G.conferirPlano(g, { feitas: [], quero: [], meta: 1, chMax: 9999, maxMaterias: 2 }, estourado).some((m) => /acima do teto de 2/.test(m))) err("grade: conferirPlano não acusou semestre com matérias demais");
   }
 
   // índices: caso sintético conferido à mão (Python)
@@ -947,16 +971,97 @@ let nEx = 0;
   // arquivo de progresso com a grade: ida e volta, junção e arquivo antigo sem grade
   {
     const vazio = { cards: {}, solved: {}, quizBest: {}, visited: {} };
-    const ga = { estrutura: "computacao" as const, marcas: { ECT3101: "feita" as const, DCA3606: "quero" as const }, meta: 5, chMax: 360, periodos: 3, linhas: [{ id: "a", code: "ECT3101", nome: "x", ch: 60, nota: "7,5", situacao: "aprovado" as const }] };
-    const gb = { estrutura: "generalista" as const, marcas: { DCA3606: "feita" as const, ECT3102: "quero" as const }, meta: 3, chMax: 0, periodos: 1, linhas: [] };
+    const ga = { estrutura: "computacao" as const, marcas: { ECT3101: "feita" as const, DCA3606: "quero" as const, ECT3302: "cursando" as const, ECT3201: "cursando" as const }, meta: 5, chMax: 360, periodos: 3, contarCursando: false, perfil: "trabalho" as const, linhas: [{ id: "a", code: "ECT3101", nome: "x", ch: 60, nota: "7,5", situacao: "aprovado" as const, periodo: "2025.2" }] };
+    const gb = { estrutura: "generalista" as const, marcas: { DCA3606: "feita" as const, ECT3102: "quero" as const, ECT3302: "quero" as const, ECT3201: "feita" as const }, meta: 3, chMax: 0, periodos: 1, contarCursando: true, perfil: "adequado" as const, linhas: [] };
     const ida = P.lerArquivo(JSON.stringify(P.montarArquivo(vazio, {}, ga)));
-    if (!ida.ok || JSON.stringify(ida.arquivo.grade) !== JSON.stringify(ga)) err("grade: salvar e carregar não devolve a mesma grade");
+    if (!ida.ok || JSON.stringify(ida.arquivo.grade) !== JSON.stringify(ga)) err("grade: salvar e carregar não devolve a mesma grade (com Pagando, contarCursando, perfil e período da linha)");
     const j = P.juntarGrade(ga, gb)!;
     if (j.marcas.DCA3606 !== "feita" || j.marcas.ECT3101 !== "feita" || j.marcas.ECT3102 !== "quero" || j.estrutura !== "computacao" || j.linhas.length !== 1) err(`grade: juntar grades errado: ${JSON.stringify(j)}`);
+    if (j.marcas.ECT3302 !== "cursando" || j.marcas.ECT3201 !== "feita") err(`grade: ao juntar, vale paguei > pagando > quero: ${JSON.stringify(j.marcas)}`);
+    const semCampo = P.lerArquivo(JSON.stringify({ app: "estudos-ect", versao: 1, progresso: vazio, grade: { ...gb, contarCursando: undefined, perfil: undefined } }));
+    if (!semCampo.ok || semCampo.arquivo.grade?.contarCursando !== true) err("grade: arquivo sem contarCursando tem de contar o que está pagando (padrão)");
+    if (semCampo.ok && semCampo.arquivo.grade?.perfil !== "personalizado") err("grade: arquivo de antes dos perfis tem de abrir no personalizado (mantém a meta escolhida)");
+    const perfilRuim = P.lerArquivo(JSON.stringify({ app: "estudos-ect", versao: 1, progresso: vazio, grade: { ...gb, perfil: "turbo" } }));
+    if (!perfilRuim.ok || perfilRuim.arquivo.grade?.perfil !== "personalizado") err("grade: perfil desconhecido tem de virar personalizado");
     const antigo = P.lerArquivo(JSON.stringify({ app: "estudos-ect", versao: 1, progresso: vazio, lua: {} }));
     if (!antigo.ok || antigo.arquivo.grade !== undefined) err("grade: arquivo antigo sem grade tem de continuar valendo");
     const sujo = P.lerArquivo(JSON.stringify({ app: "estudos-ect", versao: 1, progresso: vazio, grade: { ...ga, marcas: { A: "talvez", B: "feita" }, linhas: [{ id: 1 }] } }));
     if (!sujo.ok || sujo.descartados !== 2 || sujo.arquivo.grade?.marcas.B !== "feita") err("grade: marca ou linha estranha não foi descartada sozinha");
+  }
+
+  // histórico do SIGAA em PDF: leitor de PDF próprio, interpretação e aplicação na grade, com um PDF sintético
+  // no mesmo formato (scripts/grade/historico-sintetico.ts). O histórico real só é conferido fora do repositório.
+  {
+    const { inflateSync } = await import("node:zlib");
+    const T = await import("../src/lib/pdf-texto.ts");
+    const H = await import("../src/lib/historico.ts");
+    const S = await import("./grade/historico-sintetico.ts");
+    const he = (m: string) => err(`histórico: ${m}`);
+    const inflar = async (b: Uint8Array) => new Uint8Array(inflateSync(b));
+    const h = H.lerHistorico(await T.textoDoPdf(S.pdfHistoricoSintetico(), inflar));
+    if (h.linhas.length !== S.LINHAS_SINTETICAS.length) he(`leu ${h.linhas.length} linhas, esperado ${S.LINHAS_SINTETICAS.length} (o ENADE, sem código, não conta)`);
+    for (const [i, l] of S.LINHAS_SINTETICAS.entries()) {
+      const x = h.linhas[i];
+      const media = l.media === "--" ? null : Number(l.media.replace(",", "."));
+      if (!x || x.periodo !== l.periodo || x.code !== l.code || x.nome !== l.nome || x.ch !== l.ch || x.media !== media || x.sigla !== l.sigla || x.marca !== (l.marca ?? "")) {
+        he(`linha ${i} lida errado (acento WinAnsi, coluna ou marca): ${JSON.stringify(x)}`);
+        break;
+      }
+    }
+    if (h.periodos !== 2 || h.periodosLista.join() !== "2025.1,2025.2,2026.1") he(`períodos: P=${h.periodos} (2026.1 está em aberto, P tem de ser 2), lista ${h.periodosLista}`);
+    if (h.mcOficial !== Number(S.MC_SINTETICA) || h.curriculo !== "03 - 2024.1" || h.desconhecidas.length) he(`cabeçalho: MC ${h.mcOficial}, currículo ${h.curriculo}, siglas desconhecidas ${h.desconhecidas}`);
+    for (const [s, d] of [["APR", "aprovado"], ["APRN", "aprovado"], ["REPF", "reprovado"], ["REPMF", "reprovado"], ["TRANC", "trancado"], ["CANC", "cancelado"], ["MATR", "cursando"], ["DISP", "fora"], ["XPTO", null]] as const)
+      if (H.destinoDe(s) !== d) he(`sigla ${s} → ${H.destinoDe(s)}, esperado ${d}`);
+
+    const g = G.montarGrade(D.estruturas.generalista, D.componentes);
+    const antes = { ECT3203: "feita" as const, DCA3606: "quero" as const, ECT3302: "quero" as const, ECT3301: "feita" as const };
+    const a = H.aplicarHistorico(h, g, antes);
+    const ord = (xs: string[]) => [...xs].sort().join();
+    if (ord(a.pagas) !== "ECT3101,ECT3102,ECT3103,ECT3105,ECT3108,ECT3207") he(`pagas: ${ord(a.pagas)} (reprovada e depois aprovada conta; dispensa conta)`);
+    if (ord(a.cursando) !== "ECT3206,ECT3302,ECT3414") he(`pagando: ${ord(a.cursando)}`);
+    if (a.marcas.ECT3302 !== "cursando" || a.marcas.ECT3101 !== "feita" || a.marcas.ECT3105 !== "feita") he(`marcas: ${JSON.stringify(a.marcas)}`);
+    if (a.marcas.ECT3203 !== undefined || a.desmarcadas.join() !== "ECT3203") he(`ECT3203 só foi trancada: tem de perder o Paguei (${a.marcas.ECT3203}, ${a.desmarcadas})`);
+    if (a.marcas.DCA3606 !== "quero" || a.marcas.ECT3301 !== "feita" || a.mantidas !== 2) he(`marcas de códigos fora do histórico têm de ficar como estavam (${a.mantidas})`);
+    if (a.foraDaGrade.map((x) => x.code).join() !== "XYZ9001") he(`fora da grade: ${JSON.stringify(a.foraDaGrade)}`);
+    if (a.linhas.length !== 8 || a.linhas.some((l) => l.code === "ECT3302" || l.code === "ECT3105")) he(`linhas dos índices: ${a.linhas.length} (sem matrícula em aberto e sem dispensa)`);
+    if (a.linhas[0].nome !== g.itens.get("ECT3101")!.name || a.linhas[0].nota !== "8,5" || a.linhas[0].periodo !== "2025.1") he(`linha 0: ${JSON.stringify(a.linhas[0])}`);
+    const r = G.indices(a.linhas.map((l) => ({ ch: l.ch, nota: l.nota ? Number(l.nota.replace(",", ".")) : null, situacao: l.situacao })), a.periodos, 2400, 6);
+    const perto = (x: number | null, y: number, tol = 1e-9) => x !== null && Math.abs(x - y) < tol;
+    if (!perto(r.mc, 2467.5 / 330) || !perto(r.mc, h.mcOficial!, 5e-5)) he(`MC ${r.mc}, esperado 2467,5/330 e igual ao cabeçalho (${h.mcOficial})`);
+    if (!perto(r.fech, 330 / 450) || !perto(r.fepl, 330 / 800)) he(`FECH ${r.fech} (330/450) ou FEPL ${r.fepl} (330/800)`);
+
+    for (const [bytes, msg] of [
+      [new TextEncoder().encode("isto não é um pdf"), /não é um PDF/],
+      [new TextEncoder().encode("%PDF-1.4\ntrailer << /Encrypt 5 0 R /Root 1 0 R >>"), /senha/],
+    ] as const)
+      try {
+        await T.textoDoPdf(bytes, inflar);
+        he(`aceitou arquivo que devia recusar (${msg})`);
+      } catch (x) {
+        if (!msg.test((x as Error).message)) he(`mensagem errada: ${(x as Error).message}`);
+      }
+
+    // estrutura pelo histórico: campo "Ênfase:" e lista de obrigatórias pendentes (as duas vêm da estrutura do aluno)
+    const ler = async (op: Parameters<typeof S.pdfHistoricoSintetico>[1]) => H.lerHistorico(await T.textoDoPdf(S.pdfHistoricoSintetico(S.LINHAS_SINTETICAS, op), inflar));
+    const pendGen = S.pendentesDe(D.estruturas.generalista.obrigatorias);
+    const pendComp = S.pendentesDe(D.estruturas.computacao.obrigatorias);
+    const casos: [string, Parameters<typeof S.pdfHistoricoSintetico>[1], string | null, RegExp][] = [
+      ["só o campo, sem ênfase", {}, "generalista", /campo Ênfase/],
+      ["campo '-' e pendentes da generalista", { enfase: "-", pendentes: pendGen }, "generalista", /campo Ênfase.*pendentes/],
+      ["campo da ênfase e pendentes dela", { enfase: "TECNOLOGIA DE COMPUTAÇÃO", pendentes: pendComp }, "computacao", /campo Ênfase.*pendentes.*DCA/],
+      ["sem o campo, só pendentes da ênfase", { enfase: null, pendentes: pendComp }, "computacao", /^obrigatórias pendentes/],
+      ["campo e pendentes discordam", { enfase: "-", pendentes: pendComp }, null, /discord|mas as obrigatórias/],
+      ["ênfase que o site não tem", { enfase: "MECATRÔNICA" }, null, /não está neste site/],
+      ["nem campo nem pendentes", { enfase: null }, null, /não diz a ênfase/],
+    ];
+    for (const [nome, op, id, motivo] of casos) {
+      const hx = await ler(op);
+      const r = H.estruturaDoHistorico(hx, D.estruturas);
+      if (r.id !== id || !motivo.test(r.motivo)) he(`estrutura (${nome}): ${JSON.stringify(r)}`);
+    }
+    const hc = await ler({ enfase: "TECNOLOGIA DE COMPUTAÇÃO", pendentes: pendComp });
+    if (hc.enfase !== "TECNOLOGIA DE COMPUTAÇÃO" || hc.pendentes.join() !== pendComp.map((x) => x[0]).join() || hc.linhas.length !== S.LINHAS_SINTETICAS.length)
+      he(`pendentes lidas errado (o ENADE CONCLUINTE não tem código e não entra): ${hc.pendentes.join()}`);
   }
 }
 

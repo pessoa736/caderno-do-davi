@@ -308,6 +308,7 @@ await shot("home-unidades");
   const termos = await ev(`({h2:[...document.querySelectorAll("main h2")].length, t:document.body.innerText})`);
   check("termos: sem fins lucrativos e nenhum link para /apoiar no site", /sem fins lucrativos/.test(termos.t) && !(await ev(`!!document.querySelector('a[href$="/apoiar"]')`)));
   check("termos: 7 seções, armazenamento local, professores e GitHub Pages", termos.h2 === 7 && /localStorage/.test(termos.t) && /não participaram da criação/.test(termos.t) && /não usa\s+slides/.test(termos.t) && /GitHub Pages/.test(termos.t), String(termos.h2));
+  check("termos: a grade e o PDF do histórico estão no que o site guarda", /paga, pagando ou quero/.test(termos.t) && /PDF do histórico[^.]*não é enviado/.test(termos.t));
   await go("/sobre");
   const sobre = await ev(`document.body.innerText`);
   check("sobre: por que não tem login e por que é estático", /Por que não tem login/.test(sobre) && /condições financeiras/.test(sobre) && /estático/.test(sobre));
@@ -825,6 +826,11 @@ if (only("grade")) {
   await semRolagem("[Matérias]");
   const cab = await ev(`({logo:document.querySelector("header nav a").getBoundingClientRect().height, nav:document.querySelector("header nav").scrollWidth})`);
   check("grade: cabeçalho com o link Grade cabe numa linha em 412 px", cab.logo < 30 && cab.nav <= VW, JSON.stringify(cab));
+  // barra de abas: as abas ficam dentro da barra, com a mesma folga em cima e embaixo (antes passavam 3 px da borda)
+  const medeAbas = `(()=>{const l=document.querySelector("[role=tablist]").getBoundingClientRect();const ts=[...document.querySelectorAll("[role=tablist] [role=tab]")].map(t=>t.getBoundingClientRect());return {h:Math.round(l.height), cima:ts.map(t=>+(t.top-l.top).toFixed(1)), baixo:ts.map(t=>+(l.bottom-t.bottom).toFixed(1))}})()`;
+  const abasAlinhadas = (a) => a && a.cima.every((c, i) => c >= 2 && a.baixo[i] >= 2 && Math.abs(c - a.baixo[i]) <= 1);
+  const ab = await ev(medeAbas);
+  check("grade: abas Matérias/Árvore/Plano/Índices alinhadas dentro da barra (mesma folga em cima e embaixo)", abasAlinhadas(ab), JSON.stringify(ab));
   await shot("grade-materias");
 
   // detalhe: pré-requisito com nome e ementa carregada sob demanda
@@ -870,6 +876,9 @@ if (only("grade")) {
   // plano: nada antes de montar; depois confere com o motor em node
   await tapText("Plano", "[role=tab]"); await sleep(400);
   check("grade plano: resultado só aparece depois de Montar plano", (await ev(`!!document.querySelector("[data-plano]")`)) === false);
+  // grade nova começa no perfil Adequado; este trecho testa o Personalizado (meta e teto à mão)
+  check("grade plano: perfil inicial é Adequado", (await ev(`document.querySelector('[data-perfil][aria-checked="true"]')?.dataset.perfil`)) === "adequado");
+  await tap(`(b)=>b.dataset.perfil==="personalizado"`); await sleep(200);
   await setInput("#meta", 5); await sleep(100);
   await tap(`(b)=>b.dataset.acao==="montar"`); await sleep(500);
   const lerPlano = () => ev(`[...document.querySelectorAll("[data-semestre]")].map(s=>({resumo:s.querySelector("[data-resumo]").innerText, codes:[...s.querySelectorAll("li[data-code]")].map(l=>l.dataset.code)}))`);
@@ -920,6 +929,159 @@ if (only("grade")) {
   await go("/progresso");
   const pr = await ev(`document.body.innerText`);
   check("grade: /progresso conta as matérias marcadas na grade", new RegExp(`${Object.keys(m).length}\\s+matérias marcadas na grade`).test(pr), (pr.match(/\d+\s+matérias marcadas na grade/) || [""])[0]);
+
+  // PDF do histórico (sintético, no formato do SIGAA): escolher o arquivo marca pagas e pagando, preenche os
+  // índices e o P, e tudo isso tem de bater com o motor em node lendo o mesmo PDF. Depois: Pagando na árvore e no
+  // plano, Desfazer, e arquivo que não é PDF.
+  {
+    const S = await import(`${ROOT}/scripts/grade/historico-sintetico.ts`);
+    const H = await import(`${ROOT}/src/lib/historico.ts`);
+    const T = await import(`${ROOT}/src/lib/pdf-texto.ts`);
+    const { inflateSync } = await import("node:zlib");
+    const { mkdtempSync, writeFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const dir = mkdtempSync(tmpdir() + "/e2e-historico-");
+    writeFileSync(`${dir}/historico_sintetico.pdf`, S.pdfHistoricoSintetico());
+    writeFileSync(`${dir}/nao-e-pdf.pdf`, "isto não é um pdf");
+    const escolher = async (nome) => {
+      const doc = await cdp("DOM.getDocument", {});
+      const { nodeId } = (await cdp("DOM.querySelector", { nodeId: doc.result.root.nodeId, selector: "#historico-pdf" })).result;
+      await cdp("DOM.setFileInputFiles", { nodeId, files: [`${dir}/${nome}`] });
+    };
+    const ordena = (o) => JSON.stringify(Object.fromEntries(Object.entries(o).sort()));
+    const lerGrade = async () => JSON.parse((await ev(`localStorage.getItem("caderno:grade:v1")`)) || "{}");
+
+    // ainda em /progresso: limpar aqui e só então abrir /grade (um hash na mesma página não recarrega o cache da grade)
+    await ev(`localStorage.removeItem("caderno:grade:v1")`); await go("/grade#materias");
+    await waitFor(`document.querySelector("[data-grade-pronta]")`);
+    // antes do PDF: Paguei em ECT3203 (no histórico ela só foi trancada) e Quero em DCA3606 (fora do histórico)
+    await tap(`(b)=>b.dataset.marca==="feita" && b.closest("li")?.dataset.code==="ECT3203"`, "[data-nivel] button");
+    await setInput('input[aria-label="Buscar optativa"]', "inteligencia artificial"); await sleep(300);
+    await tap(`(b)=>b.dataset.marca==="quero" && b.closest("li")?.dataset.code==="DCA3606"`, "[data-lista=optativas] button");
+    await sleep(200);
+    const antes = await lerGrade();
+    await ev(`window.scrollTo(0,0)`); await sleep(200);
+    const canto = await ev(`(()=>{const c=document.querySelector("[data-historico]");if(!c)return null;const r=c.getBoundingClientRect();const tabs=document.querySelector("[role=tablist]").getBoundingClientRect();return {w:Math.round(r.width), acimaDasAbas:r.bottom<=tabs.top, txt:c.innerText}})()`);
+    check("grade histórico: canto do PDF no topo, antes das abas, sem estourar 412 px", canto && canto.w <= VW && canto.acimaDasAbas && /Histórico do SIGAA/.test(canto.txt), JSON.stringify(canto));
+    await escolher("historico_sintetico.pdf");
+    const resumo = await waitFor(`document.querySelector("[data-historico-resumo]")?.innerText || null`);
+    const h = H.lerHistorico(await T.textoDoPdf(S.pdfHistoricoSintetico(), async (b) => new Uint8Array(inflateSync(b))));
+    const esp = H.aplicarHistorico(h, g, { ECT3203: "feita", DCA3606: "quero" });
+    const st = await lerGrade();
+    check("grade histórico: marcas iguais às do motor (6 pagas, 3 pagando, ECT3203 sem Paguei, DCA3606 mantida)", ordena(st.marcas ?? {}) === ordena(esp.marcas) && esp.pagas.length === 6 && esp.cursando.length === 3, `${ordena(st.marcas ?? {})} vs ${ordena(esp.marcas)}`);
+    check("grade histórico: 8 linhas nos índices (sem matrícula em aberto nem dispensa) e P = 2", st.periodos === 2 && JSON.stringify((st.linhas ?? []).map((l) => [l.code, l.nota, l.situacao, l.periodo])) === JSON.stringify(esp.linhas.map((l) => [l.code, l.nota, l.situacao, l.periodo])), `P=${st.periodos} ${JSON.stringify(st.linhas?.map((l) => l.code))}`);
+    check("grade histórico: resumo diz o que fez, a eletiva fora da estrutura e a MC do histórico igual à calculada", resumo && /12 matérias/.test(resumo) && /6 como pagas/.test(resumo) && /3 como pagando/.test(resumo) && /XYZ9001/.test(resumo) && /ECT3203/.test(resumo) && /MC do histórico: 7,4773 · calculada aqui: 7,4773 ✓/.test(resumo), String(resumo).slice(0, 400));
+    const estr = await ev(`(()=>{const p=document.querySelector("[data-historico-estrutura]");return p?{id:p.dataset.historicoEstrutura,t:p.innerText}:null})()`);
+    check("grade histórico: diz que a estrutura é a Generalista (campo Ênfase \"-\"), a que já estava escolhida", estr && estr.id === "generalista" && /já estava escolhida/.test(estr.t) && /Ênfase "-"/.test(estr.t) && st.estrutura === "generalista", JSON.stringify(estr));
+    const pag = await ev(`document.querySelector('[data-nivel] li[data-code="ECT3302"] button[data-marca=cursando]')?.getAttribute("aria-pressed")`);
+    check("grade histórico: Cálculo II fica com Pagando pressionado em Matérias", pag === "true", pag);
+    await semRolagem("[Matérias, depois do PDF]");
+    await ev(`window.scrollTo(0,0)`); await sleep(200);
+    await shot("grade-historico");
+
+    // árvore: pagando tem cor própria e diz isso no rótulo
+    await tapText("Árvore", "[role=tab]"); await sleep(600);
+    const az = await ev(`(()=>{const g=document.querySelector('[data-no="ECT3302"]');return g?{stroke:g.querySelector("rect").getAttribute("stroke"), label:g.getAttribute("aria-label")}:null})()`);
+    check("grade histórico: na árvore, Cálculo II (pagando) em azul e com 'estou pagando' no rótulo", az && az.stroke === "var(--cursando)" && /estou pagando/.test(az.label), JSON.stringify(az));
+    await semRolagem("[Árvore, com pagando]");
+    await shot("grade-arvore-pagando");
+
+    // plano: contando o que está pagando, ele não volta; sem contar, volta (optativa como quero). A grade nova está
+    // no perfil Adequado, então o esperado sai de entradaDoPerfil.
+    await tapText("Plano", "[role=tab]"); await sleep(400);
+    await tap(`(b)=>b.dataset.acao==="montar"`); await sleep(500);
+    const de = (mm, k) => Object.keys(mm).filter((c) => mm[c] === k);
+    const planoDe = async () => (await lerPlano()).map((s) => s.codes);
+    const entDe = (stx, base) => (stx.perfil && stx.perfil !== "personalizado" ? G.entradaDoPerfil(g, base, stx.perfil) : { ...base, meta: stx.meta, chMax: stx.chMax || geral.chMaxPeriodo });
+    const codigosDe = (p) => JSON.stringify(p.semestres.map((s) => s.map((v) => v.code)));
+    const st2 = await lerGrade();
+    let tela = await planoDe();
+    let motor = G.planejar(g, entDe(st2, { feitas: [...de(st2.marcas, "feita"), ...de(st2.marcas, "cursando")], quero: de(st2.marcas, "quero") }));
+    check("grade histórico: plano (perfil Adequado) contando Pagando = motor, e Cálculo II e ECT3206 não voltam", st2.perfil === "adequado" && JSON.stringify(tela) === codigosDe(motor) && !tela.flat().includes("ECT3302") && !tela.flat().includes("ECT3206"), JSON.stringify(tela).slice(0, 300));
+    await tap(`(i)=>i.dataset.acao==="contar-cursando"`, "input"); await sleep(500);
+    tela = await planoDe();
+    motor = G.planejar(g, entDe(st2, { feitas: de(st2.marcas, "feita"), quero: [...de(st2.marcas, "quero"), ...de(st2.marcas, "cursando")] }));
+    check("grade histórico: sem contar Pagando, o plano = motor e Cálculo II, ECT3206 e a optativa ECT3414 voltam", (await lerGrade()).contarCursando === false && JSON.stringify(tela) === codigosDe(motor) && ["ECT3302", "ECT3206", "ECT3414"].every((c) => tela.flat().includes(c)), JSON.stringify(tela).slice(0, 300));
+    await semRolagem("[Plano, com pagando]");
+    await shot("grade-plano-pagando");
+    await tap(`(i)=>i.dataset.acao==="contar-cursando"`, "input"); await sleep(400);
+
+    // perfis: cada um igual ao motor, nenhum semestre acima do teto de matérias, e um perfil mais leve nunca termina antes
+    const baseAgora = (mm) => ({ feitas: [...de(mm, "feita"), ...de(mm, "cursando")], quero: de(mm, "quero") });
+    const porPerfil = {};
+    let antesN = 0;
+    for (const pid of ["impossivel", "semvida", "adequado", "trabalho", "eterno"]) {
+      await tap(`(b)=>b.dataset.perfil==="${pid}"`); await sleep(500);
+      const stP = await lerGrade();
+      const telaP = await planoDe();
+      const mP = G.planejar(g, G.entradaDoPerfil(g, baseAgora(stP.marcas), pid));
+      const max = G.PERFIS.find((x) => x.id === pid).max;
+      const ok = stP.perfil === pid && JSON.stringify(telaP) === codigosDe(mP) && (!max || telaP.every((s) => s.length <= max)) && telaP.length >= antesN && telaP.length > 0;
+      check(`grade plano: perfil ${pid} = motor${max ? `, no máximo ${max} matérias por semestre` : ""}, e não termina antes do mais pesado`, ok, `${telaP.length} semestres [${telaP.map((s) => s.length)}]`);
+      porPerfil[pid] = telaP.length;
+      antesN = telaP.length;
+    }
+    // prazo: P = 2 (do PDF) + o atual (está pagando) + semestres do plano; o eterno passa do prazo máximo? o texto diz
+    const prazo = await ev(`document.querySelector("[data-prazo]")?.innerText || ""`);
+    const fimEterno = 2 + 1 + porPerfil.eterno;
+    check(`grade plano: diz o período em que termina (${fimEterno}º) contando os 2 fechados e o atual, e avisa do prazo máximo`, prazo.includes(`${fimEterno}º período`) && /2 períodos já fechados e o atual/.test(prazo) && (fimEterno > geral.prazoMax ? /prazo máximo/.test(prazo) : true), prazo);
+    await semRolagem("[Plano, perfil eterno]");
+    await shot("grade-plano-eterno");
+
+    // vaga de optativa: Escolher põe uma optativa no lugar (vira Quero e o plano se refaz com ela)
+    await tap(`(b)=>b.dataset.perfil==="adequado"`); await sleep(500);
+    const stV = await lerGrade();
+    const mV = G.planejar(g, G.entradaDoPerfil(g, baseAgora(stV.marcas), "adequado"));
+    const nVagas = await ev(`document.querySelectorAll("[data-vaga]").length`);
+    await tap(`(b)=>b.dataset.acao==="escolher-vaga"`);
+    await waitFor(`!!document.querySelector("[data-escolher]")`);
+    const escolhida = await ev(`document.querySelector("[data-escolher-code]")?.dataset.escolherCode || null`);
+    await semRolagem("[Plano, escolhendo optativa]");
+    await shot("grade-plano-escolher");
+    await tap(`(b)=>b.dataset.escolherCode===${JSON.stringify(escolhida)}`, "[data-escolher-code]"); await sleep(600);
+    const stE = await lerGrade();
+    const telaE = await planoDe();
+    const mE = G.planejar(g, G.entradaDoPerfil(g, baseAgora(stE.marcas), "adequado"));
+    check("grade plano: Escolher numa vaga marca a optativa como Quero e ela entra no plano no lugar da vaga", !!escolhida && nVagas > 0 && stE.marcas[escolhida] === "quero" && telaE.flat().includes(escolhida) && JSON.stringify(telaE) === codigosDe(mE) && mE.chOptFalta === Math.max(0, mV.chOptFalta - g.itens.get(escolhida).ch), `${escolhida} vagas ${nVagas}→${await ev(`document.querySelectorAll("[data-vaga]").length`)} chOptFalta ${mV.chOptFalta}→${mE.chOptFalta}`);
+
+    // índices: preenchidos pelo PDF
+    await tapText("Índices", "[role=tab]"); await sleep(400);
+    const ind = await ev(`({n:document.querySelectorAll("[data-linha]").length, mc:document.querySelector('[data-indice="MC"] dd')?.innerText, p:document.querySelector("#periodos")?.value, rot:document.querySelector('[data-linha="0"] label span')?.innerText})`);
+    const ri = G.indices(esp.linhas.map((l) => ({ ch: l.ch, nota: l.nota ? Number(l.nota.replace(",", ".")) : null, situacao: l.situacao })), 2, geral.chTotal, geral.prazoPadrao);
+    const fx = (v) => v.toLocaleString("pt-BR", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+    check("grade histórico: índices com 8 linhas, P = 2, MC 7,4773 e o período em cada linha", ind.n === 8 && ind.p === "2" && ind.mc === fx(ri.mc) && ind.mc === "7,4773" && /2025\.1/.test(ind.rot), JSON.stringify(ind));
+    await semRolagem("[Índices, com PDF]");
+
+    // Desfazer devolve marcas, linhas e P de antes
+    await tap(`(b)=>b.dataset.acao==="desfazer-historico"`); await sleep(300);
+    const volta = await lerGrade();
+    check("grade histórico: Desfazer devolve as marcas, as linhas e o P de antes", ordena(volta.marcas) === ordena(antes.marcas) && JSON.stringify(volta.linhas) === JSON.stringify(antes.linhas) && volta.periodos === antes.periodos && !(await ev(`!!document.querySelector("[data-historico-resumo]")`)), `${ordena(volta.marcas)} vs ${ordena(antes.marcas)}`);
+
+    // histórico da ênfase (campo Ênfase e pendentes de Computação): troca a estrutura sozinho; Desfazer volta
+    writeFileSync(`${dir}/historico_enfase.pdf`, S.pdfHistoricoSintetico(S.LINHAS_SINTETICAS, { enfase: "TECNOLOGIA DE COMPUTAÇÃO", pendentes: S.pendentesDe(D.estruturas.computacao.obrigatorias) }));
+    await escolher("historico_enfase.pdf");
+    const enf = await waitFor(`(()=>{const p=document.querySelector("[data-historico-estrutura]");return p?{id:p.dataset.historicoEstrutura,t:p.innerText}:null})()`);
+    const stEnf = await lerGrade();
+    const radio = await ev(`document.querySelector('[data-estrutura][aria-checked="true"]')?.dataset.estrutura`);
+    check("grade histórico: PDF da ênfase troca para Ênfase em Tecnologia de Computação e diz por quê", enf && enf.id === "computacao" && stEnf.estrutura === "computacao" && radio === "computacao" && /troquei para ela/.test(enf.t) && /TECNOLOGIA DE COMPUTAÇÃO/.test(enf.t) && /pendentes \(.*DCA/.test(enf.t), JSON.stringify(enf));
+    await ev(`window.scrollTo(0,0)`); await sleep(200);
+    await shot("grade-historico-enfase");
+    await tap(`(b)=>b.dataset.acao==="desfazer-historico"`); await sleep(300);
+    check("grade histórico: Desfazer depois do PDF da ênfase volta para a Generalista", (await lerGrade()).estrutura === "generalista", (await lerGrade()).estrutura);
+
+    // arquivo que não é PDF: erro claro, nada muda
+    await escolher("nao-e-pdf.pdf");
+    const erroPdf = await waitFor(`document.querySelector("[data-historico-erro]")?.innerText || null`);
+    check("grade histórico: arquivo que não é PDF dá erro claro e não mexe nas marcas", /não é um PDF/.test(erroPdf ?? "") && ordena((await lerGrade()).marcas) === ordena(antes.marcas), erroPdf);
+  }
+  // conteúdo: o "Lua 0/1" saiu dos cartões de tópico (Lua é opcional); abas do tópico também alinhadas
+  await go("/quimica");
+  const txtQ = await ev(`document.body.innerText`);
+  check("conteúdo: cartões de tópico sem \"Lua x/y\"", !/Lua\s+\d+\/\d+/.test(txtQ) && /Estrutura atômica/i.test(txtQ), (txtQ.match(/Lua\s+\d+\/\d+/) || ["sem Lua x/y"])[0]);
+  await go("/quimica/estrutura-atomica");
+  await waitFor(`!!document.querySelector("[role=tablist]")`);
+  const abT = await ev(medeAbas);
+  check("conteúdo: abas do tópico alinhadas dentro da barra", abasAlinhadas(abT), JSON.stringify(abT));
   check("grade: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || "));
   await ev(`localStorage.removeItem("caderno:grade:v1")`);
 }

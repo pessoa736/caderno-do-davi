@@ -6,17 +6,16 @@ import { ChevronRight } from "lucide-react";
 export interface TopicRef {
   key: string; // "<matéria>/<slug>", a mesma chave do progresso
   title: string;
-  lua: string[]; // problemas com versão Lua: entram na conta de "dominado"
 }
 
 /**
  * Progresso de uma matéria no cartão da home, lido do localStorage deste navegador.
- * Dominado segue a mesma regra do TopicProgress: quiz com 80% ou mais e todos os problemas Lua resolvidos.
+ * Dominado segue a mesma regra do TopicProgress: quiz com 80% ou mais (os problemas em Lua são opcionais e não contam).
  * Antes de hidratar, o estado é vazio: a barra aparece zerada e a linha "Continuar" some.
  */
 export function SubjectProgress({ topics, barClass }: { topics: TopicRef[]; barClass: string }) {
   const s = useProgress();
-  const done = topics.filter((t) => (s.quizBest[t.key] ?? 0) >= 0.8 && t.lua.every((p) => s.solved[p])).length;
+  const done = topics.filter((t) => (s.quizBest[t.key] ?? 0) >= 0.8).length;
   const pct = topics.length ? Math.round((done / topics.length) * 100) : 0;
   // último tópico aberto desta matéria, para retomar de onde parou
   const last = topics

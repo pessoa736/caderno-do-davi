@@ -3,7 +3,6 @@ import type { Subject } from "@/content/types";
 import { subjectBg, subjectColor } from "@/content/registry";
 import { categorias } from "@/content/categorias";
 import { cn } from "@/lib/utils";
-import { luaSpecs } from "@/content/problems/lua";
 import { exercises } from "@/content/exercises";
 import { SubjectProgress, type TopicRef } from "@/components/subject-progress";
 
@@ -16,7 +15,6 @@ export function SubjectCard({ subject: s }: { subject: Subject }) {
   const topics: TopicRef[] = s.topics.map((t) => ({
     key: `${s.id}/${t.slug}`,
     title: t.title,
-    lua: t.problemIds.filter((id) => luaSpecs[id]),
   }));
   const units = s.units.filter((u) => u.topics.length).length;
   const questions = s.topics.reduce((n, t) => n + t.quiz.length, 0);

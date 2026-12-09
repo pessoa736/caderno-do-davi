@@ -232,6 +232,30 @@ export interface EntradaPlano {
   quero: string[]; // optativas que pretende pagar
   meta: number; // semestres que faltam, na vontade da pessoa
   chMax: number; // teto de carga horária por semestre
+  maxMaterias?: number; // teto de matérias por semestre (perfis); 0 ou ausente = sem teto de matérias
+}
+
+// Perfis de ritmo do plano. As faixas são de matérias por semestre (vaga de optativa conta como uma); o plano usa
+// o máximo como teto e termina o mais cedo possível com ele, repartindo a carga por igual. O teto de horas do
+// SIGAA vale sempre. "Personalizado" é a meta de semestres e o teto de horas escolhidos à mão.
+export type PerfilId = "impossivel" | "semvida" | "adequado" | "trabalho" | "eterno" | "personalizado";
+export const PERFIS: { id: PerfilId; nome: string; faixa: string; min?: number; max?: number }[] = [
+  { id: "impossivel", nome: "Humanamente impossível", faixa: "no limite de horas do SIGAA" },
+  { id: "semvida", nome: "Sem vida", faixa: "7 a 9 matérias por semestre", min: 7, max: 9 },
+  { id: "adequado", nome: "Adequado", faixa: "5 a 7 matérias por semestre", min: 5, max: 7 },
+  { id: "trabalho", nome: "Trabalho ou faço estágio", faixa: "4 a 6 matérias por semestre", min: 4, max: 6 },
+  { id: "eterno", nome: "Viver pra sempre na ECT", faixa: "até 4 matérias por semestre", max: 4 },
+  { id: "personalizado", nome: "Personalizado", faixa: "meta de semestres e teto de horas à mão" },
+];
+
+/**
+ * Entrada do planejador para um perfil: teto de horas do SIGAA, teto de matérias do perfil e, como meta, o menor
+ * número de semestres possível com esses tetos (o plano então reparte a carga por igual nesses semestres).
+ */
+export function entradaDoPerfil(g: Grade, base: Pick<EntradaPlano, "feitas" | "quero">, perfil: Exclude<PerfilId, "personalizado">): EntradaPlano {
+  const p = PERFIS.find((x) => x.id === perfil)!;
+  const ent: EntradaPlano = { ...base, meta: 99, chMax: g.estrutura.chMaxPeriodo, ...(p.max ? { maxMaterias: p.max } : {}) };
+  return { ...ent, meta: planejar(g, ent).minimo };
 }
 
 export interface Vaga {
@@ -250,6 +274,7 @@ export interface Plano {
   cadeiaCritica: string[];
   metaPossivel: boolean;
   chFalta: number;
+  nFalta: number; // matérias que faltam (vaga de optativa conta como uma)
   chOptFalta: number; // optativas que faltam além das marcadas, cobertas por "optativa a escolher"
   semRequisito: { code: string; falta: string }[]; // marcadas que dependem de algo fora da grade
   avisos: string[];
@@ -344,6 +369,7 @@ export function planejar(g: Grade, ent: EntradaPlano): Plano {
   const nivel = (c: string) => g.itens.get(c)?.nivel ?? 99;
   const ordem = (a: string, b: string) =>
     altura(b) - altura(a) || nivel(a) - nivel(b) || prioridadeMotivo(alvo.get(a)!) - prioridadeMotivo(alvo.get(b)!) || a.localeCompare(b);
+  const maxN = ent.maxMaterias && ent.maxMaterias > 0 ? ent.maxMaterias : Infinity;
 
   const encher = (meta: number | null): Vaga[][] => {
     const feito = new Set<string>(); // agendado em semestre anterior
@@ -354,6 +380,7 @@ export function planejar(g: Grade, ent: EntradaPlano): Plano {
       const chResta = faltam.reduce((a, c) => a + alvo.get(c)!.ch, 0);
       const semRest = meta === null ? Infinity : Math.max(1, meta - s);
       const alvoCh = meta === null ? chMax : Math.min(chMax, Math.ceil(chResta / semRest));
+      const alvoN = meta === null ? maxN : Math.min(maxN, Math.ceil(faltam.length / semRest));
       const pronto = (c: string) => pre.get(c)!.every((d) => feito.has(d));
       const agora = new Set<string>();
       let ch = 0;
@@ -364,7 +391,8 @@ export function planejar(g: Grade, ent: EntradaPlano): Plano {
         if (pacote.some((d) => !pronto(d) || co.get(d)!.some((x) => x !== c && !feito.has(x) && !agora.has(x) && !pacote.includes(x)))) return false;
         const soma = pacote.reduce((a, d) => a + alvo.get(d)!.ch, 0);
         if (ch + soma > chMax) return false;
-        if (!forcar && ch >= alvoCh) return false;
+        if (agora.size + pacote.length > maxN) return false; // teto de matérias do perfil vale até para o caminho crítico
+        if (!forcar && (ch >= alvoCh || agora.size >= alvoN)) return false;
         pacote.forEach((d) => agora.add(d));
         ch += soma;
         return true;
@@ -402,14 +430,14 @@ export function planejar(g: Grade, ent: EntradaPlano): Plano {
   }
 
   const chFalta = [...alvo.values()].reduce((a, v) => a + v.ch, 0);
-  return { semestres: final, minimo, cadeiaCritica, metaPossivel, chFalta, chOptFalta, semRequisito, avisos };
+  return { semestres: final, minimo, cadeiaCritica, metaPossivel, chFalta, nFalta: alvo.size, chOptFalta, semRequisito, avisos };
 }
 
 function prioridadeMotivo(v: Vaga) {
   return { requisito: 0, obrigatoria: 1, quero: 2, livre: 3 }[v.motivo];
 }
 
-/** Confere um plano: pré-requisito sempre em semestre anterior, correquisito no mesmo ou antes, teto respeitado. */
+/** Confere um plano: pré-requisito sempre em semestre anterior, correquisito no mesmo ou antes, tetos de horas e de matérias respeitados. */
 export function conferirPlano(g: Grade, ent: EntradaPlano, p: Plano): string[] {
   const erros: string[] = [];
   const feitas = new Set(ent.feitas);
@@ -419,6 +447,7 @@ export function conferirPlano(g: Grade, ent: EntradaPlano, p: Plano): string[] {
   p.semestres.forEach((s, i) => {
     const ch = s.reduce((a, v) => a + v.ch, 0);
     if (ch > Math.max(ent.chMax, ...s.map((v) => v.ch))) erros.push(`semestre ${i + 1} com ${ch} h, acima do teto`);
+    if (ent.maxMaterias && s.length > ent.maxMaterias) erros.push(`semestre ${i + 1} com ${s.length} matérias, acima do teto de ${ent.maxMaterias}`);
     for (const v of s) {
       const it = g.itens.get(v.code);
       if (!it) continue;

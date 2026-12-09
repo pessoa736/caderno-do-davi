@@ -55,8 +55,9 @@ export function Indices({ g, st }: { g: Grade; st: GradeState }) {
       <div className="space-y-2 text-sm">
         <p>
           Os índices da UFRN pelo Regulamento dos Cursos de Graduação (Resolução nº 016/2023-CONSEPE, Anexo II), que vale desde 2024.1. Ponha cada
-          matéria que você cursou <strong>depois de entrar no curso</strong>, com a média final e a situação. Aproveitadas, dispensadas e
-          cursadas antes do início do curso não entram em nenhum índice.
+          matéria que você cursou <strong>depois de entrar no curso</strong>, com a média final e a situação, ou preencha tudo de uma vez pelo{" "}
+          <strong>PDF do histórico</strong> (no topo da página). Aproveitadas, dispensadas e cursadas antes do início do curso não entram em nenhum
+          índice; as que você está pagando também não, porque ainda não têm média.
         </p>
         <ul className="space-y-1 rounded-lg border bg-card/60 p-3 font-mono text-xs">
           <li>MC = Σ(nota × CH) ÷ Σ CH, só nas aprovadas</li>
@@ -112,7 +113,7 @@ export function Indices({ g, st }: { g: Grade; st: GradeState }) {
           return (
             <li key={l.id} className="grid grid-cols-[4.5rem_4.5rem_1fr] items-end gap-2 rounded-lg border bg-card/60 p-2 sm:grid-cols-[1fr_5rem_5rem_14rem_auto]" data-linha={i}>
               <label className="col-span-3 space-y-0.5 sm:col-span-1">
-                <span className="text-xs text-muted-foreground">Matéria</span>
+                <span className="text-xs text-muted-foreground">Matéria{l.periodo ? ` · ${l.periodo}` : ""}</span>
                 <input
                   value={l.code ? `${l.nome} (${l.code})` : l.nome}
                   readOnly={!!l.code}
