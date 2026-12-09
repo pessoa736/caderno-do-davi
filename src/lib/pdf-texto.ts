@@ -134,7 +134,7 @@ function tokens(u: Uint8Array): Tok[] {
 
 /**
  * Texto posicionado de um fluxo. Considera Tm, Td, TD, T*, Tf, Tj, TJ, ' e ". Tj seguidos da mesma
- * fonte, sem reposicionar, viram um item só ("MC: " + "7.1909" separados por troca de fonte viram dois).
+ * fonte, sem reposicionar, viram um item só ("MC: " + "8.0000" separados por troca de fonte viram dois).
  */
 export function textoDoFluxo(u: Uint8Array, fluxo = 0): ItemTexto[] {
   const itens: ItemTexto[] = [];
