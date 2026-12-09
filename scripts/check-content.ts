@@ -808,6 +808,16 @@ let nEx = 0;
     if (P.lerArquivo(lixo).ok) err(`progresso: aceitou arquivo inválido: ${lixo}`);
   const ruim = P.lerArquivo(JSON.stringify({ app: "estudos-ect", versao: 1, progresso: { cards: { q: { box: 9, due: 1, seen: 1, right: 1 }, ok: a.cards.q1 } } }));
   if (!ruim.ok || ruim.descartados !== 1 || !ruim.arquivo.progresso.cards.ok) err("progresso: registro com formato errado não foi descartado sozinho");
+  // tempo de leitura: ida e volta, junção pelo maior tempo e valor estranho descartado
+  const la = { ...a, leitura: { "x/y": 120, "x/z": 30 } };
+  const lb = { ...b, leitura: { "x/y": 90, "x/w": 60 } };
+  const idaL = P.lerArquivo(JSON.stringify(P.montarArquivo(la, {})));
+  if (!idaL.ok || JSON.stringify(idaL.arquivo.progresso.leitura) !== JSON.stringify(la.leitura)) err("progresso: o tempo de leitura não voltou igual do arquivo");
+  const jl = P.juntar(la, lb).leitura ?? {};
+  if (jl["x/y"] !== 120 || jl["x/z"] !== 30 || jl["x/w"] !== 60) err(`progresso: juntar a leitura tem de ficar com o maior tempo de cada tópico: ${JSON.stringify(jl)}`);
+  if ("leitura" in P.juntar(a, b)) err("progresso: juntar inventou um campo de leitura que nenhum dos dois tinha");
+  const ruimL = P.lerArquivo(JSON.stringify({ app: "estudos-ect", versao: 1, progresso: { ...a, leitura: { "x/y": -5, "x/z": "dez", "x/w": 40 } } }));
+  if (!ruimL.ok || ruimL.descartados !== 2 || ruimL.arquivo.progresso.leitura?.["x/w"] !== 40) err("progresso: tempo de leitura negativo ou não numérico não foi descartado");
 }
 
 // grade curricular (/grade): dados do SIGAA coerentes, requisitos legíveis, planejador sem violar requisito, índices
@@ -1134,6 +1144,43 @@ let nEx = 0;
     const hc = await ler({ enfase: "TECNOLOGIA DE COMPUTAÇÃO", pendentes: pendComp });
     if (hc.enfase !== "TECNOLOGIA DE COMPUTAÇÃO" || hc.pendentes.join() !== pendComp.map((x) => x[0]).join() || hc.linhas.length !== S.LINHAS_SINTETICAS.length)
       he(`pendentes lidas errado (o ENADE CONCLUINTE não tem código e não entra): ${hc.pendentes.join()}`);
+  }
+}
+
+// vídeos de revisão (public/videos): arquivos presentes, duração do MP4 igual à declarada, capítulos e legenda coerentes
+{
+  const { videos } = await import("../src/content/videos.ts");
+  const { existsSync, readFileSync } = await import("node:fs");
+  const ve = (m: string) => err(`vídeos: ${m}`);
+  // duração lida do próprio MP4, na caixa mvhd (timescale e duration), sem depender de ffprobe na máquina do CI
+  const duracaoMp4 = (buf: Buffer) => {
+    const i = buf.indexOf("mvhd");
+    if (i < 0) return NaN;
+    const versao = buf[i + 4];
+    return versao === 1 ? Number(buf.readBigUInt64BE(i + 4 + 4 + 16 + 4)) / buf.readUInt32BE(i + 4 + 4 + 16) : buf.readUInt32BE(i + 4 + 4 + 8 + 4) / buf.readUInt32BE(i + 4 + 4 + 8);
+  };
+  const seg = (t: string) => t.split(":").reduce((a, x) => a * 60 + Number(x), 0);
+  for (const v of videos) {
+    if (!subjects.some((s) => s.id === v.materia && s.units.some((u) => u.n === v.unidade))) ve(`${v.arquivo}: matéria ou unidade inexistente`);
+    const base = `public/videos/${v.arquivo}`;
+    for (const ext of ["mp4", "vtt", "jpg"]) if (!existsSync(`${base}.${ext}`)) ve(`falta ${base}.${ext}`);
+    if (!existsSync(`${base}.mp4`) || !existsSync(`${base}.vtt`)) continue;
+    const mp4 = readFileSync(`${base}.mp4`);
+    if (mp4.length > 20 * 1024 * 1024) ve(`${v.arquivo}.mp4 passa de 20 MiB`);
+    // faststart: o moov antes do mdat deixa o vídeo começar a tocar antes de baixar inteiro
+    if (mp4.indexOf("moov") > mp4.indexOf("mdat")) ve(`${v.arquivo}.mp4 sem faststart: o moov vem depois do mdat`);
+    const d = duracaoMp4(mp4);
+    if (!(Math.abs(d - v.duracao) <= 0.5)) ve(`${v.arquivo}: o MP4 dura ${d.toFixed(2)} s e o site diz ${v.duracao} s`);
+    const c = v.capitulos;
+    if (c[0]?.t !== 0 || c.some((x, i) => i > 0 && x.t <= c[i - 1].t) || c.at(-1)!.t >= v.duracao) ve(`${v.arquivo}: capítulos fora de ordem ou fora do vídeo`);
+    const vtt = readFileSync(`${base}.vtt`, "utf8");
+    if (!vtt.startsWith("WEBVTT")) ve(`${v.arquivo}.vtt não começa com WEBVTT`);
+    const cues = [...vtt.matchAll(/(\d\d:\d\d:\d\d\.\d{3}) --> (\d\d:\d\d:\d\d\.\d{3})\n(.+)/g)].map((m) => ({ a: seg(m[1]), b: seg(m[2]), t: m[3] }));
+    if (cues.length < 20) ve(`${v.arquivo}.vtt com só ${cues.length} legendas`);
+    if (cues.some((q, i) => q.b <= q.a || (i > 0 && q.a < cues[i - 1].b))) ve(`${v.arquivo}.vtt com legenda sobreposta ou de duração zero`);
+    if (cues.at(-1)!.b > v.duracao + 0.05) ve(`${v.arquivo}.vtt passa do fim do vídeo: ${cues.at(-1)!.b} s`);
+    // cada capítulo começa junto de uma legenda: a narração da cena abre o capítulo
+    for (const x of c) if (!cues.some((q) => Math.abs(q.a - x.t) < 0.05)) ve(`${v.arquivo}: o capítulo "${x.titulo}" (${x.t} s) não começa junto de nenhuma legenda`);
   }
 }
 

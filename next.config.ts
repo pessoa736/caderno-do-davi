@@ -9,6 +9,8 @@ const basePath = isGithubPages && repository && !repository.endsWith(".github.io
 // Termux/Android não tem binário nativo do Turbopack/SWC: scripts usam --webpack (SWC via WASM).
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // prefixo do GitHub Pages para arquivos de public/ citados à mão, como o src dos vídeos
+  env: { NEXT_PUBLIC_BASE_PATH: basePath },
   ...(isGithubPages
     ? {
         output: "export" as const,

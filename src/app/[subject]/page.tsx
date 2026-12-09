@@ -6,6 +6,8 @@ import { ListaReferencias } from "@/components/referencia-abnt";
 import { categorias } from "@/content/categorias";
 import { MindMap } from "@/components/topic/mind-map";
 import { UnitList } from "@/components/unit-list";
+import { VideosDaMateria } from "@/components/video-revisao";
+import { videosDa } from "@/content/videos";
 
 export function generateStaticParams() {
   return subjects.map((s) => ({ subject: s.id }));
@@ -44,6 +46,7 @@ export default async function SubjectPage({ params }: { params: Promise<{ subjec
           initialDepth={1}
         />
       </section>
+      <VideosDaMateria videos={videosDa(s.id)} />
       <section className="space-y-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-semibold">Por unidade</h2>

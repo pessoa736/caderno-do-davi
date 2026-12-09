@@ -1,0 +1,289 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:03.088
+Esta é uma revisão da unidade três de Química Geral.
+
+2
+00:00:03.438 --> 00:00:09.348
+São quatro blocos: equilíbrio químico, equilíbrio ácido-base, oxirredução e eletroquímica.
+
+3
+00:00:09.698 --> 00:00:15.189
+Cada um traz a regra, as fórmulas e um exemplo resolvido. Pause e refaça as contas junto.
+
+4
+00:00:15.989 --> 00:00:23.443
+No equilíbrio, as reações direta e inversa continuam acontecendo, com a mesma velocidade. Por isso as concentrações param de mudar.
+
+5
+00:00:23.793 --> 00:00:29.424
+A constante K c é produtos sobre reagentes, cada concentração elevada ao seu coeficiente.
+
+6
+00:00:29.774 --> 00:00:34.720
+Sólidos e líquidos puros não entram na expressão, e a água, quando é o solvente, também não.
+
+7
+00:00:35.070 --> 00:00:44.857
+Para gases, K p é igual a K c vezes R T elevado a delta n, a diferença entre os mols de gás dos produtos e dos reagentes. A temperatura vai em kelvin.
+
+8
+00:00:45.207 --> 00:00:54.878
+Se você inverte a equação, a constante vira um sobre K. Se multiplica a equação por n, a constante vai à potência n. E somar equações multiplica as constantes.
+
+9
+00:00:55.678 --> 00:01:02.191
+O quociente de reação Q tem a mesma forma de K, mas usa as concentrações daquele instante, e não as de equilíbrio.
+
+10
+00:01:02.541 --> 00:01:13.338
+Se Q é menor que K, falta produto: a reação anda para a direita. Se Q é maior que K, sobra produto: ela anda para a esquerda. Se Q é igual a K, já está em equilíbrio.
+
+11
+00:01:13.688 --> 00:01:22.280
+A mesma ideia aparece na energia livre: delta G padrão é menos R T vezes o logaritmo natural de K. K maior que um significa delta G padrão negativo.
+
+12
+00:01:23.080 --> 00:01:34.109
+Exemplo de tabela ICE: hidrogênio mais iodo formando iodeto de hidrogênio, com K c igual a 50,5. Começam 0,500 mol por litro de cada reagente.
+
+13
+00:01:34.459 --> 00:01:40.485
+Na linha de variação, os reagentes perdem x e o produto ganha dois x, por causa do coeficiente dois.
+
+14
+00:01:40.835 --> 00:01:47.673
+A expressão fica dois x ao quadrado sobre zero vírgula quinhentos menos x, ao quadrado, igual a 50,5.
+
+15
+00:01:48.023 --> 00:01:58.797
+Os dois lados são quadrados perfeitos, então tire a raiz: dois x sobre zero vírgula quinhentos menos x é igual a 7,106. Isolando, x é 0,390.
+
+16
+00:01:59.147 --> 00:02:13.520
+No equilíbrio, hidrogênio e iodo ficam com 0,110 mol por litro e o iodeto de hidrogênio com 0,780. Conferindo, 0,780 ao quadrado sobre 0,110 ao quadrado volta a dar 50,5.
+
+17
+00:02:14.321 --> 00:02:25.733
+Segundo exemplo: o pentacloreto de fósforo se decompõe em tricloreto e cloro, com K c de 0,0245 a 523 kelvin, partindo de 0,100 mol por litro.
+
+18
+00:02:26.083 --> 00:02:32.167
+A tabela dá x ao quadrado sobre zero vírgula cem menos x, igual a 0,0245.
+
+19
+00:02:32.517 --> 00:02:44.429
+Se você desprezar o x no denominador, acha x perto de 0,0495. Isso é quase metade da concentração inicial, muito acima do limite de cinco por cento. A aproximação não vale.
+
+20
+00:02:44.779 --> 00:02:52.383
+Resolvendo a equação do segundo grau, x é 0,0387. A outra raiz é negativa e é descartada.
+
+21
+00:02:52.733 --> 00:03:02.393
+Então 38,7 por cento do reagente se dissocia. E como delta n é mais um, K p é K c vezes R T, cerca de 1,05.
+
+22
+00:03:03.193 --> 00:03:07.094
+O princípio de Le Chatelier diz que o sistema reage contra a perturbação.
+
+23
+00:03:07.444 --> 00:03:14.212
+Acrescentar um reagente desloca o equilíbrio para os produtos, sem mudar K: muda Q, e a reação anda até Q voltar a K.
+
+24
+00:03:14.562 --> 00:03:22.062
+Comprimir um sistema gasoso desloca para o lado com menos mols de gás. Se os dois lados têm o mesmo número, nada acontece.
+
+25
+00:03:22.412 --> 00:03:27.498
+A temperatura é a única que muda o valor de K. Aquecer favorece o sentido endotérmico.
+
+26
+00:03:27.848 --> 00:03:31.946
+E o catalisador não desloca nada: só faz o equilíbrio chegar mais rápido.
+
+27
+00:03:32.746 --> 00:03:41.639
+No equilíbrio ácido-base, a água tem K w igual a um vezes dez elevado a menos catorze, a vinte e cinco graus. Por isso p H mais p O H dá catorze.
+
+28
+00:03:41.989 --> 00:03:52.972
+Ácido forte ioniza por completo, então a concentração de H mais é a própria concentração do ácido. Uma base com dois hidróxidos por fórmula, como o hidróxido de cálcio, dá o dobro de O H menos.
+
+29
+00:03:53.322 --> 00:04:04.491
+Ácido fraco pede tabela ICE: K a é x ao quadrado sobre C zero menos x. Se x fica abaixo de cinco por cento de C zero, x é aproximadamente a raiz de K a vezes C zero.
+
+30
+00:04:04.841 --> 00:04:20.642
+Exemplo: ácido acético 0,20 mol por litro, com K a de 1,8 vezes dez elevado a menos cinco. x dá 1,9 vezes dez elevado a menos três, só 0,95 por cento da concentração. A aproximação vale, e o p H é 2,72.
+
+31
+00:04:20.992 --> 00:04:27.308
+E num par conjugado, K a vezes K b é igual a K w. Ácido forte tem base conjugada fraca.
+
+32
+00:04:28.108 --> 00:04:36.270
+Agora oxirredução. Oxidar é perder elétrons, e o número de oxidação sobe. Reduzir é ganhar elétrons, e o número de oxidação desce.
+
+33
+00:04:36.620 --> 00:04:43.807
+Os nomes dos agentes são cruzados: o agente oxidante é a espécie que se reduz, e o agente redutor é a que se oxida.
+
+34
+00:04:44.157 --> 00:04:54.304
+Regras do Nox: substância simples tem zero. O oxigênio vale menos dois, mas menos um em peróxidos. O hidrogênio vale mais um. E a soma dá a carga da espécie.
+
+35
+00:04:54.654 --> 00:05:04.743
+No dicromato, dois cromos mais sete oxigênios de menos dois dão a carga menos dois. Então cada cromo tem Nox mais seis. O Nox é por átomo, não é a carga do íon.
+
+36
+00:05:05.543 --> 00:05:08.689
+O balanceamento em meio ácido segue seis passos.
+
+37
+00:05:09.039 --> 00:05:24.469
+Separe as semirreações. Balanceie os átomos que não são oxigênio nem hidrogênio. Acerte o oxigênio com água e o hidrogênio com H mais. Acerte a carga com elétrons. Iguale os elétrons pelo mínimo múltiplo comum e some. E por fim simplifique e confira.
+
+38
+00:05:24.819 --> 00:05:32.772
+Exemplo: água oxigenada com permanganato. A água oxigenada se oxida a oxigênio, liberando dois H mais e dois elétrons.
+
+39
+00:05:33.122 --> 00:05:39.635
+O permanganato se reduz a manganês dois mais, ganhando cinco elétrons, com oito H mais e saindo quatro águas.
+
+40
+00:05:39.985 --> 00:05:46.440
+O mínimo múltiplo comum de dois e cinco é dez. Multiplique a oxidação por cinco e a redução por dois.
+
+41
+00:05:46.790 --> 00:06:01.349
+Somando e cancelando dez H mais dos dois lados, fica: cinco água oxigenada, mais dois permanganato, mais seis H mais, formando cinco oxigênio, dois manganês dois mais e oito águas. A carga confere: mais quatro dos dois lados.
+
+42
+00:06:02.149 --> 00:06:12.946
+Em meio básico, o truque é balancear como se fosse ácido e, no fim, somar O H menos aos dois lados, na mesma quantidade de H mais. Cada par H mais e O H menos vira uma água.
+
+43
+00:06:13.296 --> 00:06:22.851
+Com cromato e sulfeto, o resultado é: dois cromato mais três sulfeto mais oito águas, formando dois hidróxido de cromo três, três enxofre e dez O H menos.
+
+44
+00:06:23.201 --> 00:06:32.652
+E a estequiometria usa a equação balanceada. Se 0,790 grama de permanganato de potássio reage, são 0,004999 mol.
+
+45
+00:06:33.002 --> 00:06:40.235
+Pela proporção de cinco para dois, a água oxigenada consumida é 0,0125 mol, ou 0,425 grama.
+
+46
+00:06:41.035 --> 00:06:50.265
+Eletroquímica. Numa pilha, o ânodo é onde acontece a oxidação, e o cátodo é onde acontece a redução. Os elétrons andam pelo fio do ânodo para o cátodo.
+
+47
+00:06:50.615 --> 00:06:57.929
+O potencial da pilha é o potencial de redução do cátodo menos o do ânodo. O ânodo é o de menor potencial de redução.
+
+48
+00:06:58.279 --> 00:07:07.404
+Exemplo: cromo e cobre. O cromo tem menos 0,74 volt e o cobre mais 0,34. O cromo oxida, o cobre dois mais reduz.
+
+49
+00:07:07.754 --> 00:07:16.299
+E zero é 0,34 menos menos 0,74, mais 1,08 volt. Positivo, então a pilha é espontânea.
+
+50
+00:07:16.649 --> 00:07:25.705
+Na equação global, dois cromos cedem seis elétrons a três íons de cobre. O potencial não é multiplicado por nada. Quem depende de n é a energia livre.
+
+51
+00:07:26.055 --> 00:07:36.469
+Delta G padrão é menos n F E zero: menos seis vezes 96500 vezes 1,08, cerca de menos 625 quilojoules por mol.
+
+52
+00:07:37.269 --> 00:07:48.717
+Fora das condições padrão, use a equação de Nernst: E é igual a E zero menos 0,0592 sobre n, vezes o logaritmo decimal de Q, a vinte e cinco graus.
+
+53
+00:07:49.067 --> 00:07:54.825
+Exemplo: alumínio e níquel, com E zero de 1,38 volt e n igual a seis.
+
+54
+00:07:55.175 --> 00:08:06.646
+Q leva só os íons, sem os metais sólidos: alumínio três mais ao quadrado sobre níquel dois mais ao cubo. Dá 0,20 ao quadrado sobre 0,010 ao cubo, quatro vezes dez à quarta.
+
+55
+00:08:06.996 --> 00:08:17.701
+O logaritmo de Q é 4,60. Então E é 1,38 menos 0,0592 sobre seis vezes 4,60, cerca de 1,33 volt.
+
+56
+00:08:18.051 --> 00:08:23.983
+Faz sentido: com muito produto e pouco reagente, Q é maior que um e a pilha fica abaixo do padrão.
+
+57
+00:08:24.333 --> 00:08:34.771
+Quando a pilha descarrega, E chega a zero e Q fica igual a K. Daí sai o logaritmo de K igual a n E zero sobre 0,0592.
+
+58
+00:08:35.571 --> 00:08:43.129
+Na eletrólise, uma fonte externa força a reação não espontânea. O ânodo continua sendo o da oxidação, mas agora é o polo positivo.
+
+59
+00:08:43.479 --> 00:08:55.774
+A conta de Faraday tem três passos: a carga é corrente vezes tempo; os mols de elétrons são a carga dividida pela constante de Faraday, 96500 coulombs por mol; e a massa vem da proporção de elétrons por íon.
+
+60
+00:08:56.124 --> 00:09:07.478
+Exemplo: cloreto de sódio fundido, com quinze ampères durante três mil segundos. A carga é 4,5 vezes dez à quarta coulombs, ou 0,4663 mol de elétrons.
+
+61
+00:09:07.828 --> 00:09:15.143
+Cada íon de sódio pega um elétron, então formam-se 0,4663 mol de sódio, cerca de 10,7 gramas.
+
+62
+00:09:15.493 --> 00:09:19.521
+E converta o tempo para segundos. Ampère vezes segundo é coulomb.
+
+63
+00:09:20.321 --> 00:09:23.003
+Para fechar, os erros que mais custam ponto.
+
+64
+00:09:23.353 --> 00:09:27.127
+Colocar sólidos e líquidos puros na expressão de K ou de Q.
+
+65
+00:09:27.477 --> 00:09:32.933
+Esquecer de inverter K quando a equação é invertida, ou de elevar à potência quando ela é multiplicada.
+
+66
+00:09:33.283 --> 00:09:37.579
+Aproximar na tabela ICE sem conferir o limite de cinco por cento.
+
+67
+00:09:37.929 --> 00:09:40.390
+Dizer que o catalisador desloca o equilíbrio.
+
+68
+00:09:40.740 --> 00:09:45.605
+Tirar o p H direto da concentração de O H menos. Isso dá o p O H.
+
+69
+00:09:45.955 --> 00:09:48.346
+Trocar agente oxidante com agente redutor.
+
+70
+00:09:48.696 --> 00:09:54.339
+Multiplicar o potencial padrão pelos coeficientes, ou usar em delta G o n de uma semirreação só.
+
+71
+00:09:54.689 --> 00:09:57.452
+E deixar o tempo em minutos na lei de Faraday.
+
+72
+00:09:57.802 --> 00:10:03.526
+Os exercícios com resposta conferida estão nos tópicos da unidade três do caderno. Boa prova.
