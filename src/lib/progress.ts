@@ -16,6 +16,7 @@ export interface State {
   solved: Record<string, number>; // problemId -> timestamp
   quizBest: Record<string, number>; // "subject/topic" -> 0..1
   visited: Record<string, number>;
+  leitura?: Record<string, number>; // "subject/topic" -> segundos de leitura já contados; estados antigos não têm
 }
 
 // O projeto se chamava Estudos ECT. A chave e o "app" do arquivo de progresso ficam com o nome
@@ -94,6 +95,27 @@ export function markVisited(key: string) {
   const s = load();
   if (s.visited[key]) return;
   save({ ...s, visited: { ...s.visited, [key]: Date.now() } });
+}
+
+/** Segundos de leitura já contados neste tópico, salvos neste navegador. */
+export function leituraSalva(key: string): number {
+  return load().leitura?.[key] ?? 0;
+}
+
+/** Guarda os segundos de leitura do tópico; o cronômetro chama a cada poucos segundos, não a cada batida. */
+export function salvarLeitura(key: string, segundos: number) {
+  const s = load();
+  const n = Math.max(0, Math.round(segundos));
+  if (s.leitura?.[key] === n) return;
+  save({ ...s, leitura: { ...s.leitura, [key]: n } });
+}
+
+/** Zera a leitura do tópico: o cronômetro volta a 0 e as abas de prática voltam a travar. */
+export function zerarLeitura(key: string) {
+  const s = load();
+  if (!s.leitura || !(key in s.leitura)) return;
+  const { [key]: _fora, ...resto } = s.leitura;
+  save({ ...s, leitura: resto });
 }
 
 export function resetAll() {

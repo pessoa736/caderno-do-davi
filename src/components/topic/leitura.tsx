@@ -1,19 +1,22 @@
 "use client";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { BookOpen, Lock, LockOpen, MonitorSmartphone, Pause, Play } from "lucide-react";
+import { BookOpen, Lock, LockOpen, MonitorSmartphone, Pause, Play, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { relogio } from "@/lib/leitura";
+import { leituraSalva, salvarLeitura, zerarLeitura } from "@/lib/progress";
 
 /**
  * Leitura antes da prática: Simular, Quiz e Exercícios abrem depois do tempo médio de leitura do tópico.
  * O tempo só conta com a aba Ler aberta, a página visível e em foco, e o texto ocupando a tela.
- * Nada fica salvo (regra da Etapa F): o tempo vive na memória desta aba do navegador e zera ao recarregar.
+ * O tempo fica salvo no localStorage, junto do progresso (`leitura` em estudos-ect:v1), e viaja no arquivo de /progresso.
+ * Um botão Zerar recomeça a contagem do tópico e volta a travar as abas de prática.
  */
 
 export const TRAVADAS = ["simular", "quiz", "exercicios"];
 
-// tempo já lido por tópico enquanto a página não recarrega: sair e voltar ao tópico pela navegação do site não zera
+// tempo já lido por tópico nesta aba: o valor vivo, que anda a cada batida; o salvo no navegador anda a cada SALVA_A_CADA
 const lidos = new Map<string, number>();
+const SALVA_A_CADA = 5000; // ms: gravar a cada batida faria todo componente que lê o progresso renderizar de novo por segundo
 
 type Trava = "sem suporte" | "ativa" | "recusada" | "solta";
 interface Estado {
@@ -23,6 +26,7 @@ interface Estado {
   motivo: string | null; // null = contando
   tela: Trava;
   setAba: (a: string) => void;
+  zerar: () => void;
 }
 const Ctx = createContext<Estado | null>(null);
 export const useLeitura = () => useContext(Ctx);
@@ -66,22 +70,59 @@ export function LeituraProvider({ chave, meta, children }: { chave: string; meta
     if (window.__E2E_LEITURA_LIVRE) setLivre(true);
   }, []);
 
+  // o salvo só existe no navegador: lê depois de montar, para o HTML estático e o primeiro render baterem
+  useEffect(() => {
+    const s = Math.min(meta, Math.max(lidos.get(chave) ?? 0, leituraSalva(chave)));
+    lidos.set(chave, s);
+    setSegundos(s);
+  }, [chave, meta]);
+
+  // grava ao sair: trocar de aba ou de app, fechar a página ou navegar para outro tópico
+  useEffect(() => {
+    const grava = () => {
+      const s = lidos.get(chave);
+      if (s !== undefined) salvarLeitura(chave, s);
+    };
+    const vis = () => document.visibilityState === "hidden" && grava();
+    document.addEventListener("visibilitychange", vis);
+    window.addEventListener("pagehide", grava);
+    return () => {
+      document.removeEventListener("visibilitychange", vis);
+      window.removeEventListener("pagehide", grava);
+      grava();
+    };
+  }, [chave]);
+
+  const zerar = () => {
+    lidos.set(chave, 0);
+    zerarLeitura(chave);
+    setSegundos(0);
+    setMotivo("carregando");
+  };
+
   // relógio: soma o tempo real entre as batidas, mas nunca mais que 2 s de uma vez (aparelho dormindo não conta)
   useEffect(() => {
     if (liberado) return;
     let antes = Date.now();
+    let salvoEm = antes;
     const id = setInterval(() => {
       const agora = Date.now();
       const dt = Math.min(2, (agora - antes) / 1000) * (window.__E2E_LEITURA_ESCALA ?? 1);
       antes = agora;
       const m = motivoPausa(abaR.current);
       setMotivo(m);
-      if (m === null)
-        setSegundos((s) => {
-          const n = Math.min(meta, s + dt);
-          lidos.set(chave, n);
-          return n;
-        });
+      if (m === null) {
+        // o valor vivo fica no mapa, fora do updater do React: gravar avisa outros componentes, e isso não pode
+        // acontecer no meio de um render
+        const n = Math.min(meta, (lidos.get(chave) ?? 0) + dt);
+        lidos.set(chave, n);
+        setSegundos(n);
+        // grava de tempos em tempos, e na hora em que a leitura se cumpre, para recarregar não travar de novo
+        if (n >= meta || agora - salvoEm >= SALVA_A_CADA) {
+          salvoEm = agora;
+          salvarLeitura(chave, n);
+        }
+      }
     }, 1000);
     return () => clearInterval(id);
   }, [liberado, meta, chave]);
@@ -124,7 +165,7 @@ export function LeituraProvider({ chave, meta, children }: { chave: string; meta
     };
   }, [liberado, aba]);
 
-  return <Ctx.Provider value={{ meta, segundos, liberado, motivo: liberado ? null : motivo, tela, setAba }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ meta, segundos, liberado, motivo: liberado ? null : motivo, tela, setAba, zerar }}>{children}</Ctx.Provider>;
 }
 
 const TEXTO_TELA: Record<Trava, string> = {
@@ -134,16 +175,32 @@ const TEXTO_TELA: Record<Trava, string> = {
   "sem suporte": "este navegador não consegue manter a tela ligada: aumente o tempo de tela do aparelho",
 };
 
+/** Botão discreto que zera o cronômetro do tópico. */
+function BotaoZerar({ zerar }: { zerar: () => void }) {
+  return (
+    <button
+      type="button"
+      data-acao="zerar-leitura"
+      onClick={zerar}
+      title="Zerar o tempo de leitura deste tópico"
+      className="ml-auto inline-flex min-h-8 shrink-0 items-center gap-1 rounded-md px-2 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
+    >
+      <RotateCcw className="size-3.5" aria-hidden /> Zerar
+    </button>
+  );
+}
+
 /** Aviso e cronômetro no topo da aba Ler. */
 export function LeituraAviso() {
   const l = useLeitura();
   if (!l) return null;
-  const { meta, segundos, liberado, motivo, tela } = l;
+  const { meta, segundos, liberado, motivo, tela, zerar } = l;
   if (liberado)
     return (
-      <p data-leitura data-liberado="true" className="flex items-center gap-2 rounded-lg border border-ok/40 bg-ok/10 px-3 py-2 text-sm">
+      <p data-leitura data-liberado="true" data-segundos={Math.floor(segundos)} className="flex items-center gap-2 rounded-lg border border-ok/40 bg-ok/10 px-3 py-2 text-sm">
         <LockOpen className="size-4 shrink-0 text-ok" aria-hidden />
-        Leitura cumprida: Simular, Quiz e Exercícios estão liberados.
+        <span>Leitura cumprida: Simular, Quiz e Exercícios estão liberados.</span>
+        <BotaoZerar zerar={zerar} />
       </p>
     );
   const contando = motivo === null;
@@ -156,7 +213,7 @@ export function LeituraAviso() {
         <p className="text-[13px]">
           Simular, Quiz e Exercícios abrem depois de <strong>{relogio(meta)}</strong> de leitura, o tempo médio para ler este tópico. O cronômetro só conta com a{" "}
           <strong>aba Ler aberta</strong> e o <strong>texto na tela</strong>, e a <strong>tela não pode apagar</strong>: se apagar, ou se você trocar de aba ou de
-          app, ele pausa. Nada fica salvo: recarregar a página zera o tempo.
+          app, ele pausa. O tempo fica salvo neste navegador; Zerar recomeça do início.
         </p>
       </div>
       <div
@@ -174,6 +231,7 @@ export function LeituraAviso() {
             {relogio(segundos)} / {relogio(meta)}
           </span>
           <span className={cn("min-w-0 truncate text-xs", contando ? "text-ok" : "text-bad")}>{contando ? "contando" : motivo === "carregando" ? "começando…" : `pausado: ${motivo}`}</span>
+          <BotaoZerar zerar={zerar} />
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
           <div className="h-full bg-ok transition-[width] duration-1000 ease-linear" style={{ width: `${(100 * segundos) / meta}%` }} />
