@@ -55,7 +55,8 @@ export function Materias({ g, marcas }: { g: Grade; marcas: Record<string, Marca
     <div className="space-y-8">
       <p className="text-sm text-muted-foreground">
         Toque no nome para ver pré-requisitos, correquisitos, o que a matéria libera e a ementa. <strong>Paguei</strong> marca o que você já
-        foi aprovado; <strong>Quero</strong> marca as optativas que pretende pagar. As marcas valem para a árvore, o plano e os índices.
+        foi aprovado; <strong>Pagando</strong>, o que está cursando agora; <strong>Quero</strong>, as optativas que pretende pagar. As marcas
+        valem para a árvore, o plano e os índices. Tocar de novo na marca ativa tira a marca.
       </p>
       <section aria-labelledby="obrig" className="space-y-4">
         <h2 id="obrig" className="text-lg font-semibold">
@@ -85,8 +86,8 @@ export function Materias({ g, marcas }: { g: Grade; marcas: Record<string, Marca
           Optativas
         </h2>
         <p className="text-sm text-muted-foreground">
-          {itens.filter((it) => !it.obrigatoria).length} optativas nesta estrutura. Mínimo exigido: {g.estrutura.chOptMin} h. Marcadas (pagas ou
-          quero): {chMarcada} h.
+          {itens.filter((it) => !it.obrigatoria).length} optativas nesta estrutura. Mínimo exigido: {g.estrutura.chOptMin} h. Marcadas (pagas,
+          pagando ou quero): {chMarcada} h.
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <input

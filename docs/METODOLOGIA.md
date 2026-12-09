@@ -20,7 +20,7 @@ Prioridade do projeto: **metodologia > velocidade > aparência**. Cada decisão 
 
 - **Releitura e destaque** como estratégia principal: baixa utilidade (Dunlosky et al., 2013). Por isso a teoria é curta e o tempo vai para quiz, simulação e exercícios.
 - **"Estilos de aprendizagem"**: sem evidência de que adaptar o conteúdo ao "estilo" do aluno ajude (Pashler et al., 2008).
-- **Gamificação vazia** (pontos, streaks): o único "placar" é domínio — quiz ≥ 80% e problemas resolvidos.
+- **Gamificação vazia** (pontos, streaks): o único "placar" é domínio — quiz ≥ 80%. Os problemas em Lua são opcionais e não entram nessa conta (desde 08/12/2026).
 
 ## Sequência fixa de um tópico
 

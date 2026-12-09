@@ -10,6 +10,7 @@ import { Materias } from "./materias";
 import { Arvore } from "./arvore";
 import { Plano } from "./plano";
 import { Indices } from "./indices";
+import { HistoricoPdf } from "./historico-pdf";
 
 const ABAS = [
   { id: "materias", label: "Matérias" },
@@ -42,41 +43,48 @@ export function GradeApp() {
 
   return (
     <div className="space-y-4" data-grade-pronta={pronto || undefined}>
-      <div className="space-y-2">
-        <h1 className="text-2xl font-bold lg:text-3xl">Grade curricular de C&amp;T</h1>
-        <p className="text-sm text-muted-foreground lg:text-base">
-          Bacharelado em Ciências e Tecnologia da UFRN, turno diurno. Veja as matérias, os pré-requisitos em árvore, monte um plano até o fim do
-          curso e calcule seus índices. Tudo fica só neste navegador.
+      {/* no celular, um embaixo do outro; no computador, o PDF do histórico fica no canto direito, ao lado do resto */}
+      <div className="space-y-4 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_auto_auto_1fr] lg:gap-x-8 lg:gap-y-4 lg:space-y-0">
+        <div className="space-y-2 lg:col-start-1">
+          <h1 className="text-2xl font-bold lg:text-3xl">Grade curricular de C&amp;T</h1>
+          <p className="text-sm text-muted-foreground lg:text-base">
+            Bacharelado em Ciências e Tecnologia da UFRN, turno diurno. Veja as matérias, os pré-requisitos em árvore, monte um plano até o fim
+            do curso e calcule seus índices. Tudo fica só neste navegador.
+          </p>
+        </div>
+
+        <div className="lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:self-start">
+          <HistoricoPdf g={g} st={st} />
+        </div>
+
+        <div role="radiogroup" aria-label="Estrutura curricular" className="grid grid-cols-2 gap-2 sm:inline-grid sm:w-auto lg:col-start-1">
+          {(Object.keys(estruturas) as EstruturaId[]).map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={st.estrutura === id}
+              data-estrutura={id}
+              onClick={() => setGrade({ estrutura: id })}
+              className={cn(
+                "min-h-11 rounded-md border px-3 py-1.5 text-left text-sm leading-tight",
+                st.estrutura === id ? "border-foreground bg-foreground text-background" : "hover:bg-accent",
+              )}
+            >
+              {estruturas[id].nome}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-muted-foreground lg:col-start-1" data-estrutura-info>
+          Estrutura {e.codigo}, em vigor desde {e.vigor} · {e.chTotal} h no total, {e.obrigatorias.reduce((a, o) => a + (componentes[o.code]?.ch ?? 0), 0)} h
+          obrigatórias ({e.obrigatorias.length} matérias), pelo menos {e.chOptMin} h de optativas e {e.chCompl} h de atividades complementares · prazo
+          padrão de {e.prazoPadrao} semestres. Fonte:{" "}
+          <a href={consulta.fonte} className="underline underline-offset-2" rel="noopener noreferrer">
+            SIGAA público
+          </a>
+          , consultado em {dataConsulta}. A estrutura pode mudar: confira no SIGAA antes de decidir.
         </p>
       </div>
-
-      <div role="radiogroup" aria-label="Estrutura curricular" className="grid grid-cols-2 gap-2 sm:inline-grid sm:w-auto">
-        {(Object.keys(estruturas) as EstruturaId[]).map((id) => (
-          <button
-            key={id}
-            type="button"
-            role="radio"
-            aria-checked={st.estrutura === id}
-            data-estrutura={id}
-            onClick={() => setGrade({ estrutura: id })}
-            className={cn(
-              "min-h-11 rounded-md border px-3 py-1.5 text-left text-sm leading-tight",
-              st.estrutura === id ? "border-foreground bg-foreground text-background" : "hover:bg-accent",
-            )}
-          >
-            {estruturas[id].nome}
-          </button>
-        ))}
-      </div>
-      <p className="text-xs text-muted-foreground" data-estrutura-info>
-        Estrutura {e.codigo}, em vigor desde {e.vigor} · {e.chTotal} h no total, {e.obrigatorias.reduce((a, o) => a + (componentes[o.code]?.ch ?? 0), 0)} h
-        obrigatórias ({e.obrigatorias.length} matérias), pelo menos {e.chOptMin} h de optativas e {e.chCompl} h de atividades complementares · prazo
-        padrão de {e.prazoPadrao} semestres. Fonte:{" "}
-        <a href={consulta.fonte} className="underline underline-offset-2" rel="noopener noreferrer">
-          SIGAA público
-        </a>
-        , consultado em {dataConsulta}. A estrutura pode mudar: confira no SIGAA antes de decidir.
-      </p>
 
       <Tabs value={aba} onValueChange={ir} className="gap-4">
         <div className="sticky top-12 z-30 -mx-3 border-b bg-background/95 px-3 py-2 backdrop-blur sm:-mx-4 sm:px-4">

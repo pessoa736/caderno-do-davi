@@ -43,6 +43,7 @@
   --cat-obrigatoria: #5b5348;
   --cat-optativa: var(--green);
   --cat-eletiva: var(--red);
+  --cursando: #3d6680;
 }
 
 .dark {
@@ -68,6 +69,7 @@
   --green: #8eab90;
   --hl: #d6a24a;
   --cat-obrigatoria: #b5a990;
+  --cursando: #8db2cc;
 }
 
 @theme inline {

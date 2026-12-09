@@ -24,8 +24,11 @@ function Tabs({
   )
 }
 
+// A altura padrão (h-9) fica sem prefixo de variante para que `h-11` passado por quem usa a barra realmente a
+// substitua no merge de classes; com `group-data-[orientation=horizontal]/tabs:h-9` o h-11 perdia e as abas
+// (h-9 + 3 px de padding) passavam 3 px da borda de baixo da barra.
 const tabsListVariants = cva(
-  "group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-[orientation=horizontal]/tabs:h-9 group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col data-[variant=line]:rounded-none",
+  "group/tabs-list inline-flex h-9 w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col data-[variant=line]:rounded-none",
   {
     variants: {
       variant: {

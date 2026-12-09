@@ -80,6 +80,9 @@ export function Arvore({ g, marcas }: { g: Grade; marcas: Record<string, Marca> 
           <span className="inline-block size-3 rounded-sm border border-[var(--green)] bg-[var(--green)]/30" /> já paguei
         </span>
         <span className="flex items-center gap-1.5">
+          <span className="inline-block size-3 rounded-sm border border-[var(--cursando)] bg-[var(--cursando)]/30" /> estou pagando
+        </span>
+        <span className="flex items-center gap-1.5">
           <span className="inline-block size-3 rounded-sm border-2 border-foreground" /> já posso pagar
         </span>
         <span className="flex items-center gap-1.5">
@@ -148,9 +151,11 @@ export function Arvore({ g, marcas }: { g: Grade; marcas: Record<string, Marca> 
             const it = g.itens.get(n.code)!;
             const [l1, l2] = duasLinhas(it.name);
             const m = marcas[n.code];
-            const fill = m === "feita" ? "color-mix(in oklab, var(--green) 28%, var(--card))" : m === "quero" ? "color-mix(in oklab, var(--hl) 22%, var(--card))" : "var(--card)";
-            const stroke = m === "feita" ? "var(--green)" : m === "quero" ? "var(--hl)" : liberada(n.code) ? "var(--foreground)" : "var(--border)";
+            const cor = m === "feita" ? "var(--green)" : m === "cursando" ? "var(--cursando)" : m === "quero" ? "var(--hl)" : null;
+            const fill = cor ? `color-mix(in oklab, ${cor} ${m === "quero" ? 22 : 28}%, var(--card))` : "var(--card)";
+            const stroke = cor ?? (liberada(n.code) ? "var(--foreground)" : "var(--border)");
             const sw = liberada(n.code) && !m ? 2 : n.code === sel2 ? 2.5 : 1;
+            const estado = m === "feita" ? ", paga" : m === "cursando" ? ", estou pagando" : m === "quero" ? ", quero pagar" : liberada(n.code) ? ", já posso pagar" : "";
             return (
               <g
                 key={n.code}
@@ -159,7 +164,7 @@ export function Arvore({ g, marcas }: { g: Grade; marcas: Record<string, Marca> 
                 onClick={() => setSel((s) => (s === n.code ? null : n.code))}
                 role="button"
                 tabIndex={0}
-                aria-label={`${it.name}, ${n.code}`}
+                aria-label={`${it.name}, ${n.code}${estado}`}
                 aria-pressed={n.code === sel2}
                 onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setSel((s) => (s === n.code ? null : n.code))}
                 data-no={n.code}

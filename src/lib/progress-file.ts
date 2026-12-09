@@ -73,6 +73,7 @@ export function lerArquivo(texto: string): Leitura {
 }
 
 const SITUACOES = ["aprovado", "reprovado", "trancado", "cancelado"];
+const PERFIS_IDS = ["impossivel", "semvida", "adequado", "trabalho", "eterno", "personalizado"] as const;
 const inteiro = (v: unknown, min: number, max: number, padrao: number) => (num(v) && Number.isInteger(v) && (v as number) >= min && (v as number) <= max ? (v as number) : padrao);
 
 /** Grade salva: marca estranha e linha com formato errado são descartadas; o resto passa. */
@@ -81,12 +82,12 @@ function lerGrade(v: unknown, descartados: { n: number }): GradeState | undefine
     descartados.n++;
     return undefined;
   }
-  const marcas = filtra(v.marcas, (x): x is "feita" | "quero" => x === "feita" || x === "quero", descartados);
+  const marcas = filtra(v.marcas, (x): x is "feita" | "cursando" | "quero" => x === "feita" || x === "cursando" || x === "quero", descartados);
   const linhas: GradeState["linhas"] = [];
   if (Array.isArray(v.linhas))
     for (const l of v.linhas) {
-      if (obj(l) && typeof l.id === "string" && typeof l.code === "string" && typeof l.nome === "string" && num(l.ch) && typeof l.nota === "string" && SITUACOES.includes(l.situacao as string))
-        linhas.push({ id: l.id, code: l.code, nome: l.nome, ch: l.ch as number, nota: l.nota, situacao: l.situacao as GradeState["linhas"][number]["situacao"] });
+      if (obj(l) && typeof l.id === "string" && typeof l.code === "string" && typeof l.nome === "string" && num(l.ch) && typeof l.nota === "string" && SITUACOES.includes(l.situacao as string) && (l.periodo === undefined || typeof l.periodo === "string"))
+        linhas.push({ id: l.id, code: l.code, nome: l.nome, ch: l.ch as number, nota: l.nota, situacao: l.situacao as GradeState["linhas"][number]["situacao"], ...(typeof l.periodo === "string" ? { periodo: l.periodo } : {}) });
       else descartados.n++;
     }
   return {
@@ -95,6 +96,9 @@ function lerGrade(v: unknown, descartados: { n: number }): GradeState | undefine
     meta: inteiro(v.meta, 1, 14, 4),
     chMax: inteiro(v.chMax, 0, 1000, 0),
     periodos: inteiro(v.periodos, 0, 20, 0),
+    contarCursando: v.contarCursando !== false,
+    // arquivo de antes dos perfis: personalizado, para manter a meta e o teto escolhidos
+    perfil: (PERFIS_IDS as readonly string[]).includes(v.perfil as string) ? (v.perfil as GradeState["perfil"]) : "personalizado",
     linhas,
   };
 }
@@ -102,14 +106,15 @@ function lerGrade(v: unknown, descartados: { n: number }): GradeState | undefine
 const gradeVaziaDe = (g?: GradeState) => !g || (Object.keys(g.marcas).length === 0 && g.linhas.length === 0);
 
 /**
- * Junta duas grades: as marcas somam, e "paguei" ganha de "quero" (quem pagou não volta a querer).
+ * Junta duas grades: as marcas somam, e vale a mais adiantada: paguei > cursando > quero.
  * Estrutura, meta, teto, períodos e as linhas dos índices ficam as deste navegador, a não ser que ele não tenha nada.
  */
 export function juntarGrade(a: GradeState | undefined, b: GradeState | undefined): GradeState | undefined {
   if (gradeVaziaDe(a)) return b ?? a;
   if (gradeVaziaDe(b)) return a;
+  const ordem = { quero: 0, cursando: 1, feita: 2 } as const;
   const marcas = { ...b!.marcas };
-  for (const [k, m] of Object.entries(a!.marcas)) if (marcas[k] !== "feita") marcas[k] = m;
+  for (const [k, m] of Object.entries(a!.marcas)) if (!marcas[k] || ordem[m] >= ordem[marcas[k]]) marcas[k] = m;
   return { ...a!, marcas, linhas: a!.linhas.length ? a!.linhas : b!.linhas };
 }
 

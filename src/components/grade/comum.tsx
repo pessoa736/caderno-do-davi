@@ -9,16 +9,20 @@ export const nomeCurto = (g: Grade, code: string) => {
   return it ? `${it.name} (${code})` : `${code} (fora desta grade)`;
 };
 
-/** Botões "Já paguei" e "Quero pagar". Obrigatória só tem "Já paguei": ela entra no plano de qualquer jeito. */
+/**
+ * Botões "Paguei", "Pagando" (estou cursando agora) e "Quero pagar". Obrigatória não tem "Quero": ela entra no
+ * plano de qualquer jeito. Tocar de novo na marca ativa tira a marca.
+ */
 export function MarcaBotoes({ item, marca, compacto }: { item: Item; marca?: Marca; compacto?: boolean }) {
-  const btn = (m: Marca, rotulo: string, cor: string) => (
+  const btn = (m: Marca, rotulo: string, cor: string, titulo: string) => (
     <button
       type="button"
       aria-pressed={marca === m}
       data-marca={m}
+      title={titulo}
       onClick={() => marcar(item.code, m)}
       className={cn(
-        "min-h-9 rounded-md border px-2.5 text-xs font-medium transition-colors",
+        "min-h-9 rounded-md border px-2 text-xs font-medium transition-colors sm:px-2.5",
         marca === m ? cor : "border-border text-muted-foreground hover:bg-accent",
       )}
     >
@@ -26,9 +30,10 @@ export function MarcaBotoes({ item, marca, compacto }: { item: Item; marca?: Mar
     </button>
   );
   return (
-    <div className={cn("flex shrink-0 gap-1.5", compacto && "gap-1")}>
-      {btn("feita", marca === "feita" ? "✓ Paguei" : "Paguei", "border-[var(--green)] bg-[var(--green)] text-background")}
-      {!item.obrigatoria && btn("quero", marca === "quero" ? "✓ Quero" : "Quero", "border-[var(--hl)] bg-[var(--hl)] text-background")}
+    <div className={cn("flex shrink-0 gap-1", compacto && "gap-1")}>
+      {btn("feita", marca === "feita" ? "✓ Paguei" : "Paguei", "border-[var(--green)] bg-[var(--green)] text-background", "Já paguei (fui aprovado)")}
+      {btn("cursando", marca === "cursando" ? "✓ Pagando" : "Pagando", "border-[var(--cursando)] bg-[var(--cursando)] text-background", "Estou pagando (cursando agora)")}
+      {!item.obrigatoria && btn("quero", marca === "quero" ? "✓ Quero" : "Quero", "border-[var(--hl)] bg-[var(--hl)] text-background", "Quero pagar")}
     </div>
   );
 }
@@ -48,7 +53,8 @@ export function Detalhe({ g, code, marcas }: { g: Grade; code: string; marcas: R
   const coDe = g.coDe.get(code) ?? [];
   const fora = [...codigosDe(it.pre), ...codigosDe(it.co)].filter((c) => !g.itens.has(c));
   const feito = (c: string) => marcas[c] === "feita";
-  const nome = (c: string) => (g.itens.has(c) ? `${g.itens.get(c)!.name} (${c})${feito(c) ? " ✓" : ""}` : `${c}*`);
+  const nome = (c: string) =>
+    g.itens.has(c) ? `${g.itens.get(c)!.name} (${c})${feito(c) ? " ✓" : marcas[c] === "cursando" ? " (pagando)" : ""}` : `${c}*`;
   return (
     <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[10rem_1fr]" data-detalhe={code}>
       <dt className="font-medium">Pré-requisitos</dt>
