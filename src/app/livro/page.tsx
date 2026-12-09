@@ -43,7 +43,8 @@ function paginasDoTopico(s: Subject, t: Topic, n: number, unidade: number, parte
   const corrido = `${parte}, ${s.short}. ${t.title}`;
   const exs = exercises[base] ?? [];
   const sims = [...(t.simulation ? [t.simulation] : []), ...(t.moreSimulations ?? [])];
-  const pag = (sufixo: string, conteudo: React.ReactNode): PaginaLivro => ({ id: sufixo ? `${base}/${sufixo}` : base, corrido, conteudo });
+  // simulação e mapa mental rolam dentro da folha: cortar o gráfico longe dos controles estraga os dois
+  const pag = (sufixo: string, conteudo: React.ReactNode): PaginaLivro => ({ id: sufixo ? `${base}/${sufixo}` : base, corrido, conteudo, rolagem: /^(sim\d+|mapa)$/.test(sufixo) });
 
   return [
     pag(
@@ -249,8 +250,8 @@ export default function Livro() {
     id: "capa",
     corrido: "",
     conteudo: (
-      <div className="flex min-h-[60dvh] flex-col justify-between gap-10">
-        <div className="space-y-3 pt-6">
+      <div className="flex min-h-full flex-col justify-between gap-6">
+        <div className="space-y-3 pt-2">
           <h1 className="text-4xl leading-tight sm:text-5xl">Caderno do Davi</h1>
           <p className="text-lg text-muted-foreground">Anotações de estudo das matérias de 2026.2, Ciências e Tecnologia, ECT/UFRN</p>
         </div>
@@ -272,7 +273,8 @@ export default function Livro() {
           <p className="font-medium">Davi dos Santos Passos</p>
           <p className="text-muted-foreground">
             Caderno pessoal, escrito com ajuda de inteligência artificial; pode ter erros. Não é material oficial da UFRN e não usa
-            slides, listas nem provas dos professores. Use as setas, o arrasto para o lado ou os botões de baixo para virar a página.
+            slides, listas nem provas dos professores. Use as setas, o arrasto para o lado ou os botões de baixo para virar a página; o ícone
+            pequeno no alto, à direita, muda o formato da folha.
           </p>
         </div>
       </div>
