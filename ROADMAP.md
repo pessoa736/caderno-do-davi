@@ -1,7 +1,5 @@
 # Roadmap — Caderno do Davi
 
-> **Branch `dev` (temporária, aberta em 08/12/2026).** Guarda o trabalho em andamento das seções 11.1 e 11.2 (marca "Pagando", PDF do histórico, ritmos do plano, ênfase pelo histórico, abas e Lua). **Quando terminar: juntar em `master` (a branch principal do repositório; o deploy do GitHub Pages só roda nela) e apagar a `dev`**, local e no GitHub: `git switch master && git merge dev && git push && git branch -d dev && git push origin --delete dev`. Este aviso sai junto no merge.
-
 Documento vivo. Prioridade fixa: **metodologia > velocidade > aparência**. Itens com checkbox são rastreáveis; nada aqui tem prazo inventado.
 
 > **Escopo.** Este projeto não cobre todas as matérias da ECT. Ele cobre só as que o autor está cursando no semestre 2026.2 (hoje 7: Química Geral, Estática, Cálculo II, Redes II, CTS II, Deep Learning e Expressão Gráfica), e a ordem das matérias, das etapas e dos tópicos abaixo segue a ordem em que ele as cursa, não a grade completa do curso. Item que não consta no cronograma do SIGAA da matéria fica marcado como **fora do cronograma**.
