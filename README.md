@@ -12,7 +12,9 @@ Prioridades, nessa ordem: **metodologia > velocidade > aparência**. Veja [docs/
 
 **Como isso surgiu.** Nos tópicos de Cálculo II, a aba Ler abre com a história do assunto em slides: uma linha do tempo com datas e pessoas e, no fim, alegorias que dizem onde deixam de valer. As outras matérias estão no ROADMAP.
 
-**Leia antes de praticar.** Em cada tópico, Simular, Quiz e Exercícios abrem depois do tempo médio de leitura da aba Ler. O cronômetro só conta com a aba Ler aberta, o texto na tela e a tela ligada (o site pede ao aparelho para não apagar); recarregar zera.
+**Leia antes de praticar.** Em cada tópico, Simular, Quiz e Exercícios abrem depois do tempo médio de leitura da aba Ler. O cronômetro só conta com a aba Ler aberta, o texto na tela e a tela ligada (o site pede ao aparelho para não apagar). O tempo fica salvo no navegador junto do progresso, e um botão Zerar recomeça a contagem do tópico.
+
+**Vídeos de revisão.** Na página de Estática e na de Química há um vídeo de revisão da unidade, com legenda e capítulos: slides com os exemplos resolvidos dos tópicos e narração em voz sintética. São gerados por `scripts/videos/`, e o arquivo fica em `public/videos`.
 
 **Rascunho.** Um botão no canto de toda página, ou na barra de páginas do modo livro, abre um quadro para fazer contas à mão, como no Excalidraw: caneta com pressão (mesa digitalizadora), marca-texto, borracha, linha, seta, retângulo, elipse, zoom, desfazer e PNG. Com caneta, o dedo só move o quadro, então a palma pode encostar. Nada fica salvo: some ao recarregar.
 

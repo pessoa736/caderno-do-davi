@@ -62,6 +62,8 @@ export function lerArquivo(texto: string): Leitura {
     solved: filtra(p.solved, isNum, descartados),
     quizBest: filtra(p.quizBest, (x): x is number => num(x) && (x as number) >= 0 && (x as number) <= 1, descartados),
     visited: filtra(p.visited, isNum, descartados),
+    // arquivos antigos não têm leitura: o campo só entra quando existe, para a ida e volta devolver o mesmo objeto
+    ...(p.leitura === undefined ? {} : { leitura: filtra(p.leitura, (x): x is number => num(x) && (x as number) >= 0, descartados) }),
   };
   const lua = filtra(d.lua, isLua, descartados);
   const grade = d.grade === undefined ? undefined : lerGrade(d.grade, descartados);
@@ -121,7 +123,8 @@ export function juntarGrade(a: GradeState | undefined, b: GradeState | undefined
 /**
  * Junta dois progressos sem perder nada:
  * - questão: fica o registro de quem a respondeu mais vezes (empate: o que volta mais tarde);
- * - quiz: a melhor nota; problema resolvido e tópico visitado: a data mais antiga.
+ * - quiz: a melhor nota; problema resolvido e tópico visitado: a data mais antiga;
+ * - leitura: o maior tempo já contado em cada tópico.
  */
 export function juntar(a: State, b: State): State {
   const cards = { ...a.cards };
@@ -136,7 +139,9 @@ export function juntar(a: State, b: State): State {
   };
   const quizBest = { ...a.quizBest };
   for (const [k, v] of Object.entries(b.quizBest)) quizBest[k] = Math.max(quizBest[k] ?? 0, v);
-  return { cards, solved: menor(a.solved, b.solved), quizBest, visited: menor(a.visited, b.visited) };
+  const leitura = { ...a.leitura };
+  for (const [k, v] of Object.entries(b.leitura ?? {})) leitura[k] = Math.max(leitura[k] ?? 0, v);
+  return { cards, solved: menor(a.solved, b.solved), quizBest, visited: menor(a.visited, b.visited), ...(a.leitura || b.leitura ? { leitura } : {}) };
 }
 
 /** Quanto há num progresso, para mostrar antes de salvar ou carregar. */

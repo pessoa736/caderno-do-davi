@@ -181,6 +181,10 @@ await shot("home-unidades");
   // pausa em outra aba e com o texto fora da tela; no fim do tempo (relógio acelerado) as abas abrem
   {
     await cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier: livreId });
+    // o tempo de leitura fica salvo: começa sem nada salvo deste tópico, para a contagem partir do zero
+    const limpaLeitura = `(()=>{const k="estudos-ect:v1";const s=JSON.parse(localStorage.getItem(k)||"{}");if(s.leitura)delete s.leitura["calculo-2/sequencias"];localStorage.setItem(k,JSON.stringify(s));return true})()`;
+    await go("/calculo-2/sequencias", 800);
+    await ev(limpaLeitura);
     await go("/calculo-2/sequencias", 2500);
     const lt = () => ev(`(()=>{const d=document.querySelector("[data-leitura]");return d?{lib:d.dataset.liberado,s:+(d.dataset.segundos??-1),cont:d.dataset.contando,txt:d.innerText.replace(/\\s+/g," ").slice(0,160),cadeados:document.querySelectorAll("[data-travada]").length,travas:document.querySelectorAll("[data-trava]").length}:null})()`);
     await ev(`document.querySelector("[data-leitura-texto] h2")?.scrollIntoView({block:"start"})`);
@@ -201,6 +205,20 @@ await shot("home-unidades");
     await sleep(2000);
     const l3 = await lt();
     check("leitura: com o texto fora da tela o tempo pausa e diz por quê", l3.s === l2.s && l3.cont === "false" && /pausado/.test(l3.txt), JSON.stringify([l2, l3]));
+    // recarregar não zera: o tempo volta de onde parou, lido do localStorage
+    const salvo = () => ev(`JSON.parse(localStorage.getItem("estudos-ect:v1")||"{}").leitura?.["calculo-2/sequencias"] ?? null`);
+    await go("/calculo-2/sequencias", 1500);
+    const l5 = await lt();
+    const s5 = await salvo();
+    check("leitura: recarregar a página mantém o tempo já contado", l5 && l5.lib === "false" && l3.s >= 2 && Math.abs(l5.s - l3.s) <= 2 && Math.abs(s5 - l3.s) <= 1, JSON.stringify({ antes: l3.s, depois: l5?.s, salvo: s5 }));
+    // Zerar volta o cronômetro a 0 e apaga o salvo do tópico
+    await tap(`(b)=>b.dataset.acao==="zerar-leitura"`);
+    await sleep(300);
+    const l6 = await lt();
+    const s6 = await salvo();
+    await go("/calculo-2/sequencias", 1200);
+    const l7 = await lt();
+    check("leitura: Zerar volta o cronômetro a 0, apaga o salvo e o zero continua depois de recarregar", l6.s === 0 && s6 === null && l7.s <= 1, JSON.stringify({ zerado: l6.s, salvo: s6, recarregado: l7?.s }));
     await ev(`document.querySelector("[data-leitura-texto] h2")?.scrollIntoView({block:"start"})`);
     await sleep(300);
     // relógio acelerado 200× (só o E2E define, antes de a página carregar): os minutos de leitura passam em segundos, ainda batida a batida
@@ -215,7 +233,31 @@ await shot("home-unidades");
     const q = await ev(`(()=>{const p=document.querySelector('[role="tabpanel"][data-state="active"]');return {trava:!!p?.querySelector("[data-trava]"),primeira:(p?.innerText??"").includes("1/15")}})()`);
     check("leitura: cumprido o tempo, o aviso vira 'liberados', os cadeados somem e o quiz aparece", l4 && l4.lib === "true" && l4.cadeados === 0 && !q.trava && q.primeira, JSON.stringify([l4, q]));
     await shot("leitura-liberada");
+    // liberado continua liberado depois de recarregar, sem o relógio acelerado
+    await go("/calculo-2/sequencias", 1500);
+    const l8 = await lt();
+    check("leitura: depois de recarregar, a leitura cumprida continua liberada", l8 && l8.lib === "true" && l8.cadeados === 0, JSON.stringify(l8));
+    // Zerar a partir da leitura cumprida trava as abas de novo
+    await tap(`(b)=>b.dataset.acao==="zerar-leitura"`);
+    await sleep(500);
+    const l9 = await lt();
+    check("leitura: Zerar depois de cumprida trava Simular, Quiz e Exercícios de novo", l9 && l9.lib === "false" && l9.s <= 1 && l9.cadeados === 3, JSON.stringify(l9));
+    await shot("leitura-zerada");
+    await ev(limpaLeitura);
     livreId = (await cdp("Page.addScriptToEvaluateOnNewDocument", { source: LIVRE })).result.identifier;
+  }
+  // vídeos de revisão na página da matéria: o MP4 carrega com a duração declarada, a legenda entra e o capítulo pula para o trecho
+  for (const [materia, arquivo, nCap] of [["estatica", "estatica-revisao", 12], ["quimica", "quimica-revisao", 14]]) {
+    await go(`/${materia}`, 1500);
+    await waitFor(`(()=>{const v=document.querySelector("[data-video] video");return v&&v.readyState>=1&&v.textTracks[0]?.cues?.length>0})()`, 15000, 300);
+    const vi = await ev(`(()=>{const v=document.querySelector("[data-video] video");if(!v)return null;const r=v.getBoundingClientRect();return {src:v.currentSrc,dur:v.duration,cues:v.textTracks[0]?.cues?.length??0,modo:v.textTracks[0]?.mode,caps:document.querySelectorAll("[data-video] [data-capitulo]").length,largura:Math.round(r.width),vw:innerWidth,poster:v.poster,pagina:document.documentElement.scrollWidth<=innerWidth+1}})()`);
+    const capT = await ev(`(async()=>{const v=document.querySelector("[data-video] video");v.muted=true;document.querySelector('[data-video] [data-capitulo="3"]').click();await new Promise(r=>setTimeout(r,700));const t=v.currentTime;v.pause();return {t,atual:document.querySelector('[data-video] [aria-current="true"]')?.dataset.capitulo}})()`);
+    const esperado = await ev(`(async()=>{const r=await fetch(location.origin+"/videos/${arquivo}.vtt");return r.ok})()`);
+    check(`vídeo ${materia}: MP4 carrega com a duração do site, ${nCap} capítulos, legenda em português ligada e capa`, vi && vi.src.endsWith(`/videos/${arquivo}.mp4`) && vi.dur > 400 && vi.cues > 20 && vi.modo === "showing" && vi.caps === nCap && vi.poster.endsWith(`/videos/${arquivo}.jpg`) && vi.pagina && esperado, JSON.stringify(vi));
+    const cap3 = (await ev(`[...document.querySelectorAll("[data-video] [data-capitulo]")][3].innerText`)) ?? "";
+    const [mm, ss] = cap3.split(/\s+/)[0].split(":").map(Number);
+    check(`vídeo ${materia}: o capítulo 4 pula para o início dele e fica marcado`, capT && Math.abs(capT.t - (mm * 60 + ss)) <= 1.5 && capT.atual === "3", JSON.stringify({ capT, cap3 }));
+    if (materia === "estatica") await shot("video-estatica");
   }
   // Rascunho: abre em tela cheia no celular; caneta desenha com pressão, dedo só move depois da caneta (palma não risca),
   // dois dedos dão zoom, borracha apaga, desfazer/refazer, retângulo, e fechar/abrir não perde o desenho

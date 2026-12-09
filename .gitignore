@@ -5,3 +5,7 @@ out
 next-env.d.ts
 .env*
 .e2e
+.videos
+scripts/videos/voz
+scripts/videos/.venv*
+__pycache__

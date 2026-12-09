@@ -1,0 +1,257 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.085
+Esta é uma revisão da unidade dois de Estática: as propriedades geométricas de áreas.
+
+2
+00:00:05.435 --> 00:00:16.592
+São quatro blocos: momento estático e centroide, momento de inércia com o teorema de Steiner, momento polar e raio de giração, e por fim produto de inércia, eixos principais e o círculo de Mohr.
+
+3
+00:00:16.942 --> 00:00:23.398
+Cada bloco tem a ideia, a fórmula e um exemplo resolvido com números. Vale pausar e refazer a conta junto.
+
+4
+00:00:24.198 --> 00:00:29.538
+O momento estático, ou primeiro momento de área, é a integral da distância vezes o elemento de área.
+
+5
+00:00:29.888 --> 00:00:38.247
+Atenção à troca mais comum: Q x usa a distância ao eixo x, que é a coordenada y. Por isso Q x é igual à área vezes y barra.
+
+6
+00:00:38.597 --> 00:00:46.097
+Para figuras compostas, o centroide é uma média ponderada pelas áreas: soma de área vezes posição, dividida pela soma das áreas.
+
+7
+00:00:46.447 --> 00:00:52.287
+Se a figura tem um eixo de simetria, o centroide está nele, e o momento estático em relação a esse eixo é zero.
+
+8
+00:00:52.637 --> 00:00:55.319
+E um furo entra na tabela com área negativa.
+
+9
+00:00:56.119 --> 00:01:01.994
+Primeiro exemplo: uma cantoneira em L com abas iguais de dez centímetros e espessura de dois centímetros.
+
+10
+00:01:02.344 --> 00:01:07.708
+Divida sem sobrepor: a aba de baixo tem dez por dois, área vinte, com centro em cinco e um.
+
+11
+00:01:08.058 --> 00:01:14.037
+A aba vertical começa onde a outra termina: dois por oito, área dezesseis, com centro em um e seis.
+
+12
+00:01:14.387 --> 00:01:25.927
+A área total é trinta e seis. Em x, vinte vezes cinco mais dezesseis vezes um dá cento e dezesseis. Dividindo por trinta e seis, x barra é 3,22 centímetros.
+
+13
+00:01:26.277 --> 00:01:32.709
+Em y dá o mesmo valor, como tinha de ser: o L de abas iguais é simétrico em relação à diagonal.
+
+14
+00:01:33.059 --> 00:01:40.060
+Repare que o ponto três vírgula vinte e dois, três vírgula vinte e dois cai no vazio do L. O centroide pode ficar fora do material.
+
+15
+00:01:40.860 --> 00:01:46.119
+Agora uma placa de quarenta por trinta centímetros com um furo de raio cinco, centrado em trinta e quinze.
+
+16
+00:01:46.469 --> 00:01:56.140
+A placa cheia tem área mil e duzentos, com centro em vinte. O furo entra com área negativa: menos pi vezes cinco ao quadrado, menos 78,54.
+
+17
+00:01:56.490 --> 00:02:07.032
+x barra fica mil e duzentos vezes vinte, menos 78,54 vezes trinta, tudo dividido por 1121,46. Dá 19,30 centímetros.
+
+18
+00:02:07.382 --> 00:02:13.628
+Em y nem precisa de conta: o furo está sobre o eixo de simetria horizontal, então y barra continua quinze.
+
+19
+00:02:13.978 --> 00:02:22.814
+Use o sentido como conferência. Tirou material à direita do centro, o centroide tem de ir para a esquerda. Se foi para a direita, o sinal do furo está errado.
+
+20
+00:02:23.614 --> 00:02:31.532
+O momento de inércia de área, ou segundo momento, é a integral da distância ao quadrado vezes o elemento de área. A unidade é comprimento à quarta.
+
+21
+00:02:31.882 --> 00:02:36.584
+Ele mede o quanto a área está longe do eixo, e governa a rigidez de uma viga à flexão.
+
+22
+00:02:36.934 --> 00:02:44.736
+No retângulo, em torno do eixo centroidal, vale b h ao cubo sobre doze. Em torno da base, b h ao cubo sobre três.
+
+23
+00:02:45.086 --> 00:02:53.317
+No triângulo, b h ao cubo sobre trinta e seis no centroide, e sobre doze na base. No círculo, pi r à quarta sobre quatro.
+
+24
+00:02:53.667 --> 00:02:58.485
+O erro clássico é trocar as dimensões: h é sempre a medida perpendicular ao eixo.
+
+25
+00:02:58.835 --> 00:03:07.148
+Por isso uma régua de três centímetros por dois milímetros fica duzentas e vinte e cinco vezes mais rígida de cutelo do que deitada. A altura entra ao cubo.
+
+26
+00:03:07.948 --> 00:03:14.937
+O teorema de Steiner transfere o momento de inércia para um eixo paralelo: I é igual a I barra mais a área vezes d ao quadrado.
+
+27
+00:03:15.287 --> 00:03:25.504
+Duas regras. I barra é sempre em torno do eixo que passa pelo centroide da própria parte. E d é medido até o eixo desejado, que na prova costuma ser o eixo centroidal da figura inteira.
+
+28
+00:03:25.854 --> 00:03:33.482
+Steiner não pula de um eixo qualquer para outro eixo qualquer. Se nenhum dos dois é centroidal, desça primeiro ao centroide e depois suba.
+
+29
+00:03:33.832 --> 00:03:40.264
+Uma consequência útil: entre todos os eixos paralelos, o de menor momento de inércia é o que passa pelo centroide.
+
+30
+00:03:41.064 --> 00:03:47.206
+Exemplo com Steiner: uma seção T com alma de vinte por cem milímetros embaixo e mesa de cem por vinte em cima.
+
+31
+00:03:47.556 --> 00:03:58.225
+Primeiro o centroide, medido da base. As duas partes têm área dois mil. A alma tem centro em cinquenta e a mesa em cento e dez. O centroide fica em oitenta milímetros.
+
+32
+00:03:58.575 --> 00:04:05.170
+As distâncias ao centroide são menos trinta para a alma e mais trinta para a mesa. O sinal some ao elevar ao quadrado.
+
+33
+00:04:05.520 --> 00:04:14.250
+Alma: I barra é vinte vezes cem ao cubo sobre doze, 1,667 milhão de milímetros à quarta, e A d ao quadrado dá 1,8 milhão.
+
+34
+00:04:14.600 --> 00:04:22.890
+Mesa: I barra é cem vezes vinte ao cubo sobre doze, só 0,067 milhão, e A d ao quadrado de novo 1,8 milhão.
+
+35
+00:04:23.240 --> 00:04:30.937
+Somando tudo, I x é 5,333 milhões de milímetros à quarta, ou 533 centímetros à quarta.
+
+36
+00:04:31.287 --> 00:04:39.333
+Sem Steiner daria três vezes menos. E medindo d até a base, você calcularia o momento em relação à base, que não é o pedido.
+
+37
+00:04:40.133 --> 00:04:47.714
+O momento polar em torno de um ponto é a integral de r ao quadrado, e é igual à soma de I x com I y para eixos que se cruzam nesse ponto.
+
+38
+00:04:48.064 --> 00:04:56.528
+O raio de giração é a raiz quadrada de I sobre A. É a distância em que a área inteira, concentrada numa faixa, daria o mesmo momento de inércia.
+
+39
+00:04:56.878 --> 00:05:04.703
+Na seção T do exemplo, k x é a raiz de 5,333 milhões sobre quatro mil, cerca de 36,5 milímetros.
+
+40
+00:05:05.053 --> 00:05:11.822
+Cuidado: o raio de giração não é a distância ao centroide. Ele aparece de novo mais tarde, na flambagem de colunas.
+
+41
+00:05:12.622 --> 00:05:21.260
+O produto de inércia é a integral de x vezes y vezes o elemento de área. Diferente de I x e I y, ele pode ser positivo, negativo ou zero.
+
+42
+00:05:21.610 --> 00:05:31.211
+Se um dos eixos é de simetria, o produto de inércia é zero, porque cada pedaço de um lado cancela o seu espelho. Um retângulo nos próprios eixos centroidais tem produto zero.
+
+43
+00:05:31.561 --> 00:05:39.038
+O teorema dos eixos paralelos também vale: soma-se a área vezes d x vezes d y. E aqui os sinais das distâncias importam.
+
+44
+00:05:39.388 --> 00:05:50.545
+Na cantoneira, em relação ao centroide, cada retângulo tem produto próprio zero e sobram só os termos de transferência. O resultado é menos 177,8 centímetros à quarta.
+
+45
+00:05:50.895 --> 00:05:55.516
+Negativo porque, vista do centroide, a área está nos quadrantes dois e quatro.
+
+46
+00:05:56.316 --> 00:06:04.780
+Girando os eixos, I x, I y e o produto mudam. Os eixos principais são os de momento máximo e mínimo, e neles o produto de inércia é zero.
+
+47
+00:06:05.130 --> 00:06:15.590
+O ângulo vem de tangente de dois theta p igual a menos dois I x y sobre I x menos I y. Use a função atan2 para não perder o quadrante, e lembre de dividir por dois no final.
+
+48
+00:06:15.940 --> 00:06:23.719
+Os momentos principais são a média de I x e I y, mais ou menos R, a raiz de meia diferença ao quadrado mais I x y ao quadrado.
+
+49
+00:06:24.069 --> 00:06:34.739
+Exemplo: I x oitenta, I y vinte e I x y trinta. A média é cinquenta, e R é a raiz de trinta ao quadrado mais trinta ao quadrado, 42,43.
+
+50
+00:06:35.089 --> 00:06:50.785
+Então I máximo é 92,43 e I mínimo é 7,57 centímetros à quarta. Duas conferências: a soma dá cem, igual a I x mais I y, e o produto dá setecentos, igual a I x vezes I y menos I x y ao quadrado.
+
+51
+00:06:51.135 --> 00:06:59.471
+O ângulo: atan2 de menos sessenta e sessenta dá menos quarenta e cinco graus, então theta p é menos 22,5 graus para o eixo do máximo.
+
+52
+00:06:59.821 --> 00:07:09.388
+Na cantoneira, como I x é igual a I y, o ângulo é quarenta e cinco graus, e os principais são 492 e 136,4 centímetros à quarta.
+
+53
+00:07:10.188 --> 00:07:18.048
+O círculo de Mohr resume tudo isso num desenho. O centro fica no eixo horizontal, na média de I x e I y, e o raio é o mesmo R.
+
+54
+00:07:18.398 --> 00:07:24.516
+Os pontos I x com I x y e I y com menos I x y ficam em lados opostos de um diâmetro.
+
+55
+00:07:24.866 --> 00:07:29.510
+Girar os eixos de um ângulo theta na figura corresponde a girar dois theta no círculo.
+
+56
+00:07:29.860 --> 00:07:39.253
+E onde o círculo corta o eixo horizontal o produto é zero: são o I máximo e o I mínimo. No nosso exemplo, 92,43 e 7,57.
+
+57
+00:07:40.053 --> 00:07:42.712
+Para fechar, os erros que mais custam ponto.
+
+58
+00:07:43.062 --> 00:07:48.019
+Trocar Q x com Q y, ou tirar a média das posições sem ponderar pelas áreas.
+
+59
+00:07:48.369 --> 00:07:50.888
+Somar a área do furo em vez de subtrair.
+
+60
+00:07:51.238 --> 00:07:56.300
+Usar no b h ao cubo sobre doze a dimensão paralela ao eixo, em vez da perpendicular.
+
+61
+00:07:56.650 --> 00:08:01.468
+Aplicar Steiner entre dois eixos que não passam pelo centroide, ou medir d até a base.
+
+62
+00:08:01.818 --> 00:08:06.126
+Esquecer o I barra da própria parte, ou esquecer de elevar d ao quadrado.
+
+63
+00:08:06.476 --> 00:08:11.782
+E no produto de inércia, perder o sinal das distâncias, ou esquecer de dividir dois theta p por dois.
+
+64
+00:08:12.132 --> 00:08:17.797
+Os exercícios com resposta conferida estão nos tópicos da unidade dois do caderno. Boa prova.
