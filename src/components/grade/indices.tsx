@@ -64,12 +64,19 @@ export function Indices({ g, st }: { g: Grade; st: GradeState }) {
           <li>FECH = CH aprovada ÷ CH em que você se matriculou</li>
           <li>FEPL = CH aprovada ÷ (P × CHM ÷ DP)</li>
           <li>IEA = MC × FECH × FEPL</li>
+          <li>IRA = Σ(nota × CH) ÷ Σ CH, nas aprovadas e nas reprovadas</li>
         </ul>
         <p className="text-xs text-muted-foreground">
           FECH conta no denominador as reprovações, os trancamentos e os cancelamentos. P = períodos que você já cursou (sem os de suspensão e de
           mobilidade), CHM = carga horária mínima do curso ({CHM} h) e DP = duração padrão ({DP} semestres). O regulamento antigo (171/2013)
           limitava os fatores a 0,3 e 1,1; o de 2023 não traz esses limites, então aqui eles não existem. A MCN e o IEAN dependem da média e do
           desvio das MC dos concluintes do curso, que não são públicos, e por isso ficam de fora.
+        </p>
+        <p className="text-xs text-muted-foreground" data-ira-fonte>
+          O IRA é o índice antigo da UFRN, definido no art. 115 e no Anexo III da Resolução nº 227/2009-CONSEPE: entram as matérias concluídas com
+          aprovação ou com reprovação, por nota ou por falta, e ficam de fora as trancadas e as canceladas. A Resolução nº 171/2013 o tirou dos
+          índices a partir de 2014.1 e a de 2023 também não o tem, então ele não aparece no seu histórico nem serve para a matrícula. Está aqui
+          porque outras universidades que usam o SIGAA e alguns editais de estágio ainda pedem o IRA.
         </p>
       </div>
 
@@ -179,16 +186,17 @@ export function Indices({ g, st }: { g: Grade; st: GradeState }) {
         <h2 id="res-ind" className="text-lg font-semibold">
           Resultado
         </h2>
-        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-indices>
+        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-5" data-indices>
           {(
             [
               ["MC", r.mc, "média de conclusão"],
               ["FECH", r.fech, "eficiência em carga horária"],
               ["FEPL", r.fepl, "eficiência em períodos letivos"],
               ["IEA", r.iea, "índice de eficiência acadêmica"],
+              ["IRA", r.ira, "rendimento acadêmico, índice antigo"],
             ] as const
           ).map(([k, v, d]) => (
-            <div key={k} className="rounded-lg border bg-card p-3" data-indice={k}>
+            <div key={k} className={`rounded-lg border bg-card p-3 ${k === "IRA" ? "col-span-2 border-dashed sm:col-span-1" : ""}`} data-indice={k}>
               <dt className="text-xs text-muted-foreground">
                 <span className="font-semibold text-foreground">{k}</span> · {d}
               </dt>

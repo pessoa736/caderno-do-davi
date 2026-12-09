@@ -1,8 +1,9 @@
 "use client";
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
-import { entradaDoPerfil, planejar, satisfaz, PERFIS, type EntradaPlano, type Grade, type Item, type Vaga } from "@/lib/grade";
+import { entradasDosPerfis, planejar, satisfaz, PERFIS, type ContextoSugestao, type EntradaPlano, type Grade, type Item, type PerfilRitmo, type Plano as PlanoT, type Vaga } from "@/lib/grade";
 import { marcar, setGrade, type GradeState, type Marca } from "@/lib/grade-store";
+import { estruturas } from "@/content/grade/dados";
 import { MarcaBotoes } from "./comum";
 
 const semAcento = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -60,6 +61,89 @@ const motivoTexto = (v: Vaga, g: Grade) =>
         : "escolha qualquer optativa";
 
 /**
+ * Optativa que o site pôs numa vaga, com os motivos. "Quero esta" fixa a sugestão como Quero; "Trocar" mostra as
+ * próximas melhores para a mesma vaga e uma busca, e a escolhida vira Quero no lugar.
+ */
+function Sugerida({ v, g, marcas }: { v: Vaga; g: Grade; marcas: Record<string, Marca> }) {
+  const [aberto, setAberto] = useState(false);
+  const [busca, setBusca] = useState("");
+  const q = semAcento(busca.trim());
+  const achadas = q ? [...g.itens.values()].filter((it) => !it.obrigatoria && !it.code.includes(".") && !marcas[it.code] && semAcento(`${it.code} ${it.name}`).includes(q)).slice(0, 8) : [];
+  const linha = (code: string, porque?: string[]) => {
+    const it = g.itens.get(code)!;
+    return (
+      <li key={code} className="flex items-center justify-between gap-2 border-b py-1.5 last:border-b-0">
+        <span className="min-w-0 text-sm">
+          {it.name} <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">{it.code} · {it.ch} h</span>
+          {porque && porque.length > 0 && <span className="block text-xs text-muted-foreground">{porque.join("; ")}</span>}
+        </span>
+        <button
+          type="button"
+          onClick={() => {
+            marcar(code, "quero");
+            setAberto(false);
+          }}
+          className="min-h-9 shrink-0 rounded-md border border-[var(--hl)] px-2.5 text-xs font-medium hover:bg-accent"
+          data-trocar-code={code}
+        >
+          Quero
+        </button>
+      </li>
+    );
+  };
+  return (
+    <li className="text-sm leading-snug" data-code={v.code} data-sugerida>
+      <div className="flex items-start justify-between gap-2">
+        <span className="min-w-0">
+          <span>{v.name}</span> <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">{v.code} · {v.ch} h</span>
+          <span className="block text-xs text-muted-foreground" data-porque>
+            <span className="font-medium text-[var(--hl)]">sugerida</span>
+            {v.porque && v.porque.length ? `: ${v.porque.join("; ")}` : ": cabe nesta vaga, mas nada do que você marcou aponta para outra"}
+          </span>
+        </span>
+        <span className="flex shrink-0 gap-1">
+          <button
+            type="button"
+            onClick={() => marcar(v.code, "quero")}
+            className="min-h-9 rounded-md border px-2 text-xs font-medium hover:bg-accent"
+            data-acao="fixar-sugerida"
+            aria-label={`Quero ${v.name}`}
+          >
+            Quero
+          </button>
+          <button
+            type="button"
+            aria-expanded={aberto}
+            onClick={() => setAberto((x) => !x)}
+            className="min-h-9 rounded-md border px-2 text-xs font-medium hover:bg-accent"
+            data-acao="trocar-sugerida"
+          >
+            {aberto ? "Fechar" : "Trocar"}
+          </button>
+        </span>
+      </div>
+      {aberto && (
+        <div className="mt-2 space-y-2 rounded-md border bg-background p-2" data-trocar>
+          <input
+            type="search"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder="Buscar outra optativa por nome ou código"
+            aria-label="Buscar outra optativa para esta vaga"
+            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+          />
+          <p className="text-xs text-muted-foreground">{q ? "Resultados da busca:" : "As próximas melhores para esta vaga, que você já pode cursar aqui:"}</p>
+          <ul>
+            {q ? achadas.map((it) => linha(it.code)) : (v.alternativas ?? []).map((a) => linha(a.code, a.porque))}
+            {(q ? achadas.length : (v.alternativas ?? []).length) === 0 && <li className="py-2 text-sm text-muted-foreground">Nada encontrado.</li>}
+          </ul>
+        </div>
+      )}
+    </li>
+  );
+}
+
+/**
  * Vaga de optativa no plano: as horas de optativa que faltam e que nenhuma optativa marcada cobre. "Escolher" abre
  * uma busca ali mesmo; a optativa escolhida vira "Quero" e o plano se refaz com ela no lugar da vaga.
  */
@@ -79,7 +163,7 @@ function VagaOptativa({ v, g, marcas, feitas }: { v: Vaga; g: Grade; marcas: Rec
       <div className="flex items-start justify-between gap-2">
         <span className="min-w-0">
           <span className="italic">{v.name}</span> <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">{v.ch} h</span>
-          <span className="block text-xs text-muted-foreground">toque em Escolher para pôr uma optativa no lugar</span>
+          <span className="block text-xs text-muted-foreground">nenhuma optativa cabe aqui sozinha: toque em Escolher para pôr uma no lugar</span>
         </span>
         <button
           type="button"
@@ -153,11 +237,46 @@ export function Plano({ g, st }: { g: Grade; st: GradeState }) {
     const de = (m: string) => Object.keys(marcas).filter((c) => marcas[c] === m);
     return { feitas: [...de("feita"), ...(contar ? de("cursando") : [])], quero: [...de("quero"), ...(contar ? [] : de("cursando"))] };
   }, [marcas, contar]);
+  // o que o site sabe de você para sugerir optativas: as médias das linhas dos índices e as obrigatórias da outra estrutura
+  const ctx: ContextoSugestao = useMemo(() => {
+    const notas: Record<string, number> = {};
+    const nomes: Record<string, string> = {};
+    for (const l of st.linhas) {
+      if (!l.code || l.situacao !== "aprovado") continue;
+      const n = Number(l.nota.replace(",", "."));
+      if (l.nota.trim() && Number.isFinite(n)) notas[l.code] = n;
+      nomes[l.code] = l.nome;
+    }
+    const outras = Object.values(estruturas)
+      .filter((e) => e.id !== g.estrutura.id)
+      .map((e) => ({ nome: e.id === "generalista" ? "estrutura generalista" : e.nome.charAt(0).toLowerCase() + e.nome.slice(1), obrigatorias: e.obrigatorias.map((o) => o.code) }));
+    return { notas, outras, nomes };
+  }, [st.linhas, g]);
+  // os perfis dependem uns dos outros, porque cada um tenta terminar depois do mais pesado, então saem todos juntos
+  const porPerfil = useMemo(() => {
+    if (!mostrar) return null;
+    const ents = entradasDosPerfis(g, { ...base, sugerir: ctx });
+    return Object.fromEntries(Object.entries(ents).map(([id, e]) => [id, { e, p: planejar(g, e) }])) as Record<PerfilRitmo, { e: EntradaPlano; p: PlanoT }>;
+  }, [mostrar, g, base, ctx]);
   const entrada: EntradaPlano | null = useMemo(() => {
     if (!mostrar) return null;
-    return perfil.id === "personalizado" ? { ...base, meta: st.meta, chMax } : entradaDoPerfil(g, base, perfil.id);
-  }, [mostrar, perfil.id, base, st.meta, chMax, g]);
-  const plano = useMemo(() => (entrada ? planejar(g, entrada) : null), [g, entrada]);
+    return perfil.id === "personalizado" ? { ...base, meta: st.meta, chMax, sugerir: ctx } : porPerfil![perfil.id].e;
+  }, [mostrar, perfil.id, base, st.meta, chMax, ctx, porPerfil]);
+  const plano = useMemo(() => (entrada ? (perfil.id !== "personalizado" && porPerfil ? porPerfil[perfil.id].p : planejar(g, entrada)) : null), [g, entrada, perfil.id, porPerfil]);
+  // perfil que deu exatamente o mesmo plano que o mais pesado anterior: a página diz por quê
+  const assinatura = (pl: PlanoT) => pl.semestres.map((s) => s.map((v) => v.code).sort().join("+")).join("|");
+  const ritmos = PERFIS.filter((p) => p.id !== "personalizado");
+  const empate = (() => {
+    if (!porPerfil || perfil.id === "personalizado") return null;
+    const i = ritmos.findIndex((p) => p.id === perfil.id);
+    const igual = ritmos.find((q, j) => j !== i && assinatura(porPerfil[q.id as PerfilRitmo].p) === assinatura(porPerfil[perfil.id as PerfilRitmo].p));
+    if (!igual) return null;
+    const j = ritmos.indexOf(igual);
+    const leve = j < i ? perfil : igual; // o mais leve dos dois é o que não conseguiu ir um semestre além
+    const N = porPerfil[perfil.id as PerfilRitmo].p.nFalta;
+    const S = porPerfil[perfil.id as PerfilRitmo].p.semestres.length;
+    return { igual, texto: leve.min ? `com ${N} matérias, terminar em ${S + 1} semestres deixaria a média abaixo de ${leve.min} por semestre, o mínimo do ${leve.nome}` : `com ${N} matérias, não sobra o que repartir de outro jeito` };
+  })();
   const feitasSet = useMemo(() => new Set(base.feitas), [base.feitas]);
 
   // em que período do curso a pessoa termina: os fechados (P), mais o atual se está pagando algo, mais o plano
@@ -241,8 +360,8 @@ export function Plano({ g, st }: { g: Grade; st: GradeState }) {
           {g.estrutura.chOptMin - chOptConta > 0 && (
             <>
               {" "}
-              · faltam <strong>{g.estrutura.chOptMin - chOptConta} h</strong>, que aparecem no plano como vagas de optativa: toque em
-              Escolher numa vaga para pôr uma optativa no lugar
+              · faltam <strong>{g.estrutura.chOptMin - chOptConta} h</strong>, que o plano preenche sozinho com as optativas que mais combinam
+              com você; dá para trocar qualquer uma
             </>
           )}
           .
@@ -278,6 +397,11 @@ export function Plano({ g, st }: { g: Grade; st: GradeState }) {
               <span className={cn("block text-xs", perfil.id === p.id ? "opacity-80" : "text-muted-foreground")}>
                 {p.id === "impossivel" ? `até ${g.estrutura.chMaxPeriodo} h por semestre, o teto do SIGAA` : p.faixa}
               </span>
+              {porPerfil && p.id !== "personalizado" && (
+                <span className={cn("mt-0.5 block text-xs font-medium", perfil.id === p.id ? "" : "text-foreground")} data-perfil-semestres>
+                  {porPerfil[p.id as PerfilRitmo].p.semestres.length} {porPerfil[p.id as PerfilRitmo].p.semestres.length === 1 ? "semestre" : "semestres"}
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -288,8 +412,9 @@ export function Plano({ g, st }: { g: Grade; st: GradeState }) {
           </div>
         ) : (
           <p className="text-xs text-muted-foreground">
-            O plano usa o máximo da faixa como teto, termina o mais cedo possível com ele e reparte as matérias por igual. Vaga de optativa conta
-            como uma matéria.
+            O Humanamente impossível enche cada semestre até o teto de horas, na ordem. Os outros usam o máximo da faixa como teto, repartem as
+            matérias por igual e terminam pelo menos um semestre depois do ritmo anterior, quando a média ainda cabe na faixa. Optativa conta como
+            uma matéria.
           </p>
         )}
         <p className="text-xs text-muted-foreground">
@@ -318,6 +443,11 @@ export function Plano({ g, st }: { g: Grade; st: GradeState }) {
                 {plano.nFalta === 1 ? "matéria" : "matérias"} e {plano.chFalta} h, em média{" "}
                 {(plano.nFalta / plano.semestres.length).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} matérias e{" "}
                 {Math.round(plano.chFalta / plano.semestres.length)} h por semestre.
+                {empate && (
+                  <span className="mt-1 block text-xs text-muted-foreground" data-empate={empate.igual.id}>
+                    Aqui dá o mesmo plano que o {empate.igual.nome}: {empate.texto}.
+                  </span>
+                )}
               </p>
             ) : plano.metaPossivel ? (
               <p>
@@ -393,6 +523,8 @@ export function Plano({ g, st }: { g: Grade; st: GradeState }) {
                     {s.map((v) =>
                       v.motivo === "livre" ? (
                         <VagaOptativa key={v.code} v={v} g={g} marcas={marcas} feitas={feitasSet} />
+                      ) : v.motivo === "sugerida" ? (
+                        <Sugerida key={v.code} v={v} g={g} marcas={marcas} />
                       ) : (
                         <li key={v.code} className="text-sm leading-snug" data-code={v.code}>
                           <span>{v.name}</span>{" "}
@@ -412,6 +544,12 @@ export function Plano({ g, st }: { g: Grade; st: GradeState }) {
             O plano respeita pré-requisito (semestre anterior) e correquisito (mesmo semestre ou antes), põe primeiro a cadeia mais longa para não
             atrasar o fim e reparte o resto por igual. Não sabe quais turmas vão ser abertas nem o horário delas: confira a oferta no SIGAA antes da
             matrícula. As {g.estrutura.chCompl} h de atividades complementares não entram no plano.
+          </p>
+          <p className="text-xs text-muted-foreground" data-criterio-sugestao>
+            As optativas sugeridas pesam, do mais forte ao mais fraco: continuar uma optativa ou eletiva sua, ser do mesmo departamento das suas,
+            com mais peso para as de nota maior, ser obrigatória na outra estrutura do curso e liberar outras optativas. Cada sugestão a mais do
+            mesmo departamento vale menos, para o plano não ficar todo num lugar só. Matéria equivalente a uma que você já pagou não entra. As notas
+            vêm das linhas da aba Índices ou do PDF do histórico.
           </p>
         </section>
       )}

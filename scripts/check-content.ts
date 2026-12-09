@@ -894,21 +894,86 @@ let nEx = 0;
       }
     }
 
-    // perfis de ritmo: do zero e com metade das obrigatórias feitas, cada perfil respeita o teto de matérias e de
-    // horas, não viola requisito, cabe no próprio mínimo, e um perfil mais leve nunca termina antes de um mais pesado
-    for (const feitas of [[], e.obrigatorias.filter((_, i) => i % 2 === 0).map((o) => o.code)]) {
+    // contexto de sugestão: as obrigatórias da outra estrutura, sem notas, como quem ainda não pôs o histórico
+    const ctx = { notas: {} as Record<string, number>, outras: Object.values(D.estruturas).filter((x) => x.id !== e.id).map((x) => ({ nome: x.nome, obrigatorias: x.obrigatorias.map((o) => o.code) })) };
+
+    // perfis de ritmo: do zero, com metade das obrigatórias feitas e no meio do curso, com 14 pagas e 6 sendo pagas, o
+    // caso em que Adequado e Trabalho davam o mesmo plano. Cada perfil respeita os tetos, não viola requisito, acaba
+    // exatamente na meta que recebeu, nunca antes do mais pesado, e só empata com ele quando um semestre a mais
+    // deixaria a média abaixo do mínimo da faixa.
+    const meioDoCurso = ["ECT3101", "ECT3102", "ECT3103", "ECT3104", "ECT3105", "ECT3106", "ECT3107", "ECT3108", "DCO3002", "ECT3201", "ECT3202", "ECT3205", "ECT3207", "ECT3305", "ECT3302", "ECT3308", "ECT3695", "ECT3307", "ECT3414", "ECT3206"].filter((c) => g.itens.has(c));
+    for (const [rotulo, feitas] of [["do zero", []], ["metade", e.obrigatorias.filter((_, i) => i % 2 === 0).map((o) => o.code)], ["meio do curso", meioDoCurso]] as const) {
       let antes = 0;
-      for (const perfil of ["impossivel", "semvida", "adequado", "trabalho", "eterno"] as const) {
-        const ent = G.entradaDoPerfil(g, { feitas, quero: [] }, perfil);
-        const p = G.planejar(g, ent);
-        const max = G.PERFIS.find((x) => x.id === perfil)!.max;
-        for (const m of G.conferirPlano(g, ent, p)) err(`${pre} perfil ${perfil}: ${m}`);
-        if (max && p.semestres.some((s) => s.length > max)) err(`${pre} perfil ${perfil}: semestre com mais de ${max} matérias`);
-        if (!p.metaPossivel || p.semestres.length !== p.minimo) err(`${pre} perfil ${perfil}: ${p.semestres.length} semestres, mínimo ${p.minimo}`);
-        if (p.semestres.length < antes) err(`${pre} perfil ${perfil} termina em ${p.semestres.length}, antes do perfil mais pesado (${antes})`);
-        if (perfil === "eterno" && feitas.length === 0 && p.semestres.length < Math.ceil(p.nFalta / 4)) err(`${pre} perfil eterno: ${p.nFalta} matérias em ${p.semestres.length} semestres com no máximo 4`);
-        antes = p.semestres.length;
+      const sems: number[] = [];
+      for (const comSugestao of [false, true]) {
+        antes = 0;
+        for (const perfil of ["impossivel", "semvida", "adequado", "trabalho", "eterno"] as const) {
+          const ent = G.entradaDoPerfil(g, { feitas: [...feitas], quero: [], ...(comSugestao ? { sugerir: ctx } : {}) }, perfil);
+          const p = G.planejar(g, ent);
+          const P = G.PERFIS.find((x) => x.id === perfil)!;
+          const tag = `${pre} ${rotulo}, perfil ${perfil}${comSugestao ? " com sugestão" : ""}`;
+          for (const m of G.conferirPlano(g, ent, p)) err(`${tag}: ${m}`);
+          if (P.max && p.semestres.some((s) => s.length > P.max!)) err(`${tag}: semestre com mais de ${P.max} matérias`);
+          if (!p.metaPossivel || p.semestres.length > ent.meta || p.semestres.length < p.minimo) err(`${tag}: ${p.semestres.length} semestres, meta ${ent.meta}, mínimo ${p.minimo}`);
+          if (p.semestres.length < antes) err(`${tag} termina em ${p.semestres.length}, antes do perfil mais pesado (${antes})`);
+          if (!comSugestao && perfil !== "impossivel" && p.semestres.length === antes && P.min && p.nFalta / (antes + 1) >= P.min)
+            err(`${tag}: empatou com o mais pesado em ${antes} semestres, mas ${p.nFalta} matérias em ${antes + 1} ainda dariam ${(p.nFalta / (antes + 1)).toFixed(1)} por semestre`);
+          if (perfil === "eterno" && feitas.length === 0 && p.semestres.length < Math.ceil(p.nFalta / 4)) err(`${tag}: ${p.nFalta} matérias em ${p.semestres.length} semestres com no máximo 4`);
+          if (!comSugestao) sems.push(p.semestres.length);
+          antes = p.semestres.length;
+        }
       }
+      // o pedido de 09/12: no meio do curso, Adequado e Trabalho não podem dar o mesmo número de semestres
+      if (rotulo === "meio do curso" && e.id === "generalista" && sems[2] === sems[3]) err(`${pre} meio do curso: Adequado e Trabalho empataram em ${sems[2]} semestres`);
+    }
+
+    // optativas sugeridas: em sorteios de histórico, nenhuma viola requisito, nenhuma é obrigatória, parte de
+    // matéria, repetida ou equivalente ao que já foi pago, e junto com o resto cobrem o mínimo de optativas
+    semente = 11;
+    for (let k = 0; k < 60; k++) {
+      const ent = {
+        feitas: codes.filter(() => rnd() < 0.3),
+        quero: e.optativas.filter(() => rnd() < 0.02),
+        meta: 1 + Math.floor(rnd() * 9),
+        chMax: e.chMaxPeriodo,
+        ...(k % 2 === 0 ? { maxMaterias: 4 + Math.floor(rnd() * 5) } : {}),
+        sugerir: { ...ctx, notas: Object.fromEntries(e.optativas.filter(() => rnd() < 0.02).map((c) => [c, 5 + Math.round(rnd() * 50) / 10])) },
+      };
+      const p = G.planejar(g, ent);
+      const tag = `${pre} sugestão ${k}`;
+      for (const m of G.conferirPlano(g, ent, p).slice(0, 2)) err(`${tag}: ${m}`);
+      const todos = p.semestres.flat();
+      const sug = todos.filter((v) => v.motivo === "sugerida");
+      if (new Set(todos.map((v) => v.code)).size !== todos.length) err(`${tag}: código repetido no plano`);
+      const pagosEq = G.ocupadosDe(g, [...ent.feitas, ...Object.keys(ent.sugerir.notas)]);
+      for (const v of sug) {
+        const it = g.itens.get(v.code)!;
+        if (it.obrigatoria || v.code.includes(".")) err(`${tag}: ${v.code} sugerida é obrigatória ou parte de matéria`);
+        if (G.equivalentes(g, v.code).some((c) => pagosEq.has(c))) err(`${tag}: ${v.code} sugerida é equivalente a algo já pago`);
+        for (const w of todos) if (w.code !== v.code && G.equivalentes(g, w.code).some((c) => G.equivalentes(g, v.code).includes(c))) err(`${tag}: ${v.code} e ${w.code} são equivalentes e estão os dois no plano`);
+      }
+      const chOpt = (cs: string[]) => cs.reduce((a, c) => a + (g.itens.get(c) && !g.itens.get(c)!.obrigatoria ? g.itens.get(c)!.ch : 0), 0);
+      const cobre = chOpt(ent.feitas) + chOpt(todos.filter((v) => v.motivo !== "livre").map((v) => v.code)) + todos.filter((v) => v.motivo === "livre").reduce((a, v) => a + v.ch, 0);
+      if (p.semRequisito.length === 0 && cobre < e.chOptMin) err(`${tag}: optativas cobrem ${cobre} h, mínimo ${e.chOptMin}`);
+      if (errors.length > 40) break;
+    }
+
+    // caso de quem pagou Redes I do DCO: Redes de Computadores do DCA é equivalente pelo código antigo DCO1003 e não
+    // pode ser sugerida; e alguma sugestão continua Redes I
+    if (e.id === "generalista") {
+      const p = G.planejar(g, { feitas: meioDoCurso, quero: [], meta: 4, chMax: e.chMaxPeriodo, sugerir: { ...ctx, notas: { DCO3002: 9 } } });
+      const sug = p.semestres.flat().filter((v) => v.motivo === "sugerida");
+      if (sug.some((v) => v.code === "DCA3605")) err("grade: sugeriu DCA3605, equivalente a Redes I (DCO3002) pelo DCO1003");
+      if (!sug.some((v) => v.porque?.some((m) => m === "continua Redes de Computadores I"))) err(`grade: nenhuma sugestão continua Redes I: ${sug.map((v) => v.code).join(",")}`);
+      if (sug.length < 10) err(`grade: meio do curso na generalista devia ter umas 16 sugestões, teve ${sug.length}`);
+      // o filtro direto: com Programação Avançada paga, Redes de Computadores do DCA tem o pré-requisito cumprido, e
+      // mesmo assim não pode aparecer, porque é equivalente a Redes I; Inteligência Artificial, do mesmo pré, aparece
+      const feitas2 = [...meioDoCurso, "DCA3303", "ECT3304"];
+      const lista = G.rankearOptativas(g, { feitas: feitas2, quero: [] }, { ...ctx, notas: { DCO3002: 9 } }, { antes: new Set(feitas2), ocupados: G.ocupadosDe(g, feitas2) });
+      if (!G.satisfaz(g.itens.get("DCA3605")!.pre, (c) => feitas2.includes(c))) err("grade: o caso de teste devia cumprir o pré-requisito de DCA3605");
+      if (lista.some((c) => c.code === "DCA3605")) err("grade: DCA3605 apareceu na lista, mas é equivalente a Redes I, já paga");
+      if (!lista.some((c) => c.code === "DCA3606")) err("grade: DCA3606 devia aparecer, o pré-requisito está pago");
+      if (lista.some((c) => c.code === "DCO3002" || c.code.includes("."))) err("grade: a lista trouxe matéria já paga ou parte de matéria");
     }
   }
 
@@ -965,7 +1030,12 @@ let nEx = 0;
     if (!perto(r.fech, 210 / 300)) err(`grade: FECH ${r.fech}`);
     if (!perto(r.fepl, 210 / 800)) err(`grade: FEPL ${r.fepl}`);
     if (!perto(r.iea, ((8 * 60 + 6.5 * 90 + 9 * 30) / 180) * (210 / 300) * (210 / 800))) err(`grade: IEA ${r.iea}`);
+    // IRA: aprovadas com nota e a reprovada com 3,2; trancada e aprovada sem nota ficam de fora
+    if (!perto(r.ira, (8 * 60 + 6.5 * 90 + 9 * 30 + 3.2 * 60) / 240)) err(`grade: IRA ${r.ira}`);
     if (G.indices([], 0, 2400, 6).iea !== null) err("grade: sem linha, IEA tem de ficar vazio");
+    if (G.indices([], 0, 2400, 6).ira !== null) err("grade: sem linha, IRA tem de ficar vazio");
+    const soReprov = G.indices([{ ch: 60, nota: 2, situacao: "reprovado" }], 1, 2400, 6);
+    if (soReprov.mc !== null || !perto(soReprov.ira, 2)) err(`grade: só reprovação, MC vazia e IRA 2, deu ${soReprov.mc} e ${soReprov.ira}`);
   }
 
   // arquivo de progresso com a grade: ida e volta, junção e arquivo antigo sem grade
@@ -1028,6 +1098,8 @@ let nEx = 0;
     const r = G.indices(a.linhas.map((l) => ({ ch: l.ch, nota: l.nota ? Number(l.nota.replace(",", ".")) : null, situacao: l.situacao })), a.periodos, 2400, 6);
     const perto = (x: number | null, y: number, tol = 1e-9) => x !== null && Math.abs(x - y) < tol;
     if (!perto(r.mc, 2467.5 / 330) || !perto(r.mc, h.mcOficial!, 5e-5)) he(`MC ${r.mc}, esperado 2467,5/330 e igual ao cabeçalho (${h.mcOficial})`);
+    // IRA: a MC mais a reprovação de VGA em 2025.1, 4,0 × 60 h; a trancada fica de fora. 2707,5/390, conferido em Python
+    if (!perto(r.ira, 2707.5 / 390)) he(`IRA ${r.ira}, esperado 2707,5/390`);
     if (!perto(r.fech, 330 / 450) || !perto(r.fepl, 330 / 800)) he(`FECH ${r.fech} (330/450) ou FEPL ${r.fepl} (330/800)`);
 
     for (const [bytes, msg] of [
