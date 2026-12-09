@@ -27,6 +27,16 @@ export function Rascunho() {
     };
   }, [aberto, cheio]);
 
+  // quem não tem o botão flutuante, como o modo livro, que põe o Rascunho na própria barra, abre por este evento
+  useEffect(() => {
+    const abrir = () => {
+      setMontado(true);
+      setAberto(true);
+    };
+    window.addEventListener("rascunho:abrir", abrir);
+    return () => window.removeEventListener("rascunho:abrir", abrir);
+  }, []);
+
   useEffect(() => {
     if (!aberto) return;
     const esc = (e: KeyboardEvent) => {
@@ -46,6 +56,7 @@ export function Rascunho() {
             setMontado(true);
             setAberto(true);
           }}
+          data-rascunho-botao
           className="fixed bottom-4 right-4 z-30 inline-flex min-h-11 items-center gap-1.5 rounded-full border bg-card px-3.5 text-sm font-medium shadow-md hover:bg-accent print:hidden"
         >
           <NotebookPen className="size-4" aria-hidden />

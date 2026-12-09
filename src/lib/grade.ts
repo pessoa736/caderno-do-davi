@@ -233,11 +233,22 @@ export interface EntradaPlano {
   meta: number; // semestres que faltam, na vontade da pessoa
   chMax: number; // teto de carga horária por semestre
   maxMaterias?: number; // teto de matérias por semestre (perfis); 0 ou ausente = sem teto de matérias
+  frente?: boolean; // enche cada semestre até os tetos, na ordem, sem repartir: o perfil Humanamente impossível
+  sugerir?: ContextoSugestao; // presente = troca as vagas de optativa por optativas sugeridas para a pessoa
 }
 
-// Perfis de ritmo do plano. As faixas são de matérias por semestre (vaga de optativa conta como uma); o plano usa
-// o máximo como teto e termina o mais cedo possível com ele, repartindo a carga por igual. O teto de horas do
-// SIGAA vale sempre. "Personalizado" é a meta de semestres e o teto de horas escolhidos à mão.
+/** O que o site sabe da pessoa para sugerir optativas: notas do histórico ou da calculadora e as outras estruturas. */
+export interface ContextoSugestao {
+  notas: Record<string, number>; // código → média final, das linhas dos índices; aprovadas e cursadas fora da grade também valem
+  outras: { nome: string; obrigatorias: string[] }[]; // obrigatórias de outras estruturas do curso, como a ênfase
+  nomes?: Record<string, string>; // nome das matérias de fora da grade, para escrever o motivo
+}
+
+// Perfis de ritmo do plano. As faixas são de matérias por semestre, e vaga de optativa conta como uma; o teto de
+// horas do SIGAA vale sempre. O mais pesado enche cada semestre até o teto, na ordem; os outros usam o máximo da
+// faixa como teto e repartem por igual. Como as faixas se sobrepõem, cada perfil termina pelo menos um semestre
+// depois do anterior quando a média continua dentro da própria faixa; senão os dois empatam, e a página diz.
+// "Personalizado" é a meta de semestres e o teto de horas escolhidos à mão.
 export type PerfilId = "impossivel" | "semvida" | "adequado" | "trabalho" | "eterno" | "personalizado";
 export const PERFIS: { id: PerfilId; nome: string; faixa: string; min?: number; max?: number }[] = [
   { id: "impossivel", nome: "Humanamente impossível", faixa: "no limite de horas do SIGAA" },
@@ -248,22 +259,45 @@ export const PERFIS: { id: PerfilId; nome: string; faixa: string; min?: number; 
   { id: "personalizado", nome: "Personalizado", faixa: "meta de semestres e teto de horas à mão" },
 ];
 
+export type PerfilRitmo = Exclude<PerfilId, "personalizado">;
+
 /**
- * Entrada do planejador para um perfil: teto de horas do SIGAA, teto de matérias do perfil e, como meta, o menor
- * número de semestres possível com esses tetos (o plano então reparte a carga por igual nesses semestres).
+ * Entradas do planejador para todos os perfis de uma vez, do mais pesado ao mais leve. Cada um tem o teto de horas
+ * do SIGAA e o teto de matérias da faixa. Semestres: o menor número S que o teto permite, mas, se o perfil anterior
+ * terminou em S ou depois, S passa a ser um a mais que o anterior quando a média N/S continua no mínimo da faixa.
+ * Sem essa regra, faixas que se sobrepõem davam o mesmo plano: 30 matérias com teto 7 ou 6 viram 5 × 6 nos dois.
  */
-export function entradaDoPerfil(g: Grade, base: Pick<EntradaPlano, "feitas" | "quero">, perfil: Exclude<PerfilId, "personalizado">): EntradaPlano {
-  const p = PERFIS.find((x) => x.id === perfil)!;
-  const ent: EntradaPlano = { ...base, meta: 99, chMax: g.estrutura.chMaxPeriodo, ...(p.max ? { maxMaterias: p.max } : {}) };
-  return { ...ent, meta: planejar(g, ent).minimo };
+export function entradasDosPerfis(g: Grade, base: Pick<EntradaPlano, "feitas" | "quero" | "sugerir">): Record<PerfilRitmo, EntradaPlano> {
+  const out = {} as Record<PerfilRitmo, EntradaPlano>;
+  let anterior = 0;
+  for (const p of PERFIS) {
+    if (p.id === "personalizado") continue;
+    const ent: EntradaPlano = { ...base, sugerir: undefined, meta: 99, chMax: g.estrutura.chMaxPeriodo, ...(p.max ? { maxMaterias: p.max } : {}) };
+    const r = planejar(g, ent);
+    let S = r.minimo;
+    if (p.id !== "impossivel" && r.nFalta > 0) {
+      const proximo = Math.max(r.minimo, anterior + 1);
+      S = r.nFalta / proximo >= (p.min ?? 1) ? proximo : Math.max(r.minimo, anterior);
+    }
+    out[p.id] = { ...ent, sugerir: base.sugerir, meta: Math.max(1, S), ...(p.id === "impossivel" ? { frente: true } : {}) };
+    anterior = S;
+  }
+  return out;
+}
+
+/** Entrada de um perfil só. Depende dos mais pesados, então calcula todos. */
+export function entradaDoPerfil(g: Grade, base: Pick<EntradaPlano, "feitas" | "quero" | "sugerir">, perfil: PerfilRitmo): EntradaPlano {
+  return entradasDosPerfis(g, base)[perfil];
 }
 
 export interface Vaga {
   code: string; // código real ou "OPT-n" para optativa a escolher
   name: string;
   ch: number;
-  motivo: "obrigatoria" | "quero" | "requisito" | "livre";
+  motivo: "obrigatoria" | "quero" | "requisito" | "livre" | "sugerida";
   requisitoDe?: string; // quando entrou só por ser pré-requisito de outra
+  porque?: string[]; // sugerida: os motivos, do mais forte ao mais fraco
+  alternativas?: { code: string; porque: string[] }[]; // sugerida: as próximas melhores, que também cabem ali
 }
 
 export interface Plano {
@@ -417,7 +451,7 @@ export function planejar(g: Grade, ent: EntradaPlano): Plano {
   const minimo = rapido.length;
   const meta = Math.max(1, Math.round(ent.meta));
   const metaPossivel = meta >= minimo;
-  const semestres = metaPossivel ? encher(meta) : rapido;
+  const semestres = ent.frente ? rapido : metaPossivel ? encher(meta) : rapido;
   // se a meta folgada acabou passando dela (greedy), fica com o mais rápido
   const final = semestres.length > Math.max(meta, minimo) ? rapido : semestres;
 
@@ -429,12 +463,194 @@ export function planejar(g: Grade, ent: EntradaPlano): Plano {
     atual = (dependentes.get(atual) ?? []).sort((a, b) => altura(b) - altura(a))[0];
   }
 
-  const chFalta = [...alvo.values()].reduce((a, v) => a + v.ch, 0);
-  return { semestres: final, minimo, cadeiaCritica, metaPossivel, chFalta, nFalta: alvo.size, chOptFalta, semRequisito, avisos };
+  let semFinal = final;
+  if (ent.sugerir && chOptFalta > 0) semFinal = preencherVagas(g, ent, final, feitas, chOptFalta, chMax);
+  // o que não coube em semestre nenhum continua contando no que falta
+  const noPlano = new Set(final.flat().map((v) => v.code));
+  const naoCoube = [...alvo.values()].filter((v) => !noPlano.has(v.code));
+  const tudo = [...semFinal.flat(), ...naoCoube];
+  const chFalta = tudo.reduce((a, v) => a + v.ch, 0);
+  const nFalta = tudo.length;
+  return { semestres: semFinal, minimo, cadeiaCritica, metaPossivel, chFalta, nFalta, chOptFalta, semRequisito, avisos };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Optativas sugeridas: o que pôr em cada vaga de optativa do plano
+// ---------------------------------------------------------------------------------------------
+
+const CODIGO_EM = /[A-Z]{3}\d{4}(?:\.\d)?/g;
+
+/** O código e os que o SIGAA lista como equivalentes a ele. Fora da grade, só o próprio código. */
+export function equivalentes(g: Grade, code: string): string[] {
+  return [code, ...(g.itens.get(code)?.equiv?.match(CODIGO_EM) ?? [])];
+}
+
+export interface Candidata {
+  code: string;
+  pontos: number;
+  porque: string[];
+}
+
+interface Pessoa {
+  escolhidas: Set<string>; // optativas e eletivas que a pessoa pagou, está pagando, se isso conta, ou quer
+  area: Map<string, { peso: number; exemplo: string; melhor: number }>; // departamento → peso e a matéria que mais pesa
+  // quantas sugestões já saíram de cada departamento e continuando cada matéria: cada nova vale menos, para o plano
+  // não virar 16 matérias do mesmo lugar
+  jaPorDep: Map<string, number>;
+  jaPorFonte: Map<string, number>;
+  sugeridas: Set<string>; // escolhidas pelo site, não pela pessoa: continuar uma delas vale metade
+}
+
+function pessoaDe(g: Grade, ent: Pick<EntradaPlano, "feitas" | "quero">, ctx: ContextoSugestao): Pessoa {
+  const nomes = ctx.nomes ?? {};
+  const escolhidas = new Set<string>();
+  for (const c of [...ent.feitas, ...ent.quero]) if (g.itens.has(c) && !g.itens.get(c)!.obrigatoria) escolhidas.add(c);
+  // linhas do histórico ou da calculadora: optativas desta grade e matérias de fora dela, como as eletivas
+  for (const c of Object.keys(ctx.notas)) if (!g.itens.get(c)?.obrigatoria) escolhidas.add(c);
+  const area = new Map<string, { peso: number; exemplo: string; melhor: number }>();
+  for (const c of escolhidas) {
+    const dep = c.slice(0, 3);
+    if (dep === "ECT") continue; // a própria escola: ampla demais para dizer a área de alguém
+    const n = ctx.notas[c];
+    const w = n === undefined ? 0.7 : n / 10; // nota boa pesa mais; sem nota, um peso médio
+    const nome = g.itens.get(c)?.name ?? nomes[c] ?? c;
+    const a = area.get(dep);
+    if (!a) area.set(dep, { peso: w, exemplo: nome, melhor: w });
+    else {
+      a.peso += w;
+      if (w > a.melhor) Object.assign(a, { exemplo: nome, melhor: w });
+    }
+  }
+  return { escolhidas, area, jaPorDep: new Map(), jaPorFonte: new Map(), sugeridas: new Set() };
+}
+
+/**
+ * Pontos de uma optativa para a pessoa, com os motivos escritos. Do mais forte ao mais fraco:
+ * continua uma optativa ou eletiva dela (pré-requisito), é do mesmo departamento das dela (pesado pela nota),
+ * é obrigatória em outra estrutura do curso (a ênfase), libera outras optativas, e tem a carga da vaga.
+ */
+function pontuar(g: Grade, it: Item, p: Pessoa, ctx: ContextoSugestao, chVaga: number): Candidata {
+  const nomes = ctx.nomes ?? {};
+  let pontos = 0;
+  const porque: string[] = [];
+  const nome = (c: string) => g.itens.get(c)?.name ?? nomes[c] ?? c;
+  // a fonte que mais vale: a de nota maior, e a menos usada por sugestões anteriores
+  const continua = [...codigosDe(it.pre)]
+    .filter((c) => p.escolhidas.has(c))
+    .map((c) => {
+      const n = ctx.notas[c];
+      return { c, v: 4 * (n === undefined ? 0.85 : 0.5 + n / 20) * 0.5 ** (p.jaPorFonte.get(c) ?? 0) * (p.sugeridas.has(c) ? 0.5 : 1) };
+    })
+    .sort((x, y) => y.v - x.v);
+  if (continua.length) {
+    pontos += continua[0].v;
+    porque.push(`continua ${nome(continua[0].c)}`);
+  }
+  const dep = it.code.slice(0, 3);
+  const a = dep === "ECT" ? undefined : p.area.get(dep);
+  if (a) {
+    pontos += 2 * Math.min(a.peso, 1.5) * 0.6 ** (p.jaPorDep.get(dep) ?? 0);
+    porque.push(`mesmo departamento de ${a.exemplo}`);
+  }
+  for (const o of ctx.outras)
+    if (o.obrigatorias.includes(it.code)) {
+      pontos += 2;
+      porque.push(`obrigatória na ${o.nome}`);
+    }
+  const libera = (g.libera.get(it.code) ?? []).filter((c) => !g.itens.get(c)!.obrigatoria && !c.includes(".")).length;
+  if (libera >= 2) {
+    pontos += 0.25 * Math.min(libera, 4);
+    porque.push(`libera ${libera} optativas`);
+  }
+  if (it.ch === chVaga) pontos += 0.1;
+  return { code: it.code, pontos, porque };
+}
+
+/**
+ * Optativas que dá para cursar num semestre, da melhor para a pior para a pessoa. `antes` = feito ou planejado em
+ * semestre anterior (pré-requisito), `agora` = planejado no mesmo semestre (correquisito), `ocupados` = códigos
+ * e equivalentes de tudo o que já está feito ou no plano. Partes de matéria (código com ponto) ficam de fora.
+ */
+export function rankearOptativas(
+  g: Grade,
+  ent: Pick<EntradaPlano, "feitas" | "quero">,
+  ctx: ContextoSugestao,
+  onde: { antes: Set<string>; agora?: Set<string>; ocupados: Set<string>; chVaga?: number; chMin?: number; chMax?: number },
+  pessoa?: Pessoa,
+): Candidata[] {
+  const p = pessoa ?? pessoaDe(g, ent, ctx);
+  const agora = onde.agora ?? new Set<string>();
+  const out: Candidata[] = [];
+  for (const it of g.itens.values()) {
+    if (it.obrigatoria || it.code.includes(".")) continue;
+    if (equivalentes(g, it.code).some((c) => onde.ocupados.has(c))) continue;
+    if (onde.chMin !== undefined && it.ch < onde.chMin) continue;
+    if (onde.chMax !== undefined && it.ch > onde.chMax) continue;
+    if (!satisfaz(it.pre, (c) => onde.antes.has(c))) continue;
+    if (!satisfaz(it.co, (c) => onde.antes.has(c) || agora.has(c))) continue;
+    out.push(pontuar(g, it, p, ctx, onde.chVaga ?? OPT_LIVRE_CH));
+  }
+  return out.sort((a, b) => b.pontos - a.pontos || a.code.localeCompare(b.code));
+}
+
+/** Os códigos e equivalentes de tudo o que já está feito, nas linhas das notas ou no plano. */
+export function ocupadosDe(g: Grade, codigos: Iterable<string>): Set<string> {
+  const out = new Set<string>();
+  for (const c of codigos) for (const e of equivalentes(g, c)) out.add(e);
+  return out;
+}
+
+/**
+ * Troca cada vaga de optativa pela melhor optativa que já dá para cursar naquele semestre. A carga da escolhida
+ * cobre pelo menos o que a vaga cobria e cabe no teto do semestre; quando as escolhidas já cobrem o mínimo de
+ * optativas, as vagas que sobraram saem. Vaga sem candidata fica como estava.
+ */
+function preencherVagas(g: Grade, ent: EntradaPlano, semestres: Vaga[][], feitas: Set<string>, chOptFalta: number, chMax: number): Vaga[][] {
+  const ctx = ent.sugerir!;
+  const pessoa = pessoaDe(g, ent, ctx);
+  const ocupados = ocupadosDe(g, [...feitas, ...Object.keys(ctx.notas), ...semestres.flat().map((v) => v.code)]);
+  const antes = new Set(feitas);
+  let resta = chOptFalta;
+  const out = semestres.map((s) => [...s]);
+  for (const sem of out) {
+    const agora = new Set(sem.map((v) => v.code));
+    for (let k = 0; k < sem.length; k++) {
+      const v = sem[k];
+      if (v.motivo !== "livre") continue;
+      if (resta <= 0) {
+        sem.splice(k--, 1);
+        continue;
+      }
+      const chSem = sem.reduce((a, x) => a + x.ch, 0);
+      const lista = rankearOptativas(g, ent, ctx, { antes, agora, ocupados, chVaga: v.ch, chMin: Math.min(v.ch, resta), chMax: chMax - (chSem - v.ch) }, pessoa);
+      if (!lista.length) continue;
+      const [melhor, ...resto] = lista;
+      const it = g.itens.get(melhor.code)!;
+      sem[k] = {
+        code: it.code,
+        name: it.name,
+        ch: it.ch,
+        motivo: "sugerida",
+        porque: melhor.porque,
+        alternativas: resto.slice(0, 6).map((x) => ({ code: x.code, porque: x.porque })),
+      };
+      resta -= it.ch;
+      agora.add(it.code);
+      for (const e of equivalentes(g, it.code)) ocupados.add(e);
+      pessoa.escolhidas.add(it.code); // a próxima vaga pode continuar esta, com metade do peso
+      pessoa.sugeridas.add(it.code);
+      const dep = it.code.slice(0, 3);
+      pessoa.jaPorDep.set(dep, (pessoa.jaPorDep.get(dep) ?? 0) + 1);
+      for (const c of codigosDe(it.pre)) if (pessoa.escolhidas.has(c)) pessoa.jaPorFonte.set(c, (pessoa.jaPorFonte.get(c) ?? 0) + 1);
+    }
+    for (const v of sem) antes.add(v.code);
+  }
+  // semestre que ficou vazio sai: o que vinha depois só dependia de semestres anteriores a ele
+  return out.filter((s) => s.length > 0);
 }
 
 function prioridadeMotivo(v: Vaga) {
-  return { requisito: 0, obrigatoria: 1, quero: 2, livre: 3 }[v.motivo];
+  return { requisito: 0, obrigatoria: 1, quero: 2, livre: 3, sugerida: 3 }[v.motivo];
 }
 
 /** Confere um plano: pré-requisito sempre em semestre anterior, correquisito no mesmo ou antes, tetos de horas e de matérias respeitados. */
@@ -475,6 +691,7 @@ export interface LinhaIndice {
 
 export interface Indices {
   mc: number | null;
+  ira: number | null; // Res. 227/2009, Anexo III: fora dos regulamentos desde 2014.1, só como referência
   fech: number | null;
   fepl: number | null;
   iea: number | null;
@@ -488,6 +705,9 @@ export interface Indices {
  * FECH = CH aprovada / CH em que houve matrícula (aprovadas, reprovadas, trancadas e canceladas).
  * FEPL = CH acumulada / (P · CHM/DP).
  * IEA = MC · FECH · FEPL.
+ * IRA = Σ(nᵢ·cᵢ)/Σcᵢ nas aprovadas E nas reprovadas, por nota ou por falta, com nota numérica. Vem da
+ * Res. 227/2009-CONSEPE, art. 115 e Anexo III; a 171/2013 tirou o IRA dos índices a partir de 2014.1 e a 016/2023
+ * também não o tem. Trancadas e canceladas ficam de fora, como na 227/2009.
  * Aproveitadas, dispensadas e cursadas antes do início do curso ficam de fora: não as inclua.
  */
 export function indices(linhas: LinhaIndice[], P: number, CHM: number, DP: number): Indices {
@@ -496,11 +716,14 @@ export function indices(linhas: LinhaIndice[], P: number, CHM: number, DP: numbe
   const comNota = aprov.filter((l) => l.nota !== null && Number.isFinite(l.nota));
   const chNota = comNota.reduce((a, l) => a + l.ch, 0);
   const mc = chNota ? comNota.reduce((a, l) => a + l.nota! * l.ch, 0) / chNota : null;
+  const concluidas = ok.filter((l) => (l.situacao === "aprovado" || l.situacao === "reprovado") && l.nota !== null && Number.isFinite(l.nota));
+  const chConcl = concluidas.reduce((a, l) => a + l.ch, 0);
+  const ira = chConcl ? concluidas.reduce((a, l) => a + l.nota! * l.ch, 0) / chConcl : null;
   const chAprovada = aprov.reduce((a, l) => a + l.ch, 0);
   const chUtilizada = ok.reduce((a, l) => a + l.ch, 0);
   const fech = chUtilizada ? chAprovada / chUtilizada : null;
   const chPrevista = P > 0 && DP > 0 ? (P * CHM) / DP : 0;
   const fepl = chPrevista ? chAprovada / chPrevista : null;
   const iea = mc !== null && fech !== null && fepl !== null ? mc * fech * fepl : null;
-  return { mc, fech, fepl, iea, chAprovada, chUtilizada, chPrevista };
+  return { mc, ira, fech, fepl, iea, chAprovada, chUtilizada, chPrevista };
 }

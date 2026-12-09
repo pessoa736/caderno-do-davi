@@ -322,29 +322,88 @@ await shot("home-unidades");
     await tap(`(b)=>b.closest('[aria-label="Páginas do livro"]') && !b.disabled && b===b.parentElement.lastElementChild`); await sleep(400);
     check("livro: Próxima vai para o sumário, página 2", (await pag()) === "sumario" && /p\. 2 de/.test(await num()), await num());
     const alvo = await ev(`(()=>{const a=[...document.querySelectorAll('[data-pagina=sumario] li li a')].find(a=>a.innerText==="Momento de inércia de área");return a.parentElement.lastElementChild.innerText})()`);
+    // o sumário ocupa várias folhas: vira até a folha em que o link aparece, como quem lê
+    const linkVisivel = `(()=>{const a=[...document.querySelectorAll("[data-pagina=sumario] li li a")].find(a=>a.innerText==="Momento de inércia de área");const c=document.querySelector("[data-caixa]").getBoundingClientRect();const r=a.getBoundingClientRect();return r.left>=c.left-1&&r.right<=c.right+1})()`;
+    for (let k = 0; k < 8 && !(await ev(linkVisivel)); k++) { await ev(`document.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true})); true`); await sleep(550); }
     await tap(`(a)=>a.innerText==="Momento de inércia de área"`, "[data-pagina=sumario] a"); await sleep(500);
     check("livro: link do sumário abre o tópico na página que o sumário diz", (await pag()) === "estatica/momento-inercia" && (await num()) === `p. ${alvo} de ${(await num()).split(" de ")[1]}`, `${alvo} ${await num()}`);
-    await ev(`document.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true})); true`); await sleep(300);
-    check("livro: seta para a direita vira a página e atualiza o link", (await pag()) === "estatica/momento-inercia/mapa" && (await ev("location.hash")) === "#estatica/momento-inercia/mapa");
+    // a página da abertura pode ocupar mais de uma folha: avança até sair dela
+    let guarda = 0;
+    while ((await pag()) === "estatica/momento-inercia" && guarda++ < 6) {
+      await ev(`document.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true})); true`);
+      await sleep(550);
+    }
+    check("livro: seta para a direita vira a página e atualiza o link", (await pag()) === "estatica/momento-inercia/mapa" && (await ev("location.hash")) === "#estatica/momento-inercia/mapa", await pag());
     await go("/livro#estatica/momento-inercia/sim1");
     await tap(`(b)=>b.dataset.livroToggle!==undefined`); await sleep(2000);
     check("livro → site: a simulação do livro abre a aba Simular do tópico", (await ev("location.pathname+location.hash")).endsWith("/estatica/momento-inercia#simular"), await ev("location.pathname+location.hash"));
     await go("/quimica/eletroquimica-2#quiz");
     await tap(`(b)=>b.dataset.livroToggle!==undefined`); await sleep(2500);
     check("site → livro: a aba Quiz abre a página de quiz do mesmo tópico", (await pag()) === "quimica/eletroquimica-2/quiz", await pag());
-    // folheia o livro inteiro: nenhuma página quebra, nem estoura a largura do celular
+    // virada com animação: um clone da folha antiga aparece e some; voltar cai na última folha da página anterior
+    await go("/livro#quimica/ligacoes-quimicas/s1", 2200);
+    const folhasS1 = Number(await ev(`document.querySelector("[data-pagina]").dataset.folhas`));
+    await ev(`document.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true})); true`);
+    await sleep(120);
+    const anim = await ev(`(()=>{const c=document.querySelector("[data-camada-virada]");const f=c?.firstElementChild;return {tem:!!f,rotate:f?getComputedStyle(f).transform:"",clones:c?c.children.length:0}})()`);
+    await sleep(700);
+    const depois = await ev(`document.querySelector("[data-camada-virada]").children.length`);
+    check("livro: virar tem animação da folha antiga, que some no fim", anim.tem === true && anim.rotate !== "none" && anim.clones === 1 && depois === 0, JSON.stringify(anim) + " depois " + depois);
+    await go("/livro#quimica/ligacoes-quimicas/s2", 2200);
+    await ev(`document.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowLeft",bubbles:true})); true`); await sleep(700);
+    const volta = await ev(`(()=>{const a=document.querySelector("[data-pagina]");return {id:a.dataset.pagina,f:+a.dataset.folha,n:+a.dataset.folhas}})()`);
+    check("livro: voltar abre a última folha da página anterior", volta.id === "quimica/ligacoes-quimicas/s1" && volta.f === volta.n && volta.n === folhasS1, JSON.stringify(volta));
+    // menu discreto de formato: abre no ícone, troca a proporção, e a folha continua com o mesmo tamanho entre páginas
+    await ev(`document.querySelector('[data-acao="formato"]').click(); true`); await sleep(250);
+    check("livro: o ícone abre o menu com cinco formatos", (await ev(`document.querySelectorAll("[data-menu-formato] [data-formato]").length`)) === 5);
+    await ev(`document.querySelector('[data-formato="quadrado"]').click(); true`); await sleep(500);
+    const quad = await ev(`(()=>{const r=document.querySelector("[data-pagina]").getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]})()`);
+    check("livro: a opção Quadrada deixa a folha quadrada", Math.abs(quad[0] - quad[1]) <= 1 && quad[0] === 388, quad.join("x"));
+    await ev(`document.querySelector('[data-acao="formato"]').click(); true`); await sleep(200);
+    await ev(`document.querySelector('[data-formato="tela"]').click(); true`); await sleep(500);
+    await ev(`window.scrollTo(0,0); true`); await sleep(200);
+    const tela = await ev(`(()=>{const r=document.querySelector("[data-pagina]").getBoundingClientRect();const n=document.querySelector('[aria-label="Páginas do livro"]').getBoundingClientRect();const fl=document.querySelector("[data-rascunho-botao]");return {w:Math.round(r.width),h:Math.round(r.height),nav:Math.round(n.bottom),vh:innerHeight,flutuante:fl?getComputedStyle(fl).display:"sem",naBarra:!!document.querySelector('[aria-label="Páginas do livro"] [data-acao="rascunho-livro"]')}})()`);
+    check("livro: Tela inteira usa toda a largura e a barra fica no pé da tela", tela.w === 388 && tela.h > 700 && tela.nav <= tela.vh && tela.vh - tela.nav <= 8, JSON.stringify(tela));
+    check("livro: o Rascunho fica na barra de páginas e o botão flutuante some", tela.flutuante === "none" && tela.naBarra, JSON.stringify(tela));
+    await tap(`(b)=>b.dataset.acao==="rascunho-livro"`); await sleep(900);
+    const abriu = await ev(`!!document.querySelector("[data-rascunho]") && getComputedStyle(document.querySelector("[data-rascunho]")).display !== "none"`);
+    await ev(`window.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"})); true`); await sleep(400);
+    check("livro: o Rascunho da barra abre o quadro, e Esc fecha", abriu === true && !(await ev(`!!document.querySelector("[data-rascunho]") && getComputedStyle(document.querySelector("[data-rascunho]")).display !== "none" && document.querySelector("[data-rascunho]").offsetParent !== null`)), String(abriu));
+    await ev(`document.querySelector('[data-acao="formato"]').click(); true`); await sleep(200);
+    await ev(`document.querySelector('[data-formato="a4"]').click(); true`); await sleep(500);
+    check("livro: voltar para A4 em pé devolve a folha de 388×548", (await ev(`(()=>{const r=document.querySelector("[data-pagina]").getBoundingClientRect();return Math.round(r.width)===388&&Math.round(r.height)===548})()`)) === true);
+    // simulação rola dentro da folha, sem cortar o gráfico dos controles
+    await go("/livro#estatica/momento-inercia/sim1", 2400);
+    check("livro: a simulação fica numa folha só com rolagem interna", (await ev(`document.querySelector("[data-pagina]").dataset.rolagem`)) === "true" && (await ev(`document.querySelector("[data-caixa]").scrollHeight`)) > (await ev(`document.querySelector("[data-caixa]").clientHeight`)));
+    // folheia o livro inteiro desde a capa, folha por folha: nenhuma quebra, nenhuma estoura a largura, nenhuma corta
+    // texto na borda
     await go("/livro#sumario");
     const total = Number((await num()).split(" de ")[1]);
-    let largura = 0, largaEm = "";
-    for (let k = 2; k < total; k++) {
+    await go("/livro");
+    const paginasVistas = new Set();
+    const tamanhos = new Set();
+    let largura = 0, largaEm = "", corte = 0, corteEm = "";
+    // texto que passa da borda conta como corte só se nada antes o recorta: fórmula larga rola dentro da própria caixa e
+    // a cópia em MathML para leitor de tela fica num quadro de 1 px; os dois têm overflow próprio
+    const corteExpr = `(()=>{const a=document.querySelector("[data-pagina]");if(a.dataset.rolagem)return 0;const fl=document.querySelector("[data-fluxo]");const c=document.querySelector("[data-caixa]").getBoundingClientRect();const w=document.createTreeWalker(fl,NodeFilter.SHOW_TEXT);let pior=0;while(w.nextNode()){const t=w.currentNode;if(!t.textContent.trim())continue;let el=t.parentElement,clip=null;while(el&&el!==fl){if(getComputedStyle(el).overflowX!=="visible"){clip=el.getBoundingClientRect();break}el=el.parentElement}const r=document.createRange();r.selectNodeContents(t);for(let q of r.getClientRects()){let L=q.left,Rr=q.right;if(clip){L=Math.max(L,clip.left);Rr=Math.min(Rr,clip.right)}if(Rr-L<1||Rr<c.left-1||L>c.right+1)continue;const d=Math.max(c.left-L,Rr-c.right);if(d>pior)pior=d}}return +pior.toFixed(2)})()`;
+    for (let k = 0; k < 4000; k++) {
+      const a = await ev(`(()=>{const p=document.querySelector("[data-pagina]");const r=p.getBoundingClientRect();return {id:p.dataset.pagina,f:p.dataset.folha,n:p.dataset.folhas,w:Math.round(r.width),h:Math.round(r.height),fim:document.querySelector('[aria-label="Páginas do livro"] button:last-child').disabled}})()`);
+      if (typeof a !== "object" || a === null || !a.id) break;
+      paginasVistas.add(a.id);
+      tamanhos.add(`${a.w}x${a.h}`);
+      if (a.fim) break;
       await ev(`document.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true})); true`);
       await sleep(40);
       const w = await ev("document.documentElement.scrollWidth");
       if (w > largura) { largura = w; largaEm = await pag(); }
+      const c = await ev(corteExpr);
+      if (typeof c === "number" && c > 0.5 && !corteEm) { corte = c; corteEm = `${await pag()} folha ${a.f}`; }
     }
-    await sleep(300);
+    await sleep(600);
     check("livro: a última página é a das referências", /^referencias\//.test(await pag()) && (await num()) === `p. ${total} de ${total}`, `${await pag()} ${await num()}`);
-    check(`livro: as ${total} páginas abrem sem erro e sem rolagem lateral`, errCount() === e0 && largura <= VW, `${largura}px em ${largaEm}; ${errors.slice(e0).join(" || ").slice(0, 300)}`);
+    check(`livro: as ${total} páginas abrem sem erro e sem rolagem lateral`, paginasVistas.size === total && errCount() === e0 && largura <= VW, `${paginasVistas.size}/${total} páginas; ${largura}px em ${largaEm}; ${errors.slice(e0).join(" || ").slice(0, 300)}`);
+    check("livro: a folha tem o mesmo tamanho em todas as páginas e a razão de A4 em pé", tamanhos.size === 1 && [...tamanhos][0] === "388x548", [...tamanhos].join(", "));
+    check("livro: nenhuma folha corta texto na borda da caixa", corteEm === "", `${corte}px em ${corteEm}`);
   }
   // gavetas laterais no celular: tópicos à esquerda, índice da leitura à direita, por toque
   {
@@ -860,6 +919,18 @@ if (only("grade")) {
   await tapText("Árvore", "[role=tab]"); await sleep(600);
   const arv = await ev(`(()=>{const nos=[...document.querySelectorAll("[data-no]")];const x=(c)=>{const g=document.querySelector('[data-no="'+c+'"]');return g?Number(g.getAttribute("transform").match(/translate\\(([\\d.]+)/)[1]):null};return {codes:nos.map(n=>n.dataset.no), x1:x("ECT3101"), x2:x("ECT3207"), x3:x("ECT3302")}})()`);
   const g = G.montarGrade(geral, D.componentes);
+  // o mesmo contexto que a tela monta: médias das linhas dos índices, nomes e as obrigatórias da outra estrutura
+  const ctxDe = (stx) => {
+    const notas = {}, nomes = {};
+    for (const l of stx.linhas ?? []) {
+      if (!l.code || l.situacao !== "aprovado") continue;
+      const n = Number(String(l.nota).replace(",", "."));
+      if (String(l.nota).trim() && Number.isFinite(n)) notas[l.code] = n;
+      nomes[l.code] = l.nome;
+    }
+    const outras = Object.values(D.estruturas).filter((e) => e.id !== g.estrutura.id).map((e) => ({ nome: e.id === "generalista" ? "estrutura generalista" : e.nome.charAt(0).toLowerCase() + e.nome.slice(1), obrigatorias: e.obrigatorias.map((o) => o.code) }));
+    return { notas, outras, nomes };
+  };
   const naArvore = new Set(arv?.codes ?? []);
   const faltaReq = [...naArvore].filter((c) => [...G.codigosDe(g.itens.get(c).pre)].some((d) => g.itens.has(d) && !naArvore.has(d)));
   check("grade árvore: obrigatórias + DCA3606, e todo pré-requisito da grade de quem aparece também aparece", geral.obrigatorias.every((o) => naArvore.has(o.code)) && naArvore.has("DCA3606") && faltaReq.length === 0, `faltam: ${faltaReq.join(",")}`);
@@ -884,7 +955,7 @@ if (only("grade")) {
   const lerPlano = () => ev(`[...document.querySelectorAll("[data-semestre]")].map(s=>({resumo:s.querySelector("[data-resumo]").innerText, codes:[...s.querySelectorAll("li[data-code]")].map(l=>l.dataset.code)}))`);
   let pl = await lerPlano();
   m = await marcas();
-  const ent = { feitas: Object.keys(m).filter((c) => m[c] === "feita"), quero: Object.keys(m).filter((c) => m[c] === "quero"), meta: 5, chMax: geral.chMaxPeriodo };
+  const ent = { feitas: Object.keys(m).filter((c) => m[c] === "feita"), quero: Object.keys(m).filter((c) => m[c] === "quero"), meta: 5, chMax: geral.chMaxPeriodo, sugerir: ctxDe(JSON.parse((await ev(`localStorage.getItem("caderno:grade:v1")`)) || "{}")) };
   const esperado = G.planejar(g, ent);
   check("grade plano: mesmos semestres e matérias que o motor calcula", JSON.stringify(pl.map((s) => s.codes)) === JSON.stringify(esperado.semestres.map((s) => s.map((v) => v.code))), JSON.stringify(pl.map((s) => s.codes)).slice(0, 300));
   const doDom = { semestres: pl.map((s) => s.codes.map((c) => ({ code: c, ch: c.startsWith("OPT-") ? 60 : g.itens.get(c).ch }))), semRequisito: esperado.semRequisito };
@@ -918,6 +989,9 @@ if (only("grade")) {
   const r = G.indices(linhas, 1, geral.chTotal, geral.prazoPadrao);
   const f4 = (v) => v.toLocaleString("pt-BR", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
   check("grade índices: MC, FECH, FEPL e IEA iguais ao motor (4 casas)", ordem.length === 7 && pagas1.every((c) => ordem.includes(c)) && lido.MC === f4(r.mc) && lido.FECH === f4(r.fech) && lido.FEPL === f4(r.fepl) && lido.IEA === f4(r.iea), `${JSON.stringify(lido)} vs ${f4(r.mc)} ${f4(r.fech)} ${f4(r.fepl)} ${f4(r.iea)}`);
+  // IRA conferido por conta própria, sem o motor: as 7 linhas entram, inclusive a reprovada com 5
+  const iraRef = linhas.reduce((a, l) => a + l.nota * l.ch, 0) / linhas.reduce((a, l) => a + l.ch, 0);
+  check("grade índices: IRA = Σ(nota × CH) ÷ Σ CH com a reprovada, diferente da MC", lido.IRA === f4(iraRef) && lido.IRA === f4(r.ira) && lido.IRA !== lido.MC, `${lido.IRA} vs ${f4(iraRef)}`);
   await setInput('input[aria-label="média da linha 1"]', "11"); await sleep(200);
   const inval = await ev(`({inv:document.querySelector('input[aria-label="média da linha 1"]').getAttribute("aria-invalid"), t:document.querySelector("[data-contas]").innerText})`);
   check("grade índices: média 11 é marcada como inválida e avisada", inval.inv === "true" && /inválida/.test(inval.t), JSON.stringify(inval));
@@ -992,7 +1066,7 @@ if (only("grade")) {
     await tap(`(b)=>b.dataset.acao==="montar"`); await sleep(500);
     const de = (mm, k) => Object.keys(mm).filter((c) => mm[c] === k);
     const planoDe = async () => (await lerPlano()).map((s) => s.codes);
-    const entDe = (stx, base) => (stx.perfil && stx.perfil !== "personalizado" ? G.entradaDoPerfil(g, base, stx.perfil) : { ...base, meta: stx.meta, chMax: stx.chMax || geral.chMaxPeriodo });
+    const entDe = (stx, base) => (stx.perfil && stx.perfil !== "personalizado" ? G.entradasDosPerfis(g, { ...base, sugerir: ctxDe(stx) })[stx.perfil] : { ...base, meta: stx.meta, chMax: stx.chMax || geral.chMaxPeriodo, sugerir: ctxDe(stx) });
     const codigosDe = (p) => JSON.stringify(p.semestres.map((s) => s.map((v) => v.code)));
     const st2 = await lerGrade();
     let tela = await planoDe();
@@ -1014,35 +1088,68 @@ if (only("grade")) {
       await tap(`(b)=>b.dataset.perfil==="${pid}"`); await sleep(500);
       const stP = await lerGrade();
       const telaP = await planoDe();
-      const mP = G.planejar(g, G.entradaDoPerfil(g, baseAgora(stP.marcas), pid));
+      const mP = G.planejar(g, entDe(stP, baseAgora(stP.marcas)));
       const max = G.PERFIS.find((x) => x.id === pid).max;
       const ok = stP.perfil === pid && JSON.stringify(telaP) === codigosDe(mP) && (!max || telaP.every((s) => s.length <= max)) && telaP.length >= antesN && telaP.length > 0;
       check(`grade plano: perfil ${pid} = motor${max ? `, no máximo ${max} matérias por semestre` : ""}, e não termina antes do mais pesado`, ok, `${telaP.length} semestres [${telaP.map((s) => s.length)}]`);
       porPerfil[pid] = telaP.length;
       antesN = telaP.length;
     }
+    // empate entre perfis: quando dois dão o mesmo plano, a página diz com qual e por quê
+    {
+      const stE2 = await lerGrade();
+      const base2 = baseAgora(stE2.marcas);
+      const ids = ["impossivel", "semvida", "adequado", "trabalho", "eterno"];
+      const ents2 = G.entradasDosPerfis(g, { ...base2, sugerir: ctxDe(stE2) });
+      const planos2 = Object.fromEntries(ids.map((id) => [id, G.planejar(g, ents2[id])]));
+      const emp = ids.find((id, k) => k > 0 && codigosDe(planos2[id]) === codigosDe(planos2[ids[k - 1]]));
+      if (emp) {
+        const anterior = ids[ids.indexOf(emp) - 1];
+        await tap(`(b)=>b.dataset.perfil==="${emp}"`); await sleep(600);
+        const av = await ev(`document.querySelector("[data-empate]")?.dataset.empate ?? null`);
+        const tx = await ev(`document.querySelector("[data-empate]")?.innerText ?? ""`);
+        check(`grade plano: ${emp} empatado com ${anterior}, e o aviso explica por quê`, av === anterior && /mesmo plano/.test(tx) && /média abaixo de \d|não sobra/.test(tx), `${av} ${tx.slice(0, 160)}`);
+      } else {
+        check("grade plano: sem empate entre perfis neste histórico, nenhum aviso de empate", (await ev(`!!document.querySelector("[data-empate]")`)) === false);
+      }
+    }
     // prazo: P = 2 (do PDF) + o atual (está pagando) + semestres do plano; o eterno passa do prazo máximo? o texto diz
+    await tap(`(b)=>b.dataset.perfil==="eterno"`); await sleep(500);
     const prazo = await ev(`document.querySelector("[data-prazo]")?.innerText || ""`);
     const fimEterno = 2 + 1 + porPerfil.eterno;
     check(`grade plano: diz o período em que termina (${fimEterno}º) contando os 2 fechados e o atual, e avisa do prazo máximo`, prazo.includes(`${fimEterno}º período`) && /2 períodos já fechados e o atual/.test(prazo) && (fimEterno > geral.prazoMax ? /prazo máximo/.test(prazo) : true), prazo);
     await semRolagem("[Plano, perfil eterno]");
     await shot("grade-plano-eterno");
 
-    // vaga de optativa: Escolher põe uma optativa no lugar (vira Quero e o plano se refaz com ela)
+    // optativas sugeridas: o site preenche as vagas sozinho, cada uma com motivo, e o plano continua igual ao motor
     await tap(`(b)=>b.dataset.perfil==="adequado"`); await sleep(500);
     const stV = await lerGrade();
-    const mV = G.planejar(g, G.entradaDoPerfil(g, baseAgora(stV.marcas), "adequado"));
-    const nVagas = await ev(`document.querySelectorAll("[data-vaga]").length`);
-    await tap(`(b)=>b.dataset.acao==="escolher-vaga"`);
-    await waitFor(`!!document.querySelector("[data-escolher]")`);
-    const escolhida = await ev(`document.querySelector("[data-escolher-code]")?.dataset.escolherCode || null`);
-    await semRolagem("[Plano, escolhendo optativa]");
-    await shot("grade-plano-escolher");
-    await tap(`(b)=>b.dataset.escolherCode===${JSON.stringify(escolhida)}`, "[data-escolher-code]"); await sleep(600);
+    const mV = G.planejar(g, entDe(stV, baseAgora(stV.marcas)));
+    const telaV = await planoDe();
+    const nSug = await ev(`document.querySelectorAll("[data-sugerida]").length`);
+    const motivos = await ev(`[...document.querySelectorAll("[data-sugerida] [data-porque]")].map(d=>d.innerText)`);
+    const sugTela = await ev(`[...document.querySelectorAll("[data-sugerida]")].map(d=>d.dataset.code)`);
+    check("grade plano: as vagas viram optativas sugeridas, todas com motivo, e o plano = motor", nSug > 0 && motivos.every((m) => m.includes("sugerida:")) && JSON.stringify(telaV) === codigosDe(mV), `${nSug} sugeridas; ${motivos.slice(0, 2).join(" | ").slice(0, 200)}`);
+    const mSug = mV.semestres.flat().filter((v) => v.motivo === "sugerida");
+    check("grade plano: as sugeridas da tela são as mesmas do motor", JSON.stringify(sugTela) === JSON.stringify(mSug.map((v) => v.code)), sugTela.slice(0, 4).join(","));
+    await shot("grade-plano-sugeridas");
+    // Quero fixa a sugestão; Trocar mostra as próximas melhores com motivo, e a escolhida vira Quero e entra no plano
+    await tap(`(b)=>b.dataset.acao==="trocar-sugerida"`);
+    await waitFor(`!!document.querySelector("[data-trocar]")`);
+    const alternativas = await ev(`[...document.querySelectorAll("[data-trocar-code]")].map(d=>({c:d.dataset.trocarCode,m:d.closest("li").innerText}))`);
+    check("grade plano: Trocar lista alternativas com motivo, já possíveis naquele semestre", alternativas.length > 0 && alternativas.every((a) => a.m.includes(";") || /continua|obrigatória|libera/.test(a.m)), JSON.stringify(alternativas[0]).slice(0, 200));
+    const troca = alternativas[0]?.c;
+    await semRolagem("[Plano, trocando optativa]");
+    await shot("grade-plano-trocar");
+    await tap(`(b)=>b.dataset.trocarCode===${JSON.stringify(troca)}`, "[data-trocar-code]"); await sleep(700);
     const stE = await lerGrade();
     const telaE = await planoDe();
-    const mE = G.planejar(g, G.entradaDoPerfil(g, baseAgora(stE.marcas), "adequado"));
-    check("grade plano: Escolher numa vaga marca a optativa como Quero e ela entra no plano no lugar da vaga", !!escolhida && nVagas > 0 && stE.marcas[escolhida] === "quero" && telaE.flat().includes(escolhida) && JSON.stringify(telaE) === codigosDe(mE) && mE.chOptFalta === Math.max(0, mV.chOptFalta - g.itens.get(escolhida).ch), `${escolhida} vagas ${nVagas}→${await ev(`document.querySelectorAll("[data-vaga]").length`)} chOptFalta ${mV.chOptFalta}→${mE.chOptFalta}`);
+    const mE = G.planejar(g, entDe(stE, baseAgora(stE.marcas)));
+    check("grade plano: a alternativa escolhida vira Quero, entra no plano e o plano continua igual ao motor", !!troca && stE.marcas[troca] === "quero" && telaE.flat().includes(troca) && JSON.stringify(telaE) === codigosDe(mE), `${troca}; ${telaE.flat().slice(0, 6).join(",")}`);
+    await tap(`(b)=>b.dataset.acao==="fixar-sugerida"`); await sleep(700);
+    const stF = await lerGrade();
+    const marcada = Object.keys(stF.marcas).filter((c) => stF.marcas[c] === "quero" && stE.marcas[c] !== "quero");
+    check("grade plano: Quero numa sugerida fixa ela como optativa escolhida", marcada.length === 1, marcada.join(","));
 
     // índices: preenchidos pelo PDF
     await tapText("Índices", "[role=tab]"); await sleep(400);
@@ -1082,11 +1189,32 @@ if (only("grade")) {
   await waitFor(`!!document.querySelector("[role=tablist]")`);
   const abT = await ev(medeAbas);
   check("conteúdo: abas do tópico alinhadas dentro da barra", abasAlinhadas(abT), JSON.stringify(abT));
+  // empate de verdade: na ênfase, com 14 pagas e 6 sendo pagas, Sem vida não consegue terminar depois do Impossível
+  // sem cair abaixo de 7 matérias por semestre. O motor confirma o empate antes, para o teste nunca passar vazio.
+  {
+    const comp = G.montarGrade(D.estruturas.computacao, D.componentes);
+    const feitasE = ["ECT3101", "ECT3102", "ECT3103", "ECT3104", "ECT3105", "ECT3106", "ECT3107", "ECT3108", "DCO3002", "ECT3201", "ECT3202", "ECT3205", "ECT3207", "ECT3305", "ECT3302", "ECT3308", "ECT3695", "ECT3307", "ECT3414", "ECT3206"].filter((c) => comp.itens.has(c));
+    const outrasE = [{ nome: "estrutura generalista", obrigatorias: D.estruturas.generalista.obrigatorias.map((o) => o.code) }];
+    const entsE = G.entradasDosPerfis(comp, { feitas: feitasE, quero: [], sugerir: { notas: {}, outras: outrasE, nomes: {} } });
+    const pI = G.planejar(comp, entsE.impossivel), pS = G.planejar(comp, entsE.semvida);
+    const igualNoMotor = JSON.stringify(pI.semestres.map((s) => s.map((v) => v.code).sort())) === JSON.stringify(pS.semestres.map((s) => s.map((v) => v.code).sort()));
+    const estE = { estrutura: "computacao", marcas: Object.fromEntries(feitasE.map((c) => [c, "feita"])), meta: 4, chMax: 0, periodos: 0, contarCursando: true, perfil: "semvida", linhas: [] };
+    await ev(`localStorage.setItem("caderno:grade:v1", ${JSON.stringify(JSON.stringify(estE))}); true`);
+    await go("/grade#plano");
+    await waitFor(`document.querySelector("[data-grade-pronta]")`);
+    await tap(`(b)=>b.dataset.acao==="montar"`); await sleep(600);
+    const empE = await ev(`(()=>{const d=document.querySelector("[data-empate]");return d?{com:d.dataset.empate,t:d.innerText}:null})()`);
+    const esperadoTxt = `com ${pS.nFalta} matérias, terminar em ${pS.semestres.length + 1} semestres deixaria a média abaixo de 7 por semestre, o mínimo do Sem vida`;
+    check("grade plano: empate real na ênfase (Sem vida = Impossível) aparece com o motivo em números", igualNoMotor && empE?.com === "impossivel" && empE.t.includes(esperadoTxt), `motor igual=${igualNoMotor}; ${JSON.stringify(empE)}; esperado "${esperadoTxt}"`);
+    await shot("grade-plano-empate");
+  }
   check("grade: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || "));
   await ev(`localStorage.removeItem("caderno:grade:v1")`);
 }
 
 const failed = results.filter((r) => !r.ok);
+// todas as checagens, as que passaram também: dá para ver qual ramo cada teste condicional tomou
+fs.writeFileSync(`${OUT}/resultados.json`, JSON.stringify(results, null, 1));
 console.log(JSON.stringify({ lua: luaOut }, null, 1));
 console.log(`\nRESULTADO: ${results.length - failed.length}/${results.length} checagens ok`);
 for (const f of failed) console.log("  ✗", f.name, "→", String(f.detail).slice(0, 220));
