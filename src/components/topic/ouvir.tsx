@@ -93,6 +93,8 @@ export function Ouvir() {
   const [pos, setPos] = useState(-1); // índice do bloco atual; -1 = parado
   const [total, setTotal] = useState(0);
   const [vel, setVel] = useState(1);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const vivas = useRef<SpeechSynthesisUtterance[]>([]); // o Chrome descarta falas sem referência e o onend nunca chega
   const trechos = useRef<Trecho[]>([]);
   const voz = useRef<SpeechSynthesisVoice | null>(null);
   const geracao = useRef(0); // invalida falas antigas quando o usuário pula ou para
@@ -135,7 +137,7 @@ export function Ouvir() {
 
   function falar(i: number) {
     const g = ++geracao.current;
-    speechSynthesis.cancel();
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
     const t = trechos.current[i];
     if (!t) {
       parar();
@@ -146,17 +148,40 @@ export function Ouvir() {
     marcar(t.el);
     t.el.scrollIntoView({ behavior: "smooth", block: "center" });
     const partes = pedacos(t.texto);
+    const vs = speechSynthesis.getVoices();
+    if (!vs.length) {
+      setAviso("O navegador não tem nenhuma voz instalada. No Linux, instale speech-dispatcher e espeak-ng e reabra o navegador; ou use o site no celular.");
+    } else if (!voz.current) {
+      setAviso("Nenhuma voz em português: vai sair com a voz padrão do aparelho.");
+    } else setAviso(null);
+    vivas.current = [];
+    // falar logo depois de cancel() às vezes é engolido pelo Chrome: espera um instante
+    setTimeout(() => {
+      if (g !== geracao.current) return;
+      speechSynthesis.resume(); // o Chrome pode ficar "pausado" sozinho e calar tudo
     partes.forEach((p, k) => {
       const u = new SpeechSynthesisUtterance(p);
       u.lang = "pt-BR";
       if (voz.current) u.voice = voz.current;
       u.rate = velR.current;
+      u.onerror = (e) => {
+        if (g !== geracao.current || e.error === "interrupted" || e.error === "canceled") return;
+        setAviso(`A voz falhou (${e.error}). Tente outro navegador, ou o site no celular.`);
+        setTocando(false);
+      };
+      vivas.current.push(u);
       if (k === partes.length - 1)
         u.onend = () => {
           if (g === geracao.current) falar(i + 1);
         };
       speechSynthesis.speak(u);
     });
+      // se em 3 s nada começou a sair, avisa em vez de ficar mudo calado
+      setTimeout(() => {
+        if (g === geracao.current && !speechSynthesis.speaking && !speechSynthesis.pending)
+          setAviso((a) => a ?? "O navegador aceitou o pedido mas não falou nada. No Linux, isso costuma ser falta do speech-dispatcher/espeak-ng.");
+      }, 3000);
+    }, 80);
   }
 
   function play() {
@@ -223,6 +248,7 @@ export function Ouvir() {
           </option>
         ))}
       </select>
+      {aviso && <p className="w-full px-1 pt-1 text-xs text-bad">{aviso}</p>}
       {pos >= 0 && (
         <span className="ml-auto text-xs tabular-nums text-muted-foreground">
           {pos + 1}/{total}
