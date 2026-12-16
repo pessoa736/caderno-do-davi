@@ -1392,6 +1392,8 @@ if (only("party")) {
   await A.shot("party-criar");
   await semRolagem(A, "criar");
   await tapSel(A, "[data-abrir]");
+  await A.waitFor(`document.querySelector('[data-tela="sala"]') || null`);
+  check("party: quem abre a party vai direto à sala, sem letreiro por cima", !(await A.ev(`!!document.querySelector("[data-letreiro]")`)));
   check("party: Abrir a party leva à sala de espera, com a Ana de host", !!(await naTela(A, "sala")) && /Ana/.test(await A.ev(`document.querySelector('[data-jogador="Ana"]')?.innerText`)));
   const link = await A.ev(`document.querySelector("[data-convite]")?.innerText`);
   check("party: o convite tem sala, host e a marca de senha, sem a senha", /\/grade\/party\?rede=local#entrar=[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]+\.s$/.test(link) && !/bora/.test(link), link);
@@ -1418,12 +1420,15 @@ if (only("party")) {
   check("party: o endereço fica limpo depois de ler o convite", !(await C.ev("location.hash")));
   await digitar(C, "[data-senha-entrar]", "bora");
   await C.tap(`(b)=>b.offsetParent`, "[data-entrar-convite]");
+  const chegada = await C.waitFor(`document.querySelector("[data-letreiro-jogadores]")?.innerText || null`, 12000);
+  check("party: quem chega vê no letreiro quem já está na party", /Ana/.test(chegada ?? "") && /Bia/.test(chegada ?? "") && !/Caio/.test(chegada ?? ""), chegada);
+  await sleep(1200); await C.shot("party-chegada");
   check("party: Caio entra pelo convite", !!(await naTela(C, "sala", 12000)));
   const nomes = (P) => P.ev(`[...document.querySelectorAll("[data-jogador]")].map(x=>x.dataset.jogador).sort().join(",")`);
   await A.waitFor(`document.querySelectorAll("[data-jogador]").length===3 || null`);
   check("party: as três abas veem Ana, Bia e Caio na sala", (await nomes(A)) === "Ana,Bia,Caio" && (await nomes(B)) === "Ana,Bia,Caio" && (await nomes(C)) === "Ana,Bia,Caio", `${await nomes(A)} | ${await nomes(B)} | ${await nomes(C)}`);
   check("party: só o host tem Começar; os outros esperam", !!(await A.ev(`!!document.querySelector("[data-comecar]")`)) && (await B.ev(`!document.querySelector("[data-comecar]") && !!document.querySelector("[data-esperando-host]")`)));
-  await A.shot("party-sala");
+  await A.ev("scrollTo(0,0)"); await sleep(300); await A.shot("party-sala");
   await semRolagem(A, "sala");
   await B.tap(`(b)=>b.offsetParent`, '[data-reagir="🔥"]');
   check("party: a reação da Bia sobe na tela da Ana", !!(await A.waitFor(`!!document.querySelector('[data-reacao="🔥"]') || null`, 4000)));

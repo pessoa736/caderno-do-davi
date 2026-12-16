@@ -120,16 +120,19 @@ export function Campo({ rotulo, dica, ...p }: ComponentProps<"input"> & { rotulo
 }
 
 /** Letreiro de cena entre fases: ocupa a tela por um instante, como "ROUND 1" de jogo de luta. */
-export function Letreiro({ chave, texto, sub }: { chave: string; texto: string; sub?: string }) {
+export function Letreiro({ chave, texto, sub, ms = 1500, children }: { chave: string; texto: string; sub?: string; ms?: number; children?: ReactNode }) {
   const [visivel, setVisivel] = useState<string | null>(null);
   const ultimo = useRef<string | null>(null);
   useEffect(() => {
-    if (ultimo.current === chave) return;
-    ultimo.current = chave;
-    setVisivel(chave);
-    const t = setTimeout(() => setVisivel(null), 1500);
+    // mostra uma vez por chave, mas o sumiço é agendado em toda execução: no StrictMode o efeito roda,
+    // é desfeito (o timer cancelado) e roda de novo; sem isso o letreiro ficava na tela para sempre
+    if (ultimo.current !== chave) {
+      ultimo.current = chave;
+      setVisivel(chave);
+    }
+    const t = setTimeout(() => setVisivel((v) => (v === chave ? null : v)), ms);
     return () => clearTimeout(t);
-  }, [chave]);
+  }, [chave, ms]);
   return (
     <AnimatePresence>
       {visivel === chave && (
@@ -155,6 +158,7 @@ export function Letreiro({ chave, texto, sub }: { chave: string; texto: string; 
                 {sub}
               </motion.p>
             )}
+            {children}
           </div>
         </motion.div>
       )}

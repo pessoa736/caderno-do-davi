@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { AnimatePresence, MotionConfig } from "motion/react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { lerGradeSalva, useGrade } from "@/lib/grade-store";
 import { lerParty, setParty, useParty } from "@/lib/party-store";
 import { componentes, estruturas } from "@/content/grade/dados";
@@ -11,7 +11,7 @@ import { limparApelido } from "@/lib/party-link";
 import { lerConvite, REACOES, type Anuncio, type Avatar as AvatarT, type EstadoPub } from "@/lib/party-jogo";
 import { abrirVitrine, criarParty, entrarParty, type JogoCtx, type Sessao, type Visao, type VisaoVitrine, type Vitrine } from "@/lib/party-sessao";
 import type { Rede } from "@/lib/party-rede";
-import { Avisos, BarraReacoes, Letreiro, Palco, ReacoesFlutuantes } from "./ui";
+import { Avatar, Avisos, BarraReacoes, Letreiro, Palco, ReacoesFlutuantes } from "./ui";
 import { TelaConvite, TelaCriar, TelaEntrando, TelaFim, TelaLobby, TelaTitulo, type ConfigCriar, type ResumoGrade } from "./telas-entrada";
 import { TelaHorarios, TelaSala, TelaSemana, TelaVotacao } from "./telas-party";
 
@@ -38,8 +38,37 @@ function useVitrine(v: Vitrine | null): VisaoVitrine | null {
   return useSyncExternalStore(assinar, get, () => null);
 }
 
+/** Quem já estava na party, pulando um a um no letreiro de chegada. */
+function JaNaParty({ jogadores, meuId }: { jogadores: EstadoPub["jogadores"]; meuId: string }) {
+  const outros = jogadores.filter((j) => j.id !== meuId);
+  if (!outros.length) return null;
+  return (
+    <div className="mt-6" data-letreiro-jogadores>
+      <ul className="flex flex-wrap justify-center gap-3">
+        {outros.slice(0, 8).map((j, i) => (
+          <motion.li
+            key={j.id}
+            className="flex w-16 flex-col items-center gap-1"
+            initial={{ scale: 0, y: 20, opacity: 0 }}
+            animate={{ scale: 1, y: 0, opacity: 1 }}
+            transition={{ type: "spring", stiffness: 300, damping: 14, delay: 0.45 + i * 0.12 }}
+          >
+            <Avatar avatar={j.avatar} tam={48} />
+            <span className="w-full truncate text-center text-xs font-semibold text-[#f1e6d0]">
+              {j.apelido}
+              {j.host && " 👑"}
+            </span>
+          </motion.li>
+        ))}
+      </ul>
+      <p className="mt-3 text-xs text-[#a99c84]">{outros.length === 1 ? "já está aqui" : `${outros.length} já estão aqui`}</p>
+    </div>
+  );
+}
+
+// na sala de espera só quem chega vê o letreiro, com quem já está lá; o host acabou de abrir a party e vai direto à sala
 const LETREIROS: Record<EstadoPub["fase"], [string, string]> = {
-  sala: ["Bem-vindo", "sala de espera"],
+  sala: ["Entrou!", ""],
   horarios: ["Fase 1", "quando você está livre?"],
   votacao: ["Fase 2", "quem topa?"],
   semana: ["Fase 3", "a semana de cada um"],
@@ -293,7 +322,11 @@ export function PartyJogo() {
         <div data-party-pronta={montado || undefined} data-rede={rede} data-host={sessao?.souHost || undefined}>
           <AnimatePresence mode="wait">{cena}</AnimatePresence>
         </div>
-        {naParty && estado && <Letreiro chave={`${estado.sala}-${estado.fase}`} texto={letreiro} sub={sub} />}
+        {naParty && estado && !(estado.fase === "sala" && sessao!.souHost) && (
+          <Letreiro chave={`${estado.sala}-${estado.fase}`} texto={letreiro} sub={estado.fase === "sala" ? estado.nome : sub} ms={estado.fase === "sala" ? 2200 : 1500}>
+            {estado.fase === "sala" && <JaNaParty jogadores={estado.jogadores} meuId={sessao!.meuId} />}
+          </Letreiro>
+        )}
         {naParty && <ReacoesFlutuantes reacoes={visao!.reacoes} />}
         <Avisos avisos={avisos} />
         {naParty && visao?.erroRede && <p className="absolute inset-x-0 bottom-20 z-30 text-center text-xs text-[#ff7a6b]">Rede: {visao.erroRede}</p>}

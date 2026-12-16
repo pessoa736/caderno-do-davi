@@ -2,7 +2,7 @@
 import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/utils";
-import { TODAS_AULAS, type Avatar as AvatarT, type EstadoPub, type JogadorPub, type PessoaSemana } from "@/lib/party-jogo";
+import { LIMITE_JOGADORES, TODAS_AULAS, type Avatar as AvatarT, type EstadoPub, type JogadorPub, type PessoaSemana } from "@/lib/party-jogo";
 import { Avatar, Botao, Confete, corDe, CORES, Hud, mola, molaMole, sigla, Tela, Titulo } from "./ui";
 
 const DIAS = [
@@ -72,27 +72,6 @@ export function TelaSala({
   return (
     <Tela id="sala">
       <Cabecalho estado={estado} hud="sala de espera" />
-      <div className="rounded-2xl border border-dashed border-[#e6a93f]/60 bg-[#e6a93f]/5 p-4">
-        <Hud className="text-[#e6a93f]">convite</Hud>
-        <p className="mt-1 break-all font-mono text-xs text-[#cbbfa8]" data-convite>
-          {link}
-        </p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Botao variante="secundario" onClick={copiar} className="min-h-10 px-4 text-sm" data-copiar-convite>
-            {copiado ? "Copiado ✓" : "Copiar link"}
-          </Botao>
-          {typeof navigator !== "undefined" && "share" in navigator && (
-            <Botao variante="secundario" className="min-h-10 px-4 text-sm" onClick={() => navigator.share({ title: estado.nome, text: `Bora montar o semestre ${estado.semestre} junto?`, url: link }).catch(() => {})}>
-              Mandar no grupo
-            </Botao>
-          )}
-        </div>
-        <p className="mt-2 text-xs text-[#a99c84]">
-          {estado.publica ? "A party também aparece no lobby." : "Só quem tiver o link acha a party."}
-          {estado.comSenha && " Passe a senha por fora: ela não vai no link."}
-        </p>
-      </div>
-
       <div>
         <Hud>
           na party · {estado.jogadores.length} {estado.jogadores.length === 1 ? "pessoa" : "pessoas"}
@@ -128,7 +107,38 @@ export function TelaSala({
               </motion.li>
             ))}
           </AnimatePresence>
+          {estado.jogadores.length < LIMITE_JOGADORES && (
+            <motion.li
+              className="flex min-h-16 items-center justify-center rounded-2xl border border-dashed border-[#3a342a] p-2.5 text-xs text-[#a99c84]"
+              animate={{ opacity: [0.45, 1, 0.45] }}
+              transition={{ repeat: Infinity, duration: 2.2 }}
+              aria-hidden
+            >
+              {estado.jogadores.length === 1 ? "esperando a galera…" : "cabe mais gente…"}
+            </motion.li>
+          )}
         </ul>
+      </div>
+
+      <div className="rounded-2xl border border-dashed border-[#e6a93f]/60 bg-[#e6a93f]/5 p-4">
+        <Hud className="text-[#e6a93f]">convite</Hud>
+        <p className="mt-1 break-all font-mono text-xs text-[#cbbfa8]" data-convite>
+          {link}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Botao variante="secundario" onClick={copiar} className="min-h-10 px-4 text-sm" data-copiar-convite>
+            {copiado ? "Copiado ✓" : "Copiar link"}
+          </Botao>
+          {typeof navigator !== "undefined" && "share" in navigator && (
+            <Botao variante="secundario" className="min-h-10 px-4 text-sm" onClick={() => navigator.share({ title: estado.nome, text: `Bora montar o semestre ${estado.semestre} junto?`, url: link }).catch(() => {})}>
+              Mandar no grupo
+            </Botao>
+          )}
+        </div>
+        <p className="mt-2 text-xs text-[#a99c84]">
+          {estado.publica ? "A party também aparece no lobby." : "Só quem tiver o link acha a party."}
+          {estado.comSenha && " Passe a senha por fora: ela não vai no link."}
+        </p>
       </div>
 
       {souHost ? (
