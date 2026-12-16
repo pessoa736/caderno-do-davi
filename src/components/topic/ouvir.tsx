@@ -14,9 +14,13 @@ const VELOCIDADES = [0.8, 1, 1.25, 1.5, 1.75, 2];
 
 /** TeX → algo que a voz em português consegue ler. Não precisa ser perfeito, só compreensível. */
 function texParaFala(t: string): string {
-  let s = t;
+  let s = t.replace(/\\[,;:! ]/g, " ").replace(/\\left|\\right/g, "");
   for (let i = 0; i < 4; i++) {
     s = s
+      .replace(/_\{([^{}]*)\}/g, " $1 ")
+      .replace(/\^\{2\}/g, " ao quadrado ")
+      .replace(/\^\{3\}/g, " ao cubo ")
+      .replace(/\^\{([^{}]*)\}/g, " elevado a ($1) ")
       .replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, " ($1) sobre ($2) ")
       .replace(/\\sqrt\{([^{}]*)\}/g, " raiz de ($1) ")
       .replace(/\\(?:text|mathrm|mathbf|operatorname|bar|overline)\{([^{}]*)\}/g, "$1");
@@ -44,6 +48,8 @@ function texParaFala(t: string): string {
     .replace(/\\[a-zA-Z]+/g, " ")
     .replace(/[{}]/g, " ")
     .replace(/=/g, " igual a ")
+    .replace(/(^|\s|\()-/g, "$1 menos ")
+    .replace(/ - /g, " menos ")
     .replace(/\//g, " sobre ");
 }
 
