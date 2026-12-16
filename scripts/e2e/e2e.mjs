@@ -924,7 +924,7 @@ if (only("grade")) {
   const abas = await ev(`[...document.querySelectorAll("[role=tab]")].map(x=>x.innerText.trim()).join("|")`);
   check("grade: abas Matérias|Árvore|Plano|Índices", abas === "Matérias|Árvore|Plano|Índices", abas);
   const info = await ev(`document.querySelector("[data-estrutura-info]")?.innerText||""`);
-  check("grade: mostra estrutura 03, vigor 2024.1, data da consulta e a fonte", /Estrutura 03/.test(info) && /2024\.1/.test(info) && /consultado em \d{2}\/\d{2}\/\d{4}/.test(info), info);
+  check("grade: mostra estrutura 03, vigor 2024.1, data da consulta e a fonte", /estrutura 03/.test(info) && /2024\.1/.test(info) && /consultado em \d{2}\/\d{2}\/\d{4}/.test(info), info);
   const nObrig = await ev(`document.querySelectorAll("[data-nivel] li[data-code]").length`);
   check(`grade generalista: ${geral.obrigatorias.length} obrigatórias listadas por semestre`, nObrig === geral.obrigatorias.length, `${nObrig}`);
   await semRolagem("[Matérias]");
@@ -953,16 +953,16 @@ if (only("grade")) {
   check("grade: botão Paguei fica pressionado", pressed === "true", pressed);
 
   // trocar de estrutura
-  await tap(`(b)=>b.dataset.estrutura==="computacao"`, "button"); await sleep(400);
+  await setSel("[data-estrutura-select]", "computacao"); await sleep(400);
   const nComp = await ev(`document.querySelectorAll("[data-nivel] li[data-code]").length`);
   const md = await ev(`!!document.querySelector('[data-nivel="2"] li[data-code="DCA3206"]')`);
   check(`grade ênfase: ${D.estruturas.computacao.obrigatorias.length} obrigatórias e Matemática Discreta no 2º semestre`, nComp === D.estruturas.computacao.obrigatorias.length && md, `${nComp} ${md}`);
   await semRolagem("[Matérias, ênfase]");
-  await tap(`(b)=>b.dataset.estrutura==="generalista"`, "button"); await sleep(400);
+  await setSel("[data-estrutura-select]", "generalista"); await sleep(400);
 
   // árvore
   await tapText("Árvore", "[role=tab]"); await sleep(600);
-  const arv = await ev(`(()=>{const nos=[...document.querySelectorAll("[data-no]")];const x=(c)=>{const g=document.querySelector('[data-no="'+c+'"]');return g?Number(g.getAttribute("transform").match(/translate\\(([\\d.]+)/)[1]):null};return {codes:nos.map(n=>n.dataset.no), x1:x("ECT3101"), x2:x("ECT3207"), x3:x("ECT3302")}})()`);
+  const arv = await ev(`(()=>{const nos=(document.querySelector("[data-arvore]")?.dataset.todos||"").split(" ").filter(Boolean).map(no=>({dataset:{no}}));const x=(c)=>{const g=document.querySelector('[data-no="'+c+'"]');return g?Number(g.getAttribute("transform").match(/translate\\(([\\d.]+)/)[1]):null};return {codes:nos.map(n=>n.dataset.no), x1:x("ECT3101"), x2:x("ECT3207"), x3:x("ECT3302")}})()`);
   const g = G.montarGrade(geral, D.componentes);
   // o mesmo contexto que a tela monta: médias das linhas dos índices, nomes e as obrigatórias da outra estrutura
   const ctxDe = (stx) => {
@@ -983,11 +983,24 @@ if (only("grade")) {
   const contorno = await ev(`({feita:document.querySelector('[data-no="ECT3101"] rect')?.getAttribute("stroke"), livre:document.querySelector('[data-no="ECT3207"] rect')?.getAttribute("stroke-width")})`);
   check("grade árvore: paga em verde, liberada (Cálculo I) com contorno grosso", contorno.feita === "var(--green)" && contorno.livre === "2", JSON.stringify(contorno));
   await semRolagem("[Árvore]");
+  const vis = await ev(`({dom:document.querySelectorAll("[data-arvore] [data-no]").length, total:Number(document.querySelector("[data-arvore]").dataset.nos), svg:Math.round(document.querySelector("[data-arvore] svg").getBoundingClientRect().height), caixa:Math.round(document.querySelector("[data-arvore]").getBoundingClientRect().height)})`);
+  check("grade árvore: o SVG tem o tamanho da caixa, não o da árvore", vis.svg <= vis.caixa && vis.dom > 0, JSON.stringify(vis));
   await shot("grade-arvore");
   await tap(`(g)=>g.dataset.no==="ECT3207"`, "[data-no]"); await sleep(300);
   const hl = await ev(`({sel:document.querySelector("[data-selecionada]")?.dataset.selecionada, depois:document.querySelector('[data-no="ECT3302"]').getAttribute("opacity"), fora:document.querySelector('[data-no="ECT3105"]').getAttribute("opacity")})`);
   check("grade árvore: tocar em Cálculo I acende Cálculo II e apaga Leitura e Escrita I", hl.sel === "ECT3207" && hl.depois === "1" && hl.fora === "0.25", JSON.stringify(hl));
   await shot("grade-arvore-destaque");
+  // muitas matérias (o caso que deixava pedaços sem desenhar): SVG continua do tamanho da caixa e só a vista entra no DOM
+  await tap(`(i)=>i.closest("label")?.innerText.includes("todas as optativas")`, "input[type=checkbox]"); await sleep(800);
+  await tapText("Ver tudo", "button"); await sleep(400);
+  const muitas = await ev(`({dom:document.querySelectorAll("[data-arvore] [data-no]").length, total:Number(document.querySelector("[data-arvore]").dataset.nos), svg:Math.round(document.querySelector("[data-arvore] svg").getBoundingClientRect().height), caixa:Math.round(document.querySelector("[data-arvore]").getBoundingClientRect().height)})`);
+  check("grade árvore: com todas as optativas, SVG do tamanho da caixa e árvore inteira no 'Ver tudo'", muitas.total > 150 && muitas.svg <= muitas.caixa && muitas.dom === muitas.total, JSON.stringify(muitas));
+  await shot("grade-arvore-todas");
+  await tap(`(b)=>b.getAttribute("aria-label")==="Aproximar"`); await tap(`(b)=>b.getAttribute("aria-label")==="Aproximar"`); await tap(`(b)=>b.getAttribute("aria-label")==="Aproximar"`); await tap(`(b)=>b.getAttribute("aria-label")==="Aproximar"`); await sleep(400);
+  const perto = await ev(`document.querySelectorAll("[data-arvore] [data-no]").length`);
+  check("grade árvore: aproximando, só entra no DOM o que está perto da vista", perto > 0 && perto < muitas.total, `${perto} de ${muitas.total}`);
+  await shot("grade-arvore-todas-zoom");
+  await tap(`(i)=>i.closest("label")?.innerText.includes("todas as optativas")`, "input[type=checkbox]"); await sleep(400);
 
   // plano: nada antes de montar; depois confere com o motor em node
   await tapText("Plano", "[role=tab]"); await sleep(400);

@@ -156,23 +156,36 @@ export function estruturaDoHistorico(
   estruturas: Record<string, { id: string; nome: string; matriz: string; obrigatorias: { code: string }[] }>,
 ): { id: string | null; motivo: string } {
   const lista = Object.values(estruturas);
-  const temEnfase = (e: (typeof lista)[number]) => /ênfase/i.test(e.nome);
-  let peloCampo: string | null = null;
+  const semEnfase = (e: (typeof lista)[number]) => e.id.startsWith("generalista");
+  const obrig = new Map(lista.map((e) => [e.id, new Set(e.obrigatorias.map((o) => o.code))]));
+  // estruturas em que todas as pendentes são obrigatórias (as que não são obrigatórias em nenhuma ficam de fora)
+  const pend = h.pendentes.filter((c) => lista.some((e) => obrig.get(e.id)!.has(c)));
+  const cabem = pend.length ? lista.filter((e) => pend.every((c) => obrig.get(e.id)!.has(c))) : [];
+  // estruturas com as mesmas obrigatórias (diurno e noturno) contam como uma só pista
+  const chave = (id: string) => [...obrig.get(id)!].sort().join();
+  const grupos = new Set(cabem.map((e) => chave(e.id)));
+  // campo "Ênfase:": "-" é sem ênfase; senão, o texto aparece no nome da matriz (pode casar com os dois turnos)
+  let doCampo: typeof lista | null = null;
   if (h.enfase !== null) {
     const v = normal(h.enfase);
-    if (v === "-" || v === "") peloCampo = lista.find((e) => !temEnfase(e))?.id ?? null;
-    else peloCampo = lista.find((e) => temEnfase(e) && normal(e.matriz).includes(v))?.id ?? null;
+    doCampo = v === "-" || v === "" ? lista.filter(semEnfase) : lista.filter((e) => !semEnfase(e) && normal(e.matriz).includes(v));
+    if (!doCampo.length) doCampo = null;
   }
-  const obrig = new Map(lista.map((e) => [e.id, new Set(e.obrigatorias.map((o) => o.code))]));
-  const exclusivas = new Map(lista.map((e) => [e.id, h.pendentes.filter((c) => obrig.get(e.id)!.has(c) && lista.every((o) => o.id === e.id || !obrig.get(o.id)!.has(c)))]));
-  const comPista = lista.filter((e) => exclusivas.get(e.id)!.length > 0);
-  const pelasPendentes = comPista.length === 1 ? comPista[0].id : null;
+  const peloCampo = doCampo ? (doCampo.find((e) => cabem.includes(e)) ?? doCampo[0]).id : null;
+  const pelasPendentes = grupos.size === 1 ? (cabem.find((e) => e.id === peloCampo) ?? cabem[0]).id : null;
   const nome = (id: string) => estruturas[id].nome;
+  // pendentes que distinguem: obrigatórias desta estrutura que não são obrigatórias em todas
+  const pistas = (id: string) => pend.filter((c) => obrig.get(id)!.has(c) && !lista.every((o) => obrig.get(o.id)!.has(c)));
   const lista3 = (xs: string[]) => `${xs.slice(0, 3).join(", ")}${xs.length > 3 ? ` e mais ${xs.length - 3}` : ""}`;
-  if (peloCampo && pelasPendentes && peloCampo !== pelasPendentes)
-    return { id: null, motivo: `o campo Ênfase aponta ${nome(peloCampo)}, mas as obrigatórias pendentes apontam ${nome(pelasPendentes)}` };
-  if (peloCampo && pelasPendentes) return { id: peloCampo, motivo: `campo Ênfase "${h.enfase}" e obrigatórias pendentes (${lista3(exclusivas.get(peloCampo)!)})` };
-  if (pelasPendentes) return { id: pelasPendentes, motivo: `obrigatórias pendentes (${lista3(exclusivas.get(pelasPendentes)!)})` };
+  if (peloCampo && cabem.length && !cabem.some((e) => e.id === peloCampo))
+    return {
+      id: null,
+      motivo: pelasPendentes
+        ? `o campo Ênfase aponta ${nome(peloCampo)}, mas as obrigatórias pendentes apontam ${nome(pelasPendentes)}`
+        : `o campo Ênfase aponta ${nome(peloCampo)}, mas as obrigatórias pendentes não são todas dela`,
+    };
+  if (peloCampo && cabem.length) return { id: peloCampo, motivo: `campo Ênfase "${h.enfase}" e obrigatórias pendentes (${lista3(pistas(peloCampo))})` };
+  if (pelasPendentes) return { id: pelasPendentes, motivo: `obrigatórias pendentes (${lista3(pistas(pelasPendentes))})` };
   if (peloCampo) return { id: peloCampo, motivo: `campo Ênfase "${h.enfase}"` };
   if (h.enfase && normal(h.enfase) !== "-") return { id: null, motivo: `a ênfase "${h.enfase}" não está neste site` };
   return { id: null, motivo: "o histórico não diz a ênfase" };

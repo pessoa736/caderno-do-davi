@@ -2,6 +2,7 @@
 // Funções puras, sem tocar no localStorage, para o teste conseguir chamar direto.
 import type { Card, State } from "./progress";
 import type { GradeState } from "./grade-store";
+import { ehEstrutura } from "../content/grade/tipos.ts";
 
 export const APP = "estudos-ect";
 export const VERSAO = 1;
@@ -93,7 +94,7 @@ function lerGrade(v: unknown, descartados: { n: number }): GradeState | undefine
       else descartados.n++;
     }
   return {
-    estrutura: v.estrutura === "computacao" ? "computacao" : "generalista",
+    estrutura: ehEstrutura(v.estrutura) ? v.estrutura : "generalista",
     marcas,
     meta: inteiro(v.meta, 1, 14, 4),
     chMax: inteiro(v.chMax, 0, 1000, 0),
