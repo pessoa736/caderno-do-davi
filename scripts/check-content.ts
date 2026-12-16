@@ -1133,7 +1133,10 @@ let nEx = 0;
       ["campo da ênfase e pendentes dela", { enfase: "TECNOLOGIA DE COMPUTAÇÃO", pendentes: pendComp }, "computacao", /campo Ênfase.*pendentes.*DCA/],
       ["sem o campo, só pendentes da ênfase", { enfase: null, pendentes: pendComp }, "computacao", /^obrigatórias pendentes/],
       ["campo e pendentes discordam", { enfase: "-", pendentes: pendComp }, null, /discord|mas as obrigatórias/],
-      ["ênfase que o site não tem", { enfase: "MECATRÔNICA" }, null, /não está neste site/],
+      ["ênfase que o site não tem", { enfase: "BIOTECNOLOGIA" }, null, /não está neste site/],
+      ["campo de outra ênfase (Mecatrônica)", { enfase: "TECNOLOGIA MECATRÔNICA" }, "mecatronica", /campo Ênfase/],
+      ["campo e pendentes de Computação Aplicada", { enfase: "COMPUTAÇÃO APLICADA", pendentes: S.pendentesDe(D.estruturas["computacao-aplicada"].obrigatorias) }, "computacao-aplicada", /campo Ênfase.*pendentes/],
+      ["Materiais noturno: campo casa os dois turnos, fica o primeiro", { enfase: "TECNOLOGIA DE MATERIAIS", pendentes: S.pendentesDe(D.estruturas["materiais-noturno"].obrigatorias) }, "materiais", /campo Ênfase.*pendentes/],
       ["nem campo nem pendentes", { enfase: null }, null, /não diz a ênfase/],
     ];
     for (const [nome, op, id, motivo] of casos) {

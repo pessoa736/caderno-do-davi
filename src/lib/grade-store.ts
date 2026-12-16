@@ -1,6 +1,6 @@
 "use client";
 import { useSyncExternalStore } from "react";
-import type { EstruturaId } from "@/content/grade/tipos";
+import { ehEstrutura, type EstruturaId } from "@/content/grade/tipos";
 import type { PerfilId, Situacao } from "@/lib/grade";
 
 // O que a pessoa marcou na página /grade. Fica só neste navegador, como o resto do progresso,
@@ -42,6 +42,7 @@ function load(): GradeState {
     const salvo = raw ? JSON.parse(raw) : null;
     // grade salva antes dos perfis: fica no personalizado, com a meta e o teto que a pessoa já tinha escolhido
     cache = salvo ? { ...gradeVazia, perfil: "personalizado", ...salvo } : gradeVazia;
+    if (!ehEstrutura(cache!.estrutura)) cache = { ...cache!, estrutura: "generalista" };
   } catch {
     cache = gradeVazia;
   }

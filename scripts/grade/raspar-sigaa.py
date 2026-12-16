@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Raspa as estruturas curriculares do C&T (UFRN) no SIGAA público: generalista e ênfase em Tecnologia de Computação, diurno, estrutura 03.
-Saída: raw.json com estruturas (níveis, natureza) e detalhes de cada componente."""
-import html, http.cookiejar, json, re, socket, sys, time, urllib.parse, urllib.request
+"""Raspa as estruturas curriculares ativas do C&T (UFRN) no SIGAA público: generalista (diurno e noturno) e todas as ênfases.
+Saída: raw.json com estruturas (níveis, natureza) e detalhes de cada componente.
+Se raw.json já existe, aproveita os componentes que ele tem e só pede os que faltam (dá para retomar depois de cair)."""
+import html, http.cookiejar, json, os, re, socket, sys, time, urllib.parse, urllib.request
 
 # a rede do celular anuncia IPv6 mas não roteia: sem isto cada pedido espera o timeout inteiro
 _gai = socket.getaddrinfo
@@ -9,9 +10,25 @@ socket.getaddrinfo = lambda h, p, f=0, *a, **k: _gai(h, p, socket.AF_INET, *a, *
 
 BASE = "https://sigaa.ufrn.br"
 LIST = BASE + "/sigaa/public/curso/curriculo.jsf?id=10320810&lc=pt_BR"
+# id de cada estrutura ativa na lista de currículos (LIST); conferido em 15/12/2026
 ESTRUTURAS = {
     "generalista": "172204947",
+    "generalista-noturno": "172246031",
     "computacao": "172224513",
+    "computacao-aplicada": "172221856",
+    "aeroespacial": "172220692",
+    "negocios": "172222309",
+    "neurociencias": "172222801",
+    "sustentaveis": "172223234",
+    "ambiental": "172223732",
+    "biomedica": "172246750",
+    "materiais": "172226236",
+    "materiais-noturno": "172245505",
+    "mecanica": "172227436",
+    "mecatronica": "172227985",
+    "petroleo": "172228576",
+    "telecomunicacoes": "172229074",
+    "energias-renovaveis": "189330397",
 }
 
 def opener():
@@ -116,10 +133,23 @@ def detail(op, page_vs, btn, cid):
 
 def main():
     out = {"fonte": LIST, "consulta": time.strftime("%Y-%m-%d"), "estruturas": {}, "componentes": {}}
+    if os.path.exists("raw.json"):
+        antigo = json.load(open("raw.json"))
+        out["componentes"] = antigo.get("componentes", {})
+        out["estruturas"] = antigo.get("estruturas", {})
     for nome, sid in ESTRUTURAS.items():
-        op = opener()
-        page = open_struct(op, sid)
-        head, comps = parse_struct(page)
+        if nome in out["estruturas"] and all(c["code"] in out["componentes"] for c in out["estruturas"][nome]["componentes"]):
+            continue
+        for tent in range(5):  # o SIGAA às vezes devolve a página vazia (reinício, sessão perdida)
+            op = opener()
+            page = open_struct(op, sid)
+            head, comps = parse_struct(page)
+            if comps:
+                break
+            print("vazia, tentando de novo", nome, file=sys.stderr)
+            time.sleep(60)
+        else:
+            raise RuntimeError("estrutura sem componentes: " + nome)
         print(nome, head, len(comps), file=sys.stderr)
         out["estruturas"][nome] = {"sigaaId": sid, **head, "componentes": [
             {k: c[k] for k in ("code", "name", "ch", "secao", "natureza")} for c in comps]}
@@ -137,6 +167,7 @@ def main():
                 print(nome, i, len(comps), c["code"], d["pre"], file=sys.stderr)
                 json.dump(out, open("raw.json", "w"), ensure_ascii=False, indent=1)
             time.sleep(0.25)
+        json.dump(out, open("raw.json", "w"), ensure_ascii=False, indent=1)
     json.dump(out, open("raw.json", "w"), ensure_ascii=False, indent=1)
     print("ok", len(out["componentes"]), file=sys.stderr)
 

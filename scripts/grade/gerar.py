@@ -7,9 +7,25 @@ Uso (na raiz do repositório):
 """
 import json, re, sys
 
+# nome na página e turno como a lista de currículos do SIGAA escreve; a ordem é a de tipos.ts (ESTRUTURA_IDS)
 NOMES = {
-    "generalista": "Generalista",
-    "computacao": "Ênfase em Tecnologia de Computação",
+    "generalista": ("Generalista diurno", "Matutino e Vespertino"),
+    "generalista-noturno": ("Generalista noturno", "Noturno"),
+    "computacao": ("Tecnologia de Computação", "Matutino e Vespertino"),
+    "computacao-aplicada": ("Computação Aplicada", "Matutino, Vespertino e Noturno"),
+    "aeroespacial": ("Aeroespacial e Astronomia", "Matutino, Vespertino e Noturno"),
+    "negocios": ("Negócios Tecnológicos", "Matutino, Vespertino e Noturno"),
+    "neurociencias": ("Neurociências", "Matutino, Vespertino e Noturno"),
+    "sustentaveis": ("Soluções e Tecnologias Sustentáveis", "Matutino, Vespertino e Noturno"),
+    "ambiental": ("Tecnologia Ambiental", "Matutino e Vespertino"),
+    "biomedica": ("Tecnologia Biomédica", "Noturno"),
+    "materiais": ("Tecnologia de Materiais diurno", "Matutino e Vespertino"),
+    "materiais-noturno": ("Tecnologia de Materiais noturno", "Noturno"),
+    "mecanica": ("Tecnologia Mecânica", "Matutino e Vespertino"),
+    "mecatronica": ("Tecnologia Mecatrônica", "Matutino e Vespertino"),
+    "petroleo": ("Tecnologia de Petróleo", "Matutino, Vespertino e Noturno"),
+    "telecomunicacoes": ("Tecnologia de Telecomunicações", "Noturno"),
+    "energias-renovaveis": ("Tecnologia de Energias Renováveis", "Matutino, Vespertino e Noturno"),
 }
 MINUSCULAS = {"de", "da", "do", "das", "dos", "e", "em", "para", "a", "o", "à", "às", "com", "na", "no", "nas", "nos", "por", "ao", "aos", "ou", "sem"}
 ROMANOS = re.compile(r"^(I|II|III|IV|V|VI|VII|VIII|IX|X)$")
@@ -73,13 +89,18 @@ def main(path: str):
         }
         if code in CORRECOES:
             comps[code].update(CORRECOES[code])
+    ids = re.findall(r'^  "([a-z-]+)",$', open("src/content/grade/tipos.ts").read(), flags=re.M)
+    if ids != list(NOMES) or set(ids) != set(raw["estruturas"]):
+        sys.exit(f"ids diferentes: tipos.ts {ids}, NOMES {list(NOMES)}, raw.json {list(raw['estruturas'])}")
     estruturas = {}
-    for eid, e in raw["estruturas"].items():
+    for eid in ids:
+        e = raw["estruturas"][eid]
         obrig = [{"code": c["code"], "nivel": int(c["secao"])} for c in e["componentes"] if c["natureza"] == "Obrigatória"]
         opt = sorted({c["code"] for c in e["componentes"] if c["natureza"] != "Obrigatória"} - {o["code"] for o in obrig})
         estruturas[eid] = {
             "id": eid,
-            "nome": NOMES[eid],
+            "nome": NOMES[eid][0],
+            "turno": NOMES[eid][1],
             "matriz": e["matriz"],
             "codigo": e["codigo"],
             "vigor": e["vigor"],
@@ -103,7 +124,7 @@ def main(path: str):
         "export const estruturas: Record<EstruturaId, Estrutura> = {",
     ]
     for eid, e in estruturas.items():
-        linhas.append(f"  {eid}: {ts(e)},")
+        linhas.append(f"  {ts(eid)}: {ts(e)},")
     linhas += ["};", "", "export const componentes: Record<string, Componente> = {"]
     for code in sorted(comps):
         linhas.append(f"  {ts(code)}: {ts(comps[code])},")
