@@ -103,7 +103,7 @@ export default function PhAcidoFraco() {
           ["[H⁺]", sci(r.H, 3)],
           ["[OH⁻]", sci(r.OH, 3)],
           [kNome, forte ? "—" : sci(s.K, 2)],
-          ["x / C₀ (aprox.)", forte ? "—" : `${fmt(aprox * 100)} %`],
+          ["x/C₀ aprox.", forte ? "—" : `${fmt(aprox * 100)} %`],
         ]}
       />
       <p className="text-[11px] text-muted-foreground">[H⁺] e [OH⁻] em mol/L.</p>

@@ -106,7 +106,7 @@ export default function CelulaUnitaria() {
               ["aresta a", `${fmt(m.a)} pm`],
               ["raio r", `${fmt(r)} pm`],
               ["empacotamento", `${fmt(100 * empacotamento(m.rede))} %`],
-              ["ρ calculada", `${fmt(rho)} g/cm³`],
+              ["ρ calc.", `${fmt(rho)} g/cm³`],
             ]}
           />
           <p className="text-xs text-muted-foreground">

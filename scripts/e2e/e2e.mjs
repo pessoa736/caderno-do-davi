@@ -738,7 +738,7 @@ if (only("sims")) {
     await tapExact("4"); await sleep(300);
     let t = await tx();
     check("sim célula: Cu, 4 átomos por célula (acertou) com a conta 8 × ⅛ + 6 × ½", /Acertou/.test(t) && t.includes("8 vértices × ⅛ + 6 faces × ½ = 4 átomos"), t.slice(0, 300));
-    check("sim célula: Cu → coordenação 12, empacotamento 74,05 %, ρ ≈ 8,93 g/cm³", (await readout("coordenação")) === "12" && (await readout("empacotamento")) === "74,05 %" && /^8,93\d g\/cm³$/.test((await readout("ρ calculada")) ?? ""), `${await readout("empacotamento")} ${await readout("ρ calculada")}`);
+    check("sim célula: Cu → coordenação 12, empacotamento 74,05 %, ρ ≈ 8,93 g/cm³", (await readout("coordenação")) === "12" && (await readout("empacotamento")) === "74,05 %" && /^8,93\d g\/cm³$/.test((await readout("ρ calc.")) ?? ""), `${await readout("empacotamento")} ${await readout("ρ calc.")}`);
     await noWrap("célula"); await noWrapLabels("célula");
     await shot("sim-celula");
     await setSelect("metal", "Fe"); await sleep(250);
@@ -767,14 +767,14 @@ if (only("sims")) {
     await noWrap("pH"); await noWrapLabels("pH");
     const tx = () => ev(`document.querySelector("${panel}").innerText`);
     check("sim pH: acético 0,10 mol/L → pH 2,875 e [H⁺] = 1,33 × 10⁻³ mol/L", (await readout("pH")) === "2,875" && (await readout("[H⁺]")) === "1,33 × 10⁻³", `${await readout("pH")} ${await readout("[H⁺]")}`);
-    check("sim pH: 1,333 % ionizado; a aproximação √(Ka·C₀) dá 1,342 % (< 5 %) e o aviso diz que vale", /1,333 %/.test(await tx()) && (await readout("x / C₀ (aprox.)")) === "1,342 %" && /ela vale/.test(await tx()), (await readout("x / C₀ (aprox.)")) ?? "");
+    check("sim pH: 1,333 % ionizado; a aproximação √(Ka·C₀) dá 1,342 % (< 5 %) e o aviso diz que vale", /1,333 %/.test(await tx()) && (await readout("x/C₀ aprox.")) === "1,342 %" && /ela vale/.test(await tx()), (await readout("x/C₀ aprox.")) ?? "");
     await shot("sim-ph-0");
     await tapText("diluir 10×"); await sleep(300);
     check("sim pH: diluir 10× → pH 3,382 (sobe 0,51, e não 1: ácido fraco)", (await readout("pH")) === "3,382", await readout("pH"));
     await tapText("diluir 10×"); await sleep(300);
     const t1 = await tx();
     check("sim pH: 0,0010 mol/L → pH 3,901 e 12,55 % ionizado", (await readout("pH")) === "3,901" && /12,55 %/.test(t1), await readout("pH"));
-    check("sim pH: a 0,0010 mol/L a aproximação dá 13,42 % (> 5 %) e o aviso diz que falha", (await readout("x / C₀ (aprox.)")) === "13,42 %" && /ela falha/.test(t1), t1.slice(-300));
+    check("sim pH: a 0,0010 mol/L a aproximação dá 13,42 % (> 5 %) e o aviso diz que falha", (await readout("x/C₀ aprox.")) === "13,42 %" && /ela falha/.test(t1), t1.slice(-300));
     await shot("sim-ph-fraco");
     await tapText("HCl (forte)"); await sleep(300);
     check("sim pH: HCl forte a 0,0010 mol/L → pH 3 e 100 % ionizado", (await readout("pH")) === "3" && /100 %/.test(await tx()), await readout("pH"));
@@ -893,11 +893,14 @@ if (only("sims")) {
 
   // exercícios de química U3: o corretor aceita número negativo com vírgula e recusa o sinal trocado
   { const e0 = errCount(); await go("/quimica/eletroquimica-2"); await tapText("Exercícios"); await sleep(500);
-    const exo = await ev(`(async()=>{const panel=[...document.querySelectorAll("[role=tabpanel]")].find(p=>!p.hidden && p.dataset.state==="active");const inputs=panel.querySelectorAll("input");const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set;
-      const send=async(i,v)=>{set.call(inputs[i],v);inputs[i].dispatchEvent(new Event("input",{bubbles:true}));await new Promise(r=>setTimeout(r,150));inputs[i].form.requestSubmit();await new Promise(r=>setTimeout(r,250));};
-      await send(3,"-165,98"); await send(4,"178,5"); return panel.innerText})()`);
-    check("exercício ΔG°: −165,98 (sinal e vírgula) é aceito e abre a resolução (−166 kJ/mol)", typeof exo === "string" && /ΔG° = −4 × 96 500 × 0,43/.test(exo), typeof exo === "string" ? exo.slice(0, 200) : JSON.stringify(exo));
-    check("exercício ΔG°: 178,5 (sinal trocado) dá 'Ainda não' e não entrega a resolução", typeof exo === "string" && /Ainda não/.test(exo) && !/ΔG° = −2 × 96 500 × 0,925/.test(exo));
+    // acha cada exercício pelo enunciado, não pela posição: a ordem muda quando o banco cresce
+    const exo = await ev(`(async()=>{const panel=[...document.querySelectorAll("[role=tabpanel]")].find(p=>!p.hidden && p.dataset.state==="active");const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set;
+      const card=(t)=>[...panel.querySelectorAll("form")].map(f=>f.parentElement).find(c=>c.innerText.includes(t));
+      const send=async(t,v)=>{const c=card(t);if(!c)return "sem card: "+t;const i=c.querySelector("input");set.call(i,v);i.dispatchEvent(new Event("input",{bubbles:true}));await new Promise(r=>setTimeout(r,150));i.form.requestSubmit();await new Promise(r=>setTimeout(r,250));return c.innerText;};
+      return [await send("2 Fe³⁺ + Cu","-82,99"), await send("Ni + 2 Ag⁺","203,8")]})()`);
+    const [a, b] = Array.isArray(exo) ? exo : ["", ""];
+    check("exercício ΔG°: −82,99 (sinal e vírgula) é aceito e abre a resolução (−83,0 kJ/mol)", /ΔG° = −n F E° = −2 × 96 500 × 0,43/.test(a), a.slice(0, 300));
+    check("exercício ΔG°: 203,8 (sinal trocado) dá 'Ainda não' e não entrega a resolução", /Ainda não/.test(b) && !/−203 808/.test(b), b.slice(0, 300));
     check("exercícios U3: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || ")); }
 
   // texto: fórmulas e mapa mental dos tópicos novos
