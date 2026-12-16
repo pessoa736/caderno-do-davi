@@ -97,6 +97,9 @@ export function Ouvir() {
   const vivas = useRef<SpeechSynthesisUtterance[]>([]); // o Chrome descarta falas sem referência e o onend nunca chega
   const trechos = useRef<Trecho[]>([]);
   const voz = useRef<SpeechSynthesisVoice | null>(null);
+  const [vozes, setVozes] = useState<SpeechSynthesisVoice[]>([]);
+  const [vozNome, setVozNome] = useState(""); // "" = voz padrão do sistema
+  const ruins = useRef(new Set<string>()); // vozes que já deram synthesis-failed nesta página
   const geracao = useRef(0); // invalida falas antigas quando o usuário pula ou para
   const velR = useRef(vel);
   velR.current = vel;
@@ -106,7 +109,17 @@ export function Ouvir() {
     setSuporte(true);
     const escolhe = () => {
       const vs = speechSynthesis.getVoices();
-      voz.current = vs.find((v) => v.lang === "pt-BR") ?? vs.find((v) => v.lang.startsWith("pt")) ?? null;
+      // português primeiro, o resto depois, cada grupo em ordem alfabética
+      const pt = (v: SpeechSynthesisVoice) => (v.lang.toLowerCase().startsWith("pt") ? 0 : 1);
+      const ord = [...vs].sort((a, b) => pt(a) - pt(b) || a.name.localeCompare(b.name));
+      setVozes(ord);
+      let salva = "";
+      try {
+        salva = localStorage.getItem("ouvir:voz") ?? "";
+      } catch {}
+      voz.current =
+        ord.find((v) => v.name === salva) ?? ord.find((v) => v.lang === "pt-BR") ?? ord.find((v) => pt(v) === 0) ?? null;
+      setVozNome(voz.current?.name ?? "");
     };
     escolhe();
     speechSynthesis.addEventListener("voiceschanged", escolhe);
@@ -164,9 +177,23 @@ export function Ouvir() {
       u.lang = "pt-BR";
       if (voz.current) u.voice = voz.current;
       u.rate = velR.current;
+      u.onstart = () => setAviso((x) => (x?.includes("tentando") || x?.includes("não falou") ? null : x));
       u.onerror = (e) => {
         if (g !== geracao.current || e.error === "interrupted" || e.error === "canceled") return;
-        setAviso(`A voz falhou (${e.error}). Tente outro navegador, ou o site no celular.`);
+        // a voz escolhida não funciona (no Linux o speech-dispatcher lista vozes de módulos que não estão
+        // instalados): marca como ruim e tenta a próxima em português, depois a voz padrão do sistema
+        const atual = voz.current?.name ?? "";
+        ruins.current.add(atual);
+        const prox = [...vozes.filter((v) => v.lang.toLowerCase().startsWith("pt")).map((v) => v.name), ""].find(
+          (n) => !ruins.current.has(n),
+        );
+        if (e.error === "synthesis-failed" && prox !== undefined) {
+          trocaVoz(prox, false);
+          setAviso(`A voz "${atual || "padrão"}" falhou; tentando ${prox ? `"${prox}"` : "a voz padrão do sistema"}…`);
+          falar(i);
+          return;
+        }
+        setAviso(`A voz falhou (${e.error}). Escolha outra voz na lista, ou use o site no celular.`);
         setTocando(false);
       };
       vivas.current.push(u);
@@ -200,6 +227,15 @@ export function Ouvir() {
     pausar();
     setPos(-1);
     marcar(null);
+  }
+
+  function trocaVoz(nome: string, recomeca = true) {
+    voz.current = vozes.find((v) => v.name === nome) ?? null;
+    setVozNome(nome);
+    try {
+      localStorage.setItem("ouvir:voz", nome);
+    } catch {}
+    if (recomeca && tocando) falar(pos);
   }
 
   function mudaVel(v: number) {
@@ -248,6 +284,25 @@ export function Ouvir() {
           </option>
         ))}
       </select>
+      {vozes.length > 0 && (
+        <select
+          value={vozNome}
+          onChange={(e) => {
+            ruins.current.delete(e.target.value);
+            trocaVoz(e.target.value);
+          }}
+          aria-label="Voz"
+          title="Voz"
+          className="h-8 max-w-40 rounded-md border bg-background px-1 text-xs"
+        >
+          <option value="">Voz padrão do sistema</option>
+          {vozes.map((v) => (
+            <option key={v.voiceURI + v.name} value={v.name}>
+              {v.name} ({v.lang})
+            </option>
+          ))}
+        </select>
+      )}
       {aviso && <p className="w-full px-1 pt-1 text-xs text-bad">{aviso}</p>}
       {pos >= 0 && (
         <span className="ml-auto text-xs tabular-nums text-muted-foreground">
