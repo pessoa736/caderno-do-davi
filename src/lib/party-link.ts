@@ -1,0 +1,113 @@
+// Perfil da party num código curto, para mandar no grupo: `/grade/party#p=<código>`.
+// O código é o JSON do perfil comprimido (deflate-raw, CompressionStream do próprio navegador) em base64url.
+// Leva só apelido, estrutura, marcas, horários bloqueados e teto de horas: nada de nome real, matrícula nem notas.
+// Funções puras (só usam APIs que o node também tem), para o `npm test` chamar direto.
+import { ESTRUTURA_IDS, ehEstrutura } from "../content/grade/tipos.ts";
+import { lerCodigo } from "./horario.ts";
+import { blocosParaCodigo, type MarcaParty, type PerfilParty } from "./party.ts";
+
+const VERSAO = 1;
+const CODIGO = /^[A-Z]{3}\d{4}(\.\d)?$/;
+export const APELIDO_MAX = 24;
+export const CH_MIN = 30;
+export const CH_MAX = 600;
+
+interface Compacto {
+  v: number;
+  a: string; // apelido
+  e: number; // índice da estrutura em ESTRUTURA_IDS
+  f?: string; // pagas, separadas por espaço
+  c?: string; // pagando
+  q?: string; // quero
+  b?: string; // bloqueios no formato do SIGAA, "2M12 35T34"
+  h: number; // teto de horas
+  n?: 1; // não contar o que está pagando
+}
+
+const b64url = (bytes: Uint8Array) => {
+  let s = "";
+  for (const x of bytes) s += String.fromCharCode(x);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+};
+const deB64url = (s: string) => {
+  const b = atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4));
+  return Uint8Array.from(b, (ch) => ch.charCodeAt(0));
+};
+
+async function passar(dados: Uint8Array, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> {
+  const r = new Response(new Blob([dados as BlobPart]).stream().pipeThrough(stream));
+  return new Uint8Array(await r.arrayBuffer());
+}
+
+/** Limpa o apelido: sem quebra de linha nem espaço sobrando, até 24 caracteres. */
+export const limparApelido = (s: string) => s.replace(/\s+/g, " ").trim().slice(0, APELIDO_MAX);
+
+export async function codificarPerfil(p: PerfilParty): Promise<string> {
+  const por = (m: MarcaParty) =>
+    Object.entries(p.marcas)
+      .filter(([, x]) => x === m)
+      .map(([c]) => c)
+      .sort()
+      .join(" ");
+  const c: Compacto = { v: VERSAO, a: limparApelido(p.apelido), e: ESTRUTURA_IDS.indexOf(p.estrutura), h: Math.round(p.chMax) };
+  const f = por("feita");
+  const cu = por("cursando");
+  const q = por("quero");
+  const b = blocosParaCodigo(p.bloqueios);
+  if (f) c.f = f;
+  if (cu) c.c = cu;
+  if (q) c.q = q;
+  if (b) c.b = b;
+  if (p.contarCursando === false) c.n = 1;
+  const json = new TextEncoder().encode(JSON.stringify(c));
+  return b64url(await passar(json, new CompressionStream("deflate-raw")));
+}
+
+export type LeituraPerfil = { ok: true; perfil: PerfilParty } | { ok: false; erro: string };
+
+export async function decodificarPerfil(codigo: string): Promise<LeituraPerfil> {
+  let c: Compacto;
+  try {
+    const bytes = await passar(deB64url(codigo.trim()), new DecompressionStream("deflate-raw"));
+    if (bytes.length > 20_000) return { ok: false, erro: "código grande demais" };
+    c = JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return { ok: false, erro: "não é um código de perfil (cortado ao copiar?)" };
+  }
+  if (!c || typeof c !== "object" || c.v !== VERSAO) return { ok: false, erro: "código de outra versão do site" };
+  const apelido = typeof c.a === "string" ? limparApelido(c.a) : "";
+  if (!apelido) return { ok: false, erro: "perfil sem apelido" };
+  const estrutura = ESTRUTURA_IDS[c.e];
+  if (!ehEstrutura(estrutura)) return { ok: false, erro: "estrutura desconhecida" };
+  if (typeof c.h !== "number" || !(c.h >= CH_MIN && c.h <= CH_MAX)) return { ok: false, erro: "teto de horas fora do normal" };
+  const marcas: Record<string, MarcaParty> = {};
+  for (const [campo, m] of [["q", "quero"], ["c", "cursando"], ["f", "feita"]] as const) {
+    const v = c[campo];
+    if (v === undefined) continue;
+    if (typeof v !== "string") return { ok: false, erro: "marcas estranhas" };
+    for (const code of v.split(" ").filter(Boolean)) {
+      if (!CODIGO.test(code)) return { ok: false, erro: `código de matéria estranho: ${code.slice(0, 12)}` };
+      marcas[code] = m; // na mesma ordem de juntar a grade: paguei > pagando > quero
+    }
+  }
+  let bloqueios: string[] = [];
+  try {
+    bloqueios = typeof c.b === "string" && c.b ? [...new Set(c.b.split(" ").flatMap(lerCodigo))] : [];
+  } catch {
+    return { ok: false, erro: "horário bloqueado estranho" };
+  }
+  const perfil: PerfilParty = { apelido, estrutura, marcas, bloqueios, chMax: c.h };
+  if (c.n === 1) perfil.contarCursando = false;
+  return { ok: true, perfil };
+}
+
+/** Os códigos de perfil num texto colado: links com #p=… ou o código sozinho, um por linha ou separados por espaço. */
+export function codigosNoTexto(texto: string): string[] {
+  const out: string[] = [];
+  for (const parte of texto.split(/\s+/).filter(Boolean)) {
+    const m = /[#&?]p=([A-Za-z0-9_-]+)/.exec(parte);
+    if (m) out.push(m[1]);
+    else if (/^[A-Za-z0-9_-]{16,}$/.test(parte)) out.push(parte);
+  }
+  return [...new Set(out)];
+}

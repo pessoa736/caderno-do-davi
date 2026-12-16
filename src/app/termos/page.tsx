@@ -5,7 +5,7 @@ import { avisarErro, repositorio } from "@/content/apoio";
 export const metadata: Metadata = { title: "Termos de uso e privacidade" };
 
 // Texto escrito pelo autor do site, sem revisão de advogado. Quando mudar algo aqui, atualize a data.
-const ATUALIZADO = "9 de dezembro de 2026";
+const ATUALIZADO = "16 de dezembro de 2026";
 
 function H2({ id, children }: { id: string; children: React.ReactNode }) {
   return (
@@ -86,11 +86,23 @@ export default function Termos() {
             </Link>
             : as matérias que você marcou como paga, pagando ou quero, o ritmo do plano e as notas que você pôs na calculadora de índices;
           </li>
+          <li>
+            na{" "}
+            <Link href="/grade/party" className="underline underline-offset-2">
+              Party da grade
+            </Link>
+            : o seu apelido, os horários em que você disse que não pode, o teto de horas e os links dos amigos que você abriu ou colou;
+          </li>
           <li>a escolha de tema claro ou escuro.</li>
         </ul>
         <p>
           O PDF do histórico que você escolhe na Grade é lido pelo próprio navegador e não é enviado para lugar nenhum. O arquivo não fica
           guardado: ficam só as marcas e as linhas de notas tiradas dele, sem nome, matrícula nem CPF.
+        </p>
+        <p>
+          Na Party da grade, o seu link leva o apelido, a estrutura, as marcas da Grade, os horários bloqueados e o teto de horas, comprimidos
+          dentro do próprio endereço, depois do <code>#</code>. Essa parte do endereço não é enviada ao servidor quando alguém abre o link: o
+          perfil só existe na conversa em que você o mandou e nos aparelhos de quem o abriu. Não leva nome, matrícula nem notas.
         </p>
         <p>
           Nada disso identifica você: não há nome, e-mail, senha nem identificador de aparelho. Sem esse armazenamento o site funciona, mas

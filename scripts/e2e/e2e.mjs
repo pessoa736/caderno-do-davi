@@ -1,7 +1,7 @@
 // E2E no celular (viewport 412x892, toque real via Input.dispatchTouchEvent): rotas, abas do tópico,
 // exercícios e Lua Lab completo (todos os problemas montados por blocos + armadilha + editor).
 // Não rode direto: `npm run e2e` (scripts/e2e/run.sh) sobe app + 1 Chromium e derruba tudo no fim.
-// Seções: ONLY=rotas,exercicios,lua,sims,grade (padrão: todas).
+// Seções: ONLY=rotas,exercicios,lua,sims,grade,party (padrão: todas).
 import fs from "node:fs";
 const BASE = process.env.E2E_BASE ?? "http://localhost:3123";
 const ROOT = new URL("../..", import.meta.url).pathname.replace(/\/$/, "");
@@ -61,11 +61,11 @@ const topicsU12 = ["quimica/estrutura-atomica", "quimica/ligacoes-quimicas", "qu
 const topicsNovos = process.env.TOPICOS_NOVOS
   ? process.env.TOPICOS_NOVOS.split(",").filter(Boolean)
   : Object.keys(JSON.parse(fs.readFileSync(".next/prerender-manifest.json", "utf8")).routes)
-      .filter((r) => /^\/[a-z0-9-]+\/[a-z0-9-]+$/.test(r) && !/^\/(playground|quimica|estatica)\//.test(r))
+      .filter((r) => /^\/[a-z0-9-]+\/[a-z0-9-]+$/.test(r) && !/^\/(playground|quimica|estatica|grade)\//.test(r))
       .map((r) => r.slice(1))
       .sort();
 const topics = [...topicsU12, ...topicsNovos];
-if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set(topicsNovos.map((x) => x.split("/")[0]))].map((s) => "/" + s), "/playground", "/revisao", "/metodologia", "/sobre", "/livro", "/progresso", "/termos", "/grade", ...topics.map((x) => "/" + x)]) {
+if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set(topicsNovos.map((x) => x.split("/")[0]))].map((s) => "/" + s), "/playground", "/revisao", "/metodologia", "/sobre", "/livro", "/progresso", "/termos", "/grade", "/grade/party", ...topics.map((x) => "/" + x)]) {
   const e0 = errCount();
   await go(t);
   const sw = await ev("document.documentElement.scrollWidth");
@@ -351,6 +351,7 @@ await shot("home-unidades");
   check("termos: sem fins lucrativos e nenhum link para /apoiar no site", /sem fins lucrativos/.test(termos.t) && !(await ev(`!!document.querySelector('a[href$="/apoiar"]')`)));
   check("termos: 7 seções, armazenamento local, professores e GitHub Pages", termos.h2 === 7 && /localStorage/.test(termos.t) && /não participaram da criação/.test(termos.t) && /não usa\s+slides/.test(termos.t) && /GitHub Pages/.test(termos.t), String(termos.h2));
   check("termos: a grade e o PDF do histórico estão no que o site guarda", /paga, pagando ou quero/.test(termos.t) && /PDF do histórico[^.]*não é enviado/.test(termos.t));
+  check("termos: a party diz o que guarda e o que o link leva", /links dos amigos/.test(termos.t) && /não é enviada ao servidor/.test(termos.t) && /Não leva nome, matrícula nem notas/.test(termos.t));
   await go("/sobre");
   const sobre = await ev(`document.body.innerText`);
   check("sobre: por que não tem login e por que é estático", /Por que não tem login/.test(sobre) && /condições financeiras/.test(sobre) && /estático/.test(sobre));
@@ -942,6 +943,21 @@ if (only("grade")) {
   const det = await waitFor(`(()=>{const d=document.querySelector('[data-detalhe="ECT3302"]');return d && !/carregando/.test(d.innerText) ? d.innerText : null})()`);
   check("grade: Cálculo II mostra Cálculo I (ECT3207) como pré-requisito e a ementa", det && /Cálculo Diferencial e Integral I \(ECT3207\)/.test(det) && /Séries de potência/i.test(det), String(det).slice(0, 300));
 
+  // turmas do semestre no detalhe: as mesmas do arquivo raspado, com o horário descrito pelo mesmo leitor
+  {
+    const TT = await import(`${ROOT}/src/content/grade/turmas.ts`);
+    const HH = await import(`${ROOT}/src/lib/horario.ts`);
+    const por = HH.turmasPorCodigo(TT.turmas);
+    const lim = HH.limitesDoSemestre([...por.values()].flat());
+    const esperado = (por.get("ECT3302") ?? []).map((t) => `${t.turma} ${HH.descreverHorario(t.periodos, lim)}`);
+    const tu = await waitFor(`(()=>{const d=document.querySelector('[data-turmas="ECT3302"]');return d ? [...d.querySelectorAll("[data-turma]")].map(li=>li.innerText.replace(/\\s+/g," ").trim()) : null})()`);
+    check(`grade: Cálculo II lista as ${esperado.length} turmas de ${TT.turmasConsulta.semestre} com o horário em português`, esperado.length > 0 && Array.isArray(tu) && tu.length === esperado.length && esperado.every((e, i) => tu[i].startsWith(e)), JSON.stringify({ tu, esperado }));
+    const fonte = await ev(`document.querySelector('[data-turmas="ECT3302"] [data-turmas-fonte]')?.innerText ?? ""`);
+    check("grade: as turmas dizem o semestre, a data da consulta e que turma aberta não é vaga garantida", fonte.includes(TT.turmasConsulta.semestre) && /\d\d\/\d\d\/\d{4}/.test(fonte) && /não é vaga garantida/.test(fonte), fonte);
+    await ev(`document.querySelector('[data-turmas="ECT3302"]')?.scrollIntoView({block:"center"})`); await sleep(300);
+    await shot("grade-turmas");
+  }
+
   // marcar: Paguei nas 7 do 1º semestre; Quero em Inteligência Artificial (optativa com pré-requisito de optativa)
   for (const o of geral.obrigatorias.filter((x) => x.nivel === 1)) await tap(`(b)=>b.dataset.marca==="feita" && b.closest("li")?.dataset.code==="${o.code}"`, "[data-nivel] button");
   await setInput('input[aria-label="Buscar optativa"]', "inteligencia artificial"); await sleep(300);
@@ -1227,7 +1243,7 @@ if (only("grade")) {
     await escolher("historico_enfase.pdf");
     const enf = await waitFor(`(()=>{const p=document.querySelector("[data-historico-estrutura]");return p?{id:p.dataset.historicoEstrutura,t:p.innerText}:null})()`);
     const stEnf = await lerGrade();
-    const radio = await ev(`document.querySelector('[data-estrutura][aria-checked="true"]')?.dataset.estrutura`);
+    const radio = await ev(`document.querySelector("[data-estrutura-select]")?.value`); // a escolha virou <select> com as 17 estruturas (seção 15)
     check("grade histórico: PDF da ênfase troca para Ênfase em Tecnologia de Computação e diz por quê", enf && enf.id === "computacao" && stEnf.estrutura === "computacao" && radio === "computacao" && /troquei para ela/.test(enf.t) && /TECNOLOGIA DE COMPUTAÇÃO/.test(enf.t) && /pendentes \(.*DCA/.test(enf.t), JSON.stringify(enf));
     await ev(`window.scrollTo(0,0)`); await sleep(200);
     await shot("grade-historico-enfase");
@@ -1268,6 +1284,85 @@ if (only("grade")) {
   }
   check("grade: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || "));
   await ev(`localStorage.removeItem("caderno:grade:v1")`);
+}
+
+// /grade/party: três perfis (o meu, um que chega pelo link e um colado), resultado igual ao motor em node
+if (only("party")) {
+  const D = await import(`${ROOT}/src/content/grade/dados.ts`);
+  const T = await import(`${ROOT}/src/content/grade/turmas.ts`);
+  const H = await import(`${ROOT}/src/lib/horario.ts`);
+  const P = await import(`${ROOT}/src/lib/party.ts`);
+  const L = await import(`${ROOT}/src/lib/party-link.ts`);
+  const e0 = errCount();
+  const ate = (est, n) => Object.fromEntries(D.estruturas[est].obrigatorias.filter((o) => o.nivel <= n).map((o) => [o.code, "feita"]));
+  const ana = { apelido: "Ana", estrutura: "generalista", marcas: ate("generalista", 2), bloqueios: [], chMax: 360, contarCursando: true };
+  const bia = { apelido: "Bia", estrutura: "generalista", marcas: ate("generalista", 2), bloqueios: H.lerCodigo("246T123456"), chMax: 300 };
+  const caio = { apelido: "Caio", estrutura: "computacao", marcas: { ...ate("computacao", 2), DCA3606: "quero" }, bloqueios: [], chMax: 420 };
+  const [cBia, cCaio] = [await L.codificarPerfil(bia), await L.codificarPerfil(caio)];
+  const grade = { estrutura: "generalista", marcas: ana.marcas, meta: 4, chMax: 0, periodos: 0, contarCursando: true, perfil: "adequado", linhas: [] };
+  // o estado vai para o navegador numa página qualquer, e a party abre de verdade (navegar só o # não recarrega)
+  await go("/sobre");
+  await ev(`localStorage.setItem("caderno:grade:v1", ${JSON.stringify(JSON.stringify(grade))}); localStorage.setItem("caderno:party:v1", JSON.stringify({apelido:"Ana",bloqueios:[],chMax:360,amigos:[]})); true`);
+  // abrir o link da Bia: ela entra e o endereço fica limpo
+  await go(`/grade/party#p=${cBia}`);
+  await waitFor(`document.querySelector("[data-party-pronta]")`);
+  const av = await waitFor(`document.querySelector("[data-party-aviso]")?.innerText`);
+  check("party: abrir o link da Bia põe a Bia na party e limpa o endereço", /Bia está na party/.test(av ?? "") && (await ev("location.hash")) === "" && (await waitFor(`document.querySelector('[data-amigo="Bia"]') ? true : null`)), String(av));
+  // colar o link do Caio junto com lixo: entra o Caio e o lixo é recusado com motivo
+  await ev(`(()=>{const t=document.querySelector("[data-party-colar]");Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set.call(t,${JSON.stringify(`olha o do Caio: https://x/grade/party#p=${cCaio}\n e esse aqui #p=AAAAAAAAAAAAAAAAAAAAAAAA`)});t.dispatchEvent(new Event("input",{bubbles:true}));return true})()`);
+  await sleep(200);
+  await tap(`(b)=>b.dataset.partyAdicionar!==undefined`);
+  const av2 = await waitFor(`(()=>{const t=document.querySelector("[data-party-aviso]")?.innerText||"";return /Caio/.test(t)?t:null})()`);
+  check("party: colar o link do Caio com um código quebrado põe o Caio e avisa do outro", /Caio está na party/.test(av2 ?? "") && /Não deu para ler um código/.test(av2 ?? ""), String(av2));
+  const amigos = await waitFor(`(()=>{const xs=[...document.querySelectorAll("[data-amigo]")].map(x=>x.dataset.amigo);return xs.length===2?xs:null})()`);
+  check("party: Bia e Caio na lista, e ficam salvos no navegador", JSON.stringify(amigos) === '["Bia","Caio"]' && JSON.parse(await ev(`localStorage.getItem("caderno:party:v1")`)).amigos.length === 2, JSON.stringify(amigos));
+  // com a página aberta, tocar no link de alguém muda só o #: tira o Caio e abre o link dele de novo
+  await tap(`(b)=>b.getAttribute("aria-label")==="Tirar Caio da party"`);
+  await waitFor(`document.querySelectorAll("[data-amigo]").length===1 || null`);
+  await ev(`location.hash = "p=${cCaio}"; true`);
+  const volta = await waitFor(`(()=>{const xs=[...document.querySelectorAll("[data-amigo]")].map(x=>x.dataset.amigo);return xs.length===2 && location.hash==="" ? xs : null})()`);
+  check("party: com a página aberta, o link do Caio (só o # muda) põe ele de volta", JSON.stringify(volta) === '["Bia","Caio"]', JSON.stringify(volta));
+  // o meu link: decodifica para o meu perfil
+  const meuLink = await waitFor(`(()=>{const v=document.querySelector("[data-party-link]")?.value||"";return v.includes("#p=")?v:null})()`);
+  const meu = meuLink ? await L.decodificarPerfil(meuLink.split("#p=")[1]) : { ok: false };
+  check("party: meu link leva o apelido Ana, a estrutura e as marcas da Grade", meu.ok && meu.perfil.apelido === "Ana" && meu.perfil.estrutura === "generalista" && Object.keys(meu.perfil.marcas).length === Object.keys(ana.marcas).length, String(meuLink).slice(0, 80));
+  // montar: o resultado da página é o do motor em node
+  const ctx = P.montarContexto(D.estruturas, D.componentes, H.turmasPorCodigo(T.turmas));
+  const r = P.montarParty(ctx, [ana, bia, caio]);
+  await tap(`(b)=>b.dataset.partyMontar!==undefined`);
+  await waitFor(`document.querySelector("[data-party-resultado]")`, 15000);
+  await sleep(400);
+  const escolhas = await ev(`Object.fromEntries([...document.querySelectorAll("[data-pessoa]")].map(p=>[p.dataset.pessoa,[...p.querySelectorAll("[data-escolha]")].map(e=>e.dataset.escolha)]))`);
+  const esperado = Object.fromEntries(r.pessoas.map((p) => [p.apelido, (p.opcoes[0]?.escolhas ?? []).map((e) => `${e.code}/${e.turma}`)]));
+  check("party: as grades de Ana, Bia e Caio na página são as do motor em node", JSON.stringify(escolhas) === JSON.stringify(esperado), JSON.stringify({ escolhas, esperado }).slice(0, 400));
+  const nCart = Number(await ev(`document.querySelector("[data-party-cartoes]")?.dataset.partyCartoes`));
+  const textos = [];
+  const estouro = [];
+  for (let k = 0; k < nCart; k++) {
+    textos.push(await ev(`document.querySelector("[data-cartao]")?.innerText||""`));
+    const o = await ev(`(()=>{const c=document.querySelector("[data-cartao]");return c.scrollHeight>c.clientHeight+1||c.scrollWidth>c.clientWidth+1?c.dataset.cartao:null})()`);
+    if (o) estouro.push(o);
+    await shot(`party-cartao-${k + 1}`);
+    if (k < nCart - 1) { await tap(`(b)=>b.dataset.cartaoProximo!==undefined`); await sleep(250); }
+  }
+  await shot("party-cartao-fim");
+  const j0 = r.juntas[0];
+  check(`party: ${nCart} cartões, o 2º diz quem paga ${j0?.name} junto e em que turma`, nCart >= 4 && j0 && textos[1].includes(j0.name) && textos[1].includes(`Turma ${j0.turma}`) && j0.quem.every((q) => textos[1].includes(q)), textos[1]);
+  check("party: o último cartão diz que turma aberta não é vaga garantida", /não é vaga garantida/.test(textos[textos.length - 1]), textos[textos.length - 1]);
+  check("party: nenhum cartão estoura a caixa em 412 px", estouro.length === 0, JSON.stringify(estouro));
+  check("party: sem rolagem horizontal", (await ev("document.documentElement.scrollWidth")) <= VW);
+  // bloquear um horário muda o link e fica salvo
+  const antes = meuLink;
+  await tap(`(b)=>b.dataset.bloco==="6M1"`, "[data-semana-editavel] button");
+  await sleep(300);
+  const depois = await ev(`document.querySelector("[data-party-link]")?.value`);
+  const salvo = JSON.parse(await ev(`localStorage.getItem("caderno:party:v1")`));
+  check("party: tocar em sexta M1 bloqueia, salva e muda o link", salvo.bloqueios.includes("6M1") && depois !== antes, JSON.stringify(salvo.bloqueios));
+  await go("/sobre"); await go("/grade/party"); await waitFor(`document.querySelector("[data-party-pronta]")`);
+  check("party: recarregar mantém os amigos e o bloqueio", (await waitFor(`document.querySelectorAll("[data-amigo]").length===2 && document.querySelector('[data-bloco="6M1"]')?.getAttribute("aria-pressed")==="true" || null`)) === true);
+  await shot("party-topo");
+  check("party: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || "));
+  await ev(`localStorage.removeItem("caderno:party:v1"); localStorage.removeItem("caderno:grade:v1"); true`);
 }
 
 const failed = results.filter((r) => !r.ok);

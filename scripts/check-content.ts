@@ -1150,6 +1150,211 @@ let nEx = 0;
   }
 }
 
+// turmas do semestre (scripts/grade/raspar-turmas.py) e o leitor de horários do SIGAA (src/lib/horario.ts)
+{
+  const T = await import("../src/content/grade/turmas.ts");
+  const H = await import("../src/lib/horario.ts");
+  const he = (m: string) => err(`horário: ${m}`);
+  const igual = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+  // leitor: dias × aulas, vários períodos, datas em ISO
+  const um = H.lerHorario("35T12 (22/02/2027 - 10/07/2027)");
+  if (!igual(um, [{ blocos: ["3T1", "3T2", "5T1", "5T2"], inicio: "2027-02-22", fim: "2027-07-10" }])) he(`35T12 lido errado: ${JSON.stringify(um)}`);
+  const lab = H.lerHorario("46M34 (22/02/2027 - 28/03/2027), 46M34 2T34 (29/03/2027 - 15/05/2027), 46M34 (16/05/2027 - 05/06/2027)");
+  if (lab.length !== 3 || !igual(lab[1].blocos, ["2T3", "2T4", "4M3", "4M4", "6M3", "6M4"])) he(`subturma com três períodos lida errado: ${JSON.stringify(lab)}`);
+  if (!igual(H.lerHorario("3N12 5N34 (23/02/2027 - 29/06/2027)")[0].blocos, ["3N1", "3N2", "5N3", "5N4"])) he("dois códigos no mesmo período");
+  if (H.lerHorario("").length !== 0) he("horário vazio tem de virar lista vazia");
+  for (const lixo of ["8T12 (22/02/2027 - 10/07/2027)", "3N5 (22/02/2027 - 10/07/2027)", "3X1 (22/02/2027 - 10/07/2027)", "35T12", "35T12 (10/07/2027 - 22/02/2027)"])
+    try {
+      H.lerHorario(lixo);
+      he(`aceitou horário inválido: ${lixo}`);
+    } catch {}
+
+  // choque: mesma aula só conta se as datas se cruzam
+  const termo = H.lerHorario("35M34 (22/02/2027 - 24/04/2027)");
+  const fluidos = H.lerHorario("35M34 (26/04/2027 - 03/07/2027)");
+  const cheia = H.lerHorario("35M34 (22/02/2027 - 10/07/2027)");
+  if (H.choque(termo, fluidos).length) he("Termodinâmica até abril e Fluidos depois, no mesmo 35M34, não se chocam");
+  if (!igual(H.choque(termo, cheia), ["3M3", "3M4", "5M3", "5M4"])) he(`35M34 contra 35M34 no mesmo período: ${H.choque(termo, cheia)}`);
+  if (H.choque(um, H.lerHorario("35T34 (22/02/2027 - 10/07/2027)")).length) he("T12 e T34 não se chocam");
+  if (!igual(H.choque(H.lerHorario("24M12 (22/02/2027 - 10/07/2027)"), H.lerHorario("4M2 6T1 (22/02/2027 - 10/07/2027)")), ["4M2"])) he("choque de uma aula só");
+
+  // em português
+  const d1 = H.descreverHorario(um);
+  if (d1 !== "terça e quinta à tarde (T12)") he(`descrição de 35T12: "${d1}"`);
+  const d2 = H.descreverBlocos(H.lerCodigo("46M34").concat(H.lerCodigo("2T34")));
+  if (d2 !== "segunda à tarde (T34); quarta e sexta de manhã (M34)") he(`descrição de 46M34 2T34: "${d2}"`);
+  const d3 = H.descreverHorario(termo, { inicio: "2027-02-22", fim: "2027-07-10" });
+  if (d3 !== "terça e quinta de manhã (M34), até 24/04") he(`descrição de turma que acaba antes: "${d3}"`);
+  if (H.descreverHorario(fluidos, { inicio: "2027-02-22", fim: "2027-07-10" }) !== "terça e quinta de manhã (M34), a partir de 26/04") he("descrição de turma que começa depois");
+  if (H.descreverBlocos(H.lerCodigo("246N12")) !== "segunda, quarta e sexta à noite (N12)") he("três dias");
+
+  // situação do semestre
+  const lim = { inicio: "2027-02-22", fim: "2027-07-10" };
+  if (H.situacaoDoSemestre(lim, "2026-12-16") !== "futuro" || H.situacaoDoSemestre(lim, "2027-03-01") !== "andamento" || H.situacaoDoSemestre(lim, "2027-07-11") !== "passado") he("situação do semestre");
+
+  // os dados raspados: todo horário lido, código e turma únicos, nenhum docente, semestre coerente
+  if (!/^\d{4}\.[1-6]$/.test(T.turmasConsulta.semestre) || !/^\d{4}-\d\d-\d\d$/.test(T.turmasConsulta.data)) he(`consulta: ${JSON.stringify(T.turmasConsulta)}`);
+  if (T.turmas.length < 50) he(`só ${T.turmas.length} turmas: a raspagem veio incompleta?`);
+  const vistos = new Set<string>();
+  for (const t of T.turmas) {
+    const k = `${t.code} ${t.turma}`;
+    if (vistos.has(k)) he(`turma repetida: ${k}`);
+    vistos.add(k);
+    if (!/^[A-Z]{3}\d{4}(\.\d)?$/.test(t.code) || !/^\d\d[A-Z]?$/.test(t.turma) || !Number.isInteger(t.vagas) || t.vagas < 0) he(`turma estranha: ${JSON.stringify(t)}`);
+    if ("docente" in t) he(`${k}: o site não cita professores, e a turma trouxe o docente`);
+    try {
+      const ps = H.lerHorario(t.horario);
+      const ano = T.turmasConsulta.semestre.slice(0, 4);
+      if (ps.some((p) => !p.inicio.startsWith(ano) || !p.fim.startsWith(ano))) he(`${k}: datas fora de ${ano}: ${t.horario}`);
+    } catch (e) {
+      he(`${k}: ${(e as Error).message}`);
+    }
+  }
+  const porCod = H.turmasPorCodigo(T.turmas);
+  const lim2 = H.limitesDoSemestre([...porCod.values()].flat());
+  if (!lim2 || lim2.inicio >= lim2.fim) he(`limites do semestre: ${JSON.stringify(lim2)}`);
+  // as matérias do 1º semestre da generalista têm turma em todo semestre; se nenhuma tem, a raspagem pegou o curso errado
+  const D = await import("../src/content/grade/dados.ts");
+  const primeiro = D.estruturas.generalista.obrigatorias.filter((o) => o.nivel === 1).map((o) => o.code);
+  if (!primeiro.some((c) => porCod.has(c))) he("nenhuma obrigatória do 1º semestre tem turma: curso errado?");
+  // componente em partes: o código-pai junta as turmas da teoria e da prática
+  const sd = H.turmasDoComponente(porCod, "DCA3301");
+  if (porCod.has("DCA3301.0") && (!sd.length || sd.some((t) => !t.parte) || !sd.some((t) => t.parte === "teoria") || !sd.some((t) => t.parte === "prática"))) he(`DCA3301 em partes: ${JSON.stringify(sd.map((t) => [t.code, t.turma, t.parte]))}`);
+  if (H.turmasDoComponente(porCod, "ECT3302").some((t) => t.parte)) he("componente inteiro não tem parte");
+  console.log(`turmas ${T.turmasConsulta.semestre}=${T.turmas.length} componentes=${porCod.size}`);
+}
+
+// party da grade (src/lib/party.ts): sem choque, sem bloqueio, dentro do teto, requisito cumprido, juntos de verdade
+{
+  const H = await import("../src/lib/horario.ts");
+  const P = await import("../src/lib/party.ts");
+  const pe = (m: string) => err(`party: ${m}`);
+
+  // caso à mão: A (obrigatória, duas turmas), B depende de A, C optativa que choca com a turma 01 de A
+  const comps = {
+    AAA0001: { code: "AAA0001", name: "Alfa", ch: 60, pre: null, co: null, equiv: null },
+    AAA0002: { code: "AAA0002", name: "Beta", ch: 60, pre: "AAA0001", co: null, equiv: null },
+    AAA0003: { code: "AAA0003", name: "Gama", ch: 60, pre: null, co: null, equiv: null },
+    AAA0004: { code: "AAA0004", name: "Delta", ch: 60, pre: null, co: null, equiv: null },
+  };
+  const est = { id: "generalista", nome: "teste", turno: "", matriz: "", codigo: "", vigor: "", chTotal: 240, chOptMin: 60, chCompl: 0, chEletMax: 0, chMaxPeriodo: 480, prazoMin: 1, prazoPadrao: 1, prazoMax: 2, obrigatorias: [{ code: "AAA0001", nivel: 1 }, { code: "AAA0002", nivel: 2 }, { code: "AAA0004", nivel: 1 }], optativas: ["AAA0003"] };
+  const sem = "(22/02/2027 - 10/07/2027)";
+  const turmasTeste = H.turmasPorCodigo([
+    { code: "AAA0001", nome: "ALFA", turma: "01", vagas: 1, horario: `24M12 ${sem}` },
+    { code: "AAA0001", nome: "ALFA", turma: "02", vagas: 1, horario: `35M12 ${sem}` },
+    { code: "AAA0002", nome: "BETA", turma: "01", vagas: 1, horario: `6M12 ${sem}` },
+    { code: "AAA0003", nome: "GAMA", turma: "01", vagas: 1, horario: `24M12 ${sem}` },
+  ]); // Delta (obrigatória) sem turma no semestre
+  const ctx0 = P.montarContexto({ generalista: est } as never, comps as never, turmasTeste);
+  const novo = (apelido: string, extra: Partial<Parameters<typeof P.montarParty>[1][number]> = {}) => ({ apelido, estrutura: "generalista" as const, marcas: {}, bloqueios: [], chMax: 480, ...extra });
+  const r1 = P.montarParty(ctx0, [novo("Ana"), novo("Bia", { bloqueios: H.lerCodigo("2M12") })]);
+  const op = (r: typeof r1, quem: string) => r.pessoas.find((x) => x.apelido === quem)!.opcoes[0];
+  const turmaDe = (o: { escolhas: { code: string; turma: string }[] } | undefined, c: string) => o?.escolhas.find((e) => e.code === c)?.turma;
+  if (op(r1, "Ana").escolhas.some((e) => e.code === "AAA0002")) pe("sugeriu Beta sem Alfa pago");
+  if (P.porQueNao(ctx0, novo("Ana"), "AAA0002") !== "falta Alfa") pe(`motivo de Beta: ${P.porQueNao(ctx0, novo("Ana"), "AAA0002")}`);
+  if (turmaDe(op(r1, "Bia"), "AAA0001") !== "02") pe("Bia bloqueou segunda de manhã e não podia ficar na turma 01 de Alfa");
+  if (turmaDe(op(r1, "Ana"), "AAA0001") !== "02" || !op(r1, "Ana").escolhas.find((e) => e.code === "AAA0001")!.juntos.includes("Bia")) pe("Ana devia ir para a turma 02 de Alfa, junto com Bia");
+  if (op(r1, "Ana").escolhas.some((e) => e.code === "AAA0003")) pe("sugeriu optativa que a pessoa não marcou Quero");
+  if (P.porQueNao(ctx0, novo("Ana"), "AAA0004") !== "sem turma no semestre") pe(`Delta sem turma: ${P.porQueNao(ctx0, novo("Ana"), "AAA0004")}`);
+  // Quero em Gama: Gama só tem 24M12, então Ana pega Alfa 02 e Gama; o teto de 120 h deixa só duas matérias
+  const r2 = P.montarParty(ctx0, [novo("Ana", { marcas: { AAA0003: "quero" }, chMax: 120 })]);
+  const o2 = op(r2, "Ana");
+  if (o2.ch > 120 || o2.escolhas.length !== 2) pe(`teto de 120 h: ${JSON.stringify(o2.escolhas.map((e) => e.code))}`);
+  // Alfa paga: Beta liberada; Alfa some das candidatas
+  const r3 = P.montarParty(ctx0, [novo("Ana", { marcas: { AAA0001: "feita" } })]);
+  if (!op(r3, "Ana").escolhas.some((e) => e.code === "AAA0002") || op(r3, "Ana").escolhas.some((e) => e.code === "AAA0001")) pe("com Alfa paga, Beta entra e Alfa não");
+  // Pagando conta como pago, a não ser que a pessoa diga que não
+  if (!op(P.montarParty(ctx0, [novo("Ana", { marcas: { AAA0001: "cursando" } })]), "Ana").escolhas.some((e) => e.code === "AAA0002")) pe("Pagando Alfa devia liberar Beta");
+  if (op(P.montarParty(ctx0, [novo("Ana", { marcas: { AAA0001: "cursando" }, contarCursando: false })]), "Ana").escolhas.some((e) => e.code === "AAA0002")) pe("sem contar o que está pagando, Beta não podia entrar");
+  // quem ficou de fora de uma turma junta tem o motivo
+  const r4 = P.montarParty(ctx0, [novo("Ana"), novo("Bia"), novo("Caio", { bloqueios: H.lerCodigo("2345M12") })]);
+  const jA = r4.juntas.find((j) => j.code === "AAA0001");
+  const caio = jA?.fora.find((f) => f.apelido === "Caio");
+  if (!jA || jA.quem.length !== 2 || !caio || !/horário bloqueado de (segunda|terça)/.test(caio.porque)) pe(`Caio fora de Alfa sem motivo certo: ${JSON.stringify(jA)}`);
+  // apelido repetido não se mistura
+  const r5 = P.montarParty(ctx0, [novo("Ana"), novo("Ana")]);
+  if (r5.pessoas.map((p) => p.apelido).join(",") !== "Ana,Ana (2)") pe(`apelido repetido: ${r5.pessoas.map((p) => p.apelido)}`);
+  if (P.blocosParaCodigo(H.lerCodigo("35T12").concat(H.lerCodigo("2M1"))) !== "2M1 35T12") pe(`blocos em código: ${P.blocosParaCodigo(H.lerCodigo("35T12").concat(H.lerCodigo("2M1")))}`);
+
+  // grupos sorteados com os dados reais: nada viola o perfil, o resultado não depende da ordem e "juntos" é verdade
+  const D = await import("../src/content/grade/dados.ts");
+  const T = await import("../src/content/grade/turmas.ts");
+  const ctx = P.montarContexto(D.estruturas, D.componentes, H.turmasPorCodigo(T.turmas));
+  let semente = 23;
+  const rnd = () => (semente = (semente * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const ids = Object.keys(D.estruturas) as (keyof typeof D.estruturas)[];
+  const nomes = ["Ana", "Bia", "Caio", "Davi", "Edu", "Fê"];
+  const todos = [...H.lerCodigo("234567M123456"), ...H.lerCodigo("234567T123456"), ...H.lerCodigo("234567N1234")];
+  let opcoes = 0;
+  let juntas = 0;
+  for (let k = 0; k < 10; k++) {
+    const n = 2 + Math.floor(rnd() * 3);
+    const perfis = Array.from({ length: n }, (_, i) => {
+      const e = D.estruturas[ids[Math.floor(rnd() * 3) === 0 ? Math.floor(rnd() * ids.length) : 0]];
+      const ate = 1 + Math.floor(rnd() * 3);
+      const marcas: Record<string, "feita" | "cursando" | "quero"> = {};
+      for (const o of e.obrigatorias) if (o.nivel <= ate && rnd() < 0.9) marcas[o.code] = rnd() < 0.15 ? "cursando" : "feita";
+      for (const c of e.optativas) if (rnd() < 0.03) marcas[c] = "quero";
+      return { apelido: nomes[i], estrutura: e.id, marcas, bloqueios: todos.filter(() => rnd() < 0.15), chMax: [180, 240, 300, 360, 420, 480][Math.floor(rnd() * 6)] };
+    });
+    const r = P.montarParty(ctx, perfis);
+    const r2 = P.montarParty(ctx, [...perfis].reverse());
+    if (JSON.stringify(r) !== JSON.stringify(r2)) pe(`sorteio ${k}: a ordem dos perfis mudou o resultado`);
+    for (const pr of r.pessoas) {
+      const perfil = perfis.find((x) => x.apelido === pr.apelido)!;
+      if (pr.opcoes.length > 3) pe(`sorteio ${k}: ${pr.apelido} com ${pr.opcoes.length} opções`);
+      for (const o of pr.opcoes) {
+        opcoes++;
+        for (const m of P.conferirOpcao(ctx, perfil, o)) pe(`sorteio ${k}: ${m}`);
+      }
+      const chaves = pr.opcoes.map((o) => o.escolhas.map((e) => `${e.code}/${e.turma}`).sort().join(","));
+      if (new Set(chaves).size !== chaves.length) pe(`sorteio ${k}: ${pr.apelido} com opções repetidas`);
+    }
+    for (const j of r.juntas) {
+      juntas++;
+      for (const q of j.quem) if (!r.pessoas.find((x) => x.apelido === q)!.opcoes[0]?.escolhas.some((e) => e.code === j.code && e.turma === j.turma)) pe(`sorteio ${k}: ${q} listada em ${j.code} ${j.turma} sem estar nela`);
+      if (j.quem.length < 2) pe(`sorteio ${k}: turma junta com uma pessoa só`);
+    }
+  }
+  if (opcoes < 30 || juntas < 5) pe(`sorteios fracos demais para testar alguma coisa: ${opcoes} opções, ${juntas} turmas juntas`);
+  console.log(`party: ${opcoes} opções sorteadas, ${juntas} turmas juntas`);
+  // perfil por link: ida e volta igual, código curto, lixo recusado com motivo
+  const L = await import("../src/lib/party-link.ts");
+  const perfilReal = { apelido: "  Ana\n Clara ", estrutura: "computacao" as const, marcas: Object.fromEntries([...D.estruturas.computacao.obrigatorias.filter((o) => o.nivel <= 3).map((o) => [o.code, "feita"]), ["ECT3401", "cursando"], ["DCA3606", "quero"]]) as Record<string, "feita" | "cursando" | "quero">, bloqueios: H.lerCodigo("246T123456").concat(H.lerCodigo("7M1234")), chMax: 300, contarCursando: false };
+  const cod = await L.codificarPerfil(perfilReal);
+  const volta = await L.decodificarPerfil(cod);
+  if (!volta.ok) pe(`perfil não voltou: ${volta.erro}`);
+  else {
+    const esperado = { ...perfilReal, apelido: "Ana Clara", bloqueios: [...perfilReal.bloqueios].sort(H.ordemBloco) };
+    const obtido = { ...volta.perfil, bloqueios: [...volta.perfil.bloqueios].sort(H.ordemBloco) };
+    if (obtido.apelido !== esperado.apelido || JSON.stringify(obtido.bloqueios) !== JSON.stringify(esperado.bloqueios)) pe(`perfil voltou diferente: ${obtido.apelido} ${obtido.bloqueios}`);
+    if (Object.keys(obtido.marcas).length !== Object.keys(esperado.marcas).length) pe("perfil voltou com outro número de marcas");
+    for (const [c, m] of Object.entries(esperado.marcas)) if (obtido.marcas[c] !== m) pe(`marca de ${c} voltou ${obtido.marcas[c]}`);
+    if (obtido.contarCursando !== false || obtido.chMax !== 300 || obtido.estrutura !== "computacao" || obtido.bloqueios.length !== 22) pe(`perfil voltou com campo errado: ${JSON.stringify({ ...obtido, marcas: undefined })}`);
+  }
+  if (cod.length > 400) pe(`código de perfil longo demais para mandar no grupo: ${cod.length} caracteres`);
+  if (!/^[A-Za-z0-9_-]+$/.test(cod)) pe("código com caractere que quebra o link");
+  const ruins: [string, string][] = [["isto-nao-e-codigo-nenhum", "não é um código"], [cod.slice(0, -10), "não é um código"]];
+  const fazer = async (o: object) => {
+    const bytes = new Uint8Array(await new Response(new Blob([new TextEncoder().encode(JSON.stringify(o))]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
+    return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  };
+  ruins.push([await fazer({ v: 2, a: "x", e: 0, h: 300 }), "outra versão"]);
+  ruins.push([await fazer({ v: 1, a: "x", e: 99, h: 300 }), "estrutura desconhecida"]);
+  ruins.push([await fazer({ v: 1, a: "x", e: 0, h: 9999 }), "teto de horas"]);
+  ruins.push([await fazer({ v: 1, a: "x", e: 0, h: 300, f: "ECT3101 <script>" }), "código de matéria estranho"]);
+  ruins.push([await fazer({ v: 1, a: "x", e: 0, h: 300, b: "9Z99" }), "horário bloqueado estranho"]);
+  ruins.push([await fazer({ v: 1, a: "   ", e: 0, h: 300 }), "sem apelido"]);
+  for (const [c, motivo] of ruins) {
+    const r = await L.decodificarPerfil(c);
+    if (r.ok || !r.erro.includes(motivo)) pe(`código ruim (${motivo}) ${r.ok ? "foi aceito" : `deu outro erro: ${r.erro}`}`);
+  }
+  const achados = L.codigosNoTexto(`olha o meu: https://x.github.io/estudos-ect/grade/party#p=${cod}\n e o da Bia ${cod.slice(0, 30)}AAAA  oi #p=${cod}`);
+  if (achados.length !== 2 || achados[0] !== cod) pe(`códigos no texto colado: ${achados.length}`);
+  console.log(`party: código de perfil com ${cod.length} caracteres`);
+}
+
 // vídeos de revisão (public/videos): arquivos presentes, duração do MP4 igual à declarada, capítulos e legenda coerentes
 {
   const { videos } = await import("../src/content/videos.ts");

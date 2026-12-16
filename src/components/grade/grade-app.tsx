@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { montarGrade } from "@/lib/grade";
 import { setGrade, useGrade } from "@/lib/grade-store";
@@ -50,6 +51,12 @@ export function GradeApp() {
           <p className="text-sm text-muted-foreground lg:text-base">
             Bacharelado em Ciências e Tecnologia da UFRN, sem ênfase ou com qualquer uma das ênfases. Veja as matérias, os pré-requisitos em
             árvore, monte um plano até o fim do curso e calcule seus índices. Tudo fica só neste navegador.
+          </p>
+          <p className="text-sm">
+            <Link href="/grade/party" className="font-medium underline underline-offset-2" data-link-party>
+              Party da grade
+            </Link>
+            : monte o próximo semestre com os amigos e veja as turmas que vocês podem pagar juntos.
           </p>
         </div>
 
