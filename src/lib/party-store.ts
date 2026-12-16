@@ -1,19 +1,22 @@
 "use client";
 import { useSyncExternalStore } from "react";
+import { AVATARES, N_CORES, TODAS_AULAS, type Avatar } from "./party-jogo";
 
-// O que a pessoa preencheu na página /grade/party: apelido, horários em que não pode, teto de horas e os códigos
-// de perfil dos amigos. Fica só neste navegador. As marcas (Paguei, Pagando, Quero) e a estrutura não ficam aqui:
-// vêm da /grade, para não haver duas listas para manter.
+// O perfil do jogo da party (/grade/party): apelido, avatar, horários em que não pode e teto de horas.
+// Fica só neste navegador; vai para a party só quando a pessoa entra numa. As marcas (Paguei, Pagando, Quero) e a
+// estrutura não ficam aqui: vêm da /grade, para não haver duas listas para manter.
 
 export interface PartyState {
   apelido: string;
-  bloqueios: string[]; // blocos "3M1"
+  avatar: Avatar;
+  bloqueios: string[]; // blocos "3M1" em que a pessoa não pode
   chMax: number;
-  amigos: string[]; // códigos de perfil, como chegaram no link
 }
 
 export const PARTY_KEY = "caderno:party:v1";
-export const partyVazia: PartyState = { apelido: "", bloqueios: [], chMax: 360, amigos: [] };
+// primeira vez: livre de segunda a sexta, manhã e tarde (a noite e o sábado começam bloqueados)
+const BLOQ_PADRAO = TODAS_AULAS.filter((b) => b[1] === "N" || b[0] === "7");
+export const partyVazia: PartyState = { apelido: "", avatar: { e: AVATARES[0], c: 0 }, bloqueios: BLOQ_PADRAO, chMax: 360 };
 
 let cache: PartyState | null = null;
 const listeners = new Set<() => void>();
@@ -23,11 +26,12 @@ function load(): PartyState {
   try {
     const raw = localStorage.getItem(PARTY_KEY);
     const s = raw ? JSON.parse(raw) : null;
+    const av = s?.avatar;
     cache = {
       apelido: typeof s?.apelido === "string" ? s.apelido : "",
-      bloqueios: Array.isArray(s?.bloqueios) ? s.bloqueios.filter((b: unknown) => typeof b === "string" && /^[2-7][MTN][1-6]$/.test(b)) : [],
+      avatar: av && AVATARES.includes(av.e) && Number.isInteger(av.c) && av.c >= 0 && av.c < N_CORES ? { e: av.e, c: av.c } : partyVazia.avatar,
+      bloqueios: Array.isArray(s?.bloqueios) ? s.bloqueios.filter((b: unknown) => typeof b === "string" && /^[2-7][MTN][1-6]$/.test(b)) : partyVazia.bloqueios,
       chMax: typeof s?.chMax === "number" && s.chMax >= 30 && s.chMax <= 600 ? s.chMax : partyVazia.chMax,
-      amigos: Array.isArray(s?.amigos) ? s.amigos.filter((a: unknown) => typeof a === "string" && /^[A-Za-z0-9_-]+$/.test(a)) : [],
     };
   } catch {
     cache = partyVazia;

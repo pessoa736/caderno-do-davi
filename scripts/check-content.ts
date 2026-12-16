@@ -1350,9 +1350,180 @@ let nEx = 0;
     const r = await L.decodificarPerfil(c);
     if (r.ok || !r.erro.includes(motivo)) pe(`código ruim (${motivo}) ${r.ok ? "foi aceito" : `deu outro erro: ${r.erro}`}`);
   }
-  const achados = L.codigosNoTexto(`olha o meu: https://x.github.io/estudos-ect/grade/party#p=${cod}\n e o da Bia ${cod.slice(0, 30)}AAAA  oi #p=${cod}`);
-  if (achados.length !== 2 || achados[0] !== cod) pe(`códigos no texto colado: ${achados.length}`);
   console.log(`party: código de perfil com ${cod.length} caracteres`);
+}
+
+// jogo da party (src/lib/party-jogo.ts e party-sessao.ts): pactos e vetos no motor, mensagens da rede, e uma party
+// inteira com três jogadores na rede local (BroadcastChannel do próprio node)
+{
+  const D = await import("../src/content/grade/dados.ts");
+  const T = await import("../src/content/grade/turmas.ts");
+  const H = await import("../src/lib/horario.ts");
+  const P = await import("../src/lib/party.ts");
+  const J = await import("../src/lib/party-jogo.ts");
+  const S = await import("../src/lib/party-sessao.ts");
+  const R = await import("../src/lib/party-rede.ts");
+  const je = (m: string) => err(`jogo da party: ${m}`);
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const por = H.turmasPorCodigo(T.turmas);
+  const ctx = P.montarContexto(D.estruturas, D.componentes, por);
+  const lim = H.limitesDoSemestre([...por.values()].flat());
+  const ate = (est: keyof typeof D.estruturas, n: number) => Object.fromEntries(D.estruturas[est].obrigatorias.filter((o) => o.nivel <= n).map((o) => [o.code, "feita" as const]));
+  const perf = (apelido: string, extra: Partial<Parameters<typeof P.montarParty>[1][number]> = {}) => ({ apelido, estrutura: "generalista" as const, marcas: ate("generalista", 2), bloqueios: [] as string[], chMax: 360, ...extra });
+
+  // pacto e veto no motor: o pacto põe a turma combinada mesmo sem ninguém junto; o veto tira a matéria
+  const base = P.montarParty(ctx, [perf("Ana")]);
+  const alvo = base.pessoas[0].opcoes[0].escolhas[0];
+  const outra = P.opcoesDeTurma(por, alvo.code).find((o) => o.turma !== alvo.turma);
+  if (!outra) je(`${alvo.code} devia ter mais de uma turma para o teste`);
+  else {
+    const comPacto = P.montarParty(ctx, [perf("Ana", { fixas: { [alvo.code]: outra.turma } })]).pessoas[0].opcoes[0];
+    const e = comPacto.escolhas.find((x) => x.code === alvo.code);
+    if (e?.turma !== outra.turma) je(`pacto em ${alvo.code} turma ${outra.turma} virou ${e?.turma ?? "nada"}`);
+    for (const erro of P.conferirOpcao(ctx, perf("Ana"), comPacto)) je(`com pacto: ${erro}`);
+  }
+  const comVeto = P.montarParty(ctx, [perf("Ana", { vetos: [alvo.code] })]).pessoas[0].opcoes[0];
+  if (comVeto.escolhas.some((x) => x.code === alvo.code)) je(`veto em ${alvo.code} não tirou a matéria`);
+  const dois = P.montarParty(ctx, [perf("Ana"), perf("Bia", { vetos: [alvo.code] })]);
+  const fora = dois.juntas.flatMap((t) => (t.code === alvo.code ? t.fora : [])).find((f) => f.apelido === "Bia");
+  if (dois.juntas.some((t) => t.code === alvo.code) && fora?.porque !== "preferiu não pagar agora") je(`quem vetou devia aparecer como "preferiu não pagar agora": ${JSON.stringify(fora)}`);
+
+  // votos: Bora com 2 ou mais fecha pacto; Passo vira veto; sozinho não fecha
+  const prop = { n: 1, code: "ECT3301", name: "X", turma: "01", horario: "", blocos: [], quem: ["Ana", "Bia", "Caio"], ja: [], votos: { Ana: true, Bia: false } as Record<string, boolean>, fim: null };
+  const f1 = J.resolverVotos(prop);
+  if (f1.fechou || f1.sim.join() !== "Ana" || f1.nao.join() !== "Bia") je(`1 Bora e 1 Passo: ${JSON.stringify(f1)}`);
+  const f2 = J.resolverVotos({ ...prop, ja: ["Duda"] });
+  if (!f2.fechou) je("1 Bora mais quem já topou devia fechar");
+  const ap = J.aplicarVotos(prop, f2, new Map([["Bia", { ECT3301: "02" }]]), new Map());
+  if (ap.pactos.get("Ana")?.ECT3301 !== "01" || ap.pactos.get("Bia")?.ECT3301 || !ap.vetos.get("Bia")?.has("ECT3301")) je(`aplicar votos: ${JSON.stringify([...ap.pactos])} ${JSON.stringify([...ap.vetos].map(([a, v]) => [a, [...v]]))}`);
+  const ap0 = J.aplicarVotos(prop, f1, new Map(), new Map());
+  if (ap0.pactos.size) je("sem fechar, ninguém devia ganhar pacto");
+  // proposta: pula turma já decidida e põe quem já tem pacto em "ja"
+  const rr = P.montarParty(ctx, [perf("Ana"), perf("Bia")]);
+  const p1 = J.proximaProposta(rr, new Set(), new Map(), 1, lim);
+  if (!p1 || p1.quem.length !== 2 || !p1.horario || !p1.blocos.length) je(`primeira proposta: ${JSON.stringify(p1)}`);
+  else {
+    const p2 = J.proximaProposta(rr, new Set([J.chaveTurma(p1)]), new Map(), 2, lim);
+    if (p2 && J.chaveTurma(p2) === J.chaveTurma(p1)) je("propôs de novo uma turma já decidida");
+    const p3 = J.proximaProposta(rr, new Set(), new Map([["Ana", { [p1.code]: p1.turma }]]), 3, lim);
+    if (p3 && J.chaveTurma(p3) === J.chaveTurma(p1) && (p3.ja.join() !== "Ana" || p3.quem.join() !== "Bia")) je(`com pacto da Ana, ela devia estar em "ja": ${JSON.stringify(p3)}`);
+  }
+  if (J.apelidoLivre("Ana", ["Ana", "Ana 2"]) !== "Ana 3" || J.apelidoLivre("Bia", ["Ana"]) !== "Bia") je("apelido repetido");
+
+  // mensagens: o que chega da rede é conferido antes de usar
+  const ruins: unknown[] = [
+    null, "oi", [], { t: "voto" }, { t: "voto", n: 0, sim: true }, { t: "voto", n: 1, sim: "sim" }, { t: "livre", b: "8T12", h: 300, pronto: true },
+    { t: "livre", b: "", h: 9999, pronto: true }, { t: "entrar", v: 1, perfil: "a b", avatar: { e: "🦊", c: 0 } }, { t: "entrar", v: 1, perfil: "abc", avatar: { e: "💩", c: 0 } },
+    { t: "entrar", v: 1, perfil: "abc", avatar: { e: "🦊", c: 9 } }, { t: "promover", quem: "eu" },
+  ];
+  for (const m of ruins) if (J.lerMsgCliente(m)) je(`mensagem ruim aceita: ${JSON.stringify(m)}`);
+  if (!J.lerMsgCliente({ t: "livre", b: "246T12 3M1", h: 300, pronto: true }) || !J.lerMsgCliente({ t: "voto", n: 3, sim: false })) je("mensagem boa recusada");
+  if (J.lerReacao({ t: "reacao", e: "<script>" }) || !J.lerReacao({ t: "reacao", e: "🔥" })) je("reação");
+  const an = { v: J.PROTO, sala: "A".repeat(22), host: "h1", nome: "Party\nda  turma", emoji: "🎉", comSenha: false, jogadores: 2, fase: "sala", seq: 1 };
+  const la = J.lerMsgLobby({ t: "anuncio", a: an });
+  if (la?.t !== "anuncio" || la.a.nome !== "Party da turma") je(`anúncio: ${JSON.stringify(la)}`);
+  for (const ruim of [{ ...an, sala: "curta" }, { ...an, emoji: "💣" }, { ...an, nome: "x".repeat(40) }, { ...an, nome: "   " }, { ...an, fase: "fim" }, { ...an, v: 99 }])
+    if (J.lerMsgLobby({ t: "anuncio", a: ruim })) je(`anúncio ruim aceito: ${JSON.stringify(ruim)}`);
+  // convite: sala e host vão juntos; a senha não vai
+  const sala = R.novoId();
+  const cv = J.lerConvite(`https://x.github.io/caderno/grade/party?rede=local#${J.textoConvite(sala, "Hst9abc", true)}`);
+  if (cv?.sala !== sala || cv.host !== "Hst9abc" || !cv.comSenha) je(`convite: ${JSON.stringify(cv)}`);
+  if (J.lerConvite(`#${J.textoConvite(sala, "Hst9abc", false)}`)?.comSenha !== false || J.lerConvite("#entrar=curto.h") || J.lerConvite("oi")) je("convite sem senha ou inválido");
+  if (sala.length !== 22 || !R.ehIdSala(sala) || R.novoId() === sala) je(`id de sala: ${sala}`);
+
+  // uma party inteira na rede local
+  const jogo = { motor: ctx, lim, semestre: T.turmasConsulta.semestre, nomeEstrutura: (id: string) => D.estruturas[id as keyof typeof D.estruturas].nome };
+  const vit = await S.abrirVitrine("local");
+  const host = await S.criarParty({ rede: "local", nome: "Teste", emoji: "🎉", publica: true, senha: "segredo", eu: { perfil: perf("Ana"), avatar: { e: "🦊", c: 0 } }, jogo, pausaResultadoMs: 20, pausaMotorMs: 5 });
+  await sleep(250);
+  if (vit.get().anuncios.map((a) => `${a.nome}/${a.jogadores}/${a.comSenha}`).join() !== "Teste/1/true") je(`vitrine: ${JSON.stringify(vit.get().anuncios)}`);
+  const cvh = J.lerConvite(host.convite)!;
+  const entra = (apelido: string, senha: string, extra = {}, esperaMs = 25_000) => S.entrarParty({ rede: "local", sala: cvh.sala, host: cvh.host, senha, eu: { perfil: perf(apelido, extra), avatar: { e: "🐸", c: 1 } }, esperaMs });
+  const bia = await entra("Bia", "segredo", { bloqueios: H.lerCodigo("246T123456"), chMax: 300 });
+  const ana2 = await entra("Ana", "segredo");
+  const errada = await entra("Zé", "outra", {}, 800);
+  const falso = await S.entrarParty({ rede: "local", sala: cvh.sala, host: "naoehost", senha: "segredo", eu: { perfil: perf("Eva"), avatar: { e: "🐸", c: 1 } }, esperaMs: 800 });
+  await sleep(1300);
+  const nomes = (bia.get().estado?.jogadores ?? []).map((j) => j.apelido).join();
+  if (nomes !== "Ana,Bia,Ana 2") je(`jogadores: ${nomes}`);
+  if (errada.get().status !== "perdido") je(`senha errada devia não achar a party: ${errada.get().status}`);
+  if (falso.get().status !== "perdido") je(`convite com outro host devia não aceitar o estado de ninguém: ${falso.get().status}`);
+  if (vit.get().anuncios[0]?.jogadores !== 3) je(`a vitrine devia ver 3 pessoas: ${JSON.stringify(vit.get().anuncios)}`);
+  // ninguém além do host vê as marcas de ninguém
+  const pub = JSON.stringify(bia.get().estado);
+  if (/marcas|feita|ECT3101/.test(pub)) je("o estado público vazou as marcas de alguém");
+  // intruso com a senha manda fim e estado forjados: só o host do convite manda na party
+  const intruso = await R.abrirSalaLocal(cvh.sala, "segredo");
+  await sleep(100);
+  intruso.enviar({ t: "fim", motivo: "forjado" });
+  intruso.enviar({ t: "estado", s: { ...bia.get().estado!, ver: 99_999, fase: "semana" } });
+  intruso.enviar({ t: "voto", n: 1, sim: true });
+  await sleep(100);
+  if (bia.get().status !== "dentro" || bia.get().estado!.fase !== "sala") je(`Bia obedeceu um intruso: ${bia.get().status} ${bia.get().estado?.fase}`);
+  intruso.sair();
+  bia.votar(1, true); // fora de hora: ignorado
+  host.comecar!();
+  await sleep(50);
+  bia.livre(H.lerCodigo("246T123456"), 300, true);
+  ana2.livre([], 360, true);
+  host.livre([], 360, true);
+  await sleep(80);
+  if (!host.get().estado!.jogadores.every((j) => j.pronto)) je("os três deviam estar prontos");
+  const tarde = await entra("Gil", "segredo", {}, 3000);
+  host.rodar!();
+  await sleep(300);
+  if (tarde.get().status === "dentro" && tarde.get().estado?.jogadores.some((j) => j.apelido === "Gil") && host.get().estado!.fase !== "horarios") je("Gil entrou depois da votação começar");
+  const vistos: number[] = [];
+  let passou = "";
+  const t0 = Date.now();
+  while (Date.now() - t0 < 60_000 && host.get().estado!.fase !== "semana") {
+    await sleep(20);
+    const p = host.get().estado!.proposta;
+    if (!p || p.fim || vistos.includes(p.n)) continue;
+    vistos.push(p.n);
+    for (const [ses, nome] of [[host, "Ana"], [bia, "Bia"], [ana2, "Ana 2"]] as const)
+      if (p.quem.includes(nome)) {
+        const sim = !(nome === "Bia" && p.n === 2);
+        if (!sim) passou = p.code;
+        ses.votar(p.n, sim);
+      }
+    ana2.votar(p.n, false); // voto repetido: ignorado
+  }
+  await sleep(100);
+  const fim = bia.get().estado!;
+  if (fim.fase !== "semana" || !fim.semana) je(`a party não chegou nas semanas: ${fim.fase}`);
+  else {
+    if (vistos.length < 2 || vistos.length > J.MAX_PROPOSTAS) je(`propostas: ${vistos.length}`);
+    const sb = fim.semana.pessoas.find((x) => x.apelido === "Bia")!;
+    if (!passou || sb.escolhas.some((e) => e.code === passou)) je(`Bia passou em ${passou} e a matéria ficou na semana dela`);
+    if (sb.ch > 300) je(`Bia passou do teto: ${sb.ch}`);
+    for (const pa of fim.pactos)
+      for (const a of pa.quem) {
+        const pe2 = fim.semana.pessoas.find((x) => x.apelido === a);
+        if (pe2 && !pe2.escolhas.some((e) => e.code === pa.code && e.turma === pa.turma)) je(`${a} fechou ${pa.code} ${pa.turma} e a turma não está na semana`);
+      }
+    if (fim.pactos.length === 0) je("nenhum pacto fechou");
+    for (const pe2 of fim.semana.pessoas) {
+      const bs = pe2.escolhas.flatMap((e) => e.blocos);
+      const mesmaData = pe2.escolhas.every((e) => !/até|a partir/.test(e.horario));
+      if (mesmaData && new Set(bs).size !== bs.length) je(`${pe2.apelido}: duas matérias na mesma aula`);
+    }
+    if (ana2.get().estado!.ver !== host.get().estado!.ver) je("o convidado ficou com um estado velho");
+  }
+  // reação, saída e fim
+  bia.reagir("🔥");
+  await sleep(80);
+  if (!host.get().reacoes.some((r) => r.e === "🔥" && r.de === "Bia") || !ana2.get().reacoes.some((r) => r.de === "Bia")) je("a reação da Bia não chegou");
+  ana2.sair();
+  await sleep(150);
+  if (host.get().estado!.jogadores.some((j) => j.apelido === "Ana 2")) je("quem saiu continua na party");
+  host.sair();
+  await sleep(450);
+  if (bia.get().status !== "fim" || !/host fechou/.test(bia.get().motivo)) je(`Bia devia ver o fim: ${bia.get().status} ${bia.get().motivo}`);
+  if (vit.get().anuncios.length) je("a party fechada continua na vitrine");
+  for (const x of [bia, tarde, errada, falso]) x.sair();
+  vit.fechar();
+  console.log(`jogo da party: ${vistos.length} propostas, ${fim.pactos.length} pactos, ${fim.passes.length} passe(s)`);
 }
 
 // vídeos de revisão (public/videos): arquivos presentes, duração do MP4 igual à declarada, capítulos e legenda coerentes

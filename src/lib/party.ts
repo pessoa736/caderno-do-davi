@@ -8,6 +8,7 @@
 //   optativa Quero  8
 //   junto           +6 por amigo que pegou a mesma turma da mesma matéria
 //   dia livre       +3 por dia de segunda a sexta sem aula
+//   pacto           +1000 e só a turma combinada (a pessoa topou na votação do jogo); veto tira a matéria
 // Cada pessoa é otimizada com as escolhas das outras fixas, uma de cada vez, em rodadas, até ninguém mudar (no máximo
 // 8 rodadas). A ordem em que os perfis chegam não muda o resultado: eles são ordenados pelo apelido antes.
 import type { EstruturaId } from "../content/grade/tipos.ts";
@@ -23,6 +24,8 @@ export interface PerfilParty {
   bloqueios: Bloco[]; // aulas em que a pessoa não pode ("3M1" = terça, 1ª aula da manhã)
   chMax: number; // teto de horas no semestre
   contarCursando?: boolean; // o que está pagando agora conta como pago no próximo semestre (padrão: sim)
+  fixas?: Record<string, string>; // pactos fechados no jogo: code → turma que a pessoa topou pagar
+  vetos?: string[]; // matérias que a pessoa preferiu não pagar agora (votou Passo)
 }
 
 export interface Escolha {
@@ -64,7 +67,7 @@ export interface ResultadoParty {
   rodadas: number;
 }
 
-const PESO = { obrigatoria: 10, altura: 3, quero: 8, junto: 6, diaLivre: 3 };
+const PESO = { obrigatoria: 10, altura: 3, quero: 8, junto: 6, diaLivre: 3, pacto: 1000 };
 const DIAS_UTEIS = ["2", "3", "4", "5", "6"];
 const MAX_NOS = 60_000; // por busca; passou disso, fica a melhor achada até ali
 
@@ -169,16 +172,21 @@ export function candidatas(ctx: Contexto, p: PerfilParty): { lista: Candidata[];
   const bloq: Periodo[] = p.bloqueios.length ? [{ blocos: p.bloqueios, inicio: "0000-00-00", fim: "9999-99-99" }] : [];
   const lista: Candidata[] = [];
   const avisos: string[] = [];
+  const vetos = new Set(p.vetos ?? []);
   for (const it of g.itens.values()) {
-    if (porQueNao(ctx, p, it.code) !== null) continue;
-    const opcoes = opcoesDeTurma(ctx.turmas, it.code).filter((o) => choque(o.periodos, bloq).length === 0);
+    if (vetos.has(it.code) || porQueNao(ctx, p, it.code) !== null) continue;
+    let opcoes = opcoesDeTurma(ctx.turmas, it.code).filter((o) => choque(o.periodos, bloq).length === 0);
+    // pacto: só a turma combinada, com peso que quase obriga (se não couber, por choque ou teto, a busca ainda acha grade)
+    const fixa = p.fixas?.[it.code];
+    const daFixa = fixa ? opcoes.filter((o) => o.turma === fixa) : [];
+    if (daFixa.length) opcoes = daFixa;
     if (opcoes.length === 0) {
       avisos.push(`${it.name}: toda turma choca com um horário em que ${p.apelido} não pode`);
       continue;
     }
     const co = [...(precisa(it.co, (c) => feitas.has(c), (c) => g.itens.has(c)) ?? [])];
     const motivo = it.obrigatoria ? "obrigatoria" : "quero";
-    const base = motivo === "obrigatoria" ? PESO.obrigatoria + PESO.altura * (alt.get(it.code) ?? 1) : PESO.quero;
+    const base = (motivo === "obrigatoria" ? PESO.obrigatoria + PESO.altura * (alt.get(it.code) ?? 1) : PESO.quero) + (daFixa.length ? PESO.pacto : 0);
     lista.push({ code: it.code, name: it.name, ch: it.ch, motivo, base, opcoes, co });
   }
   lista.sort((a, b) => b.base - a.base || a.code.localeCompare(b.code));
@@ -322,6 +330,7 @@ export function montarParty(ctx: Contexto, perfis: PerfilParty[]): ResultadoPart
       // só explica para quem tem a ver com a matéria: precisa, quer ou não pode por requisito
       if (nao === "já pagou" || nao === "não é da estrutura dela" || nao === "não marcou Quero" || nao === "está pagando agora") return;
       if (nao) return void t.fora.push({ apelido: p.apelido, porque: nao });
+      if (p.vetos?.includes(t.code)) return void t.fora.push({ apelido: p.apelido, porque: "preferiu não pagar agora" });
       const outra = final[i][0]?.escolhas.find((e) => e.code === t.code);
       if (outra) return void t.fora.push({ apelido: p.apelido, porque: `pegou a turma ${outra.turma}` });
       const bloq = choque([{ blocos: p.bloqueios, inicio: "0000-00-00", fim: "9999-99-99" }], t.periodos);

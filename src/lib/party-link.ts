@@ -1,5 +1,6 @@
-// Perfil da party num código curto, para mandar no grupo: `/grade/party#p=<código>`.
-// O código é o JSON do perfil comprimido (deflate-raw, CompressionStream do próprio navegador) em base64url.
+// Perfil da party num código curto: é o que o convidado manda ao host quando entra na party (party-sessao.ts).
+// O código é o JSON do perfil comprimido (deflate-raw, CompressionStream do próprio navegador) em base64url, e o host
+// o confere ao abrir: estrutura conhecida, códigos de matéria e horários no formato certo, teto dentro do normal.
 // Leva só apelido, estrutura, marcas, horários bloqueados e teto de horas: nada de nome real, matrícula nem notas.
 // Funções puras (só usam APIs que o node também tem), para o `npm test` chamar direto.
 import { ESTRUTURA_IDS, ehEstrutura } from "../content/grade/tipos.ts";
@@ -99,15 +100,4 @@ export async function decodificarPerfil(codigo: string): Promise<LeituraPerfil> 
   const perfil: PerfilParty = { apelido, estrutura, marcas, bloqueios, chMax: c.h };
   if (c.n === 1) perfil.contarCursando = false;
   return { ok: true, perfil };
-}
-
-/** Os códigos de perfil num texto colado: links com #p=… ou o código sozinho, um por linha ou separados por espaço. */
-export function codigosNoTexto(texto: string): string[] {
-  const out: string[] = [];
-  for (const parte of texto.split(/\s+/).filter(Boolean)) {
-    const m = /[#&?]p=([A-Za-z0-9_-]+)/.exec(parte);
-    if (m) out.push(m[1]);
-    else if (/^[A-Za-z0-9_-]{16,}$/.test(parte)) out.push(parte);
-  }
-  return [...new Set(out)];
 }

@@ -56,7 +56,7 @@ export function GradeApp() {
             <Link href="/grade/party" className="font-medium underline underline-offset-2" data-link-party>
               Party da grade
             </Link>
-            : monte o próximo semestre com os amigos e veja as turmas que vocês podem pagar juntos.
+            : um jogo para montar o próximo semestre com os amigos. Cada um diz quando está livre, e vocês votam as turmas que pagam juntos.
           </p>
         </div>
 

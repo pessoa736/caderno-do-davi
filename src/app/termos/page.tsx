@@ -91,7 +91,7 @@ export default function Termos() {
             <Link href="/grade/party" className="underline underline-offset-2">
               Party da grade
             </Link>
-            : o seu apelido, os horários em que você disse que não pode, o teto de horas e os links dos amigos que você abriu ou colou;
+            : o seu apelido, o bicho e a cor do avatar, os horários em que você está livre e o teto de horas;
           </li>
           <li>a escolha de tema claro ou escuro.</li>
         </ul>
@@ -100,9 +100,8 @@ export default function Termos() {
           guardado: ficam só as marcas e as linhas de notas tiradas dele, sem nome, matrícula nem CPF.
         </p>
         <p>
-          Na Party da grade, o seu link leva o apelido, a estrutura, as marcas da Grade, os horários bloqueados e o teto de horas, comprimidos
-          dentro do próprio endereço, depois do <code>#</code>. Essa parte do endereço não é enviada ao servidor quando alguém abre o link: o
-          perfil só existe na conversa em que você o mandou e nos aparelhos de quem o abriu. Não leva nome, matrícula nem notas.
+          A Party da grade é um jogo entre navegadores e funciona de outro jeito: veja a seção 4. Ela não guarda nada da party depois que
+          a party fecha.
         </p>
         <p>
           Nada disso identifica você: não há nome, e-mail, senha nem identificador de aparelho. Sem esse armazenamento o site funciona, mas
@@ -127,6 +126,22 @@ export default function Termos() {
         <ul className="list-disc space-y-1 pl-5">
           <li>Não há conta, login, cookie de rastreamento, anúncio nem ferramenta de estatística de visitas.</li>
           <li>O site não carrega fontes, scripts nem imagens de outros serviços: tudo vem do próprio site.</li>
+          <li>
+            A exceção é a{" "}
+            <Link href="/grade/party" className="underline underline-offset-2">
+              Party da grade
+            </Link>
+            , e só quando você toca em entrar no lobby ou numa party. Ela é P2P: o seu navegador fala direto com o dos outros jogadores (WebRTC,
+            cifrado de ponta a ponta), e cada jogador vê o endereço IP dos outros. Para os navegadores se acharem, a página se conecta a relays
+            públicos do Nostr e a servidores STUN do Google e da Cloudflare; eles veem o seu IP e mensagens de apresentação cifradas, não o
+            conteúdo da party. Não há servidor meu no meio e nada fica guardado depois que a party fecha.
+          </li>
+          <li>
+            O que vai para a party: apelido, avatar, estrutura, os horários livres e o teto de horas. As marcas da Grade (paga, pagando,
+            quero) vão só para quem criou a party, que roda a conta; os outros veem quantas matérias você pagou e, no fim, a grade que saiu.
+            Uma party aberta aparece no lobby, com o nome e quantas pessoas tem, para quem estiver no lobby naquela hora. O convite leva o
+            código da sala depois do <code>#</code>, que não vai para servidor nenhum; a senha, quando há, não vai no convite.
+          </li>
           <li>
             O site é hospedado pelo GitHub Pages. Como todo servidor, o do GitHub recebe o endereço IP de quem acessa, e o GitHub registra
             esse endereço por motivo de segurança, segundo a{" "}
