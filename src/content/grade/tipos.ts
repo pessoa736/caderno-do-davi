@@ -52,3 +52,12 @@ export interface Estrutura {
   obrigatorias: { code: string; nivel: number }[];
   optativas: string[];
 }
+
+/** Uma turma do semestre, como o portal público do curso no SIGAA mostra (scripts/grade/raspar-turmas.py). */
+export interface Turma {
+  code: string;
+  nome: string; // nome do componente; serve para o que não está em nenhuma estrutura (outro departamento)
+  turma: string; // "01", "02A"…: as com letra são subturmas (a mesma teoria com um horário de prática)
+  vagas: number; // vagas reservadas ao curso de C&T, não o total da turma
+  horario: string; // como o SIGAA escreve: "35T12 (22/02/2027 - 10/07/2027)", lido por src/lib/horario.ts
+}

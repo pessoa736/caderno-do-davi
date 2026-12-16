@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { codigosDe, exprTexto, type Grade, type Item } from "@/lib/grade";
 import { marcar, type Marca } from "@/lib/grade-store";
+import { TurmasDe } from "./turmas";
 
 export const nomeCurto = (g: Grade, code: string) => {
   const it = g.itens.get(code);
@@ -38,7 +39,7 @@ export function MarcaBotoes({ item, marca, compacto }: { item: Item; marca?: Mar
   );
 }
 
-/** Pré, correquisitos, o que libera, equivalências e a ementa (carregada só quando abre). */
+/** Pré, correquisitos, o que libera, equivalências, turmas do semestre e a ementa (as duas últimas carregadas só quando abre). */
 export function Detalhe({ g, code, marcas }: { g: Grade; code: string; marcas: Record<string, Marca> }) {
   const it = g.itens.get(code)!;
   const [ementa, setEmenta] = useState<string | null | undefined>(undefined);
@@ -71,6 +72,10 @@ export function Detalhe({ g, code, marcas }: { g: Grade; code: string; marcas: R
       )}
       <dt className="font-medium">Equivalências</dt>
       <dd className="break-words">{it.equiv ?? "nenhuma"}</dd>
+      <dt className="font-medium">Turmas</dt>
+      <dd>
+        <TurmasDe code={code} />
+      </dd>
       <dt className="font-medium">Ementa</dt>
       <dd className="text-muted-foreground">{ementa === undefined ? "carregando…" : (ementa ?? "o SIGAA não traz a ementa")}</dd>
       {it.obs && <p className="text-xs text-[var(--red)] sm:col-span-2">Atenção: {it.obs}</p>}
