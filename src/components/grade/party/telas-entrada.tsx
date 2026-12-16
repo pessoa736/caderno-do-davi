@@ -16,7 +16,7 @@ export interface ResumoGrade {
 }
 
 const AVISO_P2P =
-  "A party é P2P: seu navegador se conecta direto ao dos outros jogadores, e eles podem ver seu endereço IP. Relays públicos só apresentam os navegadores; nenhum servidor guarda a party.";
+  "A party é P2P: seu navegador se conecta direto ao dos outros jogadores. Quem está no lobby ou na mesma party que você, inclusive desconhecidos, pode ver seu endereço IP. Relays públicos só apresentam os navegadores; nenhum servidor guarda a party.";
 
 // ---------------------------------------------------------------- título
 
