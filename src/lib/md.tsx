@@ -56,7 +56,7 @@ export function Md({ text, className }: { text: string; className?: string }) {
         }
         if (first.startsWith("> ")) {
           return (
-            <div key={bi} className="my-3 rounded-md border-l-4 border-primary/40 bg-muted/40 px-3 py-2 text-sm">
+            <div key={bi} data-nota className="my-3 rounded-md border-l-4 border-primary/40 bg-muted/40 px-3 py-2 text-sm">
               {lines.map((l, li) => (
                 <Fragment key={li}>
                   {inline(l.replace(/^\s*>\s?/, ""), `${bi}-${li}`)}

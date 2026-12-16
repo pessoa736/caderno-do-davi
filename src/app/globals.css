@@ -188,3 +188,11 @@
 body:has([data-leitor]) [data-rascunho-botao] {
   display: none;
 }
+
+/* trecho sendo lido em voz alta (botão Ouvir da aba Ler) */
+[data-ouvindo] {
+  background: color-mix(in oklab, var(--color-primary, currentColor) 12%, transparent);
+  border-radius: 0.375rem;
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-primary, currentColor) 12%, transparent);
+  transition: background 0.2s;
+}

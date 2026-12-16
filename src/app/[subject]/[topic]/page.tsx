@@ -12,6 +12,7 @@ import { ExerciseCard } from "@/components/topic/exercise-card";
 import { SimulationSlot } from "@/components/sims/slot";
 import { TopicTabs, NextTab, type TabDef } from "@/components/topic/topic-tabs";
 import { LeituraProvider, LeituraAviso, Trava } from "@/components/topic/leitura";
+import { Ouvir } from "@/components/topic/ouvir";
 import { tempoLeitura } from "@/lib/leitura";
 import { VisitMarker } from "@/components/topic/visit-marker";
 import { SolvedMark } from "@/components/playground/solved-mark";
@@ -94,6 +95,7 @@ export default async function TopicPage({ params }: P) {
       <TopicTabs tabs={tabs}>
         <TabsContent value="ler" forceMount className={keep}>
           <LeituraAviso />
+          <Ouvir />
           <div data-leitura-texto className="space-y-4">
           <details className="rounded-lg border px-3 py-2 text-sm">
             <summary className="cursor-pointer font-medium">Ao final você deve conseguir…</summary>
@@ -119,7 +121,7 @@ export default async function TopicPage({ params }: P) {
             <p className="text-xs text-muted-foreground">Toque num nó para ver a nota; ± abre e fecha ramos.</p>
             <MindMap root={t.mindmap} />
           </section>
-          <section className="space-y-4">
+          <section data-ouvir className="space-y-4">
             <H2>Conteúdo</H2>
             {t.sections.map((sec, i) => (
               <div key={sec.title} id={`ler-s${i + 1}`} className="scroll-mt-32">
@@ -135,7 +137,7 @@ export default async function TopicPage({ params }: P) {
               <WorkedExampleView key={i} n={i + 1} ex={ex} />
             ))}
             {t.commonMistakes.length > 0 && (
-              <div id="ler-erros" className="scroll-mt-32 rounded-xl border border-bad/40 bg-bad/5 p-3">
+              <div id="ler-erros" data-ouvir className="scroll-mt-32 rounded-xl border border-bad/40 bg-bad/5 p-3">
                 <h3 className="mb-1 flex items-center gap-2 font-semibold">
                   <AlertTriangle className="size-4 text-bad" /> Erros comuns
                 </h3>
