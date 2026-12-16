@@ -189,6 +189,11 @@ body:has([data-leitor]) [data-rascunho-botao] {
   display: none;
 }
 
+/* No jogo da party o botão ficaria em cima da barra de reações. */
+body:has([data-palco]) [data-rascunho-botao] {
+  display: none;
+}
+
 /* trecho sendo lido em voz alta (botão Ouvir da aba Ler) */
 [data-ouvindo] {
   background: color-mix(in oklab, var(--color-primary, currentColor) 12%, transparent);

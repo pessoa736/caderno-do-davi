@@ -146,7 +146,7 @@ Ka grande implica Kb pequeno, e vice-versa. O íon acetato (CH₃COO⁻), base c
   simulation: {
     id: "ph-acido-fraco",
     prompt:
-      "Com o ácido acético a 0,10 mol/L, preveja: se você diluir 100 vezes (0,0010 mol/L), o pH sobe 2 unidades, como no ácido forte? E a porcentagem ionizada, sobe ou desce? Mova o controle de concentração e confira. Depois olhe a leitura 'x / C₀ (aprox.)': em que concentração o critério de 5 % deixa de valer? Por fim troque para o HCl e compare como o pH muda com a diluição.",
+      "Com o ácido acético a 0,10 mol/L, preveja: se você diluir 100 vezes (0,0010 mol/L), o pH sobe 2 unidades, como no ácido forte? E a porcentagem ionizada, sobe ou desce? Mova o controle de concentração e confira. Depois olhe a leitura 'x/C₀ aprox.': em que concentração o critério de 5 % deixa de valer? Por fim troque para o HCl e compare como o pH muda com a diluição.",
   },
   mindmap: {
     label: "Ácido-base e pH",

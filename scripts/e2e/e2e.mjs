@@ -1,7 +1,7 @@
 // E2E no celular (viewport 412x892, toque real via Input.dispatchTouchEvent): rotas, abas do tópico,
 // exercícios e Lua Lab completo (todos os problemas montados por blocos + armadilha + editor).
 // Não rode direto: `npm run e2e` (scripts/e2e/run.sh) sobe app + 1 Chromium e derruba tudo no fim.
-// Seções: ONLY=rotas,exercicios,lua,sims,grade (padrão: todas).
+// Seções: ONLY=rotas,exercicios,lua,sims,grade,party (padrão: todas).
 import fs from "node:fs";
 const BASE = process.env.E2E_BASE ?? "http://localhost:3123";
 const ROOT = new URL("../..", import.meta.url).pathname.replace(/\/$/, "");
@@ -61,11 +61,11 @@ const topicsU12 = ["quimica/estrutura-atomica", "quimica/ligacoes-quimicas", "qu
 const topicsNovos = process.env.TOPICOS_NOVOS
   ? process.env.TOPICOS_NOVOS.split(",").filter(Boolean)
   : Object.keys(JSON.parse(fs.readFileSync(".next/prerender-manifest.json", "utf8")).routes)
-      .filter((r) => /^\/[a-z0-9-]+\/[a-z0-9-]+$/.test(r) && !/^\/(playground|quimica|estatica)\//.test(r))
+      .filter((r) => /^\/[a-z0-9-]+\/[a-z0-9-]+$/.test(r) && !/^\/(playground|quimica|estatica|grade)\//.test(r))
       .map((r) => r.slice(1))
       .sort();
 const topics = [...topicsU12, ...topicsNovos];
-if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set(topicsNovos.map((x) => x.split("/")[0]))].map((s) => "/" + s), "/playground", "/revisao", "/metodologia", "/sobre", "/livro", "/progresso", "/termos", "/grade", ...topics.map((x) => "/" + x)]) {
+if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set(topicsNovos.map((x) => x.split("/")[0]))].map((s) => "/" + s), "/playground", "/revisao", "/metodologia", "/sobre", "/livro", "/progresso", "/termos", "/grade", "/grade/party", ...topics.map((x) => "/" + x)]) {
   const e0 = errCount();
   await go(t);
   const sw = await ev("document.documentElement.scrollWidth");
@@ -351,6 +351,7 @@ await shot("home-unidades");
   check("termos: sem fins lucrativos e nenhum link para /apoiar no site", /sem fins lucrativos/.test(termos.t) && !(await ev(`!!document.querySelector('a[href$="/apoiar"]')`)));
   check("termos: 7 seções, armazenamento local, professores e GitHub Pages", termos.h2 === 7 && /localStorage/.test(termos.t) && /não participaram da criação/.test(termos.t) && /não usa\s+slides/.test(termos.t) && /GitHub Pages/.test(termos.t), String(termos.h2));
   check("termos: a grade e o PDF do histórico estão no que o site guarda", /paga, pagando ou quero/.test(termos.t) && /PDF do histórico[^.]*não é enviado/.test(termos.t));
+  check("termos: a party diz que é P2P, quem vê o IP e o que vai para o host", /relays\s+públicos do Nostr/.test(termos.t) && /STUN do Google e da Cloudflare/.test(termos.t) && /vê o endereço IP dos outros/.test(termos.t) && /vão só para quem criou a party/.test(termos.t));
   await go("/sobre");
   const sobre = await ev(`document.body.innerText`);
   check("sobre: por que não tem login e por que é estático", /Por que não tem login/.test(sobre) && /condições financeiras/.test(sobre) && /estático/.test(sobre));
@@ -738,7 +739,7 @@ if (only("sims")) {
     await tapExact("4"); await sleep(300);
     let t = await tx();
     check("sim célula: Cu, 4 átomos por célula (acertou) com a conta 8 × ⅛ + 6 × ½", /Acertou/.test(t) && t.includes("8 vértices × ⅛ + 6 faces × ½ = 4 átomos"), t.slice(0, 300));
-    check("sim célula: Cu → coordenação 12, empacotamento 74,05 %, ρ ≈ 8,93 g/cm³", (await readout("coordenação")) === "12" && (await readout("empacotamento")) === "74,05 %" && /^8,93\d g\/cm³$/.test((await readout("ρ calculada")) ?? ""), `${await readout("empacotamento")} ${await readout("ρ calculada")}`);
+    check("sim célula: Cu → coordenação 12, empacotamento 74,05 %, ρ ≈ 8,93 g/cm³", (await readout("coordenação")) === "12" && (await readout("empacotamento")) === "74,05 %" && /^8,93\d g\/cm³$/.test((await readout("ρ calc.")) ?? ""), `${await readout("empacotamento")} ${await readout("ρ calc.")}`);
     await noWrap("célula"); await noWrapLabels("célula");
     await shot("sim-celula");
     await setSelect("metal", "Fe"); await sleep(250);
@@ -767,14 +768,14 @@ if (only("sims")) {
     await noWrap("pH"); await noWrapLabels("pH");
     const tx = () => ev(`document.querySelector("${panel}").innerText`);
     check("sim pH: acético 0,10 mol/L → pH 2,875 e [H⁺] = 1,33 × 10⁻³ mol/L", (await readout("pH")) === "2,875" && (await readout("[H⁺]")) === "1,33 × 10⁻³", `${await readout("pH")} ${await readout("[H⁺]")}`);
-    check("sim pH: 1,333 % ionizado; a aproximação √(Ka·C₀) dá 1,342 % (< 5 %) e o aviso diz que vale", /1,333 %/.test(await tx()) && (await readout("x / C₀ (aprox.)")) === "1,342 %" && /ela vale/.test(await tx()), (await readout("x / C₀ (aprox.)")) ?? "");
+    check("sim pH: 1,333 % ionizado; a aproximação √(Ka·C₀) dá 1,342 % (< 5 %) e o aviso diz que vale", /1,333 %/.test(await tx()) && (await readout("x/C₀ aprox.")) === "1,342 %" && /ela vale/.test(await tx()), (await readout("x/C₀ aprox.")) ?? "");
     await shot("sim-ph-0");
     await tapText("diluir 10×"); await sleep(300);
     check("sim pH: diluir 10× → pH 3,382 (sobe 0,51, e não 1: ácido fraco)", (await readout("pH")) === "3,382", await readout("pH"));
     await tapText("diluir 10×"); await sleep(300);
     const t1 = await tx();
     check("sim pH: 0,0010 mol/L → pH 3,901 e 12,55 % ionizado", (await readout("pH")) === "3,901" && /12,55 %/.test(t1), await readout("pH"));
-    check("sim pH: a 0,0010 mol/L a aproximação dá 13,42 % (> 5 %) e o aviso diz que falha", (await readout("x / C₀ (aprox.)")) === "13,42 %" && /ela falha/.test(t1), t1.slice(-300));
+    check("sim pH: a 0,0010 mol/L a aproximação dá 13,42 % (> 5 %) e o aviso diz que falha", (await readout("x/C₀ aprox.")) === "13,42 %" && /ela falha/.test(t1), t1.slice(-300));
     await shot("sim-ph-fraco");
     await tapText("HCl (forte)"); await sleep(300);
     check("sim pH: HCl forte a 0,0010 mol/L → pH 3 e 100 % ionizado", (await readout("pH")) === "3" && /100 %/.test(await tx()), await readout("pH"));
@@ -893,11 +894,14 @@ if (only("sims")) {
 
   // exercícios de química U3: o corretor aceita número negativo com vírgula e recusa o sinal trocado
   { const e0 = errCount(); await go("/quimica/eletroquimica-2"); await tapText("Exercícios"); await sleep(500);
-    const exo = await ev(`(async()=>{const panel=[...document.querySelectorAll("[role=tabpanel]")].find(p=>!p.hidden && p.dataset.state==="active");const inputs=panel.querySelectorAll("input");const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set;
-      const send=async(i,v)=>{set.call(inputs[i],v);inputs[i].dispatchEvent(new Event("input",{bubbles:true}));await new Promise(r=>setTimeout(r,150));inputs[i].form.requestSubmit();await new Promise(r=>setTimeout(r,250));};
-      await send(3,"-165,98"); await send(4,"178,5"); return panel.innerText})()`);
-    check("exercício ΔG°: −165,98 (sinal e vírgula) é aceito e abre a resolução (−166 kJ/mol)", typeof exo === "string" && /ΔG° = −4 × 96 500 × 0,43/.test(exo), typeof exo === "string" ? exo.slice(0, 200) : JSON.stringify(exo));
-    check("exercício ΔG°: 178,5 (sinal trocado) dá 'Ainda não' e não entrega a resolução", typeof exo === "string" && /Ainda não/.test(exo) && !/ΔG° = −2 × 96 500 × 0,925/.test(exo));
+    // acha cada exercício pelo enunciado, não pela posição: a ordem muda quando o banco cresce
+    const exo = await ev(`(async()=>{const panel=[...document.querySelectorAll("[role=tabpanel]")].find(p=>!p.hidden && p.dataset.state==="active");const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set;
+      const card=(t)=>[...panel.querySelectorAll("form")].map(f=>f.parentElement).find(c=>c.innerText.includes(t));
+      const send=async(t,v)=>{const c=card(t);if(!c)return "sem card: "+t;const i=c.querySelector("input");set.call(i,v);i.dispatchEvent(new Event("input",{bubbles:true}));await new Promise(r=>setTimeout(r,150));i.form.requestSubmit();await new Promise(r=>setTimeout(r,250));return c.innerText;};
+      return [await send("2 Fe³⁺ + Cu","-82,99"), await send("Ni + 2 Ag⁺","203,8")]})()`);
+    const [a, b] = Array.isArray(exo) ? exo : ["", ""];
+    check("exercício ΔG°: −82,99 (sinal e vírgula) é aceito e abre a resolução (−83,0 kJ/mol)", /ΔG° = −n F E° = −2 × 96 500 × 0,43/.test(a), a.slice(0, 300));
+    check("exercício ΔG°: 203,8 (sinal trocado) dá 'Ainda não' e não entrega a resolução", /Ainda não/.test(b) && !/−203 808/.test(b), b.slice(0, 300));
     check("exercícios U3: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || ")); }
 
   // texto: fórmulas e mapa mental dos tópicos novos
@@ -938,6 +942,21 @@ if (only("grade")) {
   await tap(`(b)=>b.closest("li")?.dataset.code==="ECT3302"`, "[data-nivel] li button[aria-expanded]");
   const det = await waitFor(`(()=>{const d=document.querySelector('[data-detalhe="ECT3302"]');return d && !/carregando/.test(d.innerText) ? d.innerText : null})()`);
   check("grade: Cálculo II mostra Cálculo I (ECT3207) como pré-requisito e a ementa", det && /Cálculo Diferencial e Integral I \(ECT3207\)/.test(det) && /Séries de potência/i.test(det), String(det).slice(0, 300));
+
+  // turmas do semestre no detalhe: as mesmas do arquivo raspado, com o horário descrito pelo mesmo leitor
+  {
+    const TT = await import(`${ROOT}/src/content/grade/turmas.ts`);
+    const HH = await import(`${ROOT}/src/lib/horario.ts`);
+    const por = HH.turmasPorCodigo(TT.turmas);
+    const lim = HH.limitesDoSemestre([...por.values()].flat());
+    const esperado = (por.get("ECT3302") ?? []).map((t) => `${t.turma} ${HH.descreverHorario(t.periodos, lim)}`);
+    const tu = await waitFor(`(()=>{const d=document.querySelector('[data-turmas="ECT3302"]');return d ? [...d.querySelectorAll("[data-turma]")].map(li=>li.innerText.replace(/\\s+/g," ").trim()) : null})()`);
+    check(`grade: Cálculo II lista as ${esperado.length} turmas de ${TT.turmasConsulta.semestre} com o horário em português`, esperado.length > 0 && Array.isArray(tu) && tu.length === esperado.length && esperado.every((e, i) => tu[i].startsWith(e)), JSON.stringify({ tu, esperado }));
+    const fonte = await ev(`document.querySelector('[data-turmas="ECT3302"] [data-turmas-fonte]')?.innerText ?? ""`);
+    check("grade: as turmas dizem o semestre, a data da consulta e que turma aberta não é vaga garantida", fonte.includes(TT.turmasConsulta.semestre) && /\d\d\/\d\d\/\d{4}/.test(fonte) && /não é vaga garantida/.test(fonte), fonte);
+    await ev(`document.querySelector('[data-turmas="ECT3302"]')?.scrollIntoView({block:"center"})`); await sleep(300);
+    await shot("grade-turmas");
+  }
 
   // marcar: Paguei nas 7 do 1º semestre; Quero em Inteligência Artificial (optativa com pré-requisito de optativa)
   for (const o of geral.obrigatorias.filter((x) => x.nivel === 1)) await tap(`(b)=>b.dataset.marca==="feita" && b.closest("li")?.dataset.code==="${o.code}"`, "[data-nivel] button");
@@ -1224,7 +1243,7 @@ if (only("grade")) {
     await escolher("historico_enfase.pdf");
     const enf = await waitFor(`(()=>{const p=document.querySelector("[data-historico-estrutura]");return p?{id:p.dataset.historicoEstrutura,t:p.innerText}:null})()`);
     const stEnf = await lerGrade();
-    const radio = await ev(`document.querySelector('[data-estrutura][aria-checked="true"]')?.dataset.estrutura`);
+    const radio = await ev(`document.querySelector("[data-estrutura-select]")?.value`); // a escolha virou <select> com as 17 estruturas (seção 15)
     check("grade histórico: PDF da ênfase troca para Ênfase em Tecnologia de Computação e diz por quê", enf && enf.id === "computacao" && stEnf.estrutura === "computacao" && radio === "computacao" && /troquei para ela/.test(enf.t) && /TECNOLOGIA DE COMPUTAÇÃO/.test(enf.t) && /pendentes \(.*DCA/.test(enf.t), JSON.stringify(enf));
     await ev(`window.scrollTo(0,0)`); await sleep(200);
     await shot("grade-historico-enfase");
@@ -1265,6 +1284,252 @@ if (only("grade")) {
   }
   check("grade: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || "));
   await ev(`localStorage.removeItem("caderno:grade:v1")`);
+}
+
+// /grade/party: três perfis (o meu, um que chega pelo link e um colado), resultado igual ao motor em node
+if (only("party")) {
+  // três jogadores, cada um num contexto de navegador próprio (localStorage separado, como três celulares), com a
+  // rede local do jogo. O BroadcastChannel não atravessa contextos, então cada aba ganha um BroadcastChannel de
+  // mentira que manda tudo para este script, e o script entrega nas outras abas: o site roda sem mudança nenhuma.
+  const D = await import(`${ROOT}/src/content/grade/dados.ts`);
+  const e0 = errCount();
+  const CDP = process.env.E2E_CDP ?? 9333;
+  const passo = (t) => console.log(`[party] ${t}`);
+  const browserWs = new WebSocket((await (await fetch(`http://127.0.0.1:${CDP}/json/version`)).json()).webSocketDebuggerUrl);
+  await new Promise((r) => (browserWs.onopen = r));
+  let bi = 0;
+  const bpend = new Map();
+  browserWs.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && bpend.has(d.id)) { bpend.get(d.id)(d); bpend.delete(d.id); } };
+  const bcdp = (method, params = {}) => new Promise((r) => { const k = ++bi; bpend.set(k, r); browserWs.send(JSON.stringify({ id: k, method, params })); });
+  const FALSO_BC = `(()=>{const canais=new Map();
+    window.__bcEntregar=(n,d)=>{for(const c of canais.get(n)??[])setTimeout(()=>c.onmessage&&c.onmessage({data:JSON.parse(d)}))};
+    class BC{constructor(n){this.name=n;if(!canais.has(n))canais.set(n,new Set());canais.get(n).add(this);this.onmessage=null}
+      postMessage(d){const j=JSON.stringify(d);window.__bcPost(JSON.stringify({n:this.name,d:j}));for(const c of canais.get(this.name)??[])if(c!==this)setTimeout(()=>c.onmessage&&c.onmessage({data:JSON.parse(j)}))}
+      close(){canais.get(this.name)?.delete(this)}}
+    window.BroadcastChannel=BC})()`;
+  const abas = [];
+  const aba = async (nome) => {
+    const { result: { browserContextId } } = await bcdp("Target.createBrowserContext", {});
+    const { result: { targetId } } = await bcdp("Target.createTarget", { url: "about:blank", browserContextId });
+    const w = new WebSocket(`ws://127.0.0.1:${CDP}/devtools/page/${targetId}`);
+    await new Promise((r) => (w.onopen = r));
+    let i = 0;
+    const pend = new Map();
+    const eu = {};
+    w.onmessage = (m) => {
+      const d = JSON.parse(m.data);
+      if (d.id && pend.has(d.id)) { pend.get(d.id)(d); pend.delete(d.id); }
+      else if (d.method === "Runtime.bindingCalled" && d.params.name === "__bcPost") {
+        const { n, d: dados } = JSON.parse(d.params.payload);
+        for (const o of abas) if (o !== eu) o.mandar(`window.__bcEntregar&&window.__bcEntregar(${JSON.stringify(n)},${JSON.stringify(dados)})`);
+      } else if (d.method === "Runtime.exceptionThrown") errors.push(`[${nome}] ` + (d.params.exceptionDetails.exception?.description?.slice(0, 300) ?? d.params.exceptionDetails.text));
+      else if (d.method === "Runtime.consoleAPICalled" && d.params.type === "error") errors.push(`[${nome}] console.error: ` + d.params.args.map((a) => a.value ?? a.description).join(" ").slice(0, 300));
+    };
+    const c = (method, params = {}) => new Promise((r) => { const k = ++i; pend.set(k, r); w.send(JSON.stringify({ id: k, method, params })); });
+    const e = async (expr) => { const r = await c("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }); return r.result?.exceptionDetails ? { EXC: r.result.exceptionDetails.exception?.description } : r.result?.result?.value; };
+    await c("Runtime.enable"); await c("Page.enable");
+    await c("Runtime.addBinding", { name: "__bcPost" });
+    await c("Page.addScriptToEvaluateOnNewDocument", { source: FALSO_BC });
+    await c("Emulation.setDeviceMetricsOverride", { width: VW, height: 892, deviceScaleFactor: 1, mobile: true });
+    await c("Emulation.setTouchEmulationEnabled", { enabled: true });
+    await c("Emulation.setFocusEmulationEnabled", { enabled: true });
+    Object.assign(eu, {
+      // sem esperar a resposta: entregar mensagem não pode travar quem mandou
+      mandar: (expr) => { const k = ++i; w.send(JSON.stringify({ id: k, method: "Runtime.evaluate", params: { expression: expr } })); },
+      ev: e,
+      go: async (p, wait = 1500) => { await c("Page.navigate", { url: BASE + p }); await sleep(wait); },
+      waitFor: async (expr, ms = 8000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const v = await e(expr); if (v && !v.EXC) return v; await sleep(150); } return null; },
+      tap: async (predSrc, sel = "button") => {
+        const pt = await e(`(()=>{const el=[...document.querySelectorAll(${JSON.stringify(sel)})].find(${predSrc});if(!el)return null;el.scrollIntoView({block:"center"});const b=el.getBoundingClientRect();return {x:Math.round(b.x+b.width/2),y:Math.round(b.y+b.height/2)}})()`);
+        if (!pt || pt.EXC) return null;
+        await sleep(60);
+        await c("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: pt.x, y: pt.y }] });
+        await c("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        return pt;
+      },
+      shot: async (n) => { const r = await c("Page.captureScreenshot", { format: "png" }); fs.writeFileSync(`${OUT}/${n}.png`, Buffer.from(r.result.data, "base64")); },
+      fechar: async () => { w.close(); await bcdp("Target.closeTarget", { targetId }); await bcdp("Target.disposeBrowserContext", { browserContextId }); },
+    });
+    abas.push(eu);
+    return eu;
+  };
+  const A = await aba("Ana");
+  const B = await aba("Bia");
+  const C = await aba("Caio");
+  passo("três abas abertas");
+  const ate = (est, n) => Object.fromEntries(D.estruturas[est].obrigatorias.filter((o) => o.nivel <= n).map((o) => [o.code, "feita"]));
+  const grade = (est, marcas) => ({ estrutura: est, marcas, meta: 4, chMax: 0, periodos: 0, contarCursando: true, perfil: "adequado", linhas: [] });
+  const perfis = [
+    [A, grade("generalista", ate("generalista", 2)), { apelido: "Ana", avatar: { e: "🦊", c: 0 }, bloqueios: [], chMax: 360 }],
+    [B, grade("generalista", ate("generalista", 2)), { apelido: "Bia", avatar: { e: "🐸", c: 2 }, bloqueios: ["2", "3", "4", "5", "6", "7"].flatMap((d) => [1, 2, 3, 4].map((a) => `${d}N${a}`)), chMax: 300 }],
+    [C, grade("computacao", { ...ate("computacao", 2), DCA3606: "quero" }), { apelido: "Caio", avatar: { e: "🐙", c: 4 }, bloqueios: [], chMax: 420 }],
+  ];
+  for (const [P, g, p] of perfis) {
+    await P.go("/sobre", 800);
+    await P.ev(`localStorage.setItem("caderno:grade:v1", ${JSON.stringify(JSON.stringify(g))}); localStorage.setItem("caderno:party:v1", ${JSON.stringify(JSON.stringify(p))}); true`);
+  }
+  const tela = (P) => P.ev(`document.querySelector("[data-tela]")?.dataset.tela ?? ""`);
+  const naTela = (P, t, ms = 8000) => P.waitFor(`document.querySelector('[data-tela="${t}"]') && !document.querySelector('[data-letreiro]') || null`, ms);
+  const digitar = (P, sel, valor) => P.ev(`(()=>{const el=document.querySelector(${JSON.stringify(sel)});const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set;set.call(el,${JSON.stringify(valor)});el.dispatchEvent(new Event("input",{bubbles:true}));return true})()`);
+  const tapSel = (P, sel) => P.tap(`(b)=>b.offsetParent`, sel);
+  const semRolagem = async (P, nome) => { const sw = await P.ev("document.documentElement.scrollWidth"); check(`party: ${nome} sem rolagem horizontal`, sw <= VW, `scrollWidth=${sw}`); };
+
+  // Ana: título → lobby vazio → criar
+  await A.go("/grade/party?rede=local");
+  await A.waitFor(`document.querySelector("[data-party-pronta]")`);
+  check("party: abre na tela de título", (await tela(A)) === "titulo");
+  await sleep(1800); await A.shot("party-titulo");
+  await tapSel(A, "[data-start]");
+  check("party: Entrar no lobby mostra o perfil com apelido e resumo da Grade", !!(await A.waitFor(`document.querySelector('[data-tela="lobby"] [data-perfil-apelido]')?.value==="Ana" && /Generalista|generalista/i.test(document.querySelector("[data-perfil-resumo]").innerText) || null`)));
+  check("party: lobby vazio diz que não há party aberta", !!(await A.waitFor(`document.querySelector("[data-lobby-vazio]") && /Nenhuma party aberta/.test(document.querySelector("[data-lobby-vazio]").innerText) || null`)));
+  await A.shot("party-lobby");
+  await tapSel(A, "[data-criar]");
+  await naTela(A, "criar");
+  await digitar(A, "[data-party-nome]", "Turma do fundão");
+  await tapSel(A, "[data-com-senha]");
+  await A.waitFor(`document.querySelector("[data-party-senha]")`);
+  await digitar(A, "[data-party-senha]", "bora");
+  await A.shot("party-criar");
+  await semRolagem(A, "criar");
+  await tapSel(A, "[data-abrir]");
+  await A.waitFor(`document.querySelector('[data-tela="sala"]') || null`);
+  check("party: quem abre a party vai direto à sala, sem letreiro por cima", !(await A.ev(`!!document.querySelector("[data-letreiro]")`)));
+  check("party: Abrir a party leva à sala de espera, com a Ana de host", !!(await naTela(A, "sala")) && /Ana/.test(await A.ev(`document.querySelector('[data-jogador="Ana"]')?.innerText`)));
+  const link = await A.ev(`document.querySelector("[data-convite]")?.innerText`);
+  check("party: o convite tem sala, host e a marca de senha, sem a senha", /\/grade\/party\?rede=local#entrar=[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]+\.s$/.test(link) && !/bora/.test(link), link);
+
+  passo("party criada");
+  // Bia: pelo lobby, com a senha
+  await B.go("/grade/party?rede=local");
+  await B.waitFor(`document.querySelector("[data-party-pronta]")`);
+  await B.tap(`(b)=>b.offsetParent`, "[data-start]");
+  const anuncio = await B.waitFor(`document.querySelector('[data-anuncio="Turma do fundão"]')?.innerText || null`, 12000);
+  check("party: a party aberta aparece no lobby da Bia com 1 pessoa e senha", /1 pessoa/.test(anuncio ?? "") && /senha/.test(anuncio ?? ""), anuncio);
+  await sleep(700); // a tela do lobby ainda pode estar entrando (desfocada)
+  await B.shot("party-lobby-com-party");
+  await B.tap(`(b)=>b.offsetParent`, '[data-anuncio="Turma do fundão"] button');
+  await B.waitFor(`document.querySelector("[data-senha-entrar]")`);
+  await digitar(B, "[data-senha-entrar]", "bora");
+  await B.tap(`(b)=>b.offsetParent && /Entrar/.test(b.innerText)`, '[data-anuncio="Turma do fundão"] button[type=submit]');
+  check("party: Bia entra pelo lobby com a senha", !!(await naTela(B, "sala", 12000)));
+
+  passo("Bia na sala");
+  // Caio: pelo link do convite
+  await C.go(link.replace(/^https?:\/\/[^/]+/, ""), 1500);
+  check("party: o link do convite abre a tela de convite pedindo a senha", !!(await C.waitFor(`!!document.querySelector('[data-tela="convite"] [data-senha-entrar]') || null`)));
+  check("party: o endereço fica limpo depois de ler o convite", !(await C.ev("location.hash")));
+  await digitar(C, "[data-senha-entrar]", "bora");
+  await C.tap(`(b)=>b.offsetParent`, "[data-entrar-convite]");
+  const chegada = await C.waitFor(`document.querySelector("[data-letreiro-jogadores]")?.innerText || null`, 12000);
+  check("party: quem chega vê no letreiro quem já está na party", /Ana/.test(chegada ?? "") && /Bia/.test(chegada ?? "") && !/Caio/.test(chegada ?? ""), chegada);
+  await sleep(1200); await C.shot("party-chegada");
+  check("party: Caio entra pelo convite", !!(await naTela(C, "sala", 12000)));
+  const nomes = (P) => P.ev(`[...document.querySelectorAll("[data-jogador]")].map(x=>x.dataset.jogador).sort().join(",")`);
+  await A.waitFor(`document.querySelectorAll("[data-jogador]").length===3 || null`);
+  check("party: as três abas veem Ana, Bia e Caio na sala", (await nomes(A)) === "Ana,Bia,Caio" && (await nomes(B)) === "Ana,Bia,Caio" && (await nomes(C)) === "Ana,Bia,Caio", `${await nomes(A)} | ${await nomes(B)} | ${await nomes(C)}`);
+  check("party: só o host tem Começar; os outros esperam", !!(await A.ev(`!!document.querySelector("[data-comecar]")`)) && (await B.ev(`!document.querySelector("[data-comecar]") && !!document.querySelector("[data-esperando-host]")`)));
+  await A.ev("scrollTo(0,0)"); await sleep(300); await A.shot("party-sala");
+  await semRolagem(A, "sala");
+  await B.tap(`(b)=>b.offsetParent`, '[data-reagir="🔥"]');
+  check("party: a reação da Bia sobe na tela da Ana", !!(await A.waitFor(`!!document.querySelector('[data-reacao="🔥"]') || null`, 4000)));
+
+  passo("três na sala");
+  // fase 1: horários
+  await A.tap(`(b)=>b.offsetParent`, "[data-comecar]");
+  const fase1 = [await naTela(A, "horarios"), await naTela(B, "horarios"), await naTela(C, "horarios")];
+  check("party: Começar leva as três abas para os horários", fase1.every(Boolean));
+  // Bia: toque alterna uma aula; arrastar pinta uma coluna inteira da manhã de segunda
+  const aula = (P, b) => P.ev(`document.querySelector('[data-aula="${b}"]')?.getAttribute("aria-pressed")`);
+  const antes = await aula(B, "3M1");
+  await B.tap(`(b)=>true`, '[data-aula="3M1"]');
+  check("party: tocar numa aula alterna livre/ocupado", (await aula(B, "3M1")) !== antes && (await aula(B, "3M1")) !== null, `${antes} → ${await aula(B, "3M1")}`);
+  const pt = async (b) => B.ev(`(()=>{const r=document.querySelector('[data-aula="${b}"]').getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)}})()`);
+  await B.ev(`document.querySelector('[data-aula="2N1"]').scrollIntoView({block:"center"}); true`);
+  const [p1, p4] = [await pt("2N1"), await pt("2N4")];
+  // arrastar: pointerdown na primeira aula e pointermove pelas outras, como o dedo faz
+  await B.ev(`(async()=>{const g=document.querySelector("[data-grade-pintar]");const ev=(t,el,x,y)=>el.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:7,pointerType:"touch",clientX:x,clientY:y,isPrimary:true}));
+    const a=document.querySelector('[data-aula="2N1"]');ev("pointerdown",a,${p1.x},${p1.y});
+    for(const k of ["2N2","2N3","2N4"]){const r=document.querySelector('[data-aula="'+k+'"]').getBoundingClientRect();ev("pointermove",g,r.x+r.width/2,r.y+r.height/2);await new Promise(r=>setTimeout(r,30));}
+    ev("pointerup",g,${p4.x},${p4.y});return true})()`);
+  await sleep(200);
+  const noites = await B.ev(`["2N1","2N2","2N3","2N4"].map(b=>document.querySelector('[data-aula="'+b+'"]').getAttribute("aria-pressed")).join(",")`);
+  check("party: arrastar pinta as aulas por onde o dedo passa", noites === "true,true,true,true", noites);
+  await B.ev(`(()=>{const el=document.querySelector("[data-teto-range]");Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(el,"240");el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));return true})()`);
+  check("party: o teto vai para 240 h com a vibe", /240 h · normal/.test((await B.waitFor(`document.querySelector("[data-teto]")?.innerText.includes("240") && document.querySelector("[data-teto]").innerText || null`)) ?? ""));
+  await B.shot("party-horarios");
+  await semRolagem(B, "horários");
+  const salvo = JSON.parse(await B.ev(`localStorage.getItem("caderno:party:v1")`));
+  check("party: os horários e o teto ficam guardados no navegador", salvo.chMax === 240 && !salvo.bloqueios.includes("2N1") && salvo.bloqueios.includes("3M1") === (antes === "true"), JSON.stringify(salvo));
+  for (const P of [B, C, A]) await P.tap(`(b)=>b.offsetParent`, "[data-pronto]");
+  check("party: o host vê os três prontos", !!(await A.waitFor(`document.querySelectorAll("[data-pronto-de][data-ok]").length===3 || null`)));
+  await A.shot("party-horarios-prontos");
+
+  passo("horários prontos");
+  // fase 2: votação. Bia passa na 2ª proposta; o resto vota Bora em tudo
+  await A.tap(`(b)=>b.offsetParent`, "[data-rodar]");
+  check("party: Rodar leva à votação nas três abas", !!(await naTela(A, "votacao")) && !!(await naTela(B, "votacao")) && !!(await naTela(C, "votacao")));
+  const vistas = [];
+  let passou = null;
+  let fechou = 0;
+  let shotVoto = false;
+  const t0 = Date.now();
+  while (Date.now() - t0 < 120_000) {
+    if ((await tela(A)) === "semana") break;
+    const n = Number(await A.ev(`document.querySelector("[data-proposta]")?.dataset.proposta ?? 0`));
+    if (!n || vistas.includes(n)) { await sleep(250); continue; }
+    if (await A.ev(`!!document.querySelector("[data-resultado]")`)) { await sleep(250); continue; }
+    vistas.push(n);
+    const materia = await A.ev(`document.querySelector("[data-proposta-materia]")?.innerText`);
+    passo(`proposta ${n}: ${materia}`);
+    if (!shotVoto) { await sleep(900); await A.shot("party-votacao"); shotVoto = true; }
+    for (const [P, nome] of [[A, "Ana"], [B, "Bia"], [C, "Caio"]]) {
+      const pode = await P.waitFor(`document.querySelector('[data-proposta="${n}"]') && (document.querySelector('[data-votar]') ? "sim" : "nao") || null`, 4000);
+      if (pode !== "sim") continue;
+      const sim = !(nome === "Bia" && n === 2);
+      if (!sim) passou = materia;
+      await P.tap(`(b)=>b.offsetParent`, `[data-votar="${sim ? "sim" : "nao"}"]`);
+      await sleep(120);
+    }
+    const r = await A.waitFor(`document.querySelector("[data-resultado]")?.dataset.resultado || null`, 6000);
+    if (r === "fechou") fechou++;
+    if (fechou === 1 && r === "fechou") await A.shot("party-resultado");
+  }
+  check("party: a votação passou por várias propostas e fechou pactos", vistas.length >= 2 && fechou >= 1, `propostas=${vistas.length} fechadas=${fechou}`);
+  check("party: Bia passou numa matéria", !!passou, String(passou));
+
+  passo("votação acabou");
+  // fase 3: semanas
+  const fim3 = [await naTela(A, "semana", 20000), await naTela(B, "semana", 20000), await naTela(C, "semana", 20000)];
+  check("party: depois da última proposta, as três abas vão para as semanas", fim3.every(Boolean));
+  await sleep(1200);
+  await A.shot("party-semana");
+  await semRolagem(A, "semana");
+  const minhaSemana = await B.ev(`[...document.querySelectorAll("[data-escolha] .font-semibold")].map(x=>x.innerText)`);
+  check("party: a semana da Bia abre com ela e não tem a matéria em que passou", Array.isArray(minhaSemana) && minhaSemana.length > 0 && !minhaSemana.includes(passou) && /Sua semana/.test(await B.ev(`document.querySelector('[data-tela="semana"]').innerText`)), JSON.stringify(minhaSemana));
+  const resumoBia = await B.ev(`document.querySelector("[data-semana-resumo]")?.innerText`);
+  const hBia = Number(/(\d+) h de 240 h/.exec(resumoBia ?? "")?.[1] ?? NaN);
+  check("party: a Bia ficou dentro do teto de 240 h", hBia <= 240, resumoBia);
+  const juntas = (P) => P.ev(`document.querySelector("[data-juntas]")?.innerText ?? ""`);
+  const [jA, jB, jC] = [await juntas(A), await juntas(B), await juntas(C)];
+  check("party: as três abas mostram as mesmas turmas juntas", jA.length > 0 && jA === jB && jA === jC, `${jA.length} ${jB.length} ${jC.length}`);
+  await A.tap(`(b)=>b.offsetParent`, '[data-pessoa="Bia"]');
+  check("party: tocar na Bia mostra a semana dela no host", !!(await A.waitFor(`/Semana de Bia/.test(document.querySelector('[data-tela="semana"]').innerText) || null`)));
+  await A.shot("party-semana-bia");
+  await B.shot("party-semana-da-bia");
+
+  passo("semanas conferidas");
+  // fim: Caio sai, Ana fecha, Bia vê o fim
+  await C.tap(`(b)=>b.offsetParent`, "[data-sair]");
+  check("party: Caio saiu e a Ana vê o aviso", !!(await A.waitFor(`/Caio saiu/.test(document.body.innerText) || null`, 10000)));
+  await A.tap(`(b)=>b.offsetParent`, "[data-sair]");
+  check("party: o host fecha e a Bia vê o fim com o motivo", /host fechou/.test((await B.waitFor(`document.querySelector("[data-fim-motivo]")?.innerText || null`, 10000)) ?? ""));
+  await sleep(700);
+  await B.shot("party-fim");
+  await B.tap(`(b)=>b.offsetParent`, "[data-voltar-lobby]");
+  check("party: do fim volta ao lobby, sem a party fechada na lista", !!(await naTela(B, "lobby")) && !!(await B.waitFor(`!document.querySelector('[data-anuncio="Turma do fundão"]') && !!document.querySelector("[data-lobby-status]") || null`, 8000)));
+  check("party: sem erro de runtime nas três abas", errCount() === e0, errors.slice(e0).join(" || "));
+  for (const P of [A, B, C]) await P.fechar();
+  browserWs.close();
 }
 
 const failed = results.filter((r) => !r.ok);
