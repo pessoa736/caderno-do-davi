@@ -284,8 +284,9 @@ await shot("home-unidades");
     const esperado = await ev(`(async()=>{const r=await fetch(location.origin+"/videos/${arquivo}.vtt");return r.ok})()`);
     check(`vídeo ${arquivo}: MP4 carrega com a duração do site, ${nCap} capítulos, legenda em português ligada e capa`, vi && vi.src.endsWith(`/videos/${arquivo}.mp4`) && vi.dur > 400 && vi.cues > 20 && vi.modo === "showing" && vi.caps === nCap && vi.poster.endsWith(`/videos/${arquivo}.jpg`) && vi.pagina && esperado, JSON.stringify(vi));
     const cap3 = (await ev(`[...document.querySelectorAll("[data-video='${arquivo}'] [data-capitulo]")][3].innerText`)) ?? "";
+    // o rótulo corta os segundos (100,86 s vira 1:40) e o vídeo toca 0,7 s antes da medida: até +2 s
     const [mm, ss] = cap3.split(/\s+/)[0].split(":").map(Number);
-    check(`vídeo ${arquivo}: o capítulo 4 pula para o início dele e fica marcado`, capT && Math.abs(capT.t - (mm * 60 + ss)) <= 1.5 && capT.atual === "3", JSON.stringify({ capT, cap3 }));
+    check(`vídeo ${arquivo}: o capítulo 4 pula para o início dele e fica marcado`, capT && capT.t - (mm * 60 + ss) >= -0.5 && capT.t - (mm * 60 + ss) <= 2 && capT.atual === "3", JSON.stringify({ capT, cap3 }));
     await shot(`video-${arquivo}`);
   }
   // Rascunho: abre em tela cheia no celular; caneta desenha com pressão, dedo só move depois da caneta (palma não risca),
@@ -573,7 +574,7 @@ await shot("t-exercicios");
 const { luaSpecs } = await import(ROOT + "/src/content/problems/lua.ts");
 const poolTap = (text) => tap(`(b)=>!b.hasAttribute("aria-label") && b.textContent===${JSON.stringify(text)}`);
 const examplesState = () => ev(`(()=>{const t=[...document.querySelectorAll("div")].filter(d=>d.innerText?.startsWith("Exemplos")).pop()?.innerText||"";return {obtido:(t.match(/obtido:/g)||[]).length}})()`);
-const verdictText = () => ev(`[...document.querySelectorAll("div")].find(d=>/^Testes ocultos:/.test(d.innerText||""))?.innerText||null`);
+const verdictText = () => ev(`[...document.querySelectorAll("div")].find(d=>/^Testes:/.test(d.innerText||""))?.innerText||null`);
 const luaOut = {};
 if (only("lua")) for (const [pid, spec] of Object.entries(luaSpecs)) {
   const e0 = errCount();
@@ -584,15 +585,15 @@ if (only("lua")) for (const [pid, spec] of Object.entries(luaSpecs)) {
   await tapText("Testar");
   const exs = await waitFor(`(()=>{const t=[...document.querySelectorAll("div")].filter(d=>d.innerText?.startsWith("Exemplos")).pop()?.innerText||"";return /obtido:/.test(t)?t:null})()`, 8000);
   const nObt = exs ? (exs.match(/obtido:/g) || []).length : 0;
-  await tapText("Enviar");
-  const v = await waitFor(`[...document.querySelectorAll("div")].find(d=>/^Testes ocultos:/.test(d.innerText||""))?.innerText||null`, 10000);
-  const m = v?.match(/Testes ocultos: (\d+)\/(\d+)/);
+  await tapText("Conferir");
+  const v = await waitFor(`[...document.querySelectorAll("div")].find(d=>/^Testes:/.test(d.innerText||""))?.innerText||null`, 10000);
+  const m = v?.match(/Testes: (\d+)\/(\d+)/);
   const solved = m && m[1] === m[2];
   const hasRef = await ev(`!![...document.querySelectorAll("summary")].find(s=>s.innerText.includes("Solução de referência"))`);
   luaOut[pid] = { missing, exemplosComObtido: nObt, verdict: m ? `${m[1]}/${m[2]}` : null };
   check(`lua ${pid}: todos os blocos encontrados por toque`, missing === 0, `faltaram ${missing}`);
   check(`lua ${pid}: Testar mostra 'obtido' nos exemplos`, nObt > 0);
-  check(`lua ${pid}: Enviar → todos os testes ocultos passam`, solved, v?.slice(0, 160) ?? "sem veredito");
+  check(`lua ${pid}: Conferir → todos os testes passam, no navegador`, solved, v?.slice(0, 160) ?? "sem veredito");
   check(`lua ${pid}: solução de referência só aparece ao acertar`, solved ? hasRef === true : hasRef === false);
   check(`lua ${pid}: sem erro de runtime`, errCount() === e0, errors.slice(e0).join(" || "));
   if (pid === "estatica-reacoes-viga") await shot("lua-ok");
@@ -603,10 +604,10 @@ if (only("lua")) {
   const pid = "quimica-massa-molar"; const spec = luaSpecs[pid];
   await go(`/playground/${pid}`, 1500); await ev(`localStorage.clear()`); await go(`/playground/${pid}`, 1500);
   for (const b of [...spec.blocks, spec.distractors[0]]) { await poolTap(b); await sleep(60); }
-  await tapText("Enviar");
-  await waitFor(`[...document.querySelectorAll("div")].find(d=>/^Testes ocultos:/.test(d.innerText||""))?.innerText || document.querySelector("pre")?.innerText`, 8000);
-  const v = await verdictText(); const pre = await ev(`document.querySelector("pre")?.innerText||null`);
-  const m = v?.match(/Testes ocultos: (\d+)\/(\d+)/);
+  await tapText("Conferir");
+  await waitFor(`[...document.querySelectorAll("div")].find(d=>/^Testes:/.test(d.innerText||""))?.innerText || document.querySelector("[data-fatal]")?.innerText`, 8000);
+  const v = await verdictText(); const pre = await ev(`document.querySelector("[data-fatal]")?.innerText||null`);
+  const m = v?.match(/Testes: (\d+)\/(\d+)/);
   check("armadilha (distrator no fim) não passa", (m && m[1] !== m[2]) || !!pre, `${v?.slice(0, 80) ?? ""} | ${pre?.slice(0, 120) ?? ""}`);
 }
 
@@ -618,14 +619,39 @@ if (only("lua")) {
   await tapText("Editor"); await sleep(300);
   await setCode("function massaMolar(f)\n  while true do end\nend"); await sleep(150);
   const t0 = Date.now(); await tapText("Testar");
-  const loop = await waitFor(`document.querySelector("pre")?.innerText?.includes("Tempo esgotado")?document.querySelector("pre").innerText:null`, 12000);
+  const loop = await waitFor(`document.querySelector("[data-fatal]")?.innerText?.includes("Tempo esgotado")?document.querySelector("[data-fatal]").innerText:null`, 12000);
   check("editor: laço infinito vira 'Tempo esgotado' (≤ ~5 s)", !!loop && Date.now() - t0 < 7000, `${Date.now() - t0} ms ${loop ?? ""}`);
   await setCode("function massaMolar(f)\n  return f.H +\nend"); await sleep(150); await tapText("Testar");
-  const syn = await waitFor(`(()=>{const p=document.querySelector("pre")?.innerText||"";return p&&!p.includes("Tempo esgotado")?p:null})()`, 8000);
+  const syn = await waitFor(`(()=>{const p=document.querySelector("[data-fatal]")?.innerText||"";return p&&!p.includes("Tempo esgotado")?p:null})()`, 8000);
   check("editor: erro de sintaxe mostra mensagem do Lua (não 'tempo esgotado')", !!syn, syn ?? "");
   await setCode("function massaMolar(f)\n  local m = { H = 1.008, O = 15.999, C = 12.011 }\n  local s = 0\n  for k, n in pairs(f) do s = s + (m[k] or 0) * n end\n  return s\nend"); await sleep(150); await tapText("Testar");
   const ok = await waitFor(`(()=>{const t=[...document.querySelectorAll("div")].filter(d=>d.innerText?.startsWith("Exemplos")).pop()?.innerText||"";return /obtido:/.test(t)?t:null})()`, 8000);
   check("editor: código válido roda e mostra 'obtido'", !!ok);
+  // editor: Tab indenta e fica no editor, cores, sugestão pelos tipos e erro de sintaxe
+  await setCode(""); await sleep(100);
+  await ev(`(()=>{const t=document.querySelector("textarea");t.focus();t.setSelectionRange(0,0);return true})()`);
+  await cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+  await cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+  await sleep(150);
+  const tab = await ev(`({v:document.querySelector("textarea").value, foco:document.activeElement===document.querySelector("textarea")})`);
+  check("editor: Tab põe dois espaços e o foco fica no editor", tab.v === "  " && tab.foco === true, JSON.stringify(tab));
+  await setCode("local m = 2\nfor k, v in pairs(formula) do\n  m = m + v\nend\nreturn m -- fim"); await sleep(200);
+  const cores = await ev(`[...document.querySelectorAll("pre[aria-hidden] span")].map(s=>s.className.match(/lua-(kw|num|com|lib)/)?.[1]).filter(Boolean).join()`);
+  check("editor: palavra-chave, número, biblioteca e comentário coloridos", ["kw", "num", "lib", "com"].every((c) => cores.split(",").includes(c)), cores);
+  await setCode("function massaMolar(formula)\n  if x then\n    return 1\nend"); await sleep(1500);
+  const sint = await ev(`({t:document.querySelector("[data-erro-sintaxe]")?.innerText||null, linha:!!document.querySelector("[data-linha-erro]")})`);
+  check("editor: erro de sintaxe aparece sozinho, com a linha, em português", !!sint.t && /Linha 4: falta 'end'/.test(sint.t) && sint.linha, JSON.stringify(sint));
+  // sugestões: o código da pessoa declara a classe; c. lista só os campos dela
+  await setCode("---@class Carga\n---@field P number\n---@field a number\n---@param cargas Carga[]\nfunction f(cargas)\n  for _, c in ipairs(cargas) do\n    local y = c"); await sleep(100);
+  await ev(`(()=>{const t=document.querySelector("textarea");t.focus();t.setSelectionRange(t.value.length,t.value.length);document.execCommand("insertText",false,".");return true})()`);
+  await sleep(300);
+  const sug = await ev(`[...document.querySelectorAll("[data-sugestoes] [role=option]")].map(o=>o.innerText.replace(/\\s+/g," ")).join(" | ")`);
+  check("editor: c. sugere os campos de Carga, com o tipo", /^P number \| a number$/.test(sug), sug);
+  await cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+  await cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+  await sleep(200);
+  check("editor: Enter aceita a sugestão", (await ev(`document.querySelector("textarea").value.endsWith("c.P")`)) === true);
+  await shot("lua-editor-sugestao");
   await tapText("Ideia"); await sleep(300); await shot("lua-ideia");
   await tapText("Editor"); await sleep(300); await shot("lua-editor");
 }

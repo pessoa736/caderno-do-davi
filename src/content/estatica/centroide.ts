@@ -265,5 +265,5 @@ Depois mexa nos controles. Observe o resíduo Σ A·(x − x_C): ele é sempre z
       explanation: `O anel tem centro de simetria (e infinitos eixos de simetria), então o centroide é o centro geométrico, um ponto sem material. O centroide é uma média e não precisa pertencer à figura. A distância 4R/(3π) é a do semicírculo.`,
     },
   ],
-  problemIds: ["estatica-centroide-composto"],
+  problemIds: ["estatica-centroide-composto", "estatica-cg-aeronave", "estatica-forca-comporta", "estatica-centroide-poligono", "estatica-centroide-figuras"],
 };

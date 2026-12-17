@@ -269,5 +269,5 @@ Características do diagrama:
       explanation: `ΣM_A = 0: R_B·4 − 1000·5 = 0 ⇒ R_B = 1250 N. ΣFy = 0: R_A = 1000 − 1250 = −250 N, ou seja, A puxa a viga para baixo. Responder +250 N é ignorar o sinal; responder 1250 N é confundir os apoios; responder 500 N é dividir a carga igualmente.`,
     },
   ],
-  problemIds: ["estatica-reacoes-viga", "estatica-momento-fletor-max"],
+  problemIds: ["estatica-reacoes-viga", "estatica-momento-fletor-max", "estatica-engaste", "estatica-carga-trapezoidal", "estatica-estaticidade", "estatica-viga-balanco", "estatica-esforcos-secao"],
 };

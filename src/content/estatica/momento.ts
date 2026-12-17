@@ -269,5 +269,5 @@ Em 2D, se F_R ≠ 0, o sistema pode ainda ser reduzido a uma **única força** c
       explanation: `Varignon: r × (F₁ + F₂) = r × F₁ + r × F₂, ou seja, momento da resultante = soma dos momentos das componentes. Deslizar a força é o **princípio da transmissibilidade**, outro resultado. Um binário nunca equivale a uma força isolada. Somar sem sinal é erro.`,
     },
   ],
-  problemIds: ["estatica-momento-2d", "estatica-momento-3d"],
+  problemIds: ["estatica-momento-2d", "estatica-momento-3d", "estatica-tombamento", "estatica-momento-eixo", "estatica-reduzir-sistema"],
 };

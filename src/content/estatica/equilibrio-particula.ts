@@ -263,5 +263,5 @@ Isso dá um sistema linear 3×3 nas trações. Resolva por substituição, Crame
       explanation: `O DCL mostra forças **sobre** o corpo isolado; cada cabo puxa o anel na direção do cabo, afastando-se dele. As forças que o anel faz nos cabos são o par ação-reação e vão no DCL dos cabos. Forças internas se cancelam aos pares e não entram. Incógnitas também são desenhadas, com letra.`,
     },
   ],
-  problemIds: ["estatica-tracoes-dois-cabos", "estatica-sistema-2x2"],
+  problemIds: ["estatica-tracoes-dois-cabos", "estatica-sistema-2x2", "estatica-mola-e-cabo", "estatica-peso-maximo", "estatica-equilibrio-3d", "estatica-gauss"],
 };

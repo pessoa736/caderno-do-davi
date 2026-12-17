@@ -266,5 +266,5 @@ Note que i·i = j·j = k·k = 1 e i·j = j·k = k·i = 0, porque os eixos são o
       explanation: `Pela lei dos cossenos, R varia entre |8 − 6| = 2 N (sentidos opostos) e 8 + 6 = 14 N (mesmo sentido). R = 10 N só ocorre a 90°; R = 14 N só se colineares. R ≥ 14 N violaria a desigualdade triangular.`,
     },
   ],
-  problemIds: ["estatica-resultante-forcas", "estatica-forca-no-cabo"],
+  problemIds: ["estatica-resultante-forcas", "estatica-forca-no-cabo", "estatica-paralelogramo", "estatica-projecao", "estatica-resultante-estais"],
 };

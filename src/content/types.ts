@@ -193,11 +193,11 @@ export interface Problem {
   difficulty: 1 | 2 | 3;
   statement: Md; // contexto de engenharia + o que a função deve retornar + unidades
   functionName: string;
-  starter: string; // JS com assinatura e JSDoc, corpo vazio/TODO
+  starter?: string; // JS com assinatura e JSDoc (problemas antigos); os só-Lua não têm
   examples: ProblemTest[]; // públicos (o esperado é mostrado)
-  hidden: ProblemTest[]; // ocultos (só as entradas vão ao cliente)
+  hidden: ProblemTest[]; // conferidos no navegador junto com os exemplos, sem o esperado à vista
   tolerance: number; // relativa para números
   hints: Md[];
   reference: (...args: any[]) => Json; // gabarito executável (server-only)
-  solution: string; // mesmo gabarito em JS, mostrado depois de passar
+  solution?: string; // gabarito em JS (problemas antigos); nos só-Lua a solução são os blocos da LuaSpec
 }

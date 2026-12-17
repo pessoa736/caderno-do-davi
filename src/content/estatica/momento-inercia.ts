@@ -282,5 +282,5 @@ Depois compare a barra do perfil com a do retângulo de mesma área e mesma altu
       explanation: `k = √(Ī/A) = √(500/60) = 2,89 cm, que é h/√12. Responder 5 cm (h/2) confunde o raio de giração com a posição da fibra mais afastada.`,
     },
   ],
-  problemIds: ["estatica-inercia-composta"],
+  problemIds: ["estatica-inercia-composta", "estatica-eixo-tubular", "estatica-perfil-i", "estatica-flambagem", "estatica-inercia-curva"],
 };

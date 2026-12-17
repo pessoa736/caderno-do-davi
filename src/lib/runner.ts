@@ -1,6 +1,6 @@
 "use client";
 import type { Json } from "@/content/types";
-import type { LuaRun } from "@/lib/lua-harness";
+import type { LuaRun, SyntaxIssue } from "@/lib/lua-harness";
 
 // Roda Lua num Web Worker (VM fengari). Worker novo a cada execução: loop infinito
 // é morto pelo timeout sem travar a aba. Dois relógios separados: o motor tem `bootMs` para
@@ -25,6 +25,27 @@ export function runLuaCases(code: string, fn: string, cases: Json[][], timeoutMs
       done(e.data);
     };
     w.onerror = (e) => done({ fatal: e.message || "erro no worker" });
+  });
+}
+
+// Checagem de sintaxe do editor: um worker só, que fica vivo (compilar não executa o código da pessoa,
+// então não há laço infinito para matar). Cada pedido leva um id; a resposta mais nova é a que vale.
+let checker: Worker | null = null;
+let seq = 0;
+const pendentes = new Map<number, (r: SyntaxIssue | null) => void>();
+export function checarSintaxe(code: string): Promise<SyntaxIssue | null> {
+  if (!checker) {
+    checker = new Worker(new URL("../workers/lua.worker.ts", import.meta.url));
+    checker.onmessage = (e) => {
+      if (typeof e.data?.id !== "number") return; // o {ready} do começo
+      pendentes.get(e.data.id)?.(e.data.syntax ?? null);
+      pendentes.delete(e.data.id);
+    };
+  }
+  const id = ++seq;
+  return new Promise((res) => {
+    pendentes.set(id, res);
+    checker!.postMessage({ check: code, id });
   });
 }
 

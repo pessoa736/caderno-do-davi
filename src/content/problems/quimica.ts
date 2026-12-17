@@ -725,6 +725,8 @@ Use exatamente estas massas atômicas (g/mol): H 1,008 · C 12,011 · N 14,007 �
       { args: [{ Fe: 2, O: 3 }] },
       { args: [{ Xx: 1, O: 1 }], note: "elemento desconhecido → nil" },
       { args: [{}], note: "fórmula vazia" },
+      { args: [{ H: 2, S: 1, O: 4 }], note: "ácido sulfúrico" },
+      { args: [{ N: 1, H: 4, Cl: 1 }], note: "cloreto de amônio" },
     ],
     tolerance: 1e-6,
     hints: [

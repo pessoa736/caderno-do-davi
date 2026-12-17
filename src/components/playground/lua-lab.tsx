@@ -1,22 +1,25 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import type { PublicProblem } from "@/content/problems";
+import type { Json } from "@/content/types";
 import type { LuaSpec } from "@/content/problems/lua";
 import type { LuaCaseResult } from "@/lib/lua-harness";
 import { runLuaCases, luaShow } from "@/lib/runner";
 import { close } from "@/lib/compare";
 import { markSolved } from "@/lib/progress";
 import { Md } from "@/lib/md";
+import { LuaEditor } from "@/components/playground/lua-editor";
+import { gerarAnotacoes } from "@/lib/lua-editor";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { ArrowUp, CheckCircle2, Eraser, ListOrdered, Play, Puzzle, Send, SquarePen, XCircle } from "lucide-react";
+import { ArrowUp, CheckCircle2, Eraser, ListChecks, ListOrdered, Play, Puzzle, SquarePen, XCircle } from "lucide-react";
 
 type Mode = "blocos" | "pseudo" | "editor";
 
 interface Verdict {
   passed: number;
   total: number;
-  cases: { ok: boolean; note?: string; error?: string }[];
+  cases: { ok: boolean; note?: string; error?: string; args: Json[]; expected: Json; got: Json }[];
 }
 
 function shuffled<T>(arr: T[], seedStr: string): T[] {
@@ -30,7 +33,7 @@ function shuffled<T>(arr: T[], seedStr: string): T[] {
   return r;
 }
 
-export function LuaLab({ p, spec, submissionEnabled = true }: { p: PublicProblem; spec: LuaSpec; submissionEnabled?: boolean }) {
+export function LuaLab({ p, spec }: { p: PublicProblem; spec: LuaSpec }) {
   const pool = useMemo(() => shuffled([...spec.blocks, ...spec.distractors], p.id), [spec, p.id]);
   const key = `lua:${p.id}`;
   const [mode, setMode] = useState<Mode>("blocos");
@@ -42,6 +45,10 @@ export function LuaLab({ p, spec, submissionEnabled = true }: { p: PublicProblem
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [hints, setHints] = useState(0);
   const hintList = spec.hints ?? p.hints;
+  // nomes de campo que o enunciado de formato cita ({ P = ..., a = ... }): entram nas sugestões do editor
+  // definições no formato do Lua Language Server, tiradas das entradas e saídas dos testes
+  const defs = useMemo(() => gerarAnotacoes(spec.signature, [...p.examples, ...p.hidden]), [spec.signature, p.examples, p.hidden]);
+  const campos = useMemo(() => [...new Set([...(spec.note ?? "").matchAll(/([A-Za-z_]\w*) = /g)].map((m) => m[1]))], [spec.note]);
 
   useEffect(() => {
     try {
@@ -61,7 +68,7 @@ export function LuaLab({ p, spec, submissionEnabled = true }: { p: PublicProblem
   const program = mode === "editor" ? code : assembled;
 
   function switchMode(m: Mode) {
-    if (m === "editor" && !code.trim()) setCode(placed.length ? assembled : `${spec.signature}\n  \nend`);
+    if (m === "editor" && !code.trim()) setCode(`${defs}\n${placed.length ? assembled : `${spec.signature}\n  \nend`}`);
     setMode(m);
   }
 
@@ -74,29 +81,25 @@ export function LuaLab({ p, spec, submissionEnabled = true }: { p: PublicProblem
     setBusy(false);
   }
 
+  // Confere tudo aqui mesmo: os exemplos e os outros casos, com os esperados que vieram do build.
   async function submit() {
     setBusy(true);
     setFatal(null);
-    const r = await runLuaCases(program, p.functionName, p.hidden.map((h) => h.args));
+    const todos = [...p.examples, ...p.hidden];
+    const r = await runLuaCases(program, p.functionName, todos.map((t) => t.args));
+    setBusy(false);
     if (r.fatal || !r.results) {
       setFatal(r.fatal ?? "falha ao executar");
-      setBusy(false);
       return;
     }
-    try {
-      const res = await fetch(`/api/problems/${p.id}/submit`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ results: r.results.map((c) => (c.error !== undefined ? { error: c.error } : { value: c.value ?? null })) }),
-      });
-      if (!res.ok || !res.headers.get("content-type")?.includes("json")) throw new Error(`HTTP ${res.status}`);
-      const v: Verdict = await res.json();
-      setVerdict(v);
-      if (v.passed === v.total) markSolved(p.id);
-    } catch (e) {
-      setFatal("Não consegui falar com a API de correção: " + (e as Error).message);
-    }
-    setBusy(false);
+    const cases = todos.map((t, i) => {
+      const res = r.results![i];
+      const ok = res.error === undefined && close(res.value ?? null, t.expected, p.tolerance);
+      return { ok, note: t.note, error: res.error, args: t.args, expected: t.expected, got: res.value ?? null };
+    });
+    const v: Verdict = { passed: cases.filter((c) => c.ok).length, total: cases.length, cases };
+    setVerdict(v);
+    if (v.passed === v.total) markSolved(p.id);
   }
 
   const solved = verdict && verdict.passed === verdict.total;
@@ -148,6 +151,9 @@ export function LuaLab({ p, spec, submissionEnabled = true }: { p: PublicProblem
       {mode === "blocos" && (
         <div className="space-y-3">
           <div className="space-y-1.5 rounded-xl border bg-muted/30 p-2 font-mono text-[12.5px]">
+            <pre className="overflow-x-auto px-2 pt-1 text-[11.5px] leading-4 text-[var(--lua-com)]" data-defs>
+              {defs}
+            </pre>
             <div className="px-2 py-1 text-stat">{spec.signature}</div>
             {placed.length === 0 && <div className="rounded-lg border-2 border-dashed p-4 text-center font-sans text-xs text-muted-foreground">Toque nos blocos abaixo, na ordem certa. Cuidado: alguns são armadilhas.</div>}
             {placed.map((pi, k) => (
@@ -201,30 +207,16 @@ export function LuaLab({ p, spec, submissionEnabled = true }: { p: PublicProblem
         </div>
       )}
 
-      {mode === "editor" && (
-        <textarea
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          spellCheck={false}
-          autoCapitalize="off"
-          autoCorrect="off"
-          rows={Math.min(22, Math.max(8, code.split("\n").length + 1))}
-          className="block w-full resize-y rounded-xl border bg-muted/30 p-3 font-mono text-[13px] leading-5 outline-none"
-        />
-      )}
+      {mode === "editor" && <LuaEditor value={code} onChange={setCode} campos={campos} defs={defs} />}
 
       {mode !== "pseudo" && (
         <div className="sticky bottom-2 z-20 flex gap-2 rounded-xl border bg-background/95 p-2 shadow-lg backdrop-blur">
           <Button onClick={runExamples} disabled={busy} variant="secondary" className="h-11 flex-1">
             <Play /> Testar
           </Button>
-          {submissionEnabled ? (
-            <Button onClick={submit} disabled={busy} className="h-11 flex-1">
-              <Send /> Enviar
-            </Button>
-          ) : (
-            <p className="self-center text-xs text-muted-foreground">O envio e a correção precisam de servidor e não estão disponíveis no GitHub Pages.</p>
-          )}
+          <Button onClick={submit} disabled={busy} className="h-11 flex-1">
+            <ListChecks /> Conferir
+          </Button>
           {hints < hintList.length && (
             <Button onClick={() => setHints(hints + 1)} variant="ghost" className="h-11">
               Dica
@@ -244,13 +236,13 @@ export function LuaLab({ p, spec, submissionEnabled = true }: { p: PublicProblem
         </div>
       )}
 
-      {fatal && <pre className="overflow-x-auto rounded-lg bg-bad/10 p-3 text-xs whitespace-pre-wrap">{fatal}</pre>}
+      {fatal && <pre className="overflow-x-auto rounded-lg bg-bad/10 p-3 text-xs whitespace-pre-wrap" data-fatal>{fatal}</pre>}
 
       {verdict && (
         <div className={cn("space-y-2 rounded-xl border p-3", solved ? "border-ok bg-ok/5" : "border-bad bg-bad/5")}>
           <div className="flex items-center gap-2 font-semibold">
             {solved ? <CheckCircle2 className="size-5 text-ok" /> : <XCircle className="size-5 text-bad" />}
-            Testes ocultos: {verdict.passed}/{verdict.total}
+            Testes: {verdict.passed}/{verdict.total}
           </div>
           <div className="flex flex-wrap gap-1">
             {verdict.cases.map((c, i) => (
@@ -260,6 +252,26 @@ export function LuaLab({ p, spec, submissionEnabled = true }: { p: PublicProblem
               </span>
             ))}
           </div>
+          {/* o primeiro caso que falhou, inteiro: entrada, esperado e obtido, para dar onde mexer */}
+          {(() => {
+            const c = verdict.cases.find((x) => !x.ok);
+            if (!c) return null;
+            return (
+              <div className="space-y-0.5 rounded-lg border border-bad/40 bg-background p-2 font-mono text-xs break-all" data-caso-falho>
+                <div>
+                  {p.functionName}({c.args.map(luaShow).join(", ")})
+                </div>
+                <div>
+                  <span className="text-muted-foreground">esperado: </span>
+                  {luaShow(c.expected)}
+                </div>
+                <div>
+                  <span className="text-muted-foreground">obtido: </span>
+                  {c.error !== undefined ? <span className="text-bad">erro: {c.error}</span> : luaShow(c.got)}
+                </div>
+              </div>
+            );
+          })()}
           {solved && (
             <details>
               <summary className="cursor-pointer text-sm">Solução de referência</summary>

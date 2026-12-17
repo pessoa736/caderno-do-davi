@@ -34,6 +34,14 @@ const errors: string[] = [];
 const q0slug = (s: string) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(s);
 const err = (m: string) => errors.push(m);
 const ids = new Set<string>();
+problems.push(...(await import("../src/content/problems/estatica-lua.ts")).estaticaLuaProblems);
+// a página completa cada problema com variações dos casos (casos.ts): o teste confere as mesmas
+{
+  const { comVariacoes, ALVO } = await import("../src/content/problems/casos.ts");
+  problems.splice(0, problems.length, ...problems.map(comVariacoes));
+  for (const p of problems)
+    if (p.examples.length + p.hidden.length < ALVO) err(`${p.id}: ${p.examples.length + p.hidden.length} casos de teste, o mínimo é ${ALVO}`);
+}
 const problemIds = new Set(problems.map((p) => p.id));
 
 function close(a: Json, b: Json, tol: number): boolean {
@@ -126,6 +134,8 @@ for (const s of subjects) {
 for (const p of problems) {
   if (ids.has(p.id)) err(`id repetido ${p.id}`);
   ids.add(p.id);
+  if (p.hidden.length < 3) err(`${p.id}: precisa de >= 3 testes ocultos`);
+  if (!p.solution) continue; // só-Lua: a solução são os blocos, conferidos no bloco do Lua abaixo
   let fn: (...a: any[]) => Json;
   try {
     fn = new Function(`${p.solution}\nreturn ${p.functionName};`)();
@@ -139,7 +149,6 @@ for (const p of problems) {
     if (!close(got, exp, p.tolerance)) err(`${p.id}: solution ≠ reference para ${JSON.stringify(t.args)}: ${JSON.stringify(got)} vs ${JSON.stringify(exp)}`);
     if (JSON.stringify(exp) === undefined) err(`${p.id}: reference retornou não-JSON`);
   }
-  if (p.hidden.length < 3) err(`${p.id}: precisa de >= 3 testes ocultos`);
 }
 
 // Exercícios (papel e lápis): chave = tópico existente, ids únicos, resposta finita, tolerância > 0, resolução não vazia
@@ -387,6 +396,7 @@ let nEx = 0;
   const { luaSpecs } = await import("../src/content/problems/lua.ts");
   const { runLua } = await import("../src/lib/lua-harness.ts");
   const fengari = (await import("fengari")).default;
+  for (const p of problems) if (!p.solution && !luaSpecs[p.id]) err(`${p.id}: sem solution em JS e sem versão Lua: nada confere o gabarito`);
   for (const [pid, spec] of Object.entries(luaSpecs)) {
     const p = problems.find((x) => x.id === pid);
     if (!p) {
@@ -421,6 +431,61 @@ let nEx = 0;
       if (allOk) err(`lua ${pid}: distrator não é pego pelos testes: ${d.trim()}`);
     }
   }
+}
+
+// Editor de Lua: checagem de sintaxe (só compila), cores, nomes declarados e sugestões
+{
+  const fengari = (await import("fengari")).default;
+  const { checkSyntax, runLua } = await import("../src/lib/lua-harness.ts");
+  const E = await import("../src/lib/lua-editor.ts");
+  const ok = (c: boolean, m: string) => c || err(`editor: ${m}`);
+  ok(checkSyntax(fengari, "function f(x)\n  return x * 2\nend") === null, "código válido acusou erro");
+  const e1 = checkSyntax(fengari, "function f(x)\n  if x > 0 then\n    return x\nend");
+  ok(e1?.line === 4 && /'end' expected/.test(e1.msg), `falta de end: ${JSON.stringify(e1)}`);
+  ok(E.traduzir(e1!.msg).startsWith("falta 'end' para fechar o 'function' da linha 1"), `tradução: ${E.traduzir(e1!.msg)}`);
+  const e2 = checkSyntax(fengari, "local x = \"aberto\nprint(x)");
+  ok(e2?.line === 1 && /unfinished string/.test(e2.msg), `string sem fechar: ${JSON.stringify(e2)}`);
+  ok(checkSyntax(fengari, "while true do end") === null, "laço infinito só compila, não pode travar nem acusar");
+  ok(runLua(fengari, "x = = 1", "f", []).fatal !== undefined, "rodar código quebrado tem de dar erro fatal");
+  // cores: palavra-chave, número, string, comentário e biblioteca, com o código remontado igual
+  const cod = 'local r = math.sqrt(2) -- raiz\nreturn "ok", 1e-3';
+  const lin = E.colorir(cod);
+  ok(lin.map((l) => l.map((t) => t.s).join("")).join("\n") === cod, "colorir perdeu texto");
+  const tipos = lin.flat().filter((t) => t.t !== "txt").map((t) => `${t.t}:${t.s.trim()}`).join(" ");
+  ok(tipos === "kw:local lib:math num:2 com:-- raiz kw:return str:\"ok\" num:1e-3", `tokens: ${tipos}`);
+  ok(E.colorir("--[[ a\nb ]] x").length === 2 && E.colorir("--[[ a\nb ]] x")[1][0].t === "com", "comentário de várias linhas");
+  // nomes e sugestões
+  const prog = "function f(L, cargas, w)\n  local soma, mom = 0, 0\n  for _, c in ipairs(cargas) do\n    soma = soma + c.P\n  end\n  local function M(x) return x end\n  ";
+  const nomes = E.nomesDoCodigo(prog).sort().join();
+  ok(nomes === "L,M,_,c,cargas,f,mom,soma,w,x", `nomes: ${nomes}`);
+  const sug = (code: string, campos: string[] = []) => E.sugestoes(code, code.length, campos)?.itens.map((i) => i.nome) ?? null;
+  ok(sug("local a = math.sq")?.join() === "sqrt", `math.sq → ${sug("local a = math.sq")}`);
+  ok(sug(prog + "so")?.[0] === "soma", `variável local primeiro: ${sug(prog + "so")}`);
+  ok(sug(prog + "c.") ?.includes("P") === true && sug(prog + "c.", ["a"])?.includes("a") === true, `campos: ${sug(prog + "c.", ["a"])}`);
+  ok(sug("local x = 1 -- ma") === null && sug('print("ma') === null, "sugeriu dentro de comentário ou string");
+  ok(sug("ret")?.includes("return") === true, "palavra-chave");
+  ok(sug("local y = 1e") === null, "sugeriu no meio de um número");
+  // definições no formato do Lua Language Server, geradas dos testes de cada problema
+  const { luaSpecs } = await import("../src/content/problems/lua.ts");
+  for (const [pid, spec] of Object.entries(luaSpecs)) {
+    const p = problems.find((x) => x.id === pid);
+    if (!p) continue;
+    const defs = E.gerarAnotacoes(spec.signature, [...p.examples, ...p.hidden].map((t) => ({ args: t.args, expected: p.reference(...structuredClone(t.args)) })));
+    const params = spec.signature.match(/\(([^)]*)\)/)![1].split(",").map((x) => x.trim()).filter(Boolean);
+    ok(params.every((n) => new RegExp(`^---@param ${n} \\S`, "m").test(defs)) && /^---@return \S/m.test(defs), `${pid}: definições sem algum @param ou sem @return`);
+    ok(!/\bany\b/.test(defs), `${pid}: tipo "any" nas definições (algum parâmetro sem exemplo?)`);
+    const r = runLua(fengari, [defs, spec.signature, ...spec.blocks, "end"].join("\n"), p.functionName, [p.examples[0].args]);
+    ok(!r.fatal && r.results![0].error === undefined, `${pid}: definições quebram a solução: ${r.fatal ?? r.results![0].error}`);
+  }
+  const dEst = E.gerarAnotacoes("function f(L, cargas, w)", [{ args: [6, [{ P: 1, a: 2 }], 0], expected: { RA: 1, RB: 0 } }, { args: [6, [], 1], expected: null }]);
+  ok(dEst === "---@class Carga\n---@field P number\n---@field a number\n\n---@class Resultado\n---@field RA number\n---@field RB number\n\n---@param L number\n---@param cargas Carga[]\n---@param w number\n---@return Resultado|nil", `gerarAnotacoes: ${JSON.stringify(dEst)}`);
+  const prog2 = "function f(L, cargas, w)\n  for _, c in ipairs(cargas) do\n    local x = c.";
+  const s2 = E.sugestoes(prog2, prog2.length, [], false, dEst)?.itens.map((i) => `${i.nome}:${i.detalhe}`).join();
+  ok(s2 === "P:number,a:number", `campos pelo tipo do laço: ${s2}`);
+  const prog3 = "function f(L, cargas, w)\n  local primeira = cargas[1]\n  return primeira.";
+  ok(E.sugestoes(prog3, prog3.length, [], false, dEst)?.itens.map((i) => i.nome).join() === "P,a", "campos de cargas[1]");
+  const dic = E.gerarAnotacoes("function m(formula)", [{ args: [{ H: 2, O: 1 }], expected: 18 }, { args: [{ C: 6, H: 12, O: 6 }], expected: 180 }, { args: [{ Na: 1, Cl: 1 }], expected: 58 }]);
+  ok(dic.startsWith("---@param formula table<string, number>"), `dicionário: ${dic}`);
 }
 
 // Cálculo II: respostas dos exercícios recalculadas por conta direta (somas longas, iterações), independente da escrita

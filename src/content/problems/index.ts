@@ -2,14 +2,17 @@ import "server-only";
 import type { Json, Problem } from "../types";
 import { quimicaProblems } from "./quimica";
 import { estaticaProblems } from "./estatica";
+import { estaticaLuaProblems } from "./estatica-lua";
+import { comVariacoes } from "./casos";
 
-export const problems: Problem[] = [...quimicaProblems, ...estaticaProblems];
+// Cada problema chega a 10 casos: os escritos à mão e variações deles (casos.ts).
+export const problems: Problem[] = [...quimicaProblems, ...estaticaProblems, ...estaticaLuaProblems].map(comVariacoes);
 
 export function getProblem(id: string): Problem | undefined {
   return problems.find((p) => p.id === id);
 }
 
-/** Versão pública: exemplos com esperado; ocultos só com entradas; sem gabarito. */
+/** Versão que vai para a página: entradas e esperados de todos os testes (a correção é no navegador). */
 export interface PublicProblem {
   id: string;
   subject: Problem["subject"];
@@ -22,7 +25,7 @@ export interface PublicProblem {
   tolerance: number;
   hints: string[];
   examples: { args: Json[]; expected: Json; note?: string }[];
-  hidden: { args: Json[] }[];
+  hidden: { args: Json[]; expected: Json; note?: string }[];
 }
 
 export function toPublic(p: Problem): PublicProblem {
@@ -34,11 +37,11 @@ export function toPublic(p: Problem): PublicProblem {
     difficulty: p.difficulty,
     statement: p.statement,
     functionName: p.functionName,
-    starter: p.starter,
+    starter: p.starter ?? "",
     tolerance: p.tolerance,
     hints: p.hints,
     examples: p.examples.map((t) => ({ args: t.args, expected: p.reference(...structuredClone(t.args)), note: t.note })),
-    hidden: p.hidden.map((t) => ({ args: t.args })),
+    hidden: p.hidden.map((t) => ({ args: t.args, expected: p.reference(...structuredClone(t.args)), note: t.note })),
   };
 }
 

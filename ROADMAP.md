@@ -11,16 +11,16 @@ Sete matérias no site: Química e Estática completas dentro do cronograma, e a
 | Matéria | Tópicos | Questões de quiz | Exercícios | Lua Lab | Simulações |
 |---|---|---|---|---|---|
 | Química Geral | estrutura atômica · ligações · orbital molecular · forças intermoleculares, líquidos e sólidos · estequiometria · gases ideais · equilíbrio químico · equilíbrio ácido-base e pH · eletroquímica 1 (oxirredução) · eletroquímica 2 (pilhas, Nernst, eletrólise) | 81 | 93 | 10 | configuração eletrônica · eletronegatividade · diagrama de orbitais moleculares · célula unitária · pressão de vapor · reagente limitante · gás ideal · perturbação de equilíbrio · pH de ácido fraco · balanceamento redox · série de atividade · pilha galvânica · eletrólise (Faraday) |
-| Estática | vetores de força · equilíbrio da partícula · momento · equilíbrio de corpo rígido · centro geométrico e momento estático · centroide por integração e formas irregulares · momento de inércia de área · produto de inércia e eixos principais | 56 | 24 | 8 | soma de vetores · equilíbrio de cabos · momento de força · viga biapoiada · centroide composto · faixas (forma irregular ou dada por função) · perfil I · círculo de Mohr |
+| Estática | vetores de força · equilíbrio da partícula · momento · equilíbrio de corpo rígido · centro geométrico e momento estático · centroide por integração e formas irregulares · momento de inércia de área · produto de inércia e eixos principais | 56 | 24 | 40 | soma de vetores · equilíbrio de cabos · momento de força · viga biapoiada · centroide composto · faixas (forma irregular ou dada por função) · perfil I · círculo de Mohr |
 | Cálculo II | U2: derivadas parciais e regra da cadeia · gradiente e plano tangente · extremos e Lagrange; U3: sequências · séries e testes de convergência · séries de potência e Taylor | 90 | 64 | — | faixa ε · teia de recorrência · somas parciais · teste da integral · Taylor e raio · intervalo de convergência · fatias das parciais · regra da cadeia num caminho · gradiente e derivada direcional · erro da linearização · Lagrange na circunferência · forma quadrática e ponto crítico |
 | Redes II | roteamento interior (RIP, OSPF, IS-IS) · roteamento exterior (BGP) | 15 | 13 | — | — |
 | CTS II | desenvolvimento (Lisboa e Sen) · tecnologia social (Dagnino; Dagnino e Bagattolli) · modulação algorítmica (Oliveira e Cerqueira) | 45 | — (argumentativa) | — | índice de desenvolvimento com pesos · quantos planetas · agenda decisória AD · escala ótima crescente · acurácia por grupo · variável substituta · ciclo de retroalimentação |
 | Deep Learning | perceptron e MLP · ativação, perda e backpropagation · U3: aprendizado por reforço · modelos pré-treinados (DINOv2 e SAM) · LLMs: Transformer e atenção · VLMs | 64 | 50 | — | Q-learning na grade · retorno descontado · vizinho mais próximo com poucos rótulos · IoU de máscaras · atenção em 2D · matriz de atenção (√dₖ e máscara causal) · zero-shot do CLIP · patches do ViT |
 | Expressão Gráfica | vistas ortográficas, linhas e escalas · perspectivas isométrica e cavaleira · cortes, seções e cotagem | 21 | 20 | — | — |
 
-Infra: Next.js 16 (App Router, SSG) · TS · Tailwind v4 · shadcn/ui · Lua 5.3 via fengari num Web Worker · API de correção · repetição espaçada local · mapas mentais SVG · E2E versionado (`npm run e2e`).
+Infra: Next.js 16 (App Router, SSG) · TS · Tailwind v4 · shadcn/ui · Lua 5.3 via fengari num Web Worker · correção do Lua Lab no navegador · repetição espaçada local · mapas mentais SVG · E2E versionado (`npm run e2e`).
 
-O banco da API tem 27 problemas; 18 têm versão Lua e aparecem na interface, os outros 9 só existem em JavaScript (a API os serve, a interface não).
+O banco tem 55 problemas; 50 têm versão Lua e aparecem na interface (10 de Química, 40 de Estática). Os 5 restantes, todos de Química, só existem em JavaScript e não aparecem. Desde 17/12 não há API: cada problema leva 10 casos de teste com o esperado para a página, e o Conferir corrige no navegador (seção 20).
 
 ## 2. Verificado (execução real, 02/12/2026)
 
@@ -84,7 +84,8 @@ O banco da API tem 27 problemas; 18 têm versão Lua e aparecem na interface, os
 - Questões numéricas com sinal (convenção de momento/força) exigem sinal correto; o placeholder avisa, mas pode frustrar.
 - Progresso só no `localStorage`: trocar de navegador/celular perde tudo.
 - Notas dos testes ocultos aparecem quando o caso falha (servem de dica — decisão consciente).
-- A API ainda devolve `starter` em JavaScript e guarda 9 problemas sem versão Lua (lixo de uma fase anterior).
+- O esperado de todos os testes vai para a página (a correção é no navegador, seção 20): quem abrir o código-fonte vê as respostas. É estudo, não prova; aceito.
+- 5 problemas de Química continuam só em JavaScript (`starter`/`solution`), sem aparecer na interface.
 
 ## 5. Lacunas de engenharia
 
@@ -93,7 +94,7 @@ O banco da API tem 27 problemas; 18 têm versão Lua e aparecem na interface, os
 - [x] Validar a estrutura de `src/content/exercises.ts` no `npm test` (ids únicos, resposta finita, tolerância > 0, resolução não vazia, todo tópico com exercícios). A conferência numérica das 36 respostas foi feita em Python na escrita e não está no repo.
 - [x] CI (GitHub Actions): `.github/workflows/nextjs.yml` roda `npm test` e `npm run typecheck` antes do build e só publica no GitHub Pages se os dois passarem. O Node subiu de 20 para 24, porque o `npm test` roda `.ts` direto no node e o 20 não remove tipos. **Não verificado no GitHub**: o arquivo foi editado localmente e ainda não passou por um push.
 - [x] Deploy estático no GitHub Pages: https://pessoa736.github.io/estudos-ect/ respondeu 200 em 02/12, com 12 tópicos (a Química da Unidade 3 ainda não foi enviada). Não há API no Pages; pelo código, o `Enviar` do Lua Lab fica desligado lá (não testei no ar). Vercel só se a correção no servidor fizer falta.
-- [ ] Rate limit simples na rota `submit` se for público (só vale fora do Pages, onde há API).
+- [x] ~~Rate limit simples na rota `submit`~~: a API saiu em 17/12 (seção 20), não há rota para limitar.
 
 ## 6. UX/UI — pendências (adiadas de propósito, conteúdo vem antes)
 
@@ -131,7 +132,7 @@ Plano detalhado, tópico a tópico e na ordem do cronograma do SIGAA, na **seç�
 - [x] Expressão Gráfica — lote 1: vistas ortográficas; cortes e seções (com escalas, linhas e cotagem).
 
 ### Etapa C — Lua Lab
-- [ ] Versão Lua dos 9 problemas que ficaram só em JavaScript, ou aposentá-los e limpar `starter`/banco.
+- [ ] Versão Lua dos 9 problemas que ficaram só em JavaScript, ou aposentá-los e limpar `starter`/banco. Os 4 de Estática ganharam versão Lua em 17/12 (seção 20); faltam os 5 de Química.
 - [ ] Problemas "debug": código com bug plantado para corrigir.
 - [ ] Blocos com indentação a montar (Parsons com indentação) e versão adaptativa que oferece menos blocos após erros.
 - Decisão de 02/12: programação só em Lua, pseudocódigo ou blocos, com foco em toque. Python/Pyodide e CodeMirror saem do escopo.
@@ -510,4 +511,15 @@ O site não tem conta nem servidor no GitHub Pages, mas lê coisas de fora no na
 - [ ] **Lua Lab:** o fengari roda num Worker (`src/workers/lua.worker.ts`); conferir limite de tempo e de memória para laço infinito e que o código não alcança a página.
 - [ ] **Cabeçalhos:** o GitHub Pages não deixa pôr cabeçalho; avaliar uma CSP por `<meta>` (scripts só do próprio site, `connect-src` só para os relays e STUN da party) sem quebrar KaTeX, Motion e o worker.
 - [ ] **Dependências:** `npm audit` e conferir as versões de Next, Trystero e fengari; ver se vale ligar o Dependabot no GitHub.
-- [ ] **API fora do Pages:** o rate limit da rota `submit` (seção 5) entra aqui, se o site for publicado com servidor.
+- [x] ~~**API fora do Pages:**~~ a API saiu em 17/12; a correção do Lua Lab é no navegador (seção 20).
+
+## 20. Lua Lab de Estática completo, editor de verdade e correção no navegador (pedido de 17/12/2026)
+Pedido: exercícios práticos em Lua de todo o conteúdo de Estática, nos mais variados problemas; no editor, Tab sem sair da caixa, cores, sugestões como no VS Code e erros de sintaxe; a conferência sem servidor, com uns 10 casos escritos e "feito" quando todos passam; e os tipos (LuaLS) dos objetos que cada problema pede.
+
+- [x] **40 problemas de Estática em Lua**, de 8: 28 novos (`src/content/problems/estatica-lua.ts`, só Lua, com blocos em `lua-estatica.ts`) e versão Lua dos 4 que eram só JavaScript (força no cabo, sistema 2×2, momento 3D, momento fletor máximo). Os oito tópicos têm de 3 a 7 problemas: paralelogramo, projeção, resultante de estais, mola e cabo, peso máximo, equilíbrio 3D, Gauss, tombamento, momento em torno de eixo, redução de sistema, engaste, carga trapezoidal, viga com balanço, esforços na seção, grau de estaticidade, CG de aeronave, centroide de polígono e de figuras com furo, força em comporta, centroide de y = kxⁿ, complemento, Simpson, eixo tubular, perfil I, flambagem de Euler, inércia por integração, rotação de eixos e produto de inércia composto. Valores conferidos à mão e em NumPy (L 100×100×10, perfil I, equilíbrio 3D, Gauss).
+- [x] **Correção no navegador, sem API:** `src/app/api` apagado. Cada problema vai à página com 10 casos ou mais (entradas e esperado); o que falta para 10 vem de variações determinísticas dos casos escritos (`src/content/problems/casos.ts`: cada número × 0,8 a 1,2, inteiros pequenos fixos, escala única em vigas, figuras e polígonos, e só entra se a referência der a mesma forma, textos e booleanos). O botão **Conferir** roda tudo no worker, mostra "Testes: x/y" e o primeiro caso que falhou (chamada, esperado, obtido) e marca como feito quando passam todos.
+- [x] **Editor de Lua feito à mão** (`src/components/playground/lua-editor.tsx`, `src/lib/lua-editor.ts`), sem CodeMirror, como decidido em 02/12: cores por token, números de linha, Tab e Shift+Tab indentam sem sair da caixa (Esc sai), Enter mantém e aumenta o recuo depois de `then`/`do`/`function`, `end`/`else`/`until` recuam sozinhos, Ctrl+Espaço ou digitar abre a caixa de sugestões (palavras-chave, `math.`/`string.`/`table.`, variáveis do código e campos dos objetos com o tipo), e erro de sintaxe sublinhado na linha, com a mensagem do Lua traduzida, checado só com `luaL_loadbuffer` (não roda o código).
+- [x] **Tipos dos objetos (anotações LuaLS):** o cabeçalho do código traz `---@class`, `---@field`, `---@param` e `---@return` gerados dos casos de teste (ex.: `---@class Carga` com `P number` e `a number`; dicionário vira `table<string, number>`). As sugestões usam esses tipos: `c.` dentro de `for _, c in ipairs(cargas)` sugere `P` e `a`.
+- [x] `/sobre` não fala mais do botão Enviar que só funcionava com servidor.
+- **Verificado:** `npm test` (blocos de todos os 50 problemas Lua contra a referência em todos os casos, cada armadilha quebra algum caso, mínimo de 10 casos, tradução de erros, cores, sugestões, anotações de todo problema compilando e rodando) e no navegador (cores, sugestões com tipo, erro sublinhado, recuo automático, Conferir 6/6 marcando como feito, solução errada mostrando o caso que falhou). E2E completo **947/949**: as 2 falhas eram do próprio teste (`\s` dentro de template string virava `s`; e o capítulo do vídeo de Estática começa em 100,86 s, com rótulo 1:40, e a tolerância não contava isso), corrigidas e reexecutadas nas seções rotas e lua: **724/724**.
+

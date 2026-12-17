@@ -85,6 +85,20 @@ function exec(f: Fengari, L: unknown, src: string, name: string): string | { err
   return out;
 }
 
+export interface SyntaxIssue {
+  line: number; // 0 quando o Lua não disse a linha
+  msg: string;
+}
+
+/** Só compila (luaL_loadbuffer), sem rodar nada: serve para avisar erro de sintaxe enquanto a pessoa digita. */
+export function checkSyntax(f: Fengari, code: string): SyntaxIssue | null {
+  const L = f.lauxlib.luaL_newstate();
+  if (f.lauxlib.luaL_loadbuffer(L, f.to_luastring(code), null, f.to_luastring("=codigo")) === f.lua.LUA_OK) return null;
+  const e = f.lua.lua_tojsstring(L, -1) ?? "";
+  const m = e.match(/^codigo:(\d+): ([\s\S]*)$/);
+  return m ? { line: Number(m[1]), msg: m[2] } : { line: 0, msg: e };
+}
+
 const tidy = (e: string) => e.replace(/^\[string "(.*?)"\]:/, "$1:").replace(/^=?codigo:/, "linha ");
 
 export function runLua(f: Fengari, code: string, fnName: string, cases: Json[][]): LuaRun {

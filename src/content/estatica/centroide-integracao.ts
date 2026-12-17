@@ -263,5 +263,5 @@ Depois varie o expoente n e veja x_C/b se aproximar de 1 quando a curva "encosta
       explanation: `Em repouso, o peso (aplicado no centroide) e a força do pino ficam na mesma vertical, então o centroide está sobre a vertical do furo. Duas verticais de furos diferentes só se cruzam num ponto: o centroide. Um terceiro furo serve de conferência.`,
     },
   ],
-  problemIds: ["estatica-centroide-faixas"],
+  problemIds: ["estatica-centroide-faixas", "estatica-centroide-potencia", "estatica-complemento", "estatica-centroide-simpson"],
 };

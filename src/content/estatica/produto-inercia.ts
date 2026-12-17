@@ -261,5 +261,5 @@ Depois gire os eixos com θ e observe o círculo de Mohr: girar os eixos de θ g
       explanation: `Numa cantoneira de abas iguais I_x = I_y (então a segunda opção é falsa), mas I_xy ≠ 0: os eixos principais estão a ±45° e a carga vertical se decompõe nos dois. O centroide no vazio não muda nada. E o I_xy dessa seção é negativo na orientação do tópico (positivo se a cantoneira for espelhada), nunca "sempre positivo".`,
     },
   ],
-  problemIds: ["estatica-eixos-principais"],
+  problemIds: ["estatica-eixos-principais", "estatica-girar-eixos", "estatica-produto-composto"],
 };

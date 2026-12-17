@@ -140,7 +140,6 @@ export default function Sobre() {
             .
           </li>
           <li>Não dá para sincronizar sozinho entre celular e computador.</li>
-          <li>No Lua Lab, o botão Enviar, que corrige no servidor, não funciona aqui; o Testar funciona normalmente.</li>
         </ul>
       </section>
 

@@ -2,6 +2,7 @@
 // pseudocódigo e editor livre. Os blocos SÃO a resposta embaralhada — é o formato:
 // o aluno decide ordem e descarta distratores. A correção continua no servidor.
 import type { Md } from "../types.ts";
+import { luaEstatica } from "./lua-estatica.ts";
 
 export interface LuaSpec {
   signature: string; // primeira linha, fixa
@@ -383,4 +384,5 @@ export const luaSpecs: Record<string, LuaSpec> = {
       "Em Lua, `a ^ 3` é a potência.",
     ],
   },
+  ...luaEstatica,
 };
