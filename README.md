@@ -16,7 +16,7 @@ Prioridades, nessa ordem: **metodologia > velocidade > aparência**. Veja [docs/
 
 **Leia antes de praticar, se quiser.** Por padrão Simular, Quiz e Exercícios ficam abertos. Quem prefere se obrigar a ler pode ligar a trava (com confirmação, vale para todos os tópicos, desliga quando quiser): aí essas abas abrem depois do tempo médio de leitura da aba Ler. O cronômetro só conta com a aba Ler aberta, o texto na tela e a tela ligada (o site pede ao aparelho para não apagar). O tempo fica salvo no navegador junto do progresso, e um botão Zerar recomeça a contagem do tópico.
 
-**Vídeos de revisão.** Na página de Estática e na de Química há um vídeo de revisão da unidade, com legenda e capítulos: slides com os exemplos resolvidos dos tópicos e narração em voz sintética. São gerados por `scripts/videos/`, e o arquivo fica em `public/videos`.
+**Vídeos de revisão.** Na página de Química há um vídeo de revisão da unidade, e na de Estática dois: o da unidade 2 e um que junta propriedades geométricas e equilíbrio de corpos rígidos. Todos têm legenda e capítulos: slides com os exemplos resolvidos dos tópicos e narração em voz sintética. São gerados por `scripts/videos/`, e o arquivo fica em `public/videos`.
 
 **Rascunho.** Um botão no canto de toda página, ou na barra de páginas do modo livro, abre um quadro para fazer contas à mão, como no Excalidraw: caneta com pressão (mesa digitalizadora), marca-texto, borracha, linha, seta, retângulo, elipse, zoom, desfazer e PNG. Com caneta, o dedo só move o quadro, então a palma pode encostar. Nada fica salvo: some ao recarregar.
 

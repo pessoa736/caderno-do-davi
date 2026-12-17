@@ -64,7 +64,7 @@ export function VideosDaMateria({ videos }: { videos: VideoRevisao[] }) {
   return (
     <section aria-labelledby="videos" className="max-w-3xl space-y-3" data-videos>
       <h2 id="videos" className="flex items-center gap-2 font-semibold">
-        <PlayCircle className="size-5" aria-hidden /> Vídeo de revisão
+        <PlayCircle className="size-5" aria-hidden /> {videos.length > 1 ? "Vídeos de revisão" : "Vídeo de revisão"}
       </h2>
       {videos.map((v) => (
         <div key={v.arquivo} className="space-y-2">

@@ -1,0 +1,453 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:02.740
+Esta revisão de Estática junta dois assuntos.
+
+2
+00:00:03.090 --> 00:00:11.275
+Na primeira parte, as propriedades geométricas de áreas: centroide, momento de inércia, teorema de Steiner, produto de inércia e eixos principais.
+
+3
+00:00:11.625 --> 00:00:18.080
+Na segunda, o equilíbrio de corpos rígidos: apoios, reações, cargas distribuídas e seis problemas resolvidos.
+
+4
+00:00:18.430 --> 00:00:23.086
+Em cada exemplo, pause quando o enunciado aparecer, tente sozinho e depois compare.
+
+5
+00:00:23.886 --> 00:00:31.177
+O centroide é a média das posições, ponderada pelas áreas. Numa figura composta, some área vezes posição e divida pela área total.
+
+6
+00:00:31.527 --> 00:00:33.895
+Um furo entra na soma com área negativa.
+
+7
+00:00:34.245 --> 00:00:38.680
+E, se existe um eixo de simetria, o centroide está nele. Isso poupa metade da conta.
+
+8
+00:00:39.030 --> 00:00:44.197
+Quando a borda é uma curva, a soma vira integral, e a posição usada é a do centroide da faixa.
+
+9
+00:00:44.547 --> 00:00:53.185
+Dois valores que vale saber de cor: no triângulo, o centroide fica a um terço da altura a partir da base. No semicírculo, a quatro r sobre três pi do diâmetro.
+
+10
+00:00:53.985 --> 00:01:00.939
+Primeiro exemplo: a região sob a parábola y igual a x ao quadrado, de zero a três metros. Queremos a área e o centroide.
+
+11
+00:01:01.289 --> 00:01:10.426
+Pegue uma faixa vertical de largura d x. A altura dela é x ao quadrado, e o centroide da faixa fica na metade da altura. Esse meio é o que mais se esquece.
+
+12
+00:01:10.776 --> 00:01:14.991
+A área é a integral de x ao quadrado, de zero a três: nove metros quadrados.
+
+13
+00:01:15.341 --> 00:01:23.340
+Para x barra, integre x vezes x ao quadrado. Dá 20,25, e dividindo por nove, 2,25 metros.
+
+14
+00:01:23.690 --> 00:01:32.618
+Para y barra, integre x ao quadrado sobre dois, vezes x ao quadrado. Dá 24,3, e dividindo por nove, 2,70 metros.
+
+15
+00:01:32.968 --> 00:01:38.564
+Confira no desenho: a área se concentra à direita, então o centroide tinha mesmo de passar da metade da base.
+
+16
+00:01:39.364 --> 00:01:48.756
+O momento de inércia mede o quanto a área está longe do eixo, com a distância ao quadrado. A soma de I x com I y é o momento polar, e a raiz de I sobre A é o raio de giração.
+
+17
+00:01:49.106 --> 00:01:56.734
+Para o retângulo, b h ao cubo sobre doze no centroide, e sobre três na base. Para o triângulo, sobre trinta e seis e sobre doze.
+
+18
+00:01:57.084 --> 00:02:00.184
+Nessas fórmulas, h é a medida perpendicular ao eixo.
+
+19
+00:02:00.534 --> 00:02:05.236
+Para mudar de eixo, use Steiner: I é igual a I barra mais a área vezes d ao quadrado.
+
+20
+00:02:05.586 --> 00:02:13.086
+I barra é o da própria parte, em torno do centroide dela, e d vai desse centroide até o eixo pedido. Steiner só funciona saindo do centroide.
+
+21
+00:02:13.886 --> 00:02:21.781
+Perfil I simétrico: duas mesas de cem por dez milímetros e uma alma de dez por oitenta. Queremos I x. Pela simetria, o centroide está a meia altura.
+
+22
+00:02:22.131 --> 00:02:29.828
+A alma já tem o centroide no eixo, então não precisa de Steiner: dez vezes oitenta ao cubo sobre doze, 0,427 milhão.
+
+23
+00:02:30.178 --> 00:02:38.851
+Cada mesa tem o centro a quarenta e cinco milímetros do eixo. O I barra dela é pequeno, e o termo de Steiner é quase tudo: 2,033 milhões.
+
+24
+00:02:39.201 --> 00:02:44.902
+Somando a alma e as duas mesas, I x é 4,493 milhões de milímetros à quarta.
+
+25
+00:02:45.252 --> 00:02:47.156
+Agora a conferência, por outro caminho.
+
+26
+00:02:47.506 --> 00:02:57.676
+Pegue o retângulo cheio, de cem por cem, e subtraia os dois vazios de quarenta e cinco por oitenta. Dá o mesmo resultado. Aqui pode subtrair direto porque todos têm o centroide no mesmo eixo.
+
+27
+00:02:58.026 --> 00:03:02.565
+E o raio de giração é a raiz de I x sobre a área, 40,1 milímetros.
+
+28
+00:03:03.366 --> 00:03:08.567
+O produto de inércia é a integral de x vezes y. Pode ser positivo, negativo ou zero.
+
+29
+00:03:08.917 --> 00:03:15.093
+Se algum dos eixos é de simetria, ele é zero. Por isso, cada retângulo, nos próprios eixos, tem produto zero.
+
+30
+00:03:15.443 --> 00:03:21.121
+Na transferência de eixos, entra a área vezes d x vezes d y, cada distância com o seu sinal.
+
+31
+00:03:21.471 --> 00:03:27.043
+Os momentos principais são a média de I x e I y, mais ou menos o raio R do círculo de Mohr.
+
+32
+00:03:27.393 --> 00:03:31.747
+O ângulo sai da tangente de dois theta p. No fim, lembre de dividir por dois.
+
+33
+00:03:32.097 --> 00:03:37.031
+Para conferir, a soma dos momentos principais tem de ser igual à soma de I x com I y.
+
+34
+00:03:37.832 --> 00:03:48.106
+Agora um exemplo que usa tudo: a cantoneira de abas iguais, com dez centímetros de lado e dois de espessura. O centroide dela fica a 3,22 centímetros de cada lado externo.
+
+35
+00:03:48.456 --> 00:03:54.227
+Monte a tabela com as áreas e as distâncias do centroide de cada parte ao centroide da figura, com sinal.
+
+36
+00:03:54.577 --> 00:04:04.004
+I x: para cada retângulo, b h ao cubo sobre doze mais a área vezes d y ao quadrado. A soma dá 314,2 centímetros à quarta.
+
+37
+00:04:04.354 --> 00:04:08.684
+I y dá o mesmo, porque a figura é simétrica em relação à diagonal.
+
+38
+00:04:09.034 --> 00:04:16.581
+No produto de inércia sobram só os termos de transferência. Os dois são negativos, e o total é menos 177,8.
+
+39
+00:04:16.931 --> 00:04:26.486
+Como I x é igual a I y, os eixos principais estão a quarenta e cinco graus, e o raio R é o próprio módulo do produto, 177,8.
+
+40
+00:04:26.836 --> 00:04:39.305
+Somando e subtraindo da média: I máximo de 492 e I mínimo de 136,4 centímetros à quarta. A soma dá 628,4, igual a I x mais I y.
+
+41
+00:04:40.105 --> 00:04:48.441
+Parte dois. Um corpo rígido pode transladar e girar, então o equilíbrio pede força resultante zero e momento resultante zero em relação a qualquer ponto.
+
+42
+00:04:48.791 --> 00:04:53.435
+No plano, são três equações independentes, e portanto no máximo três incógnitas.
+
+43
+00:04:53.785 --> 00:04:59.973
+O método é sempre o mesmo. Primeiro, o diagrama de corpo livre: tire os apoios e coloque no lugar as reações.
+
+44
+00:05:00.323 --> 00:05:03.655
+Segundo, troque cada carga distribuída pela força resultante.
+
+45
+00:05:04.005 --> 00:05:11.447
+Terceiro, some momentos no ponto por onde passa o maior número de incógnitas. Elas não têm braço ali, e sobra uma equação com uma incógnita.
+
+46
+00:05:11.797 --> 00:05:14.886
+Quarto, feche com a soma das forças em x e em y.
+
+47
+00:05:15.236 --> 00:05:20.692
+E quinto, confira com o momento em outro ponto. Leva dez segundos e pega quase todo erro de sinal.
+
+48
+00:05:21.492 --> 00:05:29.050
+A regra dos apoios é uma só: se o apoio impede um deslocamento, aparece uma força naquela direção. Se impede o giro, aparece um momento.
+
+49
+00:05:29.400 --> 00:05:34.637
+O rolete, ou uma superfície lisa, tem uma incógnita: a força perpendicular à superfície.
+
+50
+00:05:34.987 --> 00:05:38.202
+O cabo também tem uma, ao longo dele, e só sabe puxar.
+
+51
+00:05:38.552 --> 00:05:42.686
+O pino segura nas duas direções, mas deixa girar: duas incógnitas.
+
+52
+00:05:43.036 --> 00:05:47.320
+O engaste segura tudo: duas forças e um momento, três incógnitas.
+
+53
+00:05:47.670 --> 00:05:52.186
+Dois esquecimentos comuns: a componente horizontal do pino e o momento do engaste.
+
+54
+00:05:52.986 --> 00:06:00.765
+Aqui os dois assuntos se encontram. A resultante de uma carga distribuída é a área do diagrama de carga, e ela atua no centroide dessa área.
+
+55
+00:06:01.115 --> 00:06:04.749
+Carga uniforme: a força é w vezes L, no meio do trecho.
+
+56
+00:06:05.099 --> 00:06:12.100
+Carga triangular: w vezes L sobre dois, a um terço do lado mais carregado, ou dois terços do lado que começa em zero.
+
+57
+00:06:12.450 --> 00:06:17.326
+Se for um trapézio, separe em um retângulo e um triângulo, cada um com a sua força.
+
+58
+00:06:17.676 --> 00:06:21.844
+E olhe a unidade: quilonewton por metro, vezes metro, dá quilonewton.
+
+59
+00:06:22.644 --> 00:06:31.781
+Problema um: viga de seis metros, pino em A e rolete em B, com dois quilonewtons por metro no vão todo e seis quilonewtons a dois metros de A. Ache as reações.
+
+60
+00:06:32.131 --> 00:06:38.934
+No diagrama de corpo livre entram A x e R A no pino, e R B no rolete. Três incógnitas, três equações.
+
+61
+00:06:39.284 --> 00:06:43.731
+A carga distribuída vira doze quilonewtons no meio da viga, a três metros de A.
+
+62
+00:06:44.081 --> 00:06:51.639
+Momento em A: seis R B, menos doze vezes três, menos seis vezes dois, igual a zero. R B é oito quilonewtons.
+
+63
+00:06:51.989 --> 00:06:59.083
+Na vertical, R A é doze mais seis menos oito, dez quilonewtons. Na horizontal não há carga, então A x é zero.
+
+64
+00:06:59.433 --> 00:07:05.690
+Conferindo com o momento em B: menos sessenta, mais trinta e seis, mais vinte e quatro, dá zero. Fechou.
+
+65
+00:07:06.491 --> 00:07:13.248
+Problema dois: a mesma viga de seis metros, agora com carga triangular, de zero em A até nove quilonewtons por metro em B.
+
+66
+00:07:13.598 --> 00:07:19.124
+A resultante é a área do triângulo: seis vezes nove sobre dois, vinte e sete quilonewtons.
+
+67
+00:07:19.474 --> 00:07:25.941
+Ela passa pelo centroide do triângulo, a dois terços do vão a partir do lado que começa em zero. São quatro metros de A.
+
+68
+00:07:26.291 --> 00:07:32.816
+Momento em A: seis R B menos vinte e sete vezes quatro, igual a zero. R B é dezoito quilonewtons.
+
+69
+00:07:33.166 --> 00:07:39.806
+E R A é o que falta: nove quilonewtons. Faz sentido, porque o apoio perto da parte mais carregada segura o dobro.
+
+70
+00:07:40.156 --> 00:07:46.112
+Quem põe a resultante no meio do vão encontra 13,5 para cada lado. É o erro que essa questão procura.
+
+71
+00:07:46.912 --> 00:07:54.378
+Problema três: viga em balanço de três metros, engastada em A, com dois quilonewtons por metro e mais quatro quilonewtons na ponta.
+
+72
+00:07:54.728 --> 00:08:00.602
+O engaste tem três reações: A x, A y e o momento M A, que arbitramos no sentido anti-horário.
+
+73
+00:08:00.952 --> 00:08:04.714
+A carga distribuída vira seis quilonewtons a um metro e meio da parede.
+
+74
+00:08:05.064 --> 00:08:10.207
+Nas forças, A x é zero e A y é seis mais quatro, dez quilonewtons.
+
+75
+00:08:10.557 --> 00:08:17.988
+No momento em A: M A, menos seis vezes um e meio, menos quatro vezes três, igual a zero. M A é vinte e um quilonewtons metro.
+
+76
+00:08:18.338 --> 00:08:23.446
+Deu positivo, então o sentido arbitrado está certo: a parede impede a viga de girar para baixo.
+
+77
+00:08:24.246 --> 00:08:34.521
+Problema quatro: os apoios estão em zero e em quatro metros, e a viga continua dois metros além de B, com dez quilonewtons na ponta. Entre A e B há dois quilonewtons por metro.
+
+78
+00:08:34.871 --> 00:08:38.191
+A distribuída vale oito quilonewtons, a dois metros de A.
+
+79
+00:08:38.541 --> 00:08:46.575
+Momento em A: quatro R B, menos oito vezes dois, menos dez vezes seis, igual a zero. R B é dezenove quilonewtons.
+
+80
+00:08:46.925 --> 00:08:51.465
+Na vertical, R A é oito mais dez menos dezenove: menos um quilonewton.
+
+81
+00:08:51.815 --> 00:08:59.570
+O negativo quer dizer que o sentido é o contrário do arbitrado: o apoio A puxa a viga para baixo, porque a carga no balanço tenta levantar aquele lado.
+
+82
+00:08:59.920 --> 00:09:06.596
+Deixe o sinal na resposta e escreva o sentido. Se o apoio fosse um cavalete simples, que não puxa, a viga tombaria.
+
+83
+00:09:07.396 --> 00:09:16.348
+Problema cinco: barra de três metros e duzentos newtons, articulada na parede em A. A ponta segura quinhentos newtons e é sustentada por um cabo a trinta graus.
+
+84
+00:09:16.698 --> 00:09:23.501
+No diagrama entram A x e A y no pino, a tração T ao longo do cabo, o peso no meio da barra e a carga na ponta.
+
+85
+00:09:23.851 --> 00:09:34.683
+Momento em A elimina o pino. Do cabo, só a componente vertical tem braço: T seno de trinta, vezes três, menos duzentos vezes um e meio, menos quinhentos vezes três, igual a zero.
+
+86
+00:09:35.033 --> 00:09:40.350
+Um e meio T é igual a mil e oitocentos, e a tração é mil e duzentos newtons.
+
+87
+00:09:40.700 --> 00:09:48.375
+Na horizontal, o cabo puxa a barra contra a parede, e o pino responde com T cosseno de trinta, cerca de mil e trinta e nove newtons.
+
+88
+00:09:48.725 --> 00:09:54.611
+Na vertical, as cargas somam setecentos e o cabo já segura seiscentos. Sobram cem newtons para o pino.
+
+89
+00:09:55.411 --> 00:10:04.351
+Problema seis, um clássico: escada de cinco metros e trezentos newtons, com o pé a três metros de uma parede lisa, sobre chão áspero. Que força a parede faz?
+
+90
+00:10:04.701 --> 00:10:11.133
+Parede lisa só empurra na perpendicular, então a força N p é horizontal. No chão há duas: a normal N e o atrito.
+
+91
+00:10:11.483 --> 00:10:15.070
+Por Pitágoras, a escada encosta na parede a quatro metros de altura.
+
+92
+00:10:15.420 --> 00:10:25.045
+Faça o momento no pé da escada, que elimina as duas forças do chão. O braço da força horizontal é a altura, quatro metros. O braço do peso é metade da base, um metro e meio.
+
+93
+00:10:25.395 --> 00:10:31.595
+Quatro N p é igual a quatrocentos e cinquenta, e N p é 112,5 newtons.
+
+94
+00:10:31.945 --> 00:10:39.189
+As forças fecham o resto: a normal é trezentos, e o atrito vale 112,5 newtons, apontando para a parede.
+
+95
+00:10:39.539 --> 00:10:44.624
+Guarde isto: braço é a distância perpendicular à linha da força, e não o comprimento da escada.
+
+96
+00:10:45.424 --> 00:10:53.354
+Antes de resolver, conte as reações. No plano, três reações bem colocadas fazem uma estrutura isostática: a estática resolve sozinha.
+
+97
+00:10:53.704 --> 00:10:56.943
+Com menos de três, ela é hipostática e pode se mover.
+
+98
+00:10:57.293 --> 00:11:02.553
+Com mais de três, é hiperestática: faltam equações, e é preciso considerar deformações.
+
+99
+00:11:02.903 --> 00:11:10.867
+Mas contar não basta. Se todas as reações são paralelas, ou todas passam pelo mesmo ponto, o corpo ainda pode se mover, mesmo com três.
+
+100
+00:11:11.217 --> 00:11:18.740
+Um atalho: se uma barra sem peso recebe força em só dois pontos, as forças são iguais, opostas e ficam na reta que une esses pontos.
+
+101
+00:11:19.090 --> 00:11:22.782
+E três forças não paralelas em equilíbrio sempre se cruzam em um ponto.
+
+102
+00:11:23.582 --> 00:11:26.520
+Para fechar, uma lista para passar o olho antes de entregar.
+
+103
+00:11:26.870 --> 00:11:28.646
+Furo entra com área negativa.
+
+104
+00:11:28.996 --> 00:11:32.816
+Na integração, o y da faixa vertical é a metade da altura.
+
+105
+00:11:33.166 --> 00:11:36.150
+No b h ao cubo, h é perpendicular ao eixo.
+
+106
+00:11:36.500 --> 00:11:39.123
+Steiner sempre parte do centroide da própria parte.
+
+107
+00:11:39.473 --> 00:11:42.341
+No produto de inércia, as distâncias levam sinal.
+
+108
+00:11:42.691 --> 00:11:46.337
+No diagrama, não esqueça A x no pino nem o momento no engaste.
+
+109
+00:11:46.687 --> 00:11:50.077
+A resultante da carga distribuída passa pelo centroide da carga.
+
+110
+00:11:50.427 --> 00:11:53.085
+Comece pelo momento no ponto com mais incógnitas.
+
+111
+00:11:53.435 --> 00:11:56.059
+Reação negativa é sentido contrário, não erro.
+
+112
+00:11:56.409 --> 00:11:58.453
+E confira com o momento em outro ponto.
+
+113
+00:11:58.803 --> 00:12:03.354
+Os exercícios com resposta conferida estão nos tópicos do caderno. Bons estudos.

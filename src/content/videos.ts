@@ -2,7 +2,7 @@ import type { SubjectId } from "./types.ts";
 
 /**
  * Vídeos de revisão por unidade. Os arquivos ficam em public/videos/<arquivo>.mp4, .vtt (legenda) e .jpg (capa).
- * Gerados por scripts/videos/montar.py a partir de scripts/videos/roteiro.py: slides com os exemplos resolvidos dos
+ * Gerados por scripts/videos/montar.py a partir de scripts/videos/roteiro.py e roteiro_estatica_geral.py: slides com os exemplos resolvidos dos
  * tópicos e narração sintética. Duração e capítulos saem da montagem; o `npm test` confere que batem com o vídeo e a legenda.
  */
 export interface VideoRevisao {
@@ -16,6 +16,34 @@ export interface VideoRevisao {
 }
 
 export const videos: VideoRevisao[] = [
+  {
+    materia: "estatica",
+    unidade: 2, // a mais recente das duas que ele junta
+    titulo: "Estática, revisão em duas partes",
+    descricao: "Propriedades geométricas (centroide por integração, perfil I, cantoneira até os eixos principais) e equilíbrio de corpos rígidos, com seis problemas de reações resolvidos.",
+    arquivo: "estatica-geral-revisao",
+    duracao: 724.15,
+    capitulos: [
+      { t: 0.0, titulo: "Estática: revisão em duas partes" },
+      { t: 23.89, titulo: "Parte 1: centroide" },
+      { t: 53.98, titulo: "Exemplo: área sob uma parábola" },
+      { t: 99.36, titulo: "Momento de inércia e Steiner" },
+      { t: 133.89, titulo: "Exemplo: perfil I por dois caminhos" },
+      { t: 183.37, titulo: "Produto de inércia e eixos principais" },
+      { t: 217.83, titulo: "Exemplo: cantoneira até o fim" },
+      { t: 280.11, titulo: "Parte 2: equilíbrio de corpos rígidos" },
+      { t: 321.49, titulo: "Apoios e reações" },
+      { t: 352.99, titulo: "Cargas distribuídas: a parte 1 de volta" },
+      { t: 382.64, titulo: "Problema 1: viga biapoiada" },
+      { t: 426.49, titulo: "Problema 2: carga triangular" },
+      { t: 466.91, titulo: "Problema 3: viga engastada" },
+      { t: 504.25, titulo: "Problema 4: balanço e reação negativa" },
+      { t: 547.4, titulo: "Problema 5: barra com cabo" },
+      { t: 595.41, titulo: "Problema 6: escada na parede lisa" },
+      { t: 645.42, titulo: "Dá para resolver só com a estática?" },
+      { t: 683.58, titulo: "Lista de conferência" },
+    ],
+  },
   {
     materia: "estatica",
     unidade: 2,

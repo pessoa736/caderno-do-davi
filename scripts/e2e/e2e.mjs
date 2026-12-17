@@ -276,17 +276,17 @@ await shot("home-unidades");
     livreId = (await cdp("Page.addScriptToEvaluateOnNewDocument", { source: LIVRE })).result.identifier;
   }
   // vídeos de revisão na página da matéria: o MP4 carrega com a duração declarada, a legenda entra e o capítulo pula para o trecho
-  for (const [materia, arquivo, nCap] of [["estatica", "estatica-revisao", 12], ["quimica", "quimica-revisao", 14]]) {
+  for (const [materia, arquivo, nCap] of [["estatica", "estatica-geral-revisao", 18], ["estatica", "estatica-revisao", 12], ["quimica", "quimica-revisao", 14]]) {
     await go(`/${materia}`, 1500);
-    await waitFor(`(()=>{const v=document.querySelector("[data-video] video");return v&&v.readyState>=1&&v.textTracks[0]?.cues?.length>0})()`, 15000, 300);
-    const vi = await ev(`(()=>{const v=document.querySelector("[data-video] video");if(!v)return null;const r=v.getBoundingClientRect();return {src:v.currentSrc,dur:v.duration,cues:v.textTracks[0]?.cues?.length??0,modo:v.textTracks[0]?.mode,caps:document.querySelectorAll("[data-video] [data-capitulo]").length,largura:Math.round(r.width),vw:innerWidth,poster:v.poster,pagina:document.documentElement.scrollWidth<=innerWidth+1}})()`);
-    const capT = await ev(`(async()=>{const v=document.querySelector("[data-video] video");v.muted=true;document.querySelector('[data-video] [data-capitulo="3"]').click();await new Promise(r=>setTimeout(r,700));const t=v.currentTime;v.pause();return {t,atual:document.querySelector('[data-video] [aria-current="true"]')?.dataset.capitulo}})()`);
+    await waitFor(`(()=>{const v=document.querySelector("[data-video='${arquivo}'] video");return v&&v.readyState>=1&&v.textTracks[0]?.cues?.length>0})()`, 15000, 300);
+    const vi = await ev(`(()=>{const v=document.querySelector("[data-video='${arquivo}'] video");if(!v)return null;const r=v.getBoundingClientRect();return {src:v.currentSrc,dur:v.duration,cues:v.textTracks[0]?.cues?.length??0,modo:v.textTracks[0]?.mode,caps:document.querySelectorAll("[data-video='${arquivo}'] [data-capitulo]").length,largura:Math.round(r.width),vw:innerWidth,poster:v.poster,pagina:document.documentElement.scrollWidth<=innerWidth+1}})()`);
+    const capT = await ev(`(async()=>{const v=document.querySelector("[data-video='${arquivo}'] video");v.muted=true;document.querySelector('[data-video="${arquivo}"] [data-capitulo="3"]').click();await new Promise(r=>setTimeout(r,700));const t=v.currentTime;v.pause();return {t,atual:document.querySelector('[data-video="${arquivo}"] [aria-current="true"]')?.dataset.capitulo}})()`);
     const esperado = await ev(`(async()=>{const r=await fetch(location.origin+"/videos/${arquivo}.vtt");return r.ok})()`);
-    check(`vídeo ${materia}: MP4 carrega com a duração do site, ${nCap} capítulos, legenda em português ligada e capa`, vi && vi.src.endsWith(`/videos/${arquivo}.mp4`) && vi.dur > 400 && vi.cues > 20 && vi.modo === "showing" && vi.caps === nCap && vi.poster.endsWith(`/videos/${arquivo}.jpg`) && vi.pagina && esperado, JSON.stringify(vi));
-    const cap3 = (await ev(`[...document.querySelectorAll("[data-video] [data-capitulo]")][3].innerText`)) ?? "";
+    check(`vídeo ${arquivo}: MP4 carrega com a duração do site, ${nCap} capítulos, legenda em português ligada e capa`, vi && vi.src.endsWith(`/videos/${arquivo}.mp4`) && vi.dur > 400 && vi.cues > 20 && vi.modo === "showing" && vi.caps === nCap && vi.poster.endsWith(`/videos/${arquivo}.jpg`) && vi.pagina && esperado, JSON.stringify(vi));
+    const cap3 = (await ev(`[...document.querySelectorAll("[data-video='${arquivo}'] [data-capitulo]")][3].innerText`)) ?? "";
     const [mm, ss] = cap3.split(/\s+/)[0].split(":").map(Number);
-    check(`vídeo ${materia}: o capítulo 4 pula para o início dele e fica marcado`, capT && Math.abs(capT.t - (mm * 60 + ss)) <= 1.5 && capT.atual === "3", JSON.stringify({ capT, cap3 }));
-    if (materia === "estatica") await shot("video-estatica");
+    check(`vídeo ${arquivo}: o capítulo 4 pula para o início dele e fica marcado`, capT && Math.abs(capT.t - (mm * 60 + ss)) <= 1.5 && capT.atual === "3", JSON.stringify({ capT, cap3 }));
+    await shot(`video-${arquivo}`);
   }
   // Rascunho: abre em tela cheia no celular; caneta desenha com pressão, dedo só move depois da caneta (palma não risca),
   // dois dedos dão zoom, borracha apaga, desfazer/refazer, retângulo, e fechar/abrir não perde o desenho

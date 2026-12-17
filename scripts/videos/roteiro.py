@@ -1,4 +1,4 @@
-# Roteiro dos dois vídeos de revisão. Cada cena: título, corpo em HTML com TeX entre $ (renderizado pelo KaTeX)
+# Roteiro dos vídeos de revisão (o que junta as duas partes de Estática fica em roteiro_estatica_geral.py). Cada cena: título, corpo em HTML com TeX entre $ (renderizado pelo KaTeX)
 # e as falas, uma frase por item. As falas viram a narração e a legenda; por isso vão escritas como se fala:
 # sem símbolos, com expoentes e fórmulas químicas por extenso.
 # Todos os números saem dos exemplos resolvidos do site, recalculados em Python antes de entrar aqui.
@@ -449,4 +449,6 @@ QUIMICA = {
     ],
 }
 
-VIDEOS = [ESTATICA, QUIMICA]
+from roteiro_estatica_geral import ESTATICA_GERAL  # noqa: E402
+
+VIDEOS = [ESTATICA, QUIMICA, ESTATICA_GERAL]
