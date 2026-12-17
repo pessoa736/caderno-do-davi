@@ -698,6 +698,11 @@ export interface Indices {
   chAprovada: number;
   chUtilizada: number;
   chPrevista: number;
+  // as somas por trás da MC e do IRA, para mostrar a conta
+  somaMC: number; // Σ(nota × CH) nas aprovadas com média
+  chMC: number; // Σ CH nas aprovadas com média
+  somaIRA: number; // Σ(nota × CH) nas aprovadas e reprovadas com média
+  chIRA: number;
 }
 
 /**
@@ -715,15 +720,46 @@ export function indices(linhas: LinhaIndice[], P: number, CHM: number, DP: numbe
   const aprov = ok.filter((l) => l.situacao === "aprovado");
   const comNota = aprov.filter((l) => l.nota !== null && Number.isFinite(l.nota));
   const chNota = comNota.reduce((a, l) => a + l.ch, 0);
-  const mc = chNota ? comNota.reduce((a, l) => a + l.nota! * l.ch, 0) / chNota : null;
+  const somaMC = comNota.reduce((a, l) => a + l.nota! * l.ch, 0);
+  const mc = chNota ? somaMC / chNota : null;
   const concluidas = ok.filter((l) => (l.situacao === "aprovado" || l.situacao === "reprovado") && l.nota !== null && Number.isFinite(l.nota));
   const chConcl = concluidas.reduce((a, l) => a + l.ch, 0);
-  const ira = chConcl ? concluidas.reduce((a, l) => a + l.nota! * l.ch, 0) / chConcl : null;
+  const somaIRA = concluidas.reduce((a, l) => a + l.nota! * l.ch, 0);
+  const ira = chConcl ? somaIRA / chConcl : null;
   const chAprovada = aprov.reduce((a, l) => a + l.ch, 0);
   const chUtilizada = ok.reduce((a, l) => a + l.ch, 0);
   const fech = chUtilizada ? chAprovada / chUtilizada : null;
   const chPrevista = P > 0 && DP > 0 ? (P * CHM) / DP : 0;
   const fepl = chPrevista ? chAprovada / chPrevista : null;
   const iea = mc !== null && fech !== null && fepl !== null ? mc * fech * fepl : null;
-  return { mc, ira, fech, fepl, iea, chAprovada, chUtilizada, chPrevista };
+  return { mc, ira, fech, fepl, iea, chAprovada, chUtilizada, chPrevista, somaMC, chMC: chNota, somaIRA, chIRA: chConcl };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Períodos (o P do FEPL), contados pelas matérias
+// ---------------------------------------------------------------------------------------------
+
+export const PERIODO_RE = /^\d{4}\.[12]$/;
+
+/** Semestre letivo da UFRN numa data: fevereiro a julho é .1, agosto a dezembro é .2, e janeiro ainda é o .2 do ano anterior. */
+export function semestreDe(d: Date): string {
+  const m = d.getMonth() + 1;
+  if (m === 1) return `${d.getFullYear() - 1}.2`;
+  return `${d.getFullYear()}.${m <= 7 ? 1 : 2}`;
+}
+
+export function semestreAnterior(p: string): string {
+  const [a, s] = p.split(".").map(Number);
+  return s === 2 ? `${a}.1` : `${a - 1}.2`;
+}
+
+/**
+ * P contado pelas matérias: cada período distinto em que há matrícula (aprovada, reprovada, trancada ou cancelada) conta 1.
+ * O semestre atual só entra com `contarAtual`, e aí entra mesmo sem nenhuma matéria lançada nele ainda.
+ * Períodos fora do formato AAAA.S são ignorados.
+ */
+export function contarPeriodos(periodos: (string | undefined)[], atual: string | null, contarAtual: boolean): string[] {
+  const set = new Set(periodos.filter((p): p is string => !!p && PERIODO_RE.test(p) && (contarAtual || p !== atual) && (!atual || p <= atual)));
+  if (contarAtual && atual) set.add(atual);
+  return [...set].sort();
 }

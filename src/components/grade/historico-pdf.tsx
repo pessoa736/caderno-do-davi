@@ -11,7 +11,7 @@ import type { EstruturaId } from "@/content/grade/tipos";
 const f4 = (v: number | null) => (v === null ? "—" : v.toLocaleString("pt-BR", { minimumFractionDigits: 4, maximumFractionDigits: 4 }));
 
 type Lido = { h: Historico; a: Aplicado; mc: number | null; det: { id: string | null; motivo: string }; trocou: boolean };
-type Antes = Pick<GradeState, "estrutura" | "marcas" | "linhas" | "periodos">;
+type Antes = Pick<GradeState, "estrutura" | "marcas" | "linhas" | "periodos" | "pManual">;
 
 /**
  * Canto da grade para o PDF do histórico do SIGAA: lê o arquivo no próprio navegador (nada é enviado), descobre a
@@ -41,8 +41,9 @@ export function HistoricoPdf({ g, st }: { g: Grade; st: GradeState }) {
         gAlvo.estrutura.chTotal,
         gAlvo.estrutura.prazoPadrao,
       ).mc;
-      setAntes({ estrutura: st.estrutura, marcas: st.marcas, linhas: st.linhas, periodos: st.periodos });
-      setGrade({ estrutura: alvo, marcas: a.marcas, linhas: a.linhas, periodos: a.periodos });
+      setAntes({ estrutura: st.estrutura, marcas: st.marcas, linhas: st.linhas, periodos: st.periodos, pManual: st.pManual });
+      // o P passa a ser contado pelos períodos das linhas do histórico
+      setGrade({ estrutura: alvo, marcas: a.marcas, linhas: a.linhas, periodos: a.periodos, pManual: false });
       setLido({ h, a, mc, det, trocou: alvo !== st.estrutura });
       setFase("pronto");
     } catch (x) {

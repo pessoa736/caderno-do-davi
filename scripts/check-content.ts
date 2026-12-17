@@ -1171,13 +1171,22 @@ let nEx = 0;
     if (G.indices([], 0, 2400, 6).ira !== null) err("grade: sem linha, IRA tem de ficar vazio");
     const soReprov = G.indices([{ ch: 60, nota: 2, situacao: "reprovado" }], 1, 2400, 6);
     if (soReprov.mc !== null || !perto(soReprov.ira, 2)) err(`grade: só reprovação, MC vazia e IRA 2, deu ${soReprov.mc} e ${soReprov.ira}`);
+    if (r.somaMC !== 8 * 60 + 6.5 * 90 + 9 * 30 || r.chMC !== 180 || !perto(r.somaIRA, r.somaMC + 3.2 * 60) || r.chIRA !== 240) err(`grade: somas da conta ${r.somaMC}/${r.chMC} e ${r.somaIRA}/${r.chIRA}`);
+    // P contado pelos períodos das matérias
+    const sem = (d: string) => G.semestreDe(new Date(`${d}T12:00:00`));
+    if ([sem("2026-01-20"), sem("2026-02-02"), sem("2026-07-31"), sem("2026-08-01"), sem("2026-12-17")].join() !== "2025.2,2026.1,2026.1,2026.2,2026.2") err("grade: semestreDe errado");
+    if (G.semestreAnterior("2026.1") !== "2025.2" || G.semestreAnterior("2026.2") !== "2026.1") err("grade: semestreAnterior errado");
+    const ps = ["2025.1", "2025.2", "2025.1", undefined, "2025", "2026.2", "2027.1"];
+    if (G.contarPeriodos(ps, "2026.2", false).join() !== "2025.1,2025.2") err(`grade: contarPeriodos sem o atual: ${G.contarPeriodos(ps, "2026.2", false)}`);
+    if (G.contarPeriodos(ps, "2026.2", true).join() !== "2025.1,2025.2,2026.2") err(`grade: contarPeriodos com o atual: ${G.contarPeriodos(ps, "2026.2", true)}`);
+    if (G.contarPeriodos(["2025.1"], "2026.1", true).join() !== "2025.1,2026.1") err("grade: com o atual, ele entra mesmo sem matéria lançada");
   }
 
   // arquivo de progresso com a grade: ida e volta, junção e arquivo antigo sem grade
   {
     const vazio = { cards: {}, solved: {}, quizBest: {}, visited: {} };
-    const ga = { estrutura: "computacao" as const, marcas: { ECT3101: "feita" as const, DCA3606: "quero" as const, ECT3302: "cursando" as const, ECT3201: "cursando" as const }, meta: 5, chMax: 360, periodos: 3, contarCursando: false, perfil: "trabalho" as const, linhas: [{ id: "a", code: "ECT3101", nome: "x", ch: 60, nota: "7,5", situacao: "aprovado" as const, periodo: "2025.2" }] };
-    const gb = { estrutura: "generalista" as const, marcas: { DCA3606: "feita" as const, ECT3102: "quero" as const, ECT3302: "quero" as const, ECT3201: "feita" as const }, meta: 3, chMax: 0, periodos: 1, contarCursando: true, perfil: "adequado" as const, linhas: [] };
+    const ga = { estrutura: "computacao" as const, marcas: { ECT3101: "feita" as const, DCA3606: "quero" as const, ECT3302: "cursando" as const, ECT3201: "cursando" as const }, meta: 5, chMax: 360, periodos: 3, pManual: true, contarAtual: true, contarCursando: false, perfil: "trabalho" as const, linhas: [{ id: "a", code: "ECT3101", nome: "x", ch: 60, nota: "7,5", situacao: "aprovado" as const, periodo: "2025.2" }] };
+    const gb = { estrutura: "generalista" as const, marcas: { DCA3606: "feita" as const, ECT3102: "quero" as const, ECT3302: "quero" as const, ECT3201: "feita" as const }, meta: 3, chMax: 0, periodos: 1, pManual: false, contarAtual: false, contarCursando: true, perfil: "adequado" as const, linhas: [] };
     const ida = P.lerArquivo(JSON.stringify(P.montarArquivo(vazio, {}, ga)));
     if (!ida.ok || JSON.stringify(ida.arquivo.grade) !== JSON.stringify(ga)) err("grade: salvar e carregar não devolve a mesma grade (com Pagando, contarCursando, perfil e período da linha)");
     const j = P.juntarGrade(ga, gb)!;
@@ -1186,6 +1195,8 @@ let nEx = 0;
     const semCampo = P.lerArquivo(JSON.stringify({ app: "estudos-ect", versao: 1, progresso: vazio, grade: { ...gb, contarCursando: undefined, perfil: undefined } }));
     if (!semCampo.ok || semCampo.arquivo.grade?.contarCursando !== true) err("grade: arquivo sem contarCursando tem de contar o que está pagando (padrão)");
     if (semCampo.ok && semCampo.arquivo.grade?.perfil !== "personalizado") err("grade: arquivo de antes dos perfis tem de abrir no personalizado (mantém a meta escolhida)");
+    const semP = P.lerArquivo(JSON.stringify({ app: "estudos-ect", versao: 1, progresso: vazio, grade: { ...ga, pManual: undefined, contarAtual: undefined, linhas: [{ ...ga.linhas[0], periodo: undefined }] } }));
+    if (!semP.ok || semP.arquivo.grade?.pManual !== true || semP.arquivo.grade?.contarAtual !== false) err("grade: arquivo de antes do P automático, com P digitado e linha sem período, tem de manter o P à mão");
     const perfilRuim = P.lerArquivo(JSON.stringify({ app: "estudos-ect", versao: 1, progresso: vazio, grade: { ...gb, perfil: "turbo" } }));
     if (!perfilRuim.ok || perfilRuim.arquivo.grade?.perfil !== "personalizado") err("grade: perfil desconhecido tem de virar personalizado");
     const antigo = P.lerArquivo(JSON.stringify({ app: "estudos-ect", versao: 1, progresso: vazio, lua: {} }));

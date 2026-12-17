@@ -489,6 +489,8 @@ Hoje a grade abre como uma ferramenta, com 4 abas, muitos números e avisos. Que
 - [ ] **Visual calmo:** mais espaço, menos bordas, cores suaves, alvos de toque de 44 px. Modo escuro conferido. Sem animação com `prefers-reduced-motion`.
 - [ ] Teste com 3 colegas (uma tarefa cada: "monte seu próximo semestre"), anotando onde travam, antes e depois. Os ajustes saem do que for observado.
 
+- [x] **Aba Índices reorganizada (17/12/2026):** os índices ficam no topo e as matérias embaixo, as mais novas primeiro. Cada linha tem um campo Período, e o P passa a ser contado sozinho (períodos distintos das matérias), com "Contar com o semestre atual" (o semestre em curso entra no P e as matérias dele nos índices; com isso aparece "Trazer as que estou pagando") e "corrigir à mão" para suspensão ou mobilidade. Embaixo dos índices, a conta com os números da pessoa (MC = 2.313 ÷ 300 = 7,7100, FEPL = 300 ÷ (3 × 2.400 ÷ 6)…), barras para FECH e FEPL e uma tabela matéria por matéria. Grade e arquivo de progresso salvos antes disso, com P digitado e linha sem período, continuam com o P à mão. **Verificado:** `npm test` (somas da conta, semestre da data, contagem de períodos, arquivo antigo) e E2E completo **782/782**.
+
 ## 18. Deep Learning Unidade 3 e trava de leitura opcional (pedido de 16/12/2026)
 
 - [x] **Trava de leitura opcional.** Antes, Simular, Quiz e Exercícios ficavam com cadeado até cumprir o tempo de leitura. Pedido do Davi: tem gente que desanima se é obrigada a ler. Agora o padrão é **sem trava**: a aba Ler mostra só o tempo médio e um botão discreto, "Quero ler antes de praticar", que pergunta antes de ligar (vale para todos os tópicos, fica salvo em `caderno:trava-leitura:v1`, desliga num toque). Ligada, tudo funciona como na seção 2 e na 13. Sem trava não há cronômetro nem pedido de tela ligada. Termos e README atualizados. E2E: sem trava o quiz abre direto; "Agora não" não liga; confirmar liga e salva; desligar apaga a escolha.
@@ -496,3 +498,15 @@ Hoje a grade abre como uma ferramenta, com 4 abas, muitos números e avisos. Que
 - **Verificado:** `npm test` confere a lib (exemplos resolvidos, máscara causal, saturação sem √dₖ em d = 512, Q-learning chegando à política ótima em 3 000 episódios, V*(início) pela soma do caminho, 1-NN com características boas e ruins, Dice = 2·IoU/(1 + IoU)) e refaz pela conta todos os exercícios e questões numéricas novas. Mutações pegas: atenção sem escala, união errada no IoU, resposta de exercício trocada.
 - [ ] Revisão humana do texto da Unidade 3 contra as aulas.
 - [ ] Lua Lab da Unidade 3 (Q-learning e atenção à mão).
+
+## 19. Revisão de segurança do site (pedido de 17/12/2026)
+
+O site não tem conta nem servidor no GitHub Pages, mas lê coisas de fora no navegador: PDF do histórico, arquivo de progresso, links de perfil, mensagens P2P da party e código Lua. Uma passada dedicada, com o que for achado virando item aqui:
+
+- [ ] **Entradas que vêm de fora:** conferir o leitor de PDF próprio (`src/lib/pdf-texto.ts`) contra PDF malformado ou gigante (travar a aba, estourar memória no inflate), o arquivo de progresso (`src/lib/progress-file.ts`) contra JSON enorme ou com `__proto__`, e o código de perfil `#p=` e o convite `#entrar=` contra valores longos ou quebrados.
+- [ ] **Party P2P:** revisar a validação de forma e tamanho de toda mensagem (`src/lib/party-sessao.ts`, `src/lib/party-jogo.ts`), o que cada um vê do outro (IP pelo WebRTC, apelido) e se `/termos` diz isso direito.
+- [ ] **HTML injetado:** os dois `dangerouslySetInnerHTML` (`src/app/layout.tsx` e `src/lib/md.tsx`) só podem receber conteúdo do próprio repositório; conferir que nada digitado pela pessoa ou vindo da rede chega neles.
+- [ ] **Lua Lab:** o fengari roda num Worker (`src/workers/lua.worker.ts`); conferir limite de tempo e de memória para laço infinito e que o código não alcança a página.
+- [ ] **Cabeçalhos:** o GitHub Pages não deixa pôr cabeçalho; avaliar uma CSP por `<meta>` (scripts só do próprio site, `connect-src` só para os relays e STUN da party) sem quebrar KaTeX, Motion e o worker.
+- [ ] **Dependências:** `npm audit` e conferir as versões de Next, Trystero e fengari; ver se vale ligar o Dependabot no GitHub.
+- [ ] **API fora do Pages:** o rate limit da rota `submit` (seção 5) entra aqui, se o site for publicado com servidor.

@@ -99,6 +99,9 @@ function lerGrade(v: unknown, descartados: { n: number }): GradeState | undefine
     meta: inteiro(v.meta, 1, 14, 4),
     chMax: inteiro(v.chMax, 0, 1000, 0),
     periodos: inteiro(v.periodos, 0, 20, 0),
+    // arquivo de antes do P automático: quem tinha P digitado e linha sem período continua com o P à mão
+    pManual: typeof v.pManual === "boolean" ? v.pManual : inteiro(v.periodos, 0, 20, 0) > 0 && linhas.some((l) => !l.periodo),
+    contarAtual: v.contarAtual === true,
     contarCursando: v.contarCursando !== false,
     // arquivo de antes dos perfis: personalizado, para manter a meta e o teto escolhidos
     perfil: (PERFIS_IDS as readonly string[]).includes(v.perfil as string) ? (v.perfil as GradeState["perfil"]) : "personalizado",

@@ -23,14 +23,16 @@ export interface GradeState {
   marcas: Record<string, Marca>;
   meta: number; // semestres que faltam
   chMax: number; // 0 = usar o teto da estrutura
-  periodos: number; // períodos já cursados (P do FEPL)
+  periodos: number; // P digitado à mão (só vale com pManual)
+  pManual: boolean; // false = P contado pelos períodos das matérias
+  contarAtual: boolean; // o semestre atual entra no P (e as matérias dele, nos índices)
   contarCursando: boolean; // no plano, o que está sendo cursado conta como pago a partir do próximo semestre
   perfil: PerfilId; // ritmo do plano; "personalizado" usa meta e chMax
   linhas: LinhaSalva[];
 }
 
 export const GRADE_KEY = "caderno:grade:v1";
-export const gradeVazia: GradeState = { estrutura: "generalista", marcas: {}, meta: 4, chMax: 0, periodos: 0, contarCursando: true, perfil: "adequado", linhas: [] };
+export const gradeVazia: GradeState = { estrutura: "generalista", marcas: {}, meta: 4, chMax: 0, periodos: 0, pManual: false, contarAtual: false, contarCursando: true, perfil: "adequado", linhas: [] };
 
 let cache: GradeState | null = null;
 const listeners = new Set<() => void>();
@@ -43,6 +45,8 @@ function load(): GradeState {
     // grade salva antes dos perfis: fica no personalizado, com a meta e o teto que a pessoa já tinha escolhido
     cache = salvo ? { ...gradeVazia, perfil: "personalizado", ...salvo } : gradeVazia;
     if (!ehEstrutura(cache!.estrutura)) cache = { ...cache!, estrutura: "generalista" };
+    // salvo antes do P automático: quem digitou um P e tem matéria sem período continua com o P dela
+    if (salvo && !("pManual" in salvo) && cache!.periodos > 0 && cache!.linhas.some((l) => !l.periodo)) cache = { ...cache!, pManual: true };
   } catch {
     cache = gradeVazia;
   }

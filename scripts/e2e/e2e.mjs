@@ -1084,7 +1084,12 @@ if (only("grade")) {
   const notas = ["7,5", "8", "6,2", "9.1", "5", "10", "7"];
   for (let i = 0; i < notas.length; i++) await setInput(`input[aria-label="média da linha ${i + 1}"]`, notas[i]);
   await setSel('select[aria-label="situação da linha 5"]', "reprovado");
+  // as trazidas não têm período: P automático fica 0; corrige à mão para 1
+  check("grade índices: sem período nas linhas, o P contado é 0", (await ev(`document.querySelector("[data-p]")?.dataset.p`)) === "0");
+  await tap(`(b)=>b.dataset.acao==="p-manual"`); await sleep(200);
   await setInput("#periodos", 1); await sleep(300);
+  const ordemTela = await ev(`[...document.querySelectorAll("[data-linha]")].map(li=>li.dataset.linha).join()`);
+  check("grade índices: as matérias mais novas aparecem primeiro", ordemTela === "6,5,4,3,2,1,0", ordemTela);
   const lido = await ev(`Object.fromEntries([...document.querySelectorAll("[data-indice]")].map(d=>[d.dataset.indice, d.querySelector("dd").innerText]))`);
   const pagas1 = geral.obrigatorias.filter((o) => o.nivel === 1).map((o) => o.code);
   const ordem = Object.keys(m).filter((c) => m[c] === "feita" && g.itens.has(c));
@@ -1098,6 +1103,8 @@ if (only("grade")) {
   await setInput('input[aria-label="média da linha 1"]', "11"); await sleep(200);
   const inval = await ev(`({inv:document.querySelector('input[aria-label="média da linha 1"]').getAttribute("aria-invalid"), t:document.querySelector("[data-contas]").innerText})`);
   check("grade índices: média 11 é marcada como inválida e avisada", inval.inv === "true" && /inválida/.test(inval.t), JSON.stringify(inval));
+  const conta = await ev(`[...document.querySelectorAll("[data-conta-indice]")].map(d=>d.dataset.contaIndice+": "+d.innerText.replace(/\\s+/g," ")).join(" | ")`);
+  check("grade índices: a conta mostra o FEPL com P = 1 e os números da pessoa", conta.includes(`FEPL`) && conta.includes(`(1 × ${geral.chTotal.toLocaleString("pt-BR")} ÷ ${geral.prazoPadrao})`), conta.slice(0, 400));
   await setInput('input[aria-label="média da linha 1"]', "7,5");
   await semRolagem("[Índices]");
   await shot("grade-indices");
@@ -1256,10 +1263,14 @@ if (only("grade")) {
 
     // índices: preenchidos pelo PDF
     await tapText("Índices", "[role=tab]"); await sleep(400);
-    const ind = await ev(`({n:document.querySelectorAll("[data-linha]").length, mc:document.querySelector('[data-indice="MC"] dd')?.innerText, p:document.querySelector("#periodos")?.value, rot:document.querySelector('[data-linha="0"] label span')?.innerText})`);
+    const ind = await ev(`({n:document.querySelectorAll("[data-linha]").length, mc:document.querySelector('[data-indice="MC"] dd')?.innerText, p:document.querySelector("[data-p]")?.dataset.p, rot:document.querySelector('[data-linha="0"] input[aria-label^="período"]')?.value})`);
     const ri = G.indices(esp.linhas.map((l) => ({ ch: l.ch, nota: l.nota ? Number(l.nota.replace(",", ".")) : null, situacao: l.situacao })), 2, geral.chTotal, geral.prazoPadrao);
     const fx = (v) => v.toLocaleString("pt-BR", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
     check("grade histórico: índices com 8 linhas, P = 2, MC 7,4773 e o período em cada linha", ind.n === 8 && ind.p === "2" && ind.mc === fx(ri.mc) && ind.mc === "7,4773" && /2025\.1/.test(ind.rot), JSON.stringify(ind));
+    await ev(`document.querySelector("#contar-atual").click(); true`); await sleep(300);
+    const comAtual = await ev(`document.querySelector("[data-p]")?.dataset.p`);
+    check("grade histórico: Contar com o semestre atual soma 1 ao P (2 → 3)", comAtual === "3", comAtual);
+    await ev(`document.querySelector("#contar-atual").click(); true`); await sleep(300);
     await semRolagem("[Índices, com PDF]");
 
     // Desfazer devolve marcas, linhas e P de antes
