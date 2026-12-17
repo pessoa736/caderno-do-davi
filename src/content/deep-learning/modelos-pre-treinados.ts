@@ -1,0 +1,318 @@
+import type { Topic } from "../types.ts";
+
+export const topic: Topic = {
+  slug: "modelos-pre-treinados",
+  title: "Modelos Pré-treinados: DINOv2 e SAM",
+  summary:
+    "Em vez de treinar do zero, reaproveita-se uma rede já treinada em milhões de imagens: o DINOv2 entrega vetores que já separam o que é parecido, bons para classificar com poucos rótulos e buscar imagens; o SAM recorta o objeto de uma caixa ou de um ponto, e a qualidade da máscara se mede pelo IoU.",
+  objectives: [
+    "Escolher entre congelar um modelo pré-treinado e só usar as características, ou ajustá-lo, a partir de quantos dados há.",
+    "Classificar uma imagem pelo vizinho mais próximo, com similaridade de cosseno entre vetores de características.",
+    "Explicar o que o DINOv2 entrega (vetor da imagem e vetores dos patches) e os três usos: classificar, buscar e achar a mesma parte.",
+    "Descrever a segmentação por prompt do SAM e transformar máscaras em rótulos de segmentação.",
+    "Calcular IoU e Dice entre duas máscaras e relacionar um com o outro.",
+  ],
+  prerequisites: ["aprendizado-por-reforco"],
+  hook: {
+    question:
+      "Você tem só 5 fotos rotuladas de cada uma das 37 raças de cães e gatos do conjunto Oxford-IIIT Pet: 185 fotos. Treinar uma rede convolucional do zero com elas funciona?",
+    answer:
+      "Quase certamente não: com 185 fotos, a rede decora o treino e erra no resto. O jeito é **não treinar a parte difícil**. Um modelo como o **DINOv2** já aprendeu, com 142 milhões de imagens e sem nenhum rótulo, a transformar uma foto num vetor em que fotos parecidas ficam perto. Basta passar as 185 fotos por ele, guardar os vetores e, para uma foto nova, procurar o vetor rotulado mais parecido (o **vizinho mais próximo**, por cosseno). Sem treinar nada, esse classificador já acerta a maioria. Reaproveitar o que outra rede aprendeu é o que se faz na prática quase sempre.",
+  },
+  sections: [
+    {
+      title: "Por que reaproveitar, e como",
+      body: `Treinar uma rede grande custa dados, energia e tempo que quase ninguém tem para cada problema. Mas as primeiras camadas de qualquer rede de visão aprendem coisas parecidas (bordas, texturas, partes de objetos), e um modelo treinado em muitas imagens variadas aprende **características gerais**. Há duas formas de reaproveitá-las:
+
+- **Congelar e extrair:** os pesos do modelo não mudam. Cada imagem vira um vetor, e um classificador simples (vizinho mais próximo, ou uma única camada linear, o *linear probe*) trabalha sobre os vetores. Treina em segundos e quase não sobreajusta.
+- **Ajuste fino:** os pesos do modelo continuam treinando no problema novo, com taxa de aprendizado pequena para não apagar o que já sabia. Muitas vezes só as últimas camadas são liberadas.
+
+Regra prática: **poucos dados ou domínio parecido** → congelar. **Muitos dados e domínio diferente** (raio-X, imagem de satélite) → ajustar, ao menos o fim da rede.
+
+> Comparar vetores se faz por **cosseno**: cos θ = (a·b)/(‖a‖‖b‖). Ele mede a direção e ignora o tamanho, que nesses vetores carrega pouca informação. Com vetores normalizados, o cosseno é só o produto escalar.`,
+    },
+    {
+      title: "DINOv2: características sem rótulo",
+      body: `O **DINOv2** (Meta, 2023) é um Vision Transformer (patches de 14 × 14) treinado de forma **autossupervisionada**: ninguém disse o que havia nas 142 milhões de imagens. O treino usa duas cópias da rede, um **aluno** e um **professor**. Cada uma vê um recorte diferente da mesma foto, e o aluno aprende a dar a mesma resposta que o professor; o professor é uma média móvel dos pesos do aluno. Para concordar sobre recortes diferentes, a rede tem de capturar o que a foto **é**, e não onde está cada pixel.
+
+A saída tem dois tipos de vetor:
+
+- o **vetor [CLS]**, um por imagem, que resume a foto inteira;
+- um **vetor por patch** (16 × 16 = 256 a 224 × 224 pixels), que descreve aquela região.
+
+Três usos, todos com o modelo congelado:
+
+1. **Classificar com poucos rótulos:** vizinho mais próximo, por cosseno, entre os vetores [CLS] rotulados.
+2. **Buscar imagens parecidas:** ordenar um acervo pelo cosseno com a foto de consulta.
+3. **Achar a mesma parte em outra foto:** comparar os vetores de patch de duas imagens; o patch da orelha de um gato combina com o da orelha de outro gato.`,
+    },
+    {
+      title: "SAM: recortar a partir de uma caixa ou de um ponto",
+      body: `Segmentar é dizer, pixel a pixel, o que pertence a um objeto. Rotular máscaras à mão é lento. O **SAM** (*Segment Anything Model*, Meta, 2023) segmenta **por prompt**: recebe a imagem e uma indicação (um ou mais pontos, ou uma caixa) e devolve a máscara do objeto indicado.
+
+Ele tem três partes:
+
+- um **codificador de imagem** pesado (um ViT), rodado **uma vez** por imagem;
+- um **codificador do prompt**, leve, para os pontos ou a caixa;
+- um **decodificador de máscara** leve, que junta os dois. Como um ponto pode ser ambíguo (a camisa ou a pessoa inteira?), ele devolve algumas máscaras, cada uma com uma nota de qualidade estimada.
+
+Foi treinado no **SA-1B**: 11 milhões de imagens e mais de 1 bilhão de máscaras. O **SAM 2** (2024) estende a ideia a vídeo, com uma memória que acompanha o objeto de quadro em quadro.
+
+Um uso típico: um detector (ou uma pessoa) desenha caixas, o SAM transforma cada caixa numa máscara, e as máscaras viram **rótulos de segmentação** para treinar outro modelo, a uma fração do custo de pintar à mão.`,
+    },
+    {
+      title: "Medir uma máscara: IoU e Dice",
+      body: `Para conferir uma máscara prevista B contra a verdadeira A, conta-se pixels:
+
+$$ \\text{IoU} = \\dfrac{|A \\cap B|}{|A \\cup B|}, \\qquad \\text{Dice} = \\dfrac{2\\,|A \\cap B|}{|A| + |B|}
+
+- IoU = 1: máscaras idênticas. IoU = 0: nenhum pixel em comum.
+- O Dice é sempre maior ou igual ao IoU, e um se calcula pelo outro: **Dice = 2·IoU/(1 + IoU)**. IoU de 0,5 é Dice de 0,667.
+- Em detecção, é comum contar um acerto quando o IoU passa de 0,5.
+
+O IoU pune os dois erros: pixel que sobra (falso positivo) aumenta a união, pixel que falta (falso negativo) diminui a interseção. Uma máscara que cobre a imagem inteira tem toda a verdade dentro dela, mas IoU baixo.
+
+> DINOv2 e SAM se completam: o primeiro diz **o que** é parecido com o quê; o segundo, **onde exatamente** está o objeto. Os próximos tópicos mostram o outro lado do capítulo: modelos de linguagem e modelos que juntam imagem e texto.`,
+    },
+  ],
+  workedExamples: [
+    {
+      statement:
+        "Vetores normalizados de três fotos rotuladas: gato a₁ = (1, 0), cachorro a₂ = (0,6; 0,8) e cachorro a₃ = (0, 1). Foto nova: q = (0,8; 0,6). Classifique pelo vizinho mais próximo (cosseno). E se a₂ não existisse?",
+      steps: [
+        "Os vetores já têm norma 1, então cosseno = produto escalar.",
+        "q·a₁ = 0,8; q·a₂ = 0,48 + 0,48 = 0,96; q·a₃ = 0,6.",
+        "O mais parecido é a₂ (0,96): a foto é classificada como cachorro.",
+        "Sem a₂, o mais parecido vira a₁ (0,8 contra 0,6): gato.",
+        "Com poucos rótulos, cada exemplo pesa muito: um único vizinho muda a resposta. Por isso a qualidade das características importa tanto, e por isso um k-NN com voto de vários vizinhos é mais estável.",
+      ],
+      answer: "Cachorro (cosseno 0,96 com a₂). Sem a₂, gato.",
+    },
+    {
+      statement:
+        "A caixa verdadeira de um objeto vai de (0, 0) a (10, 10) pixels; a prevista, de (2, 0) a (12, 10). Calcule IoU e Dice.",
+      steps: [
+        "Áreas: |A| = |B| = 10·10 = 100.",
+        "Interseção: x de 2 a 10 (8 pixels) e y de 0 a 10: 8·10 = 80.",
+        "União: 100 + 100 − 80 = 120.",
+        "IoU = 80/120 ≈ 0,667.",
+        "Dice = 2·80/(100 + 100) = 0,8. Confere: 2·0,667/1,667 = 0,8.",
+      ],
+      answer: "IoU ≈ 0,667 e Dice = 0,8.",
+    },
+  ],
+  simulation: {
+    id: "knn-poucos-rotulos",
+    prompt:
+      "Com características boas (pouco espalhamento), um exemplo por classe já basta. Espalhe as classes, como seriam os pixels crus, e veja o acerto despencar mesmo com mais rótulos.",
+  },
+  moreSimulations: [
+    {
+      id: "iou-mascara",
+      prompt: "Desloque e encolha a máscara prevista. Antes de mexer, preveja: um deslocamento de 2 células derruba o IoU para quanto?",
+    },
+  ],
+  mindmap: {
+    label: "Modelos pré-treinados",
+    note: "Reaproveitar o que outra rede aprendeu.",
+    children: [
+      {
+        label: "Como reaproveitar",
+        note: "Congelar ou ajustar.",
+        children: [
+          { label: "Congelar e extrair", note: "Vetores + classificador simples." },
+          { label: "Ajuste fino", note: "Treina mais, com taxa pequena." },
+        ],
+      },
+      {
+        label: "DINOv2",
+        note: "ViT autossupervisionado, aluno e professor.",
+        children: [
+          { label: "[CLS] e patches", note: "Um vetor da imagem, um por região." },
+          { label: "Cosseno", note: "Classificar, buscar, achar a parte." },
+        ],
+      },
+      {
+        label: "SAM",
+        note: "Máscara a partir de ponto ou caixa.",
+        children: [
+          { label: "Codificador uma vez", note: "Prompt e máscara são leves." },
+          { label: "IoU e Dice", note: "Dice = 2·IoU/(1 + IoU)." },
+        ],
+      },
+    ],
+  },
+  commonMistakes: [
+    "Ajustar todos os pesos de um modelo grande com poucas dezenas de imagens: ele sobreajusta e perde o que sabia. Com poucos dados, congele.",
+    "Comparar vetores de características por distância sem normalizar: vetores longos parecem distantes de tudo. Use cosseno ou normalize antes.",
+    "Achar que o DINOv2 precisa de rótulos para treinar: ele é autossupervisionado. Os rótulos só entram depois, para quem usa os vetores.",
+    "Confundir IoU com acerto por pixel: uma máscara vazia sobre um objeto pequeno acerta quase todos os pixels da imagem, mas tem IoU zero.",
+    "Somar as áreas na união sem tirar a interseção: |A ∪ B| = |A| + |B| − |A ∩ B|.",
+    "Esperar que o SAM diga o que é o objeto: ele recorta, não classifica. A classe vem de outro modelo ou de quem deu a caixa.",
+  ],
+  curiosities: [
+    "O nome DINO vem de *self-DIstillation with NO labels*: o aluno se destila do professor, que é ele mesmo de algumas atualizações atrás.",
+    "O SA-1B, conjunto de treino do SAM, foi montado com o próprio SAM no meio do caminho: anotadores corrigiam máscaras sugeridas pelo modelo, o modelo era retreinado com elas, e no fim a maior parte das máscaras foi gerada automaticamente.",
+    "Os vetores de patch do DINOv2 separam partes de objetos sem nunca terem visto um rótulo de parte: reduzidos a três componentes principais e pintados como cores, as mesmas partes de animais diferentes aparecem com a mesma cor.",
+  ],
+  applications: [
+    {
+      title: "Rotular dados de segmentação mais rápido",
+      text: "Pintar a máscara de um objeto à mão leva minutos; desenhar uma caixa, segundos. Com o SAM, quem anota só desenha a caixa e corrige a máscara quando precisa. As máscaras viram o conjunto de treino de um modelo menor e mais rápido, que é o que vai rodar no celular ou no robô.",
+    },
+    {
+      title: "Busca por imagem num acervo",
+      text: "Uma loja, um museu ou um laboratório calcula uma vez o vetor de cada imagem do acervo e guarda num índice. Para buscar, calcula o vetor da foto de consulta e pede os de maior cosseno. Com milhões de imagens, usam-se índices aproximados que acham os vizinhos sem comparar com todos.",
+    },
+  ],
+  quiz: [
+    {
+      id: "modelos-pre-treinados-q1",
+      kind: "mcq",
+      nivel: 1,
+      prompt: "\"Congelar\" um modelo pré-treinado quer dizer:",
+      options: [
+        "não atualizar os pesos dele e usar as saídas como características",
+        "apagar as últimas camadas",
+        "treinar com taxa de aprendizado zero só na primeira época",
+        "converter os pesos para inteiros",
+      ],
+      correct: 0,
+      explanation:
+        "Congelado, o modelo vira um extrator fixo; só o que vem depois (vizinho mais próximo, camada linear) é treinado. Tirar a cabeça de classificação é comum, mas não é congelar. Converter para inteiros é quantização.",
+    },
+    {
+      id: "modelos-pre-treinados-q2",
+      kind: "num",
+      nivel: 1,
+      prompt: "Qual é o cosseno entre os vetores (3, 4) e (4, 3)? Dê em porcentagem (se for 0,5, digite 50).",
+      answer: 96,
+      tolerance: 0.001,
+      unit: "%",
+      explanation: "a·b = 12 + 12 = 24; ‖a‖ = ‖b‖ = 5; cos = 24/25 = 0,96 → 96. Quem esquece de dividir pelas normas fica com 24.",
+    },
+    {
+      id: "modelos-pre-treinados-q3",
+      kind: "mcq",
+      nivel: 2,
+      prompt: "Como o DINOv2 aprende sem rótulos?",
+      options: [
+        "Um aluno vê recortes da imagem e aprende a dar a mesma resposta que um professor, que é uma média móvel do próprio aluno.",
+        "Aprende a prever a legenda de cada imagem.",
+        "Aprende a reconstruir os pixels apagados, e só isso.",
+        "Usa os rótulos do ImageNet escondidos no nome dos arquivos.",
+      ],
+      correct: 0,
+      explanation:
+        "É autodestilação: concordar entre recortes diferentes da mesma foto obriga a capturar o conteúdo. Prever legenda é o caminho do CLIP. Reconstruir pixels é a ideia do MAE (que o codificador do SAM usou), não a principal do DINOv2.",
+    },
+    {
+      id: "modelos-pre-treinados-q4",
+      kind: "num",
+      nivel: 2,
+      prompt: "Duas caixas 10 × 10 iguais, uma deslocada 5 pixels na horizontal em relação à outra. Qual é o IoU? Dê em porcentagem.",
+      answer: 33.333,
+      tolerance: 0.002,
+      unit: "%",
+      explanation: "Interseção 5·10 = 50; união 100 + 100 − 50 = 150; IoU = 50/150 ≈ 33,3 %. Quem divide pela área de uma caixa obtém 50 %: a união é maior que cada uma.",
+    },
+    {
+      id: "modelos-pre-treinados-q5",
+      kind: "mcq",
+      nivel: 2,
+      prompt: "Você deu ao SAM uma caixa em volta de um cachorro. O que ele devolve?",
+      options: [
+        "Uma máscara (ou algumas, com notas de qualidade) com os pixels do objeto dentro da caixa.",
+        "A palavra \"cachorro\".",
+        "Uma caixa mais apertada.",
+        "Um vetor de características da imagem inteira.",
+      ],
+      correct: 0,
+      explanation:
+        "O SAM recorta; não nomeia. Ele não devolve caixa (isso é detecção) nem vetor de imagem (isso seria o DINOv2 ou o CLIP).",
+    },
+    {
+      id: "modelos-pre-treinados-q6",
+      kind: "num",
+      nivel: 3,
+      prompt: "Um classificador linear (linear probe) sobre vetores de 768 dimensões, para as 37 raças do Oxford-IIIT Pet. Quantos parâmetros, com viés?",
+      answer: 28453,
+      tolerance: 0.0001,
+      explanation: "768·37 + 37 = 28 416 + 37 = 28 453. Minúsculo perto do modelo congelado embaixo dele, e por isso treina com poucas fotos.",
+    },
+    {
+      id: "modelos-pre-treinados-q7",
+      kind: "num",
+      nivel: 3,
+      prompt: "Uma máscara tem IoU = 0,5 com a verdadeira. Quanto vale o Dice? Dê em porcentagem.",
+      answer: 66.667,
+      tolerance: 0.002,
+      unit: "%",
+      explanation: "Dice = 2·IoU/(1 + IoU) = 1/1,5 ≈ 0,667. Quem dobra o IoU obtém 1, o que só aconteceria com máscaras idênticas.",
+    },
+    {
+      id: "modelos-pre-treinados-q8",
+      kind: "mcq",
+      nivel: 3,
+      prompt: "Quando o ajuste fino costuma valer mais que congelar o modelo?",
+      options: [
+        "Com muitos dados rotulados e um domínio bem diferente das imagens do pré-treino, como raio-X.",
+        "Com 10 imagens por classe de fotos comuns.",
+        "Sempre: ajustar nunca piora.",
+        "Nunca: congelar é sempre melhor.",
+      ],
+      correct: 0,
+      explanation:
+        "Ajustar precisa de dados para não sobreajustar e compensa quando as características gerais não servem bem. Com 10 imagens de fotos comuns, congelar ganha. Ajustar pode piorar (sobreajuste, esquecer o que sabia).",
+    },
+    {
+      id: "modelos-pre-treinados-q9",
+      kind: "num",
+      nivel: 4,
+      prompt:
+        "Um acervo de 1 milhão de imagens tem um vetor de 768 números de 4 bytes por imagem. Quantos GB (10⁹ bytes) ocupa o índice, sem compressão?",
+      answer: 3.072,
+      tolerance: 0.002,
+      unit: "GB",
+      explanation: "10⁶ · 768 · 4 = 3,072 · 10⁹ bytes = 3,072 GB. Cabe na memória de um computador comum. Quem esquece os 4 bytes chega a 0,768.",
+    },
+    {
+      id: "modelos-pre-treinados-q10",
+      kind: "mcq",
+      nivel: 4,
+      prompt:
+        "Num conjunto em que o objeto ocupa 2 % da imagem, uma máscara prevista vazia acerta 98 % dos pixels. Qual é o IoU dela?",
+      options: ["0", "0,98", "0,02", "0,5"],
+      correct: 0,
+      explanation:
+        "A interseção com a máscara verdadeira é vazia, então IoU = 0. O acerto por pixel engana quando o fundo domina; o IoU olha só para o objeto e para o que foi previsto.",
+    },
+    {
+      id: "modelos-pre-treinados-q11",
+      kind: "num",
+      nivel: 5,
+      prompt: "Duas máscaras de 60 pixels cada têm IoU = 0,6. Quantos pixels elas têm em comum?",
+      answer: 45,
+      tolerance: 0.001,
+      explanation:
+        "IoU = I/(60 + 60 − I) = 0,6 → I = 72 − 0,6I → 1,6I = 72 → I = 45. Confere: união 75, 45/75 = 0,6. Quem faz 0,6·60 = 36 esqueceu que a união é maior que cada máscara.",
+    },
+    {
+      id: "modelos-pre-treinados-q12",
+      kind: "mcq",
+      nivel: 5,
+      prompt:
+        "Para achar \"a orelha\" de um gato numa segunda foto a partir de um clique na primeira, qual saída do DINOv2 se usa, e como?",
+      options: [
+        "O vetor do patch clicado, comparado por cosseno com os vetores de todos os patches da segunda foto; o maior cosseno indica a região correspondente.",
+        "O vetor [CLS] das duas fotos, comparado por cosseno.",
+        "A máscara que o DINOv2 devolve para o clique.",
+        "A probabilidade da classe \"orelha\".",
+      ],
+      correct: 0,
+      explanation:
+        "O [CLS] resume a imagem inteira e não localiza nada. O DINOv2 não devolve máscara (isso é o SAM) nem classe (não tem cabeça de classificação). A correspondência sai dos vetores de patch, que descrevem regiões.",
+    },
+  ],
+  problemIds: [],
+};

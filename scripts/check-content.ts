@@ -741,6 +741,131 @@ let nEx = 0;
   }
 }
 
+// Deep Learning, Unidade 3: contas da lib/dl contra valores conhecidos, exercícios e quiz numérico refeitos pela conta,
+// e o quiz dos 3 tópicos com os 5 níveis em ordem. Uma resposta escrita errada, ou uma conta da simulação mudada, quebra aqui.
+{
+  const D = await import("../src/lib/dl.ts");
+  const { exercises } = await import("../src/content/exercises.ts");
+  const ok = (cond: boolean, msg: string) => cond || err(`lib/dl: ${msg}`);
+  const perto = (a: number, b: number, tol: number, o: string) => ok(Math.abs(a - b) <= tol, `${o}: ${a} ≠ ${b}`);
+  // softmax e atenção
+  const sm = D.softmax([1, 0, -1]);
+  perto(sm.reduce((a, b) => a + b, 0), 1, 1e-12, "softmax soma 1");
+  perto(sm[0], Math.E / (Math.E + 1 + 1 / Math.E), 1e-12, "softmax(1, 0, −1)");
+  perto(D.softmax([1000, 0])[0], 1, 1e-12, "softmax estável com escore 1000");
+  ok(D.softmax([0, -Infinity])[1] === 0, "−∞ na softmax tem de dar peso 0");
+  const a1 = D.atencao([2, 0], [[1, 0], [0, 1], [1, 1]], [[1, 0], [0, 1], [1, 1]]);
+  perto(a1.pesos[1], 1 / (1 + 2 * Math.exp(Math.SQRT2)), 1e-12, "peso de k₂ no exemplo resolvido");
+  perto(a1.saida[0], 2 * Math.exp(Math.SQRT2) / (1 + 2 * Math.exp(Math.SQRT2)), 1e-12, "saída x do exemplo resolvido");
+  // chaves iguais: média simples dos valores (questão de nível 5)
+  const ig = D.atencao([3, -1], [[1, 2], [1, 2], [1, 2]], [[3, 0], [0, 3], [0, 0]]);
+  perto(ig.saida[0], 1, 1e-12, "chaves iguais → média dos valores");
+  // matriz causal: triângulo de cima zero e linhas somando 1
+  const Qm = D.vetoresAleatorios(6, 16, 1), Km = D.vetoresAleatorios(6, 16, 2);
+  const Ac = D.matrizAtencao(Qm, Km, { causal: true });
+  ok(Ac.every((l, i) => l.every((p, j) => (j > i ? p === 0 : p > 0)) && Math.abs(l.reduce((a, b) => a + b, 0) - 1) < 1e-12), "máscara causal: zeros acima da diagonal e linhas somando 1");
+  ok(Ac.flat().filter((p) => p > 0).length === 21, "máscara causal com 6 tokens deixa 21 pares");
+  // escala √d: sem ela, em d = 512 a softmax satura; com ela, não
+  const Q5 = D.vetoresAleatorios(8, 512, 11), K5 = D.vetoresAleatorios(8, 512, 29);
+  const semEsc = D.pesoMaximoMedio(D.matrizAtencao(Q5, K5, { escalar: false })), comEsc = D.pesoMaximoMedio(D.matrizAtencao(Q5, K5));
+  ok(semEsc > 0.85 && comEsc < 0.7, `sem √d a softmax deveria saturar em d = 512 (${semEsc.toFixed(3)} contra ${comEsc.toFixed(3)})`);
+  const esc = Q5.flatMap((q) => K5.map((k) => D.dot(q, k)));
+  ok(D.desvio(esc) > 15 && D.desvio(esc) < 30, `desvio de q·k em d = 512 deveria ficar perto de √512 ≈ 22,6: ${D.desvio(esc)}`);
+  ok(D.parametrosAtencao(512) === 1050624, "parâmetros da atenção em d = 512");
+  // RL
+  perto(D.retorno([1, 1, 1], 0.9), 2.71, 1e-12, "retorno 1, 1, 1 com γ = 0,9");
+  perto(D.retorno(Array.from({ length: 2000 }, () => 2), 0.95), 40, 1e-9, "retorno constante = r/(1 − γ)");
+  const Qs = D.qOtimo(D.mundo, 0.9);
+  const vIni = Math.max(...Qs[D.mundo.inicio]);
+  perto(vIni, -0.04 * (1 - 0.9 ** 5) / 0.1 + 0.9 ** 5, 1e-9, "V*(início) com γ = 0,9 pela soma do caminho de 6 passos");
+  ok(D.caminhoGuloso(D.mundo, Qs).length === 7 && D.caminhoGuloso(D.mundo, Qs).at(-1) === D.mundo.meta, "o caminho ótimo tem 6 passos e termina na meta");
+  ok(D.passo(D.mundo, 4, 1).s2 === 4 && D.passo(D.mundo, 0, 0).s2 === 0, "parede e borda deixam o agente parado");
+  // Q-learning chega à política ótima (mesma semente que a simulação)
+  const r = D.rng(1);
+  const Ql = D.novoQ(D.mundo);
+  for (let i = 0; i < 3000; i++) D.episodioQ(D.mundo, Ql, { alfa: 0.5, gama: 0.9, eps: 0.2 }, r);
+  ok(Ql.every((q, s) => D.terminal(D.mundo, s) || s === D.mundo.parede || Math.abs(Qs[s][D.gulosa(q)] - Math.max(...Qs[s])) < 1e-9), "Q-learning com 3000 episódios não chegou à política ótima");
+  perto(Math.max(...Ql[D.mundo.inicio]), vIni, 0.02, "Q-learning: V(início) perto de V*");
+  const r2 = D.rng(5), r3 = D.rng(5);
+  ok(r2() === r3() && r2() === r3(), "rng com a mesma semente tem de repetir a sequência");
+  // VLM
+  ok(D.tokensVit(224, 16) === 197 && D.tokensVit(336, 14, false) === 576, "tokens do ViT");
+  ok(D.parametrosPatch(16, 3, 768) === 590592, "projeção de patches do ViT-B/16");
+  const zs = D.zeroShot([1, 0], [[1, 0], [0, 1]], 0.1);
+  perto(zs.probs[0], 1 / (1 + Math.exp(-10)), 1e-12, "zero-shot com cossenos 1 e 0, τ = 0,1");
+  // perda contrastiva com vetores que dão os cossenos do exercício: imagens e textos montados em 2D por ângulo
+  const v = (g: number) => [Math.cos(g), Math.sin(g)];
+  const pc = D.perdaContrastiva([v(0), v(1.2)], [v(Math.acos(0.5)), v(-Math.acos(0.3))], 0.1);
+  ok(Number.isFinite(pc) && pc > 0, "perda contrastiva finita e positiva");
+  const perdaS = (S: number[][], t: number) => { const ce = (l: number[], k: number) => -Math.log(D.softmax(l.map((x) => x / t))[k]); return ((ce(S[0], 0) + ce(S[1], 1)) / 2 + (ce([S[0][0], S[1][0]], 0) + ce([S[0][1], S[1][1]], 1)) / 2) / 2; };
+  const S0 = [[0.5, 0.3], [0.4, 0.6]];
+  // caixas como máscaras numa grade de 20 × 20 pixels, para o IoU sair da mesma função que a simulação usa
+  const caixa = (x0: number, y0: number, x1: number, y1: number) => Array.from({ length: 400 }, (_, k) => { const x = k % 20, y = Math.floor(k / 20); return x >= x0 && x < x1 && y >= y0 && y < y1; });
+  // interseção por força bruta: o I que dá aquele IoU entre máscaras de tamanhos a e b
+  const interPorIou = (a: number, b: number, alvo: number) => Array.from({ length: Math.min(a, b) + 1 }, (_, i) => i).find((i) => Math.abs(i / (a + b - i) - alvo) < 1e-9) ?? NaN;
+  perto(D.iou(caixa(0, 0, 10, 10), caixa(2, 0, 12, 10)), 80 / 120, 1e-12, "IoU do exemplo resolvido");
+  perto(D.dice(caixa(0, 0, 10, 10), caixa(2, 0, 12, 10)), 0.8, 1e-12, "Dice do exemplo resolvido");
+  const mA = D.mascaraElipse(20, 10, 10, 6, 4), mB = D.mascaraElipse(20, 12, 9, 5, 4);
+  perto(D.dice(mA, mB), (2 * D.iou(mA, mB)) / (1 + D.iou(mA, mB)), 1e-12, "Dice = 2·IoU/(1 + IoU)");
+  ok(D.iou(mA, mA) === 1 && D.iou(mA, mA.map(() => false)) === 0, "IoU de máscara com ela mesma e com a vazia");
+  // 1-NN: exemplo resolvido, e características boas separam melhor que ruins
+  const sup = [{ v: [1, 0], classe: 0 }, { v: [0.6, 0.8], classe: 1 }, { v: [0, 1], classe: 1 }];
+  ok(D.vizinhoMaisProximo([0.8, 0.6], sup).classe === 1 && D.vizinhoMaisProximo([0.8, 0.6], [sup[0], sup[2]]).classe === 0, "1-NN do exemplo resolvido");
+  const CENT = [30, 150, 270];
+  const boas = D.acertoKnn(D.pontosPorClasse(CENT, 40, 12, 99), D.pontosPorClasse(CENT, 1, 12, 3));
+  const ruins = D.acertoKnn(D.pontosPorClasse(CENT, 40, 60, 99), D.pontosPorClasse(CENT, 5, 60, 3));
+  ok(boas > 0.95 && ruins < 0.8, `1-NN: características boas com 1 rótulo (${boas}) deveriam ganhar de ruins com 5 (${ruins})`);
+
+  const contas: Record<string, number> = {
+    "ex-att-1": (1 * 2 + 2 * 0 + 0 * 1 + 1 * 3) / 2, "ex-att-2": 100 * D.softmax([2, 0, 0])[0], "ex-att-3": 1024 / 16, "ex-att-4": D.parametrosAtencao(768),
+    "ex-att-5": 2048 ** 2 / 1e6, "ex-att-6": Math.sqrt(64),
+    "ex-att-8": (7e9 * 0.5) / 1e9, "ex-att-7": 100 * D.atencao([1, 1], [[1, 0], [0, 1], [-1, 0]], [[2, 0], [0, 2], [0, 0]]).saida[0],
+    "ex-rl-1": D.retorno([1, 1, 1], 0.5), "ex-rl-2": 1 / (1 - 0.99), "ex-rl-3": D.retorno([0, 0, 0, 0, 5], 0.9), "ex-rl-4": 0.2 + 0.1 * (0 + 0.9 * 0.6 - 0.2),
+    "ex-rl-5": 100 * (1 - 0.2 + 0.2 / 4), "ex-rl-6": vIni, "ex-rl-7": 0.2 ** (1 / 5),
+    "ex-vlm-1": D.tokensVit(384, 16, false), "ex-vlm-2": D.parametrosPatch(16, 3, 768), "ex-vlm-3": D.tokensVit(512, 32, false),
+    "ex-vlm-4": 100 * D.softmax([0.3, 0.25, 0.2], 0.1)[0], "ex-vlm-5": 100 * D.softmax([0.3, 0.25, 0.2, 0.29], 0.01)[0], "ex-vlm-6": D.tokensVit(336, 14, false),
+    "ex-vlm-7": 100 * perdaS(S0, 0.1),
+    "ex-pt-1": D.cosseno([1, 2, 2], [2, 1, 2]), "ex-pt-2": 100 * D.iou(caixa(0, 0, 10, 10), caixa(0, 0, 10, 5)), "ex-pt-3": 100 * (2 * 0.8) / 1.8,
+    "ex-pt-4": D.tokensVit(224, 14, false), "ex-pt-5": 1024 * 10 + 10, "ex-pt-6": (2e6 * 384 * 4) / 1e9, "ex-pt-7": interPorIou(60, 60, 0.6),
+  };
+  ok(Math.abs(D.retorno([-1, 0, 0, 0, 0, 5], contas["ex-rl-7"])) < 1e-12, "ex-rl-7: com o γ da resposta o retorno tem de dar zero");
+  const todos = Object.values(exercises).flat() as { id: string; answer: number; tolerance: number }[];
+  for (const [id, val] of Object.entries(contas)) {
+    const e = todos.find((x) => x.id === id);
+    if (!e) err(`dl u3: exercício inexistente ${id}`);
+    else if (Math.abs(e.answer - val) > e.tolerance * Math.max(1, Math.abs(val))) err(`${id}: resposta ${e.answer} ≠ conta ${val}`);
+  }
+  const quizContas: Record<string, number> = {
+    "transformer-e-atencao-q3": 100 * sm[0], "transformer-e-atencao-q4": 768 / 12, "transformer-e-atencao-q6": D.parametrosAtencao(512),
+    "transformer-e-atencao-q9": (12 * 2048 ** 2 * 2) / 2 ** 20, "transformer-e-atencao-q13": (8e9 * 2) / 1e9, "transformer-e-atencao-q10": Ac.flat().filter((p) => p > 0).length,
+    "aprendizado-por-reforco-q2": D.retorno([1, 1, 1], 0.9), "aprendizado-por-reforco-q4": 2 / (1 - 0.95), "aprendizado-por-reforco-q5": 0.2 + 0.1 * (0.9 * 0.6 - 0.2),
+    "aprendizado-por-reforco-q7": 100 * (0.9 + 0.1 / 4), "aprendizado-por-reforco-q9": D.retorno([0, 0, 10], 0.9), "aprendizado-por-reforco-q11": 84 * 84 * 4 * Math.log10(256), "aprendizado-por-reforco-q14": (1 - 0.5) / D.desvio([1, 0, 0, 1]),
+    "vlms-q1": D.tokensVit(224, 16, false), "vlms-q3": 16 * 16 * 3, "vlms-q5": 100 * D.softmax([0.3, 0.25, 0.2], 0.01)[0], "vlms-q7": D.parametrosPatch(14, 3, 1024),
+    "vlms-q9": (D.tokensVit(336, 14) / D.tokensVit(224, 16)) ** 2, "vlms-q10": 32768 ** 2 - 32768, "vlms-q12": 100 * perdaS(S0, 0.1),
+    "modelos-pre-treinados-q2": 100 * D.cosseno([3, 4], [4, 3]), "modelos-pre-treinados-q4": 100 * D.iou(caixa(0, 0, 10, 10), caixa(5, 0, 15, 10)),
+    "modelos-pre-treinados-q6": 768 * 37 + 37, "modelos-pre-treinados-q7": 100 * (2 * 0.5) / 1.5, "modelos-pre-treinados-q9": (1e6 * 768 * 4) / 1e9,
+    "modelos-pre-treinados-q11": interPorIou(60, 60, 0.6),
+  };
+  const dl = subjects.find((x) => x.id === "deep-learning")!;
+  const novos = ["aprendizado-por-reforco", "modelos-pre-treinados", "transformer-e-atencao", "vlms"];
+  const quizU3 = dl.topics.filter((t) => novos.includes(t.slug));
+  if (quizU3.length !== 4) err(`dl u3: esperava 4 tópicos, achei ${quizU3.length}`);
+  for (const [id, val] of Object.entries(quizContas)) {
+    const q = quizU3.flatMap((t) => t.quiz).find((x) => x.id === id);
+    if (!q || q.kind !== "num") err(`dl u3: questão numérica inexistente ${id}`);
+    else if (Math.abs(q.answer - val) > q.tolerance * Math.max(1, Math.abs(val))) err(`${id}: resposta ${q.answer} ≠ conta ${val}`);
+  }
+  for (const t of quizU3) {
+    if (t.quiz.length < 12 || t.quiz.filter((q) => q.nivel === 5).length < 2) err(`deep-learning/${t.slug}: quiz abaixo da meta (12 questões, 2 no nível 5)`);
+    if (t.quiz.some((q) => q.nivel === undefined)) err(`deep-learning/${t.slug}: questão sem nível`);
+    const faltam = [1, 2, 3, 4, 5].filter((n) => !t.quiz.some((q) => q.nivel === n));
+    if (faltam.length) err(`deep-learning/${t.slug}: faltam os níveis ${faltam.join(", ")}`);
+    if (t.quiz.some((q, i) => i > 0 && (q.nivel ?? 0) < (t.quiz[i - 1].nivel ?? 0))) err(`deep-learning/${t.slug}: quiz fora da ordem de nível`);
+    if (!t.simulation || !t.moreSimulations?.length) err(`deep-learning/${t.slug}: esperava duas simulações`);
+    if ((exercises[`deep-learning/${t.slug}`] ?? []).length < 7) err(`deep-learning/${t.slug}: menos de 7 exercícios`);
+  }
+}
+
 // TeX: toda fórmula ($$ em linha própria, ou $...$ inline) precisa renderizar no KaTeX
 // em modo estrito. Também recusa caractere de controle em qualquer texto: em string TS,
 // "\frac" vira form feed + "rac" e "\nabla" vira quebra de linha, e o KaTeX não reclama.

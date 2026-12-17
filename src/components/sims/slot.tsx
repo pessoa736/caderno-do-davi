@@ -46,6 +46,14 @@ const sims: Partial<Record<SimulationId, React.ComponentType>> = {
   "acuracia-grupos": dynamic(() => import("./acuracia-grupos"), { ssr: false, loading }),
   "variavel-substituta": dynamic(() => import("./variavel-substituta"), { ssr: false, loading }),
   "ciclo-retroalimentacao": dynamic(() => import("./ciclo-retroalimentacao"), { ssr: false, loading }),
+  "atencao-2d": dynamic(() => import("./atencao-2d"), { ssr: false, loading }),
+  "matriz-atencao": dynamic(() => import("./matriz-atencao"), { ssr: false, loading }),
+  "q-learning-grade": dynamic(() => import("./q-learning-grade"), { ssr: false, loading }),
+  "retorno-descontado": dynamic(() => import("./retorno-descontado"), { ssr: false, loading }),
+  "clip-zero-shot": dynamic(() => import("./clip-zero-shot"), { ssr: false, loading }),
+  "patches-vit": dynamic(() => import("./patches-vit"), { ssr: false, loading }),
+  "knn-poucos-rotulos": dynamic(() => import("./knn-poucos-rotulos"), { ssr: false, loading }),
+  "iou-mascara": dynamic(() => import("./iou-mascara"), { ssr: false, loading }),
 };
 
 export function SimulationSlot({ id }: { id: SimulationId }) {

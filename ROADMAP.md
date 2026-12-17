@@ -15,7 +15,7 @@ Sete matérias no site: Química e Estática completas dentro do cronograma, e a
 | Cálculo II | U2: derivadas parciais e regra da cadeia · gradiente e plano tangente · extremos e Lagrange; U3: sequências · séries e testes de convergência · séries de potência e Taylor | 90 | 64 | — | faixa ε · teia de recorrência · somas parciais · teste da integral · Taylor e raio · intervalo de convergência · fatias das parciais · regra da cadeia num caminho · gradiente e derivada direcional · erro da linearização · Lagrange na circunferência · forma quadrática e ponto crítico |
 | Redes II | roteamento interior (RIP, OSPF, IS-IS) · roteamento exterior (BGP) | 15 | 13 | — | — |
 | CTS II | desenvolvimento (Lisboa e Sen) · tecnologia social (Dagnino; Dagnino e Bagattolli) · modulação algorítmica (Oliveira e Cerqueira) | 45 | — (argumentativa) | — | índice de desenvolvimento com pesos · quantos planetas · agenda decisória AD · escala ótima crescente · acurácia por grupo · variável substituta · ciclo de retroalimentação |
-| Deep Learning | perceptron e MLP · ativação, perda e backpropagation | 14 | 14 | — | — |
+| Deep Learning | perceptron e MLP · ativação, perda e backpropagation · U3: aprendizado por reforço · modelos pré-treinados (DINOv2 e SAM) · LLMs: Transformer e atenção · VLMs | 64 | 50 | — | Q-learning na grade · retorno descontado · vizinho mais próximo com poucos rótulos · IoU de máscaras · atenção em 2D · matriz de atenção (√dₖ e máscara causal) · zero-shot do CLIP · patches do ViT |
 | Expressão Gráfica | vistas ortográficas, linhas e escalas · perspectivas isométrica e cavaleira · cortes, seções e cotagem | 21 | 20 | — | — |
 
 Infra: Next.js 16 (App Router, SSG) · TS · Tailwind v4 · shadcn/ui · Lua 5.3 via fengari num Web Worker · API de correção · repetição espaçada local · mapas mentais SVG · E2E versionado (`npm run e2e`).
@@ -339,10 +339,11 @@ Base: Goodfellow, Bengio & Courville e Nielsen.
   - [ ] Arquiteturas de CNN (LeNet, AlexNet, VGG, ResNet)
   - [ ] Detecção e segmentação (IoU, NMS, mAP)
   - [ ] Autoencoders
-- Unidade 3 — modelos modernos
-  - [ ] Transformer (atenção, positional encoding)
-  - [ ] Aprendizado por reforço (MDP, Q-learning)
-  - [ ] VLMs
+- Unidade 3 — capítulos 5 e 6 do ebook da disciplina (usado só como mapa de assuntos; o texto não entra no site) (**feito em 16/12**)
+  - [x] `aprendizado-por-reforco` — MDP, retorno, Bellman, Q-learning, DQN e Double DQN, REINFORCE, PPO, AlphaGo, RLHF e GRPO
+  - [x] `modelos-pre-treinados` — congelar × ajustar, DINOv2 (vizinho mais próximo, busca, patches), SAM, IoU e Dice
+  - [x] `transformer-e-atencao` — atenção, √dₖ, múltiplas cabeças, máscara causal, posição, custo n², LLMs na prática (tokens, pré-treino, ajuste fino, API e local)
+  - [x] `vlms` — ViT, CLIP e perda contrastiva, zero-shot, VLM gerativo (projetor + LLM)
 - Simulações candidatas: descida do gradiente em superfície 2D com taxa de aprendizado; perceptron separando pontos, e falhando no XOR; backprop passo a passo numa rede 2-2-1; convolução 2D com kernel editável; grid-world de Q-learning.
 - Lua Lab candidato: forward de um MLP; uma época de backprop; convolução 2D; Q-learning tabular. Isso combina com o projeto `deeplearniglua` do vault.
 
@@ -487,3 +488,11 @@ Hoje a grade abre como uma ferramenta, com 4 abas, muitos números e avisos. Que
 - [ ] **Desfazer em vez de confirmar:** toda marca e todo plano têm "desfazer" por alguns segundos, para errar não custar nada.
 - [ ] **Visual calmo:** mais espaço, menos bordas, cores suaves, alvos de toque de 44 px. Modo escuro conferido. Sem animação com `prefers-reduced-motion`.
 - [ ] Teste com 3 colegas (uma tarefa cada: "monte seu próximo semestre"), anotando onde travam, antes e depois. Os ajustes saem do que for observado.
+
+## 18. Deep Learning Unidade 3 e trava de leitura opcional (pedido de 16/12/2026)
+
+- [x] **Trava de leitura opcional.** Antes, Simular, Quiz e Exercícios ficavam com cadeado até cumprir o tempo de leitura. Pedido do Davi: tem gente que desanima se é obrigada a ler. Agora o padrão é **sem trava**: a aba Ler mostra só o tempo médio e um botão discreto, "Quero ler antes de praticar", que pergunta antes de ligar (vale para todos os tópicos, fica salvo em `caderno:trava-leitura:v1`, desliga num toque). Ligada, tudo funciona como na seção 2 e na 13. Sem trava não há cronômetro nem pedido de tela ligada. Termos e README atualizados. E2E: sem trava o quiz abre direto; "Agora não" não liga; confirmar liga e salva; desligar apaga a escolha.
+- [x] **Unidade 3 de Deep Learning**, pelos capítulos 5 e 6 do ebook da disciplina, usado só como lista de assuntos: o texto foi escrito a partir das obras publicadas (Sutton e Barto, Vaswani et al., Mnih et al., Schulman et al., Shao et al., Oquab et al., Kirillov et al., Dosovitskiy et al., Radford et al.). 4 tópicos, cada um com 2 exemplos resolvidos, 2 simulações, 12 a 14 questões em ordem de nível de 1 a 5 e 7 ou 8 exercícios. Contas em `src/lib/dl.ts`: softmax, atenção, matriz com máscara, mundo de grade 4 × 4 com Q-learning e iteração de valor, vizinho mais próximo, IoU e Dice, tokens do ViT, zero-shot e perda contrastiva.
+- **Verificado:** `npm test` confere a lib (exemplos resolvidos, máscara causal, saturação sem √dₖ em d = 512, Q-learning chegando à política ótima em 3 000 episódios, V*(início) pela soma do caminho, 1-NN com características boas e ruins, Dice = 2·IoU/(1 + IoU)) e refaz pela conta todos os exercícios e questões numéricas novas. Mutações pegas: atenção sem escala, união errada no IoU, resposta de exercício trocada.
+- [ ] Revisão humana do texto da Unidade 3 contra as aulas.
+- [ ] Lua Lab da Unidade 3 (Q-learning e atenção à mão).

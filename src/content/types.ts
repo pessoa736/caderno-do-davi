@@ -74,7 +74,15 @@ export type SimulationId =
   | "escala-otima"
   | "acuracia-grupos"
   | "variavel-substituta"
-  | "ciclo-retroalimentacao";
+  | "ciclo-retroalimentacao"
+  | "atencao-2d"
+  | "matriz-atencao"
+  | "q-learning-grade"
+  | "retorno-descontado"
+  | "clip-zero-shot"
+  | "patches-vit"
+  | "knn-poucos-rotulos"
+  | "iou-mascara";
 
 export interface MindNode {
   label: string; // curto (≤ 28 caracteres) — cabe no celular
