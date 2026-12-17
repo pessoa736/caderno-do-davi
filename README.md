@@ -14,7 +14,7 @@ Prioridades, nessa ordem: **metodologia > velocidade > aparência**. Veja [docs/
 
 **Como isso surgiu.** Nos tópicos de Cálculo II, a aba Ler abre com a história do assunto em slides: uma linha do tempo com datas e pessoas e, no fim, alegorias que dizem onde deixam de valer. As outras matérias estão no ROADMAP.
 
-**Leia antes de praticar.** Em cada tópico, Simular, Quiz e Exercícios abrem depois do tempo médio de leitura da aba Ler. O cronômetro só conta com a aba Ler aberta, o texto na tela e a tela ligada (o site pede ao aparelho para não apagar). O tempo fica salvo no navegador junto do progresso, e um botão Zerar recomeça a contagem do tópico.
+**Leia antes de praticar, se quiser.** Por padrão Simular, Quiz e Exercícios ficam abertos. Quem prefere se obrigar a ler pode ligar a trava (com confirmação, vale para todos os tópicos, desliga quando quiser): aí essas abas abrem depois do tempo médio de leitura da aba Ler. O cronômetro só conta com a aba Ler aberta, o texto na tela e a tela ligada (o site pede ao aparelho para não apagar). O tempo fica salvo no navegador junto do progresso, e um botão Zerar recomeça a contagem do tópico.
 
 **Vídeos de revisão.** Na página de Estática e na de Química há um vídeo de revisão da unidade, com legenda e capítulos: slides com os exemplos resolvidos dos tópicos e narração em voz sintética. São gerados por `scripts/videos/`, e o arquivo fica em `public/videos`.
 
@@ -50,7 +50,7 @@ Os quatro últimos de Química (Unidade 3) seguem os livros de Brown e de Atkins
 - **Cálculo II** (6 tópicos): Unidade 2, derivadas parciais e regra da cadeia · gradiente, derivada direcional e plano tangente · extremos, sela e Lagrange; Unidade 3, sequências · séries e testes de convergência · séries de potência e Taylor. 12 simulações com gráfico (duas por tópico) e 90 questões, do nível 1 ao 5.
 - **Redes II** (2 tópicos): roteamento interior (RIP, OSPF, IS-IS) · roteamento exterior (BGP).
 - **CTS II** (3 tópicos): desenvolvimento (Lisboa e Sen) · tecnologia social · modulação algorítmica. 7 simulações com gráfico e 45 questões de interpretação, do nível 1 ao 5; sem exercícios numéricos.
-- **Deep Learning** (2 tópicos): perceptron e MLP · ativação, perda e backpropagation.
+- **Deep Learning** (6 tópicos): perceptron e MLP · ativação, perda e backpropagation · aprendizado por reforço · modelos pré-treinados (DINOv2 e SAM) · LLMs: Transformer e atenção · VLMs.
 - **Expressão Gráfica** (3 tópicos): vistas ortográficas, linhas e escalas · perspectivas isométrica e cavaleira · cortes, seções e cotagem.
 
 Química e Estática estão completas dentro do cronograma. As outras cinco têm o primeiro lote, escolhido pela prova mais próxima, e o resto do plano de cada uma está na seção 9 do [ROADMAP.md](ROADMAP.md).

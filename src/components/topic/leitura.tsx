@@ -1,12 +1,14 @@
 "use client";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { BookOpen, Lock, LockOpen, MonitorSmartphone, Pause, Play, RotateCcw } from "lucide-react";
+import { BookOpen, Lock, LockOpen, MonitorSmartphone, Pause, Play, RotateCcw, Timer } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { relogio } from "@/lib/leitura";
 import { leituraSalva, salvarLeitura, zerarLeitura } from "@/lib/progress";
+import { setTravaLeitura, useTravaLeitura } from "@/lib/trava-leitura";
 
 /**
- * Leitura antes da prática: Simular, Quiz e Exercícios abrem depois do tempo médio de leitura do tópico.
+ * Leitura antes da prática, se a pessoa quiser: com a trava ligada (opção dela, desligada por padrão e confirmada antes),
+ * Simular, Quiz e Exercícios abrem depois do tempo médio de leitura do tópico. Desligada, tudo abre direto e não há cronômetro.
  * O tempo só conta com a aba Ler aberta, a página visível e em foco, e o texto ocupando a tela.
  * O tempo fica salvo no localStorage, junto do progresso (`leitura` em estudos-ect:v1), e viaja no arquivo de /progresso.
  * Um botão Zerar recomeça a contagem do tópico e volta a travar as abas de prática.
@@ -22,7 +24,9 @@ type Trava = "sem suporte" | "ativa" | "recusada" | "solta";
 interface Estado {
   meta: number;
   segundos: number;
-  liberado: boolean;
+  trava: boolean; // a pessoa escolheu travar a prática até ler
+  cumprida: boolean; // o tempo de leitura já foi cumprido
+  liberado: boolean; // as abas de prática estão abertas: sem trava, ou com a leitura cumprida
   motivo: string | null; // null = contando
   tela: Trava;
   setAba: (a: string) => void;
@@ -62,7 +66,9 @@ export function LeituraProvider({ chave, meta, children }: { chave: string; meta
   const [aba, setAba] = useState("ler");
   const [motivo, setMotivo] = useState<string | null>("carregando");
   const [tela, setTela] = useState<Trava>("solta");
-  const liberado = livre || segundos >= meta;
+  const trava = useTravaLeitura();
+  const cumprida = livre || segundos >= meta;
+  const liberado = !trava || cumprida;
   const abaR = useRef(aba);
   abaR.current = aba;
 
@@ -165,7 +171,7 @@ export function LeituraProvider({ chave, meta, children }: { chave: string; meta
     };
   }, [liberado, aba]);
 
-  return <Ctx.Provider value={{ meta, segundos, liberado, motivo: liberado ? null : motivo, tela, setAba, zerar }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ meta, segundos, trava, cumprida, liberado, motivo: liberado ? null : motivo, tela, setAba, zerar }}>{children}</Ctx.Provider>;
 }
 
 const TEXTO_TELA: Record<Trava, string> = {
@@ -191,16 +197,83 @@ function BotaoZerar({ zerar }: { zerar: () => void }) {
 }
 
 /** Aviso e cronômetro no topo da aba Ler. */
+/** Sem trava: só o tempo médio, discreto, e o convite para travar, que pede confirmação antes de ligar. */
+function SemTrava({ meta }: { meta: number }) {
+  const [confirmando, setConfirmando] = useState(false);
+  return (
+    <div data-leitura data-trava-leitura="desligada" data-liberado="true" className="space-y-2 rounded-lg border px-3 py-2 text-sm text-muted-foreground">
+      <div className="flex items-start gap-2">
+        <Timer className="mt-0.5 size-4 shrink-0" aria-hidden />
+        <div className="min-w-0 flex-1">
+          <p>
+            Leitura de uns <strong className="font-mono text-foreground">{relogio(meta)}</strong>. Simular, Quiz e Exercícios já estão abertos.
+          </p>
+          {!confirmando && (
+            <button
+              type="button"
+              data-acao="ligar-trava"
+              onClick={() => setConfirmando(true)}
+              className="-ml-2 mt-1 inline-flex min-h-8 items-center gap-1 rounded-md px-2 text-xs underline-offset-2 hover:bg-accent hover:text-foreground hover:underline"
+            >
+              <Lock className="size-3.5" aria-hidden /> Quero ler antes de praticar
+            </button>
+          )}
+        </div>
+      </div>
+      {confirmando && (
+        <div className="space-y-2 rounded-md border border-hl/50 bg-hl/10 p-3 text-foreground" role="group" aria-label="Ligar a trava de leitura">
+          <p className="text-[13px]">
+            Ligar a trava? Em <strong>todos os tópicos</strong>, Simular, Quiz e Exercícios só vão abrir depois do tempo médio de leitura, contado com a aba Ler aberta
+            e o texto na tela. A escolha fica salva neste navegador e dá para desligar quando quiser.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              data-acao="confirmar-trava"
+              onClick={() => setTravaLeitura(true)}
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground hover:opacity-90"
+            >
+              <Lock className="size-4" aria-hidden /> Sim, travar
+            </button>
+            <button type="button" data-acao="cancelar-trava" onClick={() => setConfirmando(false)} className="inline-flex h-10 items-center rounded-lg border px-3 text-sm hover:bg-accent">
+              Agora não
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Botão discreto que desliga a trava em todos os tópicos. */
+function BotaoDesligar() {
+  return (
+    <button
+      type="button"
+      data-acao="desligar-trava"
+      onClick={() => setTravaLeitura(false)}
+      title="Desligar a trava de leitura em todos os tópicos"
+      className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-md px-2 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
+    >
+      <LockOpen className="size-3.5" aria-hidden /> Desligar a trava
+    </button>
+  );
+}
+
 export function LeituraAviso() {
   const l = useLeitura();
   if (!l) return null;
-  const { meta, segundos, liberado, motivo, tela, zerar } = l;
-  if (liberado)
+  const { meta, segundos, trava, cumprida, motivo, tela, zerar } = l;
+  if (!trava) return <SemTrava meta={meta} />;
+  if (cumprida)
     return (
-      <p data-leitura data-liberado="true" data-segundos={Math.floor(segundos)} className="flex items-center gap-2 rounded-lg border border-ok/40 bg-ok/10 px-3 py-2 text-sm">
+      <p data-leitura data-trava-leitura="ligada" data-liberado="true" data-segundos={Math.floor(segundos)} className="flex flex-wrap items-center gap-2 rounded-lg border border-ok/40 bg-ok/10 px-3 py-2 text-sm">
         <LockOpen className="size-4 shrink-0 text-ok" aria-hidden />
         <span>Leitura cumprida: Simular, Quiz e Exercícios estão liberados.</span>
-        <BotaoZerar zerar={zerar} />
+        <span className="ml-auto flex">
+          <BotaoDesligar />
+          <BotaoZerar zerar={zerar} />
+        </span>
       </p>
     );
   const contando = motivo === null;
@@ -209,15 +282,19 @@ export function LeituraAviso() {
       <div className="space-y-1 rounded-lg border border-hl/50 bg-hl/10 px-3 py-2 text-sm">
         <p className="flex items-center gap-2 font-semibold">
           <Lock className="size-4 shrink-0" aria-hidden /> Leia antes de praticar
+          <span className="ml-auto font-normal">
+            <BotaoDesligar />
+          </span>
         </p>
         <p className="text-[13px]">
           Simular, Quiz e Exercícios abrem depois de <strong>{relogio(meta)}</strong> de leitura, o tempo médio para ler este tópico. O cronômetro só conta com a{" "}
           <strong>aba Ler aberta</strong> e o <strong>texto na tela</strong>, e a <strong>tela não pode apagar</strong>: se apagar, ou se você trocar de aba ou de
-          app, ele pausa. O tempo fica salvo neste navegador; Zerar recomeça do início.
+          app, ele pausa. O tempo fica salvo neste navegador; Zerar recomeça do início. Você ligou esta trava; ela desliga quando quiser.
         </p>
       </div>
       <div
         data-leitura
+        data-trava-leitura="ligada"
         data-liberado="false"
         data-segundos={Math.floor(segundos)}
         data-contando={contando}
