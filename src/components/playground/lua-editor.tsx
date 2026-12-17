@@ -1,13 +1,14 @@
 "use client";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { SyntaxIssue } from "@/lib/lua-harness";
 import { checarSintaxe } from "@/lib/runner";
 import { cn } from "@/lib/utils";
-import { colorir, LIBS, sugestoes, traduzir, type Item, type Tipo } from "@/lib/lua-editor";
+import { avisos as calcularAvisos, colorir, LIBS, sobre, sugestoes, traduzir, type Aviso, type Item, type Sobre, type Tipo } from "@/lib/lua-editor";
 
 // Editor de Lua sem biblioteca: um <textarea> transparente por cima de um <pre> colorido, com
-// Tab que indenta, Enter que mantém a indentação, sugestões no estilo do VS Code e erro de sintaxe
-// enquanto digita (o código só é compilado num worker, nunca executado).
+// Tab que indenta, Enter que mantém a indentação, sugestões no estilo do VS Code, caixa com o tipo
+// ao parar o mouse num nome e erro de sintaxe enquanto digita (o código só é compilado num worker,
+// nunca executado).
 
 const COR: Record<Tipo, string> = {
   kw: "text-[var(--lua-kw)] font-semibold",
@@ -16,6 +17,8 @@ const COR: Record<Tipo, string> = {
   com: "text-[var(--lua-com)] italic",
   lib: "text-[var(--lua-lib)]",
   txt: "",
+  tag: "text-[var(--lua-kw)] italic",
+  typ: "text-[var(--lua-typ)]",
 };
 
 const LH = 20; // line-height em px (leading-5)
@@ -41,25 +44,39 @@ export function LuaEditor({ value, onChange, campos = [], defs = "" }: { value: 
   const [scroll, setScroll] = useState({ top: 0, left: 0 });
   const [menu, setMenu] = useState<{ inicio: number; itens: Item[]; i: number; pos: number } | null>(null);
   const [erro, setErro] = useState<SyntaxIssue | null>(null);
+  const [info, setInfo] = useState<(Sobre & { aviso?: string }) | null>(null);
+  const [avisos, setAvisos] = useState<Aviso[]>([]);
+  const espera = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const linhas = useMemo(() => colorir(value), [value]);
 
   useLayoutEffect(() => {
     if (medida.current) setCw(medida.current.getBoundingClientRect().width / 20);
   }, []);
 
-  // erro de sintaxe, 400 ms depois da última tecla; resposta velha é descartada
+  // erro de sintaxe e avisos, 400 ms depois da última tecla (não avisa da palavra pela metade); resposta velha é descartada
   useEffect(() => {
     let vivo = true;
     if (!value.trim()) {
       setErro(null);
+      setAvisos([]);
       return;
     }
-    const t = setTimeout(() => checarSintaxe(value).then((r) => vivo && setErro(r)), 400);
+    const t = setTimeout(() => {
+      setAvisos(calcularAvisos(value, defs));
+      checarSintaxe(value).then((r) => vivo && setErro(r));
+    }, 400);
     return () => {
       vivo = false;
       clearTimeout(t);
     };
-  }, [value]);
+  }, [value, defs]);
+
+  // linha e coluna de uma posição do código
+  const lc = (pos: number) => {
+    const antes = value.slice(0, pos);
+    return { lin: antes.split("\n").length - 1, col: antes.length - antes.lastIndexOf("\n") - 1 };
+  };
+  const linhasComAviso = new Set(avisos.map((a) => lc(a.inicio).lin + 1));
 
   const abrir = (forcar = false) => {
     const el = ta.current;
@@ -75,7 +92,34 @@ export function LuaEditor({ value, onChange, campos = [], defs = "" }: { value: 
     setMenu(null);
   };
 
+  // mouse parado num nome por 300 ms: caixa com o que ele é (tipo, campos, o que a função faz)
+  const fecharInfo = () => {
+    clearTimeout(espera.current);
+    setInfo(null);
+  };
+  const onPointerMove = (e: PointerEvent<HTMLTextAreaElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const lin = Math.floor((e.clientY - r.top + el.scrollTop - PAD_Y) / LH);
+    const col = Math.floor((e.clientX - r.left + el.scrollLeft - PAD_X) / cw);
+    const ls = value.split("\n");
+    let pos = -1;
+    if (lin >= 0 && lin < ls.length && col >= 0 && col < ls[lin].length) pos = ls.slice(0, lin).reduce((n, l) => n + l.length + 1, 0) + col;
+    if (info && pos >= info.inicio && pos < info.fim) return; // ainda no mesmo nome
+    clearTimeout(espera.current);
+    if (info) setInfo(null);
+    if (pos < 0) return;
+    espera.current = setTimeout(() => {
+      const s = sobre(value, pos, defs);
+      const av = avisos.find((a) => pos >= a.inicio && pos < a.fim);
+      setInfo(av ? { ...(s ?? { inicio: av.inicio, fim: av.fim, titulo: "" }), aviso: av.msg } : s);
+    }, 300);
+  };
+  useEffect(() => () => clearTimeout(espera.current), []);
+
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    fecharInfo();
     const el = e.currentTarget;
     const v = el.value;
     const ini = el.selectionStart;
@@ -150,14 +194,27 @@ export function LuaEditor({ value, onChange, campos = [], defs = "" }: { value: 
     }
   };
 
-  // onde desenhar a caixa de sugestões: na linha de baixo do cursor, alinhada ao começo da palavra
-  const caixa = (() => {
-    if (!menu) return null;
-    const antes = value.slice(0, menu.inicio);
+  // Onde desenhar uma caixa presa a uma posição do código: logo embaixo da linha (pode passar da
+  // borda do editor), ou em cima dela só se embaixo ela sairia da tela. null se a linha rolou para fora.
+  const ancora = (pos: number, altura: number) => {
+    const antes = value.slice(0, pos);
     const lin = antes.split("\n").length - 1;
     const col = antes.length - antes.lastIndexOf("\n") - 1;
-    return { top: PAD_Y + (lin + 1) * LH - scroll.top + 2, left: Math.max(4, PAD_X + col * cw - scroll.left) };
-  })();
+    const alto = ta.current?.clientHeight ?? 0;
+    const topo = PAD_Y + lin * LH - scroll.top; // topo da linha, dentro do editor
+    if (topo < -LH / 2 || topo > alto - LH / 2) return null;
+    const naTela = (ta.current?.getBoundingClientRect().top ?? 0) + topo; // topo da linha na janela
+    const embaixo = typeof window === "undefined" || naTela + LH + altura < window.innerHeight || naTela - altura < 0;
+    // não passa da borda direita: se sobra pouco espaço, a caixa anda para a esquerda
+    const largura = ta.current?.clientWidth ?? 9999;
+    const left = Math.max(4, Math.min(PAD_X + col * cw - scroll.left, largura - 186));
+    const maxWidth = Math.min(384, largura - left - 6);
+    return embaixo ? { top: topo + LH + 2, left, maxWidth } : { bottom: `calc(100% - ${topo - 2}px)`, left, maxWidth };
+  };
+  // a caixa de sugestões segue o cursor: na linha em que se escreve, na coluna do cursor
+  const caixa = menu ? ancora(menu.pos, Math.min(menu.itens.length, 8) * 32 + 10) : null;
+
+  const caixaInfo = info && !menu ? ancora(info.inicio, 48 + Math.min(info.campos?.length ?? 0, 10) * 18) : null;
 
   const nLinhas = linhas.length;
   return (
@@ -169,7 +226,7 @@ export function LuaEditor({ value, onChange, campos = [], defs = "" }: { value: 
         <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-10 overflow-hidden border-r border-border/60 text-right text-muted-foreground/70 select-none">
           <div ref={gutter} style={{ transform: `translateY(${PAD_Y - scroll.top}px)` }}>
             {linhas.map((_, i) => (
-              <div key={i} className={cn("pr-2", erro?.line === i + 1 && "font-semibold text-bad")}>
+              <div key={i} className={cn("pr-2", erro?.line === i + 1 ? "font-semibold text-bad" : linhasComAviso.has(i + 1) && "font-semibold text-[var(--lua-num)]")}>
                 {i + 1}
               </div>
             ))}
@@ -181,7 +238,20 @@ export function LuaEditor({ value, onChange, campos = [], defs = "" }: { value: 
           className="pointer-events-none absolute inset-0 m-0 overflow-hidden whitespace-pre"
           style={{ padding: `${PAD_Y}px 12px ${PAD_Y}px ${PAD_X}px` }}
         >
-          <div style={{ transform: `translate(${-scroll.left}px, ${-scroll.top}px)` }}>
+          <div className="relative" style={{ transform: `translate(${-scroll.left}px, ${-scroll.top}px)` }}>
+            {avisos.map((a, i) => {
+              const { lin, col } = lc(a.inicio);
+              return (
+                <span
+                  key={`av${i}`}
+                  data-aviso-trecho
+                  className="absolute text-transparent underline decoration-[var(--lua-num)] decoration-wavy decoration-from-font underline-offset-2"
+                  style={{ top: lin * LH, left: col * cw }}
+                >
+                  {value.slice(a.inicio, a.fim)}
+                </span>
+              );
+            })}
             {linhas.map((ln, i) => (
               <div key={i} className={cn(erro?.line === i + 1 && "bg-bad/15 underline decoration-[var(--bad)] decoration-wavy underline-offset-4")} data-linha-erro={erro?.line === i + 1 || undefined}>
                 {ln.length ? ln.map((tk, j) => (tk.t === "txt" ? tk.s : <span key={j} className={COR[tk.t]}>{tk.s}</span>)) : " "}
@@ -197,8 +267,17 @@ export function LuaEditor({ value, onChange, campos = [], defs = "" }: { value: 
             requestAnimationFrame(() => abrir());
           }}
           onKeyDown={onKeyDown}
-          onClick={() => setMenu(null)}
+          onSelect={() => {
+            // o cursor andou (setas, Home, End, seleção): a caixa vai junto, ou fecha se saiu da palavra
+            if (menu && ta.current?.selectionStart !== menu.pos) abrir();
+          }}
+          onClick={() => {
+            setMenu(null);
+            fecharInfo();
+          }}
           onBlur={() => setMenu(null)}
+          onPointerMove={onPointerMove}
+          onPointerLeave={fecharInfo}
           onScroll={(e) => setScroll({ top: e.currentTarget.scrollTop, left: e.currentTarget.scrollLeft })}
           spellCheck={false}
           autoCapitalize="off"
@@ -215,13 +294,35 @@ export function LuaEditor({ value, onChange, campos = [], defs = "" }: { value: 
           className="relative block w-full resize-y bg-transparent text-transparent caret-foreground outline-none selection:bg-primary/25 selection:text-transparent"
           style={{ padding: `${PAD_Y}px 12px ${PAD_Y}px ${PAD_X}px`, lineHeight: `${LH}px` }}
         />
+        {info && caixaInfo && (
+          <div
+            role="tooltip"
+            data-sobre
+            className="pointer-events-none absolute z-20 w-max rounded-lg border bg-popover px-2.5 py-1.5 text-xs shadow-lg"
+            style={caixaInfo}
+          >
+            {info.aviso && <p className="mb-1 font-medium text-[var(--lua-num)]">⚠ {info.aviso}</p>}
+            {info.titulo && <p className="font-mono font-semibold">{info.titulo}</p>}
+            {info.texto && <p className="mt-0.5 text-muted-foreground">{info.texto}</p>}
+            {info.campos?.length ? (
+              <ul className="mt-1 space-y-0.5 font-mono">
+                {info.campos.slice(0, 10).map((c) => (
+                  <li key={c.nome}>
+                    {c.nome}
+                    {c.opcional ? "?" : ""}: <span className="text-[var(--lua-typ)]">{c.tipo}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        )}
         {menu && caixa && (
           <ul
             id="lua-sugestoes"
             role="listbox"
             aria-label="Sugestões"
-            className="absolute z-30 max-h-60 w-max max-w-[min(22rem,90%)] overflow-auto rounded-lg border bg-popover py-1 font-mono text-xs shadow-lg"
-            style={{ top: caixa.top, left: caixa.left }}
+            className="absolute z-30 max-h-60 w-max overflow-auto rounded-lg border bg-popover py-1 font-mono text-xs shadow-lg"
+            style={caixa}
             data-sugestoes
           >
             {menu.itens.map((it, i) => (
@@ -254,7 +355,17 @@ export function LuaEditor({ value, onChange, campos = [], defs = "" }: { value: 
             {value.trim() ? "Sem erro de sintaxe." : ""}
           </p>
         )}
-        <p className="text-muted-foreground">Tab indenta · Ctrl+Espaço sugere · Esc sai do editor</p>
+        {avisos.length > 0 && (
+          <ul className="w-full space-y-0.5 text-[var(--lua-num)]" data-avisos>
+            {avisos.slice(0, 4).map((a, i) => (
+              <li key={i}>
+                ⚠ Linha {lc(a.inicio).lin + 1}: {a.msg}
+              </li>
+            ))}
+            {avisos.length > 4 && <li>e mais {avisos.length - 4} aviso{avisos.length > 5 ? "s" : ""}</li>}
+          </ul>
+        )}
+        <p className="text-muted-foreground">Tab indenta · Ctrl+Espaço sugere · mouse em cima de um nome mostra o tipo · Esc sai do editor</p>
       </div>
     </div>
   );

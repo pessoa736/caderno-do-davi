@@ -652,6 +652,35 @@ if (only("lua")) {
   await sleep(200);
   check("editor: Enter aceita a sugestão", (await ev(`document.querySelector("textarea").value.endsWith("c.P")`)) === true);
   await shot("lua-editor-sugestao");
+  // a caixa de sugestões fica logo embaixo da linha do cursor e anda com ele (seta para a esquerda)
+  await setCode("---@class Carga\n---@field P number\n---@field a number\n---@param cargas Carga[]\nfunction f(cargas)\n  y=math.sq"); await sleep(100);
+  await ev(`(()=>{const t=document.querySelector("textarea");t.scrollIntoView({block:"center"});t.focus();t.setSelectionRange(t.value.length,t.value.length);document.execCommand("insertText",false,"r");return true})()`);
+  await sleep(300);
+  const posCaixa = `(()=>{const b=document.querySelector("[data-sugestoes]");const l=document.querySelectorAll("pre[aria-hidden] > div > div")[5];if(!b||!l)return null;const rb=b.getBoundingClientRect(),rl=l.getBoundingClientRect();return {dy:Math.round(rb.top-rl.bottom),x:rb.left,itens:b.innerText.replace(/\\s+/g," ")}})()`;
+  const c1 = await ev(posCaixa);
+  await cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowLeft", code: "ArrowLeft", windowsVirtualKeyCode: 37 });
+  await cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "ArrowLeft", code: "ArrowLeft", windowsVirtualKeyCode: 37 });
+  await sleep(300);
+  const c2 = await ev(posCaixa);
+  check("editor: a caixa de sugestões fica embaixo da linha do cursor e anda com ele", c1 && c2 && c1.dy >= 0 && c1.dy <= 6 && c2.dy === c1.dy && c2.x < c1.x - 4 && /sqrt/.test(c2.itens), JSON.stringify({ c1, c2 }));
+  // anotações coloridas e caixa do mouse com o tipo
+  await ev(`(()=>{document.querySelector("textarea").blur();return true})()`);
+  await setCode("---@class Carga\n---@field P number\n---@field a number\n---@param cargas Carga[]\nfunction f(cargas)\n  return #cargas\nend"); await sleep(300);
+  const corAnot = await ev(`[...document.querySelectorAll("pre[aria-hidden] span")].filter(s=>/lua-typ/.test(s.className)).map(s=>s.textContent).join()`);
+  check("editor: anotações ---@ coloridas, com o tipo numa cor própria", corAnot === "Carga,number,number,Carga[]", corAnot);
+  const sobreEm = (lin, col) => ev(`(async()=>{const t=document.querySelector("textarea");const r=t.getBoundingClientRect();const cw=document.querySelector("span.invisible[aria-hidden]").getBoundingClientRect().width/20;t.dispatchEvent(new PointerEvent("pointermove",{bubbles:true,pointerType:"mouse",clientX:r.left+48+(${col}+0.5)*cw,clientY:r.top+12+(${lin}+0.5)*20}));await new Promise(x=>setTimeout(x,600));return document.querySelector("[data-sobre]")?.innerText.replace(/\\s+/g," ")??null})()`);
+  const h1 = await sobreEm(5, 12);
+  check("editor: mouse em cima de cargas mostra o tipo e os campos", h1 === "cargas: Carga[] parâmetro; cada item tem: P: number a: number", h1);
+  const h2 = await sobreEm(1, 5);
+  check("editor: mouse em cima de @field explica a anotação", /^@field anotação/.test(h2 ?? ""), h2);
+  await shot("lua-editor-mouse");
+  // avisos pelas anotações: nome errado sublinhado, listado embaixo e explicado no mouse
+  await setCode("---@class Carga\n---@field P number\n---@param cargas Carga[]\nfunction f(cargas)\n  local s = 0\n  for _, c in ipairs(carga) do s = s + c.P end\n  return s\nend"); await sleep(1200);
+  const av = await ev(`({lista:document.querySelector("[data-avisos]")?.innerText??null,trechos:[...document.querySelectorAll("[data-aviso-trecho]")].map(s=>s.textContent).join()})`);
+  check("editor: aviso de nome que não existe, com a sugestão, sublinhado no trecho", av.lista === "⚠ Linha 6: carga não existe aqui. Você quis dizer cargas?" && av.trechos === "carga", JSON.stringify(av));
+  const h3 = await sobreEm(5, 22);
+  check("editor: mouse no trecho sublinhado mostra o aviso", /^⚠ carga não existe aqui/.test(h3 ?? ""), h3);
+  await shot("lua-editor-aviso");
   await tapText("Ideia"); await sleep(300); await shot("lua-ideia");
   await tapText("Editor"); await sleep(300); await shot("lua-editor");
 }

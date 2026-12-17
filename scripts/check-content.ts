@@ -476,6 +476,9 @@ let nEx = 0;
     ok(!/\bany\b/.test(defs), `${pid}: tipo "any" nas definições (algum parâmetro sem exemplo?)`);
     const r = runLua(fengari, [defs, spec.signature, ...spec.blocks, "end"].join("\n"), p.functionName, [p.examples[0].args]);
     ok(!r.fatal && r.results![0].error === undefined, `${pid}: definições quebram a solução: ${r.fatal ?? r.results![0].error}`);
+    // a solução de referência não pode receber aviso: aviso falso ensina errado
+    const solucao = [defs, spec.signature, ...spec.blocks, "end"].join("\n");
+    for (const av of E.avisos(solucao)) ok(false, `${pid}: aviso falso na solução de referência em "${solucao.slice(av.inicio, av.fim)}": ${av.msg}`);
   }
   const dEst = E.gerarAnotacoes("function f(L, cargas, w)", [{ args: [6, [{ P: 1, a: 2 }], 0], expected: { RA: 1, RB: 0 } }, { args: [6, [], 1], expected: null }]);
   ok(dEst === "---@class Carga\n---@field P number\n---@field a number\n\n---@class Resultado\n---@field RA number\n---@field RB number\n\n---@param L number\n---@param cargas Carga[]\n---@param w number\n---@return Resultado|nil", `gerarAnotacoes: ${JSON.stringify(dEst)}`);
@@ -486,6 +489,49 @@ let nEx = 0;
   ok(E.sugestoes(prog3, prog3.length, [], false, dEst)?.itens.map((i) => i.nome).join() === "P,a", "campos de cargas[1]");
   const dic = E.gerarAnotacoes("function m(formula)", [{ args: [{ H: 2, O: 1 }], expected: 18 }, { args: [{ C: 6, H: 12, O: 6 }], expected: 180 }, { args: [{ Na: 1, Cl: 1 }], expected: 58 }]);
   ok(dic.startsWith("---@param formula table<string, number>"), `dicionário: ${dic}`);
+  // anotações coloridas por partes (etiqueta, nome, tipo, descrição), sem perder texto
+  const anot = "---@class Carga\n---@field nome? string pode faltar\n---@param m table<string, number>|nil\n---@return Carga[]\n-- comum";
+  const la = E.colorir(anot);
+  ok(la.map((l) => l.map((t) => t.s).join("")).join("\n") === anot, "colorir anotação perdeu texto");
+  const ta = la.map((l) => l.filter((t) => t.s.trim()).map((t) => `${t.t}:${t.s}`).join(" ")).join(" / ");
+  ok(
+    ta === "com:--- tag:@class typ:Carga / com:--- tag:@field txt:nome? typ:string com: pode faltar / com:--- tag:@param txt:m typ:table<string, number>|nil / com:--- tag:@return typ:Carga[] / com:-- comum",
+    `tokens da anotação: ${ta}`,
+  );
+  ok(E.traduzir("[string \"codigo\"]:3: ')' expected (to close '(' at line 2) near 'end'").includes("falta ')' para fechar o '(' da linha 2"), "tradução do parêntese sem fechar");
+  // caixa do mouse: o que é cada nome
+  const hv = dEst + "\nfunction f(L, cargas, w)\n  local soma = 0\n  for _, c in ipairs(cargas) do\n    soma = soma + c.P * math.sqrt(c.a)\n  end\n  return soma -- fim\nend";
+  const em = (alvo: string, d = 0) => E.sobre(hv, hv.lastIndexOf(alvo) + d);
+  const t1 = em("cargas)");
+  ok(t1?.titulo === "cargas: Carga[]" && t1.texto?.startsWith("parâmetro") === true && t1.campos?.map((c) => c.nome).join() === "P,a", `mouse em cargas: ${JSON.stringify(t1)}`);
+  ok(em("c in")?.titulo === "c: Carga", `mouse em c: ${JSON.stringify(em("c in"))}`);
+  const t3 = em("P *");
+  ok(t3?.titulo === "P: number" && t3.texto === "campo de Carga" && hv.slice(t3.inicio, t3.fim) === "c.P", `mouse em c.P: ${JSON.stringify(t3)}`);
+  ok(em("sqrt", 1)?.titulo === "math.sqrt(x)", `mouse em math.sqrt: ${JSON.stringify(em("sqrt", 1))}`);
+  ok(em("soma =")?.titulo === "soma: number", `mouse em soma (pelo valor inicial): ${JSON.stringify(em("soma ="))}`);
+  ok(em("function f")?.titulo === "function" || em("f(L")?.titulo === "function f(L, cargas, w)", `mouse em f: ${JSON.stringify(em("f(L"))}`);
+  ok(em("f(L")?.texto === "devolve Resultado|nil" && em("f(L")?.campos?.map((c) => c.nome).join() === "RA,RB", `retorno de f: ${JSON.stringify(em("f(L"))}`);
+  ok(em("@class Carga", 1)?.titulo === "@class" && em("Carga\n")?.titulo === "classe Carga", "mouse na anotação");
+  ok(em("for")?.texto?.startsWith("laço") === true, "mouse em palavra-chave");
+  ok(em("fim") === null && em("0\n") === null && em(" = 0") === null, "mouse em comentário, número ou espaço tem de dar nada");
+  ok(E.sobre("x.y", 2) === null, "nome sem tipo e não declarado tem de dar nada");
+  // avisos: cada erro plantado vira o aviso certo, no trecho certo
+  const ruim = dEst + "\nfunction f(L, cargas, w)\n  local soma = 0\n  local nada = 1\n  for _, c in ipairs(carga) do\n    soma = soma + c.P\n  end\n  for _, c in ipairs(cargas) do\n    soma = soma + c.p + math.sqrtt(c.a)\n  end\n  total = soma\n  return { RA = soma, Rb = cargas.P }\nend";
+  const avs = E.avisos(ruim).map((a) => `${ruim.slice(a.inicio, a.fim)}|${a.msg}`);
+  const espera = [
+    "nada|nada é criada e nunca usada.",
+    "carga|carga não existe aqui. Você quis dizer cargas?",
+    "p|Carga não tem o campo p (tem P, a). Você quis dizer P?",
+    "sqrtt|math não tem sqrtt. Você quis dizer sqrt?",
+    "total|total vira variável global: faltou local?",
+    "return|Falta RB na tabela devolvida (Resultado, pelo ---@return).",
+    "Rb|Resultado não tem o campo Rb (tem RA, RB). Você quis dizer RB?",
+    "P|cargas é uma lista (Carga[]): pegue um item primeiro, cargas[i].P, ou percorra com for.",
+  ];
+  ok(avs.length === espera.length && espera.every((e) => avs.includes(e)), `avisos plantados: ${JSON.stringify(avs)}`);
+  const semRet = E.avisos(dEst + "\nfunction f(L, cargas, w)\n  local function g(x) return x end\n  local y = g(1)\nend");
+  ok(semRet.length === 2 && semRet[1].msg === "y é criada e nunca usada." && semRet[0].msg === "f devia devolver Resultado|nil (---@return), mas não tem return.", `função sem return (o return da auxiliar não conta): ${JSON.stringify(semRet)}`);
+  ok(E.avisos("local t = { a = 1, b = 2 == 2 }\nprint(t.a, string.format('%d', #t))\nlocal _ = 1").length === 0, "chave de tabela, comparação, biblioteca e _ não podem gerar aviso");
 }
 
 // Cálculo II: respostas dos exercícios recalculadas por conta direta (somas longas, iterações), independente da escrita

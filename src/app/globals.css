@@ -50,6 +50,7 @@
   --lua-num: #8f6219;
   --lua-com: #8c8170;
   --lua-lib: #3d6680;
+  --lua-typ: #2c7068;
 }
 
 .dark {
@@ -81,6 +82,7 @@
   --lua-num: #d6a24a;
   --lua-com: #7a705f;
   --lua-lib: #8db2cc;
+  --lua-typ: #74c2b5;
 }
 
 @theme inline {
