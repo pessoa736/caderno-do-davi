@@ -134,7 +134,9 @@ export default function Termos() {
             , e só quando você toca em entrar no lobby ou numa party. Ela é P2P: o seu navegador fala direto com o dos outros jogadores (WebRTC,
             cifrado de ponta a ponta), e cada jogador vê o endereço IP dos outros. Para os navegadores se acharem, a página se conecta a relays
             públicos do Nostr e a servidores STUN do Google e da Cloudflare; eles veem o seu IP e mensagens de apresentação cifradas, não o
-            conteúdo da party. Não há servidor meu no meio e nada fica guardado depois que a party fecha.
+            conteúdo da party. Se a rede de alguém não deixar conectar direto, a conversa pode passar por um retransmissor (TURN) da
+            Metered, que vê os endereços IP e o volume de dados, mas não o conteúdo, que continua cifrado. Não há servidor meu no meio e
+            nada fica guardado por mim depois que a party fecha.
           </li>
           <li>
             O que vai para a party: apelido, avatar, estrutura, os horários livres e o teto de horas. As marcas da Grade (paga, pagando,

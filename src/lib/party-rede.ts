@@ -140,10 +140,36 @@ export async function abrirSalaLocal(salaId: string, senha = ""): Promise<Sala> 
 
 // ---------------------------------------------------------------- p2p (Trystero)
 
+export interface ServidorTurn {
+  urls: string[];
+  username: string;
+  credential: string;
+}
+
+/** Lê o turn.json (scripts/gerar-turn.mjs). Vencido ou malformado vira lista vazia: a party segue só com STUN. */
+export function lerTurn(j: unknown, agora = Date.now()): ServidorTurn[] {
+  const t = j as { expira?: unknown; servidores?: unknown } | null;
+  if (!t || typeof t.expira !== "number" || t.expira <= agora || !Array.isArray(t.servidores)) return [];
+  return t.servidores.filter(
+    (s): s is ServidorTurn =>
+      !!s && Array.isArray(s.urls) && s.urls.length > 0 && s.urls.every((u: unknown) => typeof u === "string" && /^turns?:/.test(u)) && typeof s.username === "string" && typeof s.credential === "string",
+  );
+}
+
+/** TURN retransmite a conversa (cifrada) quando a rede não deixa conectar direto: 4G/5G, Wi-Fi da universidade. */
+async function buscarTurn(): Promise<ServidorTurn[]> {
+  try {
+    const r = await fetch(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/turn.json`, { cache: "no-store", signal: AbortSignal.timeout(4000) });
+    return r.ok ? lerTurn(await r.json()) : [];
+  } catch {
+    return [];
+  }
+}
+
 export async function abrirSalaP2P(salaId: string, senha = ""): Promise<Sala> {
-  const { joinRoom } = await import("trystero");
+  const [{ joinRoom }, turnConfig] = await Promise.all([import("trystero"), buscarTurn()]);
   // identity "none": chave nova a cada sala, nada guardado no navegador e nenhum id que siga a pessoa entre parties
-  const room = joinRoom({ appId: APP_ID, password: senha || undefined, identity: "none", maxReceiveBytes: MAX_BYTES }, salaId);
+  const room = joinRoom({ appId: APP_ID, password: senha || undefined, identity: "none", maxReceiveBytes: MAX_BYTES, turnConfig }, salaId);
   const acao = room.makeAction<string>("m");
   const self = await room.getSelf();
   const entrar: Ouvintes<[string]> = new Set();

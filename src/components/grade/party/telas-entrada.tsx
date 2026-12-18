@@ -187,6 +187,8 @@ export function TelaLobby({
   const [erroConvite, setErroConvite] = useState(false);
   const semApelido = !perfil.apelido.trim();
   const ads = vitrine?.anuncios ?? [];
+  // erro sem ninguém conectado: a rede falhou. Com gente no lobby, falhou só com alguém.
+  const semRede = !!vitrine?.erro && vitrine.pessoas === 0;
   return (
     <Tela id="lobby">
       <div className="flex items-end justify-between gap-3">
@@ -194,13 +196,13 @@ export function TelaLobby({
           <Hud>lobby</Hud>
           <Titulo>E aí, {perfil.apelido.trim() || "você"}?</Titulo>
         </div>
-        <span className="flex items-center gap-1.5 whitespace-nowrap font-mono text-[11px] text-[#a99c84]" data-lobby-status>
+        <span className="flex items-center gap-1.5 whitespace-nowrap font-mono text-[11px] text-[#a99c84]" data-lobby-status={semRede ? "erro" : vitrine?.erro ? "parcial" : vitrine?.conectada ? "ok" : "conectando"}>
           <motion.span
-            className={cn("inline-block size-2 rounded-full", vitrine?.conectada ? "bg-[#4fd18b]" : "bg-[#ffb547]")}
+            className={cn("inline-block size-2 rounded-full", semRede ? "bg-[#ff7a6b]" : vitrine?.conectada && !vitrine.erro ? "bg-[#4fd18b]" : "bg-[#ffb547]")}
             animate={{ opacity: [1, 0.3, 1] }}
             transition={{ repeat: Infinity, duration: 1.4 }}
           />
-          {vitrine?.conectada ? `${vitrine.pessoas} ${vitrine.pessoas === 1 ? "outra pessoa" : "outras pessoas"} no lobby` : "conectando…"}
+          {semRede ? "falha na rede" : vitrine?.conectada ? `${vitrine.pessoas} ${vitrine.pessoas === 1 ? "outra pessoa" : "outras pessoas"} no lobby` : "conectando…"}
         </span>
       </div>
 
@@ -274,7 +276,7 @@ export function TelaLobby({
         </ul>
         {ads.length === 0 && (
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-2xl border border-dashed border-[#3a342a] p-4 text-center text-sm text-[#a99c84]" data-lobby-vazio>
-            {vitrine?.conectada ? "Nenhuma party aberta agora. Crie a primeira e chame a galera." : "Procurando parties…"}
+            {semRede ? "Não deu para ver as parties abertas. Tente outra rede." : vitrine?.conectada ? "Nenhuma party aberta agora. Crie a primeira e chame a galera." : "Procurando parties…"}
           </motion.p>
         )}
       </div>

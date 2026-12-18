@@ -600,7 +600,11 @@ export class Vitrine {
       }
       this.atualizar();
     });
-    sala.aoEntrar(() => this.atualizar());
+    sala.aoEntrar(() => {
+      // alguém conectou: a rede funciona, o erro de antes não vale mais
+      this.visao = { ...this.visao, erro: null };
+      this.atualizar();
+    });
     sala.aoSair((id) => {
       for (const [k, v] of this.ads) if (v.de === id) this.ads.delete(k);
       this.atualizar();

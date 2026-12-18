@@ -1618,6 +1618,26 @@ let nEx = 0;
   const ate = (est: keyof typeof D.estruturas, n: number) => Object.fromEntries(D.estruturas[est].obrigatorias.filter((o) => o.nivel <= n).map((o) => [o.code, "feita" as const]));
   const perf = (apelido: string, extra: Partial<Parameters<typeof P.montarParty>[1][number]> = {}) => ({ apelido, estrutura: "generalista" as const, marcas: ate("generalista", 2), bloqueios: [] as string[], chMax: 360, ...extra });
 
+  // TURN: só vale credencial no prazo e com endereço turn/turns
+  const turnOk = { urls: ["turns:turn.exemplo:443?transport=tcp"], username: "u", credential: "c" };
+  if (R.lerTurn({ expira: 2000, servidores: [turnOk] }, 1000).length !== 1) je("credencial TURN boa recusada");
+  for (const ruim of [null, {}, { expira: 500, servidores: [turnOk] }, { expira: 2000, servidores: "x" }, { expira: 2000, servidores: [null, { ...turnOk, urls: [] }, { ...turnOk, urls: ["http://x"] }, { ...turnOk, credential: 1 }] }])
+    if (R.lerTurn(ruim, 1000).length) je(`credencial TURN ruim aceita: ${JSON.stringify(ruim)}`);
+
+  // vitrine: a falha de rede aparece, e some quando alguém conecta
+  {
+    let falhar = (_: string) => {};
+    let chegar = (_: string) => {};
+    const pares: string[] = [];
+    const v = new S.Vitrine({ meuId: "eu", enviar() {}, aoReceber: () => () => {}, aoEntrar: (f) => ((chegar = f), () => {}), aoSair: () => () => {}, aoErro: (f) => ((falhar = f), () => {}), pares: () => pares, sair: async () => {} });
+    falhar("rede restrita");
+    if (v.get().erro !== "rede restrita") je("a vitrine não mostrou o erro de rede");
+    pares.push("bia");
+    chegar("bia");
+    if (v.get().erro !== null || v.get().pessoas !== 1) je("o erro de rede ficou depois de alguém conectar");
+    await v.fechar();
+  }
+
   // pacto e veto no motor: o pacto põe a turma combinada mesmo sem ninguém junto; o veto tira a matéria
   const base = P.montarParty(ctx, [perf("Ana")]);
   const alvo = base.pessoas[0].opcoes[0].escolhas[0];

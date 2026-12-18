@@ -77,6 +77,16 @@ jobs:
         run: ${{ steps.detect-package-manager.outputs.runner }} build
         env:
           GITHUB_PAGES: "true"
+      - name: Gerar credencial TURN da party
+        run: node scripts/gerar-turn.mjs out/turn.json
+        env:
+          TURN_URLS: >-
+            turn:br.relay.metered.ca:80
+            turn:br.relay.metered.ca:80?transport=tcp
+            turn:br.relay.metered.ca:443
+            turns:br.relay.metered.ca:443?transport=tcp
+          TURN_USERNAME: ${{ secrets.TURN_USERNAME }}
+          TURN_CREDENTIAL: ${{ secrets.TURN_CREDENTIAL }}
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
