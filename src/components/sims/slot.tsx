@@ -57,6 +57,10 @@ const sims: Partial<Record<SimulationId, React.ComponentType>> = {
   "vistas-peca": dynamic(() => import("./vistas-peca"), { ssr: false, loading }),
   "perspectiva-bloco": dynamic(() => import("./perspectiva-bloco"), { ssr: false, loading }),
   "corte-bucha": dynamic(() => import("./corte-bucha"), { ssr: false, loading }),
+  "perceptron-xor": dynamic(() => import("./perceptron-xor"), { ssr: false, loading }),
+  "treino-neuronio": dynamic(() => import("./treino-neuronio"), { ssr: false, loading }),
+  "dijkstra-ospf": dynamic(() => import("./dijkstra-ospf"), { ssr: false, loading }),
+  "decisao-bgp": dynamic(() => import("./decisao-bgp"), { ssr: false, loading }),
 };
 
 export function SimulationSlot({ id }: { id: SimulationId }) {

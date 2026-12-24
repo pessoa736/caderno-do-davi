@@ -195,8 +195,8 @@ Depois gire os eixos com θ e observe o círculo de Mohr: girar os eixos de θ g
       kind: "mcq",
       nivel: 1,
       prompt: `Se uma figura tem um eixo de simetria e esse eixo é um dos eixos do par (x, y), o produto de inércia I_xy vale:`,
-      options: ["Zero", "Positivo", "Negativo", "Depende da área"],
-      correct: 0,
+      options: ["Negativo", "Positivo", "Zero", "Depende da área"],
+      correct: 2,
       explanation: `Para cada pedaço dA em (x, y) existe outro igual em (−x, y) (se o eixo y é o de simetria), e os produtos x·y se cancelam em pares. A volta não vale: I_xy pode ser zero em figuras sem simetria.`,
     },
     {
@@ -225,12 +225,12 @@ Depois gire os eixos com θ e observe o círculo de Mohr: girar os eixos de θ g
       nivel: 2,
       prompt: `Nos eixos principais de uma seção:`,
       options: [
-        "O produto de inércia é zero, e I é máximo num eixo e mínimo no outro",
+        "O momento de inércia do eixo menor é zero",
         "I_x é igual a I_y",
         "O produto de inércia é máximo",
-        "O momento de inércia do eixo menor é zero",
+        "O produto de inércia é zero, e I é máximo num eixo e mínimo no outro",
       ],
-      correct: 0,
+      correct: 3,
       explanation: `Principais são os eixos com I_uv = 0, e neles I assume seus valores extremos. I_x = I_y só acontece em casos especiais (quadrado, círculo). O produto é zero, não máximo, e I_mín só é zero para uma área concentrada numa reta.`,
     },
     {
@@ -317,12 +317,12 @@ Depois gire os eixos com θ e observe o círculo de Mohr: girar os eixos de θ g
       nivel: 5,
       prompt: "Uma barra tem seção em triângulo equilátero. Os eixos centroidais são girados 17° em relação ao eixo de simetria. O produto de inércia nesses eixos é:",
       options: [
-        "zero, como em qualquer outro ângulo",
         "diferente de zero, porque nenhum dos eixos é de simetria",
+        "zero, como em qualquer outro ângulo",
         "zero só porque 17° é pequeno",
         "máximo a 45°, então a 17° é cerca de metade do máximo",
       ],
-      correct: 0,
+      correct: 1,
       explanation:
         "O triângulo equilátero tem três eixos de simetria, a 60° um do outro, e todos são principais. O círculo de Mohr só pode ter mais de um par de eixos principais se o raio for zero: I₁ = I₂ e I_xy = 0 em qualquer direção. Eixo de simetria garante I_xy = 0, mas não é a única forma de consegui-lo.",
     },

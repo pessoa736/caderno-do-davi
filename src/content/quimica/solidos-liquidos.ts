@@ -247,8 +247,8 @@ O modelo mais completo é o de **bandas**: os orbitais de muitos átomos formam 
       kind: "mcq",
       nivel: 1,
       prompt: "Qual destas substâncias tem o maior ponto de ebulição?",
-      options: ["CH₄", "H₂S", "H₂O", "Ne"],
-      correct: 2,
+      options: ["CH₄", "H₂S", "Ne", "H₂O"],
+      correct: 3,
       explanation:
         "A água forma ligações de hidrogênio (H ligado a O), as forças intermoleculares mais fortes da lista. O H₂S é polar mas quase não forma ligação de H; CH₄ e Ne têm só forças de London fracas. Massa molar maior (H₂S) não basta quando a força dominante é outra.",
     },
@@ -267,8 +267,8 @@ O modelo mais completo é o de **bandas**: os orbitais de muitos átomos formam 
       kind: "mcq",
       nivel: 1,
       prompt: "O que acontece com a viscosidade de um óleo quando ele é aquecido?",
-      options: ["Aumenta, porque as moléculas se agitam mais", "Diminui, porque a agitação térmica vence mais facilmente as forças intermoleculares", "Não muda: viscosidade é constante", "Primeiro aumenta e depois diminui"],
-      correct: 1,
+      options: ["Diminui, porque a agitação térmica vence mais facilmente as forças intermoleculares", "Aumenta, porque as moléculas se agitam mais", "Não muda: viscosidade é constante", "Primeiro aumenta e depois diminui"],
+      correct: 0,
       explanation:
         "Com mais energia cinética as moléculas deslizam umas sobre as outras com mais facilidade: a viscosidade cai (por isso o óleo de cozinha escorre melhor quente). 'Aumenta' confunde agitação com atrito; a viscosidade depende da temperatura.",
     },
@@ -311,11 +311,11 @@ O modelo mais completo é o de **bandas**: os orbitais de muitos átomos formam 
       prompt: "Por que os metais conduzem eletricidade no estado sólido e o NaCl não?",
       options: [
         "Porque os metais têm íons livres",
-        "Porque nos metais os elétrons de valência estão deslocalizados e se movem livremente pelo cristal",
-        "Porque o NaCl é covalente",
         "Porque os metais têm ligações de hidrogênio",
+        "Porque o NaCl é covalente",
+        "Porque nos metais os elétrons de valência estão deslocalizados e se movem livremente pelo cristal",
       ],
-      correct: 1,
+      correct: 3,
       explanation:
         "No metal, os elétrons do mar eletrônico se movem com um campo aplicado. No NaCl sólido os íons estão presos na rede, e só conduzem quando ficam livres (fundido ou em solução). O NaCl é iônico, não covalente.",
     },
@@ -336,11 +336,11 @@ O modelo mais completo é o de **bandas**: os orbitais de muitos átomos formam 
       prompt: "Por que a comida cozinha mais rápido numa panela de pressão?",
       options: [
         "Porque a pressão quebra as moléculas dos alimentos",
-        "Porque com pressão maior a água só ferve numa temperatura maior, perto de 120 °C",
         "Porque a água ferve mais cedo, a uma temperatura menor",
+        "Porque com pressão maior a água só ferve numa temperatura maior, perto de 120 °C",
         "Porque o vapor não escapa e a água não ferve",
       ],
-      correct: 1,
+      correct: 2,
       explanation:
         "A água ferve quando a pressão de vapor iguala a externa. Com cerca de 1 atm a mais, isso só ocorre perto de 120 °C, e a água líquida mais quente cozinha mais rápido. 'Ferve mais cedo' é o que acontece no alto de uma montanha, com pressão menor.",
     },
@@ -376,12 +376,12 @@ O modelo mais completo é o de **bandas**: os orbitais de muitos átomos formam 
       nivel: 4,
       prompt: "Um frasco fechado tem água líquida em equilíbrio com o vapor. Dobra-se o volume do frasco, a temperatura constante, e ainda sobra líquido. Depois de um tempo, a pressão do vapor é:",
       options: [
-        "a mesma de antes",
         "metade da de antes, pela lei de Boyle",
+        "a mesma de antes",
         "o dobro, porque evaporou mais água",
         "um valor entre a metade e a de antes",
       ],
-      correct: 0,
+      correct: 1,
       explanation:
         "Enquanto houver líquido, evapora água até a pressão voltar ao valor de equilíbrio, que só depende da temperatura. Boyle vale para uma quantidade fixa de gás, e aqui a quantidade de vapor dobra. Só quando o líquido acaba a pressão começa a cair com o volume.",
     },

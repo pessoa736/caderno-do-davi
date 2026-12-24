@@ -172,12 +172,12 @@ O IoU pune os dois erros: pixel que sobra (falso positivo) aumenta a união, pix
       nivel: 1,
       prompt: "\"Congelar\" um modelo pré-treinado quer dizer:",
       options: [
-        "não atualizar os pesos dele e usar as saídas como características",
-        "apagar as últimas camadas",
         "treinar com taxa de aprendizado zero só na primeira época",
+        "apagar as últimas camadas",
+        "não atualizar os pesos dele e usar as saídas como características",
         "converter os pesos para inteiros",
       ],
-      correct: 0,
+      correct: 2,
       explanation:
         "Congelado, o modelo vira um extrator fixo; só o que vem depois (vizinho mais próximo, camada linear) é treinado. Tirar a cabeça de classificação é comum, mas não é congelar. Converter para inteiros é quantização.",
     },
@@ -197,12 +197,12 @@ O IoU pune os dois erros: pixel que sobra (falso positivo) aumenta a união, pix
       nivel: 2,
       prompt: "Como o DINOv2 aprende sem rótulos?",
       options: [
-        "Um aluno vê recortes da imagem e aprende a dar a mesma resposta que um professor, que é uma média móvel do próprio aluno.",
         "Aprende a prever a legenda de cada imagem.",
+        "Um aluno vê recortes da imagem e aprende a dar a mesma resposta que um professor, que é uma média móvel do próprio aluno.",
         "Aprende a reconstruir os pixels apagados, e só isso.",
         "Usa os rótulos do ImageNet escondidos no nome dos arquivos.",
       ],
-      correct: 0,
+      correct: 1,
       explanation:
         "É autodestilação: concordar entre recortes diferentes da mesma foto obriga a capturar o conteúdo. Prever legenda é o caminho do CLIP. Reconstruir pixels é a ideia do MAE (que o codificador do SAM usou), não a principal do DINOv2.",
     },
@@ -222,12 +222,12 @@ O IoU pune os dois erros: pixel que sobra (falso positivo) aumenta a união, pix
       nivel: 2,
       prompt: "Você deu ao SAM uma caixa em volta de um cachorro. O que ele devolve?",
       options: [
-        "Uma máscara (ou algumas, com notas de qualidade) com os pixels do objeto dentro da caixa.",
+        "Um vetor de características da imagem inteira.",
         "A palavra \"cachorro\".",
         "Uma caixa mais apertada.",
-        "Um vetor de características da imagem inteira.",
+        "Uma máscara (ou algumas, com notas de qualidade) com os pixels do objeto dentro da caixa.",
       ],
-      correct: 0,
+      correct: 3,
       explanation:
         "O SAM recorta; não nomeia. Ele não devolve caixa (isso é detecção) nem vetor de imagem (isso seria o DINOv2 ou o CLIP).",
     },
@@ -256,12 +256,12 @@ O IoU pune os dois erros: pixel que sobra (falso positivo) aumenta a união, pix
       nivel: 3,
       prompt: "Quando o ajuste fino costuma valer mais que congelar o modelo?",
       options: [
-        "Com muitos dados rotulados e um domínio bem diferente das imagens do pré-treino, como raio-X.",
         "Com 10 imagens por classe de fotos comuns.",
+        "Com muitos dados rotulados e um domínio bem diferente das imagens do pré-treino, como raio-X.",
         "Sempre: ajustar nunca piora.",
         "Nunca: congelar é sempre melhor.",
       ],
-      correct: 0,
+      correct: 1,
       explanation:
         "Ajustar precisa de dados para não sobreajustar e compensa quando as características gerais não servem bem. Com 10 imagens de fotos comuns, congelar ganha. Ajustar pode piorar (sobreajuste, esquecer o que sabia).",
     },
@@ -304,12 +304,12 @@ O IoU pune os dois erros: pixel que sobra (falso positivo) aumenta a união, pix
       prompt:
         "Para achar \"a orelha\" de um gato numa segunda foto a partir de um clique na primeira, qual saída do DINOv2 se usa, e como?",
       options: [
-        "O vetor do patch clicado, comparado por cosseno com os vetores de todos os patches da segunda foto; o maior cosseno indica a região correspondente.",
-        "O vetor [CLS] das duas fotos, comparado por cosseno.",
         "A máscara que o DINOv2 devolve para o clique.",
+        "O vetor [CLS] das duas fotos, comparado por cosseno.",
+        "O vetor do patch clicado, comparado por cosseno com os vetores de todos os patches da segunda foto; o maior cosseno indica a região correspondente.",
         "A probabilidade da classe \"orelha\".",
       ],
-      correct: 0,
+      correct: 2,
       explanation:
         "O [CLS] resume a imagem inteira e não localiza nada. O DINOv2 não devolve máscara (isso é o SAM) nem classe (não tem cabeça de classificação). A correspondência sai dos vetores de patch, que descrevem regiões.",
     },

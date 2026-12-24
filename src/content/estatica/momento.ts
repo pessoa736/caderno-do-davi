@@ -224,12 +224,12 @@ Em 2D, se F_R ≠ 0, o sistema pode ainda ser reduzido a uma **única força** c
       nivel: 1,
       prompt: `O que o teorema de Varignon permite fazer?`,
       options: [
-        "Calcular o momento de uma força somando os momentos das suas componentes",
-        "Deslizar uma força ao longo da linha de ação sem mudar o momento",
         "Transformar um binário em uma única força",
+        "Deslizar uma força ao longo da linha de ação sem mudar o momento",
+        "Calcular o momento de uma força somando os momentos das suas componentes",
         "Somar módulos de momentos sem considerar o sinal",
       ],
-      correct: 0,
+      correct: 2,
       explanation: `Varignon: r × (F₁ + F₂) = r × F₁ + r × F₂, ou seja, momento da resultante = soma dos momentos das componentes. Deslizar a força é o **princípio da transmissibilidade**, outro resultado. Um binário nunca equivale a uma força isolada. Somar sem sinal é erro.`,
     },
     {
@@ -237,8 +237,8 @@ Em 2D, se F_R ≠ 0, o sistema pode ainda ser reduzido a uma **única força** c
       kind: "mcq",
       nivel: 2,
       prompt: `Uma força de 500 N tem linha de ação que **passa pelo ponto O**, embora esteja aplicada a 2 m dele. O momento em relação a O é:`,
-      options: ["1000 N·m", "Zero", "500 N·m", "Depende do ângulo com o eixo x"],
-      correct: 1,
+      options: ["Zero", "1000 N·m", "500 N·m", "Depende do ângulo com o eixo x"],
+      correct: 0,
       explanation: `O braço de alavanca é a distância perpendicular de O à linha de ação; se a linha passa por O, d = 0 e M = 0 (r e F são paralelos, r × F = 0). 1000 N·m é o erro de usar a distância ao ponto de aplicação como braço.`,
     },
     {
@@ -267,12 +267,12 @@ Em 2D, se F_R ≠ 0, o sistema pode ainda ser reduzido a uma **única força** c
       nivel: 3,
       prompt: `Um binário é formado por duas forças de 40 N separadas por 0,5 m. Qual é o momento do binário em relação a um ponto P situado a 3 m das forças?`,
       options: [
-        "20 N·m, igual para qualquer ponto",
+        "Zero, porque as forças se anulam",
         "Depende da posição de P",
         "40 N·m",
-        "Zero, porque as forças se anulam",
+        "20 N·m, igual para qualquer ponto",
       ],
-      correct: 0,
+      correct: 3,
       explanation: `M = F·d = 40·0,5 = 20 N·m, e o momento de um binário é um vetor livre: os termos que dependem da posição de P se cancelam. "Zero" confunde resultante nula com momento nulo. 40 N·m é o erro de tomar d = 0,5 m como braço de **cada** força em relação ao ponto médio (o braço de cada uma é d/2 = 0,25 m).`,
     },
     {
@@ -325,12 +325,12 @@ Em 2D, se F_R ≠ 0, o sistema pode ainda ser reduzido a uma **única força** c
       nivel: 5,
       prompt: "Um sistema qualquer de forças em 3D sempre pode ser trocado por UMA única força equivalente?",
       options: [
-        "Não: em geral sobra um binário paralelo à força, que não some mudando a linha de ação",
         "Sim: basta mover a resultante para o ponto certo, como no plano",
+        "Não: em geral sobra um binário paralelo à força, que não some mudando a linha de ação",
         "Sim, desde que a resultante não seja nula",
         "Não: em 3D nem a força resultante existe",
       ],
-      correct: 0,
+      correct: 1,
       explanation:
         "No plano, M é perpendicular a R, e deslocar R apaga o binário. Em 3D, M pode ter uma parte paralela a R, e deslocar R só muda a parte perpendicular. O mais simples a que se chega é uma força com um binário no mesmo eixo, como uma chave de fenda que empurra e gira.",
     },

@@ -91,7 +91,7 @@ Resumo:
 - **OSPF:** estado de enlace, custo por banda, áreas, convergência rápida, padrão aberto em empresas.
 - **IS-IS:** estado de enlace, níveis L1/L2, escala de provedor.
 
-> O vault também cita o **EIGRP**, da Cisco: vetor de distância avançado, com métrica composta e sucessor viável pré-calculado, o que dá convergência rápida.`,
+> O **EIGRP**, da Cisco, é um vetor de distância avançado: tem métrica composta e um sucessor viável já calculado, o que dá convergência rápida.`,
     },
   ],
   workedExamples: [
@@ -121,6 +121,11 @@ Resumo:
       answer: "15 sem DR; 9 com DR e BDR.",
     },
   ],
+  simulation: {
+    id: "dijkstra-ospf",
+    prompt:
+      "Qual roteador é fixado logo depois de R1? E o caminho final até R5 passa pelo enlace direto R1–R2? Responda antes de avançar os passos.",
+  },
   mindmap: {
     label: "Roteamento interior",
     note: "IGPs: o melhor caminho dentro de um AS.",
@@ -173,6 +178,7 @@ Resumo:
     {
       id: "roteamento-interior-q1",
       kind: "mcq",
+      nivel: 1,
       prompt: "Qual é a métrica do RIP?",
       options: ["Largura de banda", "Atraso", "Número de saltos", "Custo configurado pelo administrador"],
       correct: 2,
@@ -180,8 +186,19 @@ Resumo:
         "O RIP conta saltos, com 16 = infinito. Banda é a base do custo OSPF. Atraso entra na métrica composta do EIGRP. Custo configurável é o padrão do IS-IS, em que todo enlace vale 10 se nada for configurado.",
     },
     {
+      id: "roteamento-interior-q5",
+      kind: "mcq",
+      nivel: 1,
+      prompt: "No OSPF, todas as áreas devem se conectar a qual área?",
+      options: ["À área 1", "À área 0 (backbone)", "À área do ASBR", "A nenhuma, são independentes"],
+      correct: 1,
+      explanation:
+        "O tráfego entre áreas passa pela área 0. O ASBR injeta rotas externas e pode estar em qualquer área, por isso a terceira opção confunde papéis. Áreas soltas, sem backbone, quebram o roteamento entre áreas.",
+    },
+    {
       id: "roteamento-interior-q2",
       kind: "num",
+      nivel: 2,
       prompt:
         "Com largura de referência de 100 Mb/s, qual é o custo OSPF de um caminho que passa por enlaces de 10 Mb/s, 100 Mb/s e 100 Mb/s?",
       answer: 12,
@@ -192,6 +209,7 @@ Resumo:
     {
       id: "roteamento-interior-q3",
       kind: "mcq",
+      nivel: 2,
       prompt: "O que é a contagem ao infinito?",
       options: [
         "O OSPF inundando LSAs indefinidamente.",
@@ -206,29 +224,22 @@ Resumo:
     {
       id: "roteamento-interior-q4",
       kind: "mcq",
+      nivel: 2,
       prompt: "O split horizon consiste em:",
       options: [
-        "dividir a rede em áreas",
         "não anunciar uma rota de volta pela interface de onde ela foi aprendida",
+        "dividir a rede em áreas",
         "anunciar a rota com métrica 16 para quem a ensinou",
         "eleger um roteador designado",
       ],
-      correct: 1,
+      correct: 0,
       explanation:
         "O split horizon simplesmente não devolve a rota. Anunciá-la de volta com 16 é o poison reverse, uma variante mais explícita. Áreas e DR são mecanismos do OSPF, não do RIP.",
     },
     {
-      id: "roteamento-interior-q5",
-      kind: "mcq",
-      prompt: "No OSPF, todas as áreas devem se conectar a qual área?",
-      options: ["À área 1", "À área 0 (backbone)", "À área do ASBR", "A nenhuma, são independentes"],
-      correct: 1,
-      explanation:
-        "O tráfego entre áreas passa pela área 0. O ASBR injeta rotas externas e pode estar em qualquer área, por isso a terceira opção confunde papéis. Áreas soltas, sem backbone, quebram o roteamento entre áreas.",
-    },
-    {
       id: "roteamento-interior-q6",
       kind: "num",
+      nivel: 2,
       prompt:
         "Num segmento Ethernet com 8 roteadores OSPF, quantas adjacências plenas existem com DR e BDR eleitos?",
       answer: 13,
@@ -239,16 +250,93 @@ Resumo:
     {
       id: "roteamento-interior-q7",
       kind: "mcq",
+      nivel: 2,
       prompt: "Qual característica é do IS-IS e não do OSPF?",
       options: [
         "Usar Dijkstra",
         "Ser estado de enlace",
-        "Rodar diretamente sobre a camada de enlace, com hierarquia em níveis L1/L2",
         "Ter um roteador designado em LANs",
+        "Rodar diretamente sobre a camada de enlace, com hierarquia em níveis L1/L2",
+      ],
+      correct: 3,
+      explanation:
+        "Os dois usam Dijkstra, os dois são estado de enlace e os dois elegem um designado (DR no OSPF, DIS no IS-IS). O que distingue o IS-IS é rodar fora do IP e organizar a rede em níveis, em vez de áreas em torno de uma área 0.",
+    },
+    {
+      id: "roteamento-interior-q8",
+      kind: "num",
+      nivel: 3,
+      prompt: "Com largura de referência de 100 Gb/s, qual é o custo OSPF de um caminho que sai por interfaces de 1 Gb/s, 10 Gb/s e 10 Gb/s?",
+      answer: 120,
+      tolerance: 0.001,
+      explanation:
+        "100/1 = 100, mais 100/10 = 10 duas vezes: 120. Com a referência padrão, de 100 Mb/s, os três enlaces teriam custo 1, e o caminho, 3: o OSPF não veria diferença entre 1 e 10 Gb/s. A referência tem de ser a mesma em todos os roteadores.",
+    },
+    {
+      id: "roteamento-interior-q9",
+      kind: "mcq",
+      nivel: 3,
+      prompt: "O SPF de um roteador OSPF acha dois caminhos com o mesmo custo total até um destino. O que ele faz?",
+      options: [
+        "Instala os dois e divide o tráfego entre eles",
+        "Escolhe o de menos saltos",
+        "Escolhe o que tem o enlace mais rápido",
+        "Descarta os dois até um deles mudar",
+      ],
+      correct: 0,
+      explanation:
+        "Empate de custo dá balanceamento de carga: é o ECMP (*equal-cost multipath*). Em geral cada fluxo segue por um caminho só, para os pacotes não chegarem fora de ordem. Saltos são a métrica do RIP; a velocidade dos enlaces já entrou no custo.",
+    },
+    {
+      id: "roteamento-interior-q10",
+      kind: "num",
+      nivel: 4,
+      prompt: "Enlaces e custos: A–B 4, A–C 2, C–B 1, B–D 5, C–D 8, D–E 3, B–E 10. Qual é o custo do melhor caminho de A até E?",
+      answer: 11,
+      tolerance: 0.001,
+      explanation:
+        "Dijkstra fixa C (2), depois B por C (3), D por B (8) e E por D (11). O caminho é A–C–B–D–E. O enlace direto A–B, de custo 4, perde para o desvio por C, e B–E, de custo 10, daria 13. Parar na primeira distância achada para E dá a resposta errada: ela só vale quando E é fixado.",
+    },
+    {
+      id: "roteamento-interior-q11",
+      kind: "mcq",
+      nivel: 4,
+      prompt: "No OSPF o custo é o da interface de SAÍDA. No enlace entre R1 e R2, R1 usa custo 100 e R2 usa custo 1. O que pode acontecer?",
+      options: [
+        "O enlace vira de mão única",
+        "O enlace não sobe, porque os custos têm de ser iguais",
+        "Os dois passam a usar a média, 50",
+        "A ida e a volta de uma conversa seguem caminhos diferentes",
+      ],
+      correct: 3,
+      explanation:
+        "R1 evita o enlace, R2 o prefere, e o roteamento fica assimétrico. O OSPF aceita isso: na LSDB cada ponta anuncia o próprio custo. Funciona, mas confunde quem mede atraso ou usa firewall que precisa ver os dois sentidos. O que tem de ser igual para os vizinhos conversarem são os temporizadores e a área.",
+    },
+    {
+      id: "roteamento-interior-q12",
+      kind: "num",
+      nivel: 5,
+      prompt: "RIP numa linha A–B–C, sem split horizon. A rede N está ligada a A: o B marca 2 saltos e o C, 3. O enlace A–B cai. A cada 30 s o B recebe um anúncio de C, e entre dois deles C recebe um de B. Quantos anúncios de C o B recebe até marcar 16?",
+      answer: 7,
+      unit: "anúncios",
+      tolerance: 0.001,
+      explanation:
+        "O B acredita em C e soma 1: 3 + 1 = 4. O C ouve 4 e vai a 5; o B, a 6; e assim por diante. O B marca 4, 6, 8, 10, 12, 14 e 16: são 7 anúncios, uns 3 minutos mandando pacotes de um para o outro. O infinito é 16, e não um número grande, justamente para isso acabar.",
+    },
+    {
+      id: "roteamento-interior-q13",
+      kind: "mcq",
+      nivel: 5,
+      prompt: "Por que o split horizon não acaba com todos os laços do vetor de distância?",
+      options: [
+        "Porque ele atrasa a convergência e cria laços novos",
+        "Porque ele só funciona com máscara de sub-rede",
+        "Num ciclo de três ou mais roteadores, a rota velha dá a volta e chega por outro vizinho, sem quebrar a regra",
+        "Porque o OSPF ignora o split horizon",
       ],
       correct: 2,
       explanation:
-        "Os dois usam Dijkstra, os dois são estado de enlace e os dois elegem um designado (DR no OSPF, DIS no IS-IS). O que distingue o IS-IS é rodar fora do IP e organizar a rede em níveis, em vez de áreas em torno de uma área 0.",
+        "A regra só proíbe devolver a rota pela interface de onde ela veio. Com B, C e D em triângulo, o B perde a rota e avisa os dois, mas o aviso a D atrasa. O C ouve de D a rota velha, que D tinha aprendido de B, e a passa adiante para B. Ninguém devolveu a rota pela interface de onde ela veio, e o boato deu a volta. O estado de enlace não tem esse problema porque cada um vê o mapa, e não o boato.",
     },
   ],
   problemIds: [],

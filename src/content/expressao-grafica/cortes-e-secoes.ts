@@ -242,11 +242,11 @@ Folga mínima positiva é ajuste com folga (o eixo gira). Se as duas saem negati
       prompt: "Numa mesma peça, duas áreas cortadas e separadas por um furo devem ter hachuras:",
       options: [
         "em direções opostas, para mostrar que são separadas",
-        "com a mesma direção e o mesmo espaçamento",
-        "uma hachurada e a outra enegrecida",
         "com espaçamentos diferentes",
+        "uma hachurada e a outra enegrecida",
+        "com a mesma direção e o mesmo espaçamento",
       ],
-      correct: 1,
+      correct: 3,
       explanation:
         "A hachura identifica a peça: mesma peça, mesma hachura. Direções diferentes indicam peças diferentes num conjunto, e usá-las aqui faria o leitor achar que são duas peças.",
     },
@@ -291,11 +291,11 @@ Folga mínima positiva é ajuste com folga (o eixo gira). Se as duas saem negati
       prompt: "Uma seção rebatida é desenhada:",
       options: [
         "fora da vista, com contorno grosso",
-        "sobre a própria vista, girada 90°, com contorno em linha contínua fina",
-        "numa folha separada",
         "sempre em escala ampliada",
+        "numa folha separada",
+        "sobre a própria vista, girada 90°, com contorno em linha contínua fina",
       ],
-      correct: 1,
+      correct: 3,
       explanation:
         "Rebatida = girada e desenhada sobre a vista, com contorno fino para não competir com o contorno da peça. Fora da vista e com contorno grosso é a seção deslocada. A escala pode ser própria, mas não precisa ser ampliada.",
     },
@@ -305,12 +305,12 @@ Folga mínima positiva é ajuste com folga (o eixo gira). Se as duas saem negati
       nivel: 3,
       prompt: "Uma placa tem dois furos passantes que não ficam no mesmo plano paralelo à vista frontal. Como mostrar os dois numa vista só?",
       options: [
-        "Corte em desvio, passando pelos dois, sem desenhar o degrau do plano na vista cortada.",
-        "Corte em desvio, passando pelos dois, com uma linha contínua no lugar do degrau.",
         "Meio corte: cada metade mostra um furo.",
+        "Corte em desvio, passando pelos dois, com uma linha contínua no lugar do degrau.",
+        "Corte em desvio, passando pelos dois, sem desenhar o degrau do plano na vista cortada.",
         "Corte total pelo furo maior, com o menor tracejado.",
       ],
-      correct: 0,
+      correct: 2,
       explanation:
         "O plano muda de direção para passar pelos dois furos, e a vista é desenhada como se ele fosse um só. O degrau é do plano imaginário, não da peça: uma linha ali seria uma aresta que não existe. O meio corte pede simetria.",
     },
@@ -372,12 +372,12 @@ Folga mínima positiva é ajuste com folga (o eixo gira). Se as duas saem negati
       nivel: 4,
       prompt: "Um conjunto tem eixo, chaveta, polia com quatro nervuras e parafuso de fixação. No corte longitudinal que passa pelo eixo, o que é hachurado?",
       options: [
-        "Só o cubo e o aro da polia.",
         "O cubo, o aro e as nervuras da polia.",
+        "Só o cubo e o aro da polia.",
         "A polia inteira, a chaveta e o parafuso.",
         "Tudo que o plano atravessa.",
       ],
-      correct: 0,
+      correct: 1,
       explanation:
         "Eixo, chaveta, parafuso e nervuras cortados ao comprido ficam sem hachura. Sobram o cubo e o aro. Hachurar as nervuras faria a polia parecer um disco maciço, e essa é a opção que mais engana, porque a nervura é da mesma peça que o cubo e o aro.",
     },
@@ -398,12 +398,12 @@ Folga mínima positiva é ajuste com folga (o eixo gira). Se as duas saem negati
       nivel: 5,
       prompt: "Dois furos de uma tampa encaixam em dois pinos fixos da caixa. A posição do par em relação à borda quase não importa. Qual é a melhor cotagem?",
       options: [
-        "Um furo a partir da borda e a distância entre os dois cotada direto, com tolerância apertada.",
-        "Os dois a partir da borda, em paralelo, porque em paralelo o erro não se acumula.",
         "Em série desde a borda, passando por todos os elementos até chegar aos furos.",
+        "Os dois a partir da borda, em paralelo, porque em paralelo o erro não se acumula.",
+        "Um furo a partir da borda e a distância entre os dois cotada direto, com tolerância apertada.",
         "Por coordenadas a partir do canto, porque a máquina CNC não erra.",
       ],
-      correct: 0,
+      correct: 2,
       explanation:
         "Cotagem funcional: a cota vai na medida de que a montagem depende, aqui a distância entre os furos. Em paralelo a partir da borda, essa distância junta duas tolerâncias, e cada furo teria de ser feito com o dobro do capricho. Por coordenadas acontece o mesmo.",
     },

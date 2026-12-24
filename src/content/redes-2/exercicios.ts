@@ -80,6 +80,65 @@ export const exercicios: Record<string, Exercise[]> = {
       tolerance: 0.001,
       solution: ["No RIP, a métrica 16 significa infinito (inalcançável)", "O maior valor válido é **15**"],
     },
+    {
+      id: "ex-igp-7",
+      level: 3,
+      statement:
+        "Um segmento Ethernet tem 20 roteadores OSPF. Quantas adjacências plenas a eleição de DR e BDR economiza, em relação a todos com todos?",
+      answer: 153,
+      unit: "adjacências",
+      tolerance: 0.001,
+      solution: [
+        "Todos com todos: 20 × 19/2 = 190",
+        "Com DR e BDR: 2 × 20 − 3 = 37",
+        "Economia: 190 − 37 = **153**",
+      ],
+    },
+    {
+      id: "ex-igp-8",
+      level: 3,
+      statement:
+        "Topologia com R1–R2 = 10, R1–R3 = 1, R3–R4 = 1, R4–R2 = 1, R2–R5 = 1 e R4–R5 = 10. O enlace R3–R4 cai. Qual passa a ser o custo do melhor caminho de R1 até R5?",
+      answer: 11,
+      unit: "",
+      tolerance: 0.001,
+      hint: "Refaça o Dijkstra sem esse enlace.",
+      solution: [
+        "R3 vira um beco: por ele não se chega a mais ninguém",
+        "Resta R1–R2–R5: 10 + 1 = **11**",
+        "Antes da queda o custo era 4.",
+      ],
+    },
+    {
+      id: "ex-igp-9",
+      level: 4,
+      statement:
+        "Na topologia original do exercício anterior, qual é o maior custo inteiro do enlace R1–R2 com que R1 manda TODO o tráfego para R5 direto por ele?",
+      answer: 2,
+      unit: "",
+      tolerance: 0.001,
+      hint: "Compare R1–R2–R5 com o caminho por R3 e R4. Empate divide o tráfego.",
+      solution: [
+        "Por R3 e R4: 1 + 1 + 1 + 1 = 4",
+        "Pelo enlace direto: c + 1, que precisa ser menor que 4",
+        "c < 3, então c = **2**. Com c = 3 há empate, e o ECMP divide o tráfego.",
+      ],
+    },
+    {
+      id: "ex-igp-10",
+      level: 5,
+      statement:
+        "Uma rede em anel tem 9 roteadores, com enlaces de custo 1. Um deles manda tráfego para o que está a 4 saltos, e o primeiro enlace desse caminho cai. Quantos saltos tem o novo caminho?",
+      answer: 5,
+      unit: "saltos",
+      tolerance: 0.001,
+      hint: "No anel só há dois sentidos.",
+      solution: [
+        "O anel tem 9 enlaces",
+        "Num sentido são 4 saltos; no outro, 9 − 4 = **5**",
+        "Um anel sobrevive a uma queda, mas não a duas: a segunda o parte em dois.",
+      ],
+    },
   ],
   "redes-2/roteamento-exterior": [
     {
@@ -156,6 +215,50 @@ export const exercicios: Record<string, Exercise[]> = {
         "4 blocos /24 consecutivos = 4 × 256 = 1024 endereços = 2¹⁰",
         "Comprimento: 32 − 10 = **/22** (200.1.0.0/22)",
         "Funciona porque 200.1.0.0 é múltiplo de 4 no terceiro octeto.",
+      ],
+    },
+    {
+      id: "ex-bgp-8",
+      level: 3,
+      statement:
+        "Um AS com 50 roteadores se divide em 5 grupos de 10. Em cada grupo, 1 é route reflector e os outros 9 são clientes dele. Os refletores formam malha completa entre si. Quantas sessões iBGP há?",
+      answer: 55,
+      unit: "sessões",
+      tolerance: 0.001,
+      solution: [
+        "Clientes: 5 × 9 = 45 sessões",
+        "Refletores: 5 × 4/2 = 10 sessões",
+        "Total: **55**, contra 1225 da malha completa.",
+      ],
+    },
+    {
+      id: "ex-bgp-9",
+      level: 4,
+      statement:
+        "Um AS usa os blocos de 10.1.4.0/24 a 10.1.9.0/24. Qual é o comprimento do menor bloco ÚNICO que cobre todos?",
+      answer: 20,
+      unit: "(/n)",
+      tolerance: 0.001,
+      hint: "Escreva o 3º octeto em binário e veja quantos bits são iguais.",
+      solution: [
+        "4 = 00000100 e 9 = 00001001: só os 4 primeiros bits do 3º octeto são iguais",
+        "Prefixo: 16 + 4 = **/20**, que vai de 10.1.0.0 a 10.1.15.255",
+        "Ele cobre 16 blocos /24, e só 6 são usados: anunciá-lo atrai tráfego para 10 que não existem ali. Dois agregados, 10.1.4.0/22 e 10.1.8.0/23, são exatos.",
+      ],
+    },
+    {
+      id: "ex-bgp-10",
+      level: 5,
+      statement:
+        "Os caminhos até o seu AS têm 2 ASes pelo provedor A e 4 pelo provedor B, contando o seu. Todos usam o mesmo LOCAL_PREF. Quantas vezes, no mínimo, você precisa repetir a mais o seu ASN no anúncio a A para que o tráfego prefira B?",
+      answer: 3,
+      unit: "vezes",
+      tolerance: 0.001,
+      hint: "O caminho por A tem de ficar mais longo que o por B, e não igual.",
+      solution: [
+        "Com k repetições, o caminho por A tem 2 + k",
+        "2 + k > 4, então k = **3**",
+        "Com k = 2 os dois empatam e a decisão passa para os critérios seguintes, que você não controla.",
       ],
     },
   ],

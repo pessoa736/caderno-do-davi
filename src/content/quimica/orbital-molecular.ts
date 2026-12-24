@@ -208,11 +208,11 @@ Espécies com o mesmo número de elétrons de valência e a mesma ordem dos nív
       prompt: "O que caracteriza um orbital molecular antiligante?",
       options: [
         "Tem energia menor que os orbitais atômicos de origem",
-        "Tem um plano nodal entre os núcleos e energia maior que os orbitais de origem",
         "Só pode ter um elétron",
+        "Tem um plano nodal entre os núcleos e energia maior que os orbitais de origem",
         "Só existe em moléculas paramagnéticas",
       ],
-      correct: 1,
+      correct: 2,
       explanation:
         "No antiligante as ondas se subtraem entre os núcleos: surge um plano nodal e a energia fica acima da dos orbitais atômicos. Elétrons ali desestabilizam a molécula. Energia menor é a do ligante; o antiligante comporta 2 elétrons como qualquer orbital; e ele existe em toda molécula (vazio ou não).",
     },
@@ -223,11 +223,11 @@ Espécies com o mesmo número de elétrons de valência e a mesma ordem dos nív
       prompt: "Por que o He₂ não existe como molécula estável?",
       options: [
         "Porque o hélio não tem elétrons de valência",
-        "Porque os 2 elétrons no σ*1s cancelam os 2 do σ1s: ordem de ligação 0",
-        "Porque o hélio é um gás nobre e não tem orbitais 1s",
         "Porque os dois núcleos se atraem demais",
+        "Porque o hélio é um gás nobre e não tem orbitais 1s",
+        "Porque os 2 elétrons no σ*1s cancelam os 2 do σ1s: ordem de ligação 0",
       ],
-      correct: 1,
+      correct: 3,
       explanation:
         "He₂ teria σ1s² σ*1s²: (2 − 2)/2 = 0, sem ganho de energia em relação a dois átomos separados. O hélio tem elétrons (1s²); 'gás nobre' é uma descrição, não a explicação; e núcleos se repelem.",
     },
@@ -256,8 +256,8 @@ Espécies com o mesmo número de elétrons de valência e a mesma ordem dos nív
       kind: "mcq",
       nivel: 2,
       prompt: "Qual destas moléculas é paramagnética?",
-      options: ["N₂", "F₂", "O₂", "C₂"],
-      correct: 2,
+      options: ["O₂", "F₂", "N₂", "C₂"],
+      correct: 0,
       explanation:
         "O O₂ tem 2 elétrons nos π*2p, um em cada orbital: 2 desemparelhados. N₂ e F₂ têm tudo emparelhado. O C₂, com a ordem de níveis correta (mistura s-p), tem π2p⁴ completo e é diamagnético.",
     },
@@ -281,8 +281,8 @@ Espécies com o mesmo número de elétrons de valência e a mesma ordem dos nív
       kind: "mcq",
       nivel: 3,
       prompt: "Ordene a força da ligação O–O em O₂⁺, O₂ e O₂⁻.",
-      options: ["O₂⁻ > O₂ > O₂⁺", "O₂⁺ > O₂ > O₂⁻", "As três são iguais: é a mesma ligação dupla", "O₂ > O₂⁺ > O₂⁻"],
-      correct: 1,
+      options: ["O₂⁻ > O₂ > O₂⁺", "O₂ > O₂⁺ > O₂⁻", "As três são iguais: é a mesma ligação dupla", "O₂⁺ > O₂ > O₂⁻"],
+      correct: 3,
       explanation:
         "Ordens: O₂⁺ 2½, O₂ 2, O₂⁻ 1½. Tirar um elétron do π* (antiligante) fortalece; pôr um enfraquece. Quem pensa que 'mais elétrons = mais ligação' inverte a ordem; a estrutura de Lewis não distingue as três.",
     },
@@ -314,12 +314,12 @@ Espécies com o mesmo número de elétrons de valência e a mesma ordem dos nív
       nivel: 4,
       prompt: "Tirar um elétron do NO encurta a ligação (115 → 106 pm); tirar um do N₂ alonga (110 → 112 pm). Por quê?",
       options: [
-        "No NO sai um elétron antiligante, e no N₂, um ligante",
-        "No NO sai um elétron ligante, e no N₂, um antiligante",
         "Todo cátion é menor que a molécula neutra; o N₂ é uma exceção experimental",
+        "No NO sai um elétron ligante, e no N₂, um antiligante",
+        "No NO sai um elétron antiligante, e no N₂, um ligante",
         "O NO tem número ímpar de elétrons, e emparelhar sempre encurta a ligação",
       ],
-      correct: 0,
+      correct: 2,
       explanation:
         "O elétron mais alto do NO está num π*: sem ele a ordem sobe de 2,5 para 3. O mais alto do N₂ está num σ2p ligante: sem ele a ordem cai de 3 para 2,5. O que decide é o orbital de onde o elétron sai, e não a carga.",
     },
@@ -355,12 +355,12 @@ Espécies com o mesmo número de elétrons de valência e a mesma ordem dos nív
       nivel: 5,
       prompt: "Se não houvesse mistura s-p e o σ2p ficasse abaixo do π2p em todo o 2º período, o que a TOM preveria para B₂ e C₂?",
       options: [
-        "B₂ diamagnética e C₂ paramagnética, o contrário do que se mede",
         "B₂ e C₂ paramagnéticas",
+        "B₂ diamagnética e C₂ paramagnética, o contrário do que se mede",
         "B₂ e C₂ com ordens de ligação trocadas",
         "Nada mudaria: a ordem de ligação seria a mesma",
       ],
-      correct: 0,
+      correct: 1,
       explanation:
         "Sem mistura, o B₂ poria os 2 últimos elétrons juntos no σ2p, sem desemparelhados, e o C₂ poria σ2p² e um elétron em cada π2p, com 2 desemparelhados. O experimento mostra B₂ paramagnética e C₂ diamagnética. As ordens de ligação continuariam 1 e 2: só o magnetismo denuncia a ordem errada.",
     },

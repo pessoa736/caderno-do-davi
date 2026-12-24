@@ -261,8 +261,8 @@ O **método de Newton**, xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ), é uma sequê
       kind: "mcq",
       nivel: 2,
       prompt: "Quanto vale lim ⁿ√n = lim n^(1/n)?",
-      options: ["0", "1", "e", "∞"],
-      correct: 1,
+      options: ["0", "e", "1", "∞"],
+      correct: 2,
       explanation:
         "ln(n^(1/n)) = ln(n)/n → 0, logo n^(1/n) → e⁰ = 1. A base cresce, o que leva a pensar em ∞, mas a raiz n-ésima encolhe mais depressa. Pensar em 0 é confundir com 1/n. Pensar em e é confundir com (1 + 1/n)ⁿ.",
     },

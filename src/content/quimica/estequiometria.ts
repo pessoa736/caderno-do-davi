@@ -283,8 +283,8 @@ Em processos em várias etapas, os rendimentos se multiplicam: três etapas de 9
       kind: "mcq",
       nivel: 3,
       prompt: "Numa síntese, A é o limitante e B sobra. Repete-se a reação com a mesma massa de A e o dobro de B. O rendimento teórico:",
-      options: ["não muda", "dobra", "aumenta, mas menos que o dobro", "cai, porque sobra mais B"],
-      correct: 0,
+      options: ["aumenta, mas menos que o dobro", "dobra", "não muda", "cai, porque sobra mais B"],
+      correct: 2,
       explanation:
         "O rendimento teórico é o que se forma quando o limitante acaba, e A é o mesmo. O excesso de B pode aumentar o rendimento real, porque ajuda a reação a chegar ao fim, mas não o teórico.",
     },

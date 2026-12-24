@@ -89,6 +89,52 @@ export const exercicios: Record<string, Exercise[]> = {
         "É a porta AND. Com b = −0,5, seria a OR.",
       ],
     },
+    {
+      id: "ex-mlp-8",
+      level: 3,
+      statement:
+        "Um MLP com degrau faz o XOR: h₁ = 1 se x₁ + x₂ − 0,5 ≥ 0, h₂ = 1 se x₁ + x₂ − 1,5 ≥ 0, e a saída é 1 se h₁ − h₂ − 0,5 ≥ 0. Quanto vale z na saída para a entrada (1, 1)?",
+      answer: -0.5,
+      unit: "",
+      tolerance: 0.002,
+      solution: [
+        "h₁ = 1 (2 − 0,5 ≥ 0) e h₂ = 1 (2 − 1,5 ≥ 0)",
+        "z = 1 − 1 − 0,5 = **−0,5**, e a saída é 0",
+        "Para (0,1): h₁ = 1, h₂ = 0 e z = +0,5: saída 1.",
+      ],
+    },
+    {
+      id: "ex-mlp-9",
+      level: 4,
+      statement:
+        "Repita o treino do perceptron para o OR: w = (0; 0), b = 0, η = 1, exemplos na ordem (0,0), (0,1), (1,0), (1,1), degrau 1 se z ≥ 0. Quantas atualizações até acertar os quatro?",
+      answer: 5,
+      unit: "atualizações",
+      tolerance: 0.001,
+      hint: "Faça uma tabela com w, b, z e o erro de cada exemplo. O viés também muda.",
+      solution: [
+        "1ª passagem: erra (0,0) → b = −1; erra (0,1) → w = (0; 1), b = 0; acerta (1,0), com z = 0; acerta (1,1)",
+        "2ª: erra (0,0) → b = −1; acerta (0,1); erra (1,0) → w = (1; 1), b = 0; acerta (1,1)",
+        "3ª: erra (0,0) → b = −1; acerta os outros três",
+        "4ª: nenhum erro. Total: 2 + 2 + 1 = **5**, com w = (1; 1) e b = −1",
+      ],
+    },
+    {
+      id: "ex-mlp-10",
+      level: 5,
+      statement:
+        "Uma camada oculta com 3 neurônios ReLU recebe 2 entradas. Cada neurônio dobra o plano ao longo de uma reta. Em quantas regiões, no máximo, a rede pode ter uma fórmula linear diferente?",
+      answer: 7,
+      unit: "regiões",
+      tolerance: 0.001,
+      hint: "É o número máximo de pedaços em que 3 retas dividem o plano.",
+      solution: [
+        "A 1ª reta faz 2 regiões; a 2ª corta as duas: 4",
+        "A 3ª cruza as outras duas e passa por 3 regiões: mais 3",
+        "Total: **7** = C(3,0) + C(3,1) + C(3,2)",
+        "Com mais camadas as dobras se repetem dentro das regiões: por isso a profundidade rende mais que a largura.",
+      ],
+    },
   ],
   "deep-learning/ativacao-perda-backprop": [
     {
@@ -168,6 +214,52 @@ export const exercicios: Record<string, Exercise[]> = {
         "É o gradiente que some: as primeiras camadas recebem menos de um milionésimo do sinal.",
       ],
     },
+    {
+      id: "ex-bp-8",
+      level: 3,
+      statement:
+        "Neurônio sigmoide com entropia cruzada: x = (2; −1), w = (0,5; 0,5), b = 0, y = 1. Calcule ∂L/∂w₁, com sinal.",
+      answer: -0.7551,
+      unit: "",
+      tolerance: 0.002,
+      hint: "∂L/∂w₁ = (ŷ − y)·x₁.",
+      solution: [
+        "z = 1 − 0,5 = 0,5; ŷ = σ(0,5) = 0,6225",
+        "∂L/∂z = 0,6225 − 1 = −0,3775",
+        "∂L/∂w₁ = −0,3775 × 2 ≈ **−0,755**",
+      ],
+    },
+    {
+      id: "ex-bp-9",
+      level: 4,
+      statement:
+        "Rede 1–1–1 sem vieses: h = tanh(w₁x), ŷ = w₂h, L = ½(ŷ − y)². Com x = 1, w₁ = 0,5, w₂ = 2 e y = 0, calcule ∂L/∂w₁.",
+      answer: 1.4537,
+      unit: "",
+      tolerance: 0.003,
+      hint: "Regra da cadeia: (ŷ − y)·w₂·(1 − h²)·x.",
+      solution: [
+        "h = tanh(0,5) = 0,4621; ŷ = 0,9242",
+        "∂L/∂ŷ = 0,9242; ∂L/∂h = 0,9242 × 2 = 1,8485",
+        "Derivada da tanh: 1 − 0,4621² = 0,7864",
+        "∂L/∂w₁ = 1,8485 × 0,7864 × 1 ≈ **1,454**",
+      ],
+    },
+    {
+      id: "ex-bp-10",
+      level: 5,
+      statement:
+        "L = 2(w − 3)², com w₀ = 0 e η = 0,1. Em quantos passos |w − 3| fica menor que 0,01?",
+      answer: 12,
+      unit: "passos",
+      tolerance: 0.001,
+      hint: "∇L = 4(w − 3). Acompanhe a distância ao mínimo, e não o w.",
+      solution: [
+        "w − 3 ← (1 − 0,4)·(w − 3): a distância é multiplicada por 0,6 a cada passo",
+        "3 × 0,6ⁿ < 0,01, então n > ln(300)/(−ln 0,6) = 11,2",
+        "**12** passos. Com η = 0,25 seria 1 só: 1 − 4 × 0,25 = 0.",
+      ],
+    },
   ],
   "deep-learning/modelos-pre-treinados": [
     {
@@ -232,6 +324,49 @@ export const exercicios: Record<string, Exercise[]> = {
       unit: "pixels",
       tolerance: 0.001,
       solution: ["IoU = I/(60 + 60 − I) = 0,6", "I = 0,6·(120 − I) → 1,6 I = 72", "I = **45**. Confere: união 75 e 45/75 = 0,6."],
+    },
+    {
+      id: "ex-pt-8",
+      level: 3,
+      statement:
+        "Um ViT-S com 22 milhões de parâmetros fica congelado, e só se treina uma cabeça linear de 384 entradas para 5 classes, com viés. Quantos parâmetros são treinados?",
+      answer: 1925,
+      unit: "parâmetros",
+      tolerance: 0.001,
+      solution: [
+        "384 × 5 + 5 = **1925**",
+        "É menos de 0,01 % do modelo: por isso dá para treinar com poucas imagens e sem GPU.",
+      ],
+    },
+    {
+      id: "ex-pt-9",
+      level: 4,
+      statement:
+        "Duas caixas de 10 × 10 têm a mesma orientação, mas uma está deslocada 3 na horizontal e 2 na vertical. Qual é o IoU, em porcentagem?",
+      answer: 38.89,
+      unit: "%",
+      tolerance: 0.003,
+      hint: "Interseção: (10 − 3) × (10 − 2).",
+      solution: [
+        "Interseção: 7 × 8 = 56",
+        "União: 100 + 100 − 56 = 144",
+        "IoU = 56/144 ≈ **38,9 %**: um deslocamento que parece pequeno já reprova no limiar de 50 %.",
+      ],
+    },
+    {
+      id: "ex-pt-10",
+      level: 5,
+      statement:
+        "Uma máscara prevista cobre todos os 400 pixels do objeto e mais alguns. Quantos pixels a mais ela pode ter, no máximo, para o Dice ainda ser pelo menos 0,9?",
+      answer: 88,
+      unit: "pixels",
+      tolerance: 0.001,
+      hint: "Dice = 2|A ∩ B|/(|A| + |B|), com |A ∩ B| = 400 e |B| = 400 + x.",
+      solution: [
+        "800/(800 + x) ≥ 0,9",
+        "x ≤ 800/0,9 − 800 = 88,9",
+        "No máximo **88** pixels",
+      ],
     },
   ],
   "deep-learning/transformer-e-atencao": [
@@ -317,6 +452,35 @@ export const exercicios: Record<string, Exercise[]> = {
         "Saída = 0,4458·(2, 0) + 0,4458·(0, 2) + 0,1084·(0, 0) = (0,8916; 0,8916) → **89,16**",
       ],
     },
+    {
+      id: "ex-att-9",
+      level: 4,
+      statement:
+        "Com máscara causal, quantos pares (token, token visto) contribuem numa sequência de 2 048 tokens? Dê em milhões.",
+      answer: 2.098176,
+      unit: "milhões",
+      tolerance: 0.002,
+      hint: "O 1º token vê 1, o 2º vê 2, e assim por diante.",
+      solution: [
+        "1 + 2 + … + n = n(n + 1)/2",
+        "2048 × 2049/2 = 2 098 176 ≈ **2,10 milhões**, pouco mais da metade da matriz inteira.",
+      ],
+    },
+    {
+      id: "ex-att-10",
+      level: 5,
+      statement:
+        "Dois tokens têm escores que diferem de 2,0. Com que temperatura T a softmax dá 90 % ao maior?",
+      answer: 0.9102,
+      unit: "",
+      tolerance: 0.003,
+      hint: "p/(1 − p) = e^(Δz/T).",
+      solution: [
+        "0,9/0,1 = 9 = e^(2/T)",
+        "T = 2/ln 9 ≈ **0,910**",
+        "Com T = 1 seriam 88 %. Baixar a temperatura concentra a escolha; subir, espalha.",
+      ],
+    },
   ],
   "deep-learning/aprendizado-por-reforco": [
     {
@@ -391,6 +555,51 @@ export const exercicios: Record<string, Exercise[]> = {
         "G = −1 + 5γ⁵ = 0",
         "γ⁵ = 0,2 → γ = 0,2^(1/5)",
         "γ ≈ **0,7248**. Abaixo disso o agente prefere evitar o −1 agora; acima, aceita pagar para ganhar o 5 depois.",
+      ],
+    },
+    {
+      id: "ex-rl-8",
+      level: 3,
+      statement:
+        "Q(s, a) = 1,0; r = −1; em s′ o maior Q é 5,0, mas a ação que o agente tomou por exploração tem Q = 2,0. Com γ = 0,9 e α = 0,5, qual o novo Q(s, a) no Q-learning?",
+      answer: 2.25,
+      unit: "",
+      tolerance: 0.002,
+      hint: "O Q-learning usa o maior Q de s′, e não o da ação tomada.",
+      solution: [
+        "Alvo: −1 + 0,9 × 5,0 = 3,5",
+        "Q ← 1,0 + 0,5 × (3,5 − 1,0) = **2,25**",
+        "Com o Q da ação tomada, que é o que o SARSA faz, daria 1,40.",
+      ],
+    },
+    {
+      id: "ex-rl-9",
+      level: 4,
+      statement:
+        "Num estado, cada passo tem 50 % de chance de terminar com recompensa 1 e 50 % de voltar ao mesmo estado com recompensa 0. Com γ = 0,9, qual o valor do estado?",
+      answer: 0.9091,
+      unit: "",
+      tolerance: 0.003,
+      hint: "Escreva a equação de Bellman com V dos dois lados.",
+      solution: [
+        "V = 0,5 × 1 + 0,5 × 0,9 × V",
+        "0,55·V = 0,5",
+        "V = **0,909**: menos que 1 porque o prêmio pode demorar.",
+      ],
+    },
+    {
+      id: "ex-rl-10",
+      level: 5,
+      statement:
+        "Dois estados se alternam para sempre: de A para B a recompensa é 1, e de B para A é 0. Com γ = 0,9, qual o valor de A?",
+      answer: 5.263,
+      unit: "",
+      tolerance: 0.003,
+      hint: "V(A) = 1 + γ·V(B) e V(B) = 0 + γ·V(A).",
+      solution: [
+        "V(A) = 1 + 0,9 × 0,9 × V(A)",
+        "V(A) = 1/(1 − 0,81) ≈ **5,26**; V(B) = 0,9 × 5,26 ≈ 4,74",
+        "A média das recompensas é 0,5, e 0,5/(1 − γ) = 5: os dois valores ficam em volta disso.",
       ],
     },
   ],
@@ -468,6 +677,48 @@ export const exercicios: Record<string, Exercise[]> = {
         "Linhas: ln(1 + e⁻²) ≈ 0,1269 nas duas; média 0,1269",
         "Colunas: ln(1 + e⁻¹) ≈ 0,3133 e ln(1 + e⁻³) ≈ 0,0486; média 0,1809",
         "Perda = (0,1269 + 0,1809)/2 ≈ 0,1539 → **15,39**",
+      ],
+    },
+    {
+      id: "ex-vlm-8",
+      level: 3,
+      statement:
+        "No começo do treino do CLIP, os cossenos não distinguem nada, e cada imagem dá a mesma probabilidade às frases do lote. Com 256 pares, quanto vale a perda InfoNCE?",
+      answer: 5.545,
+      unit: "",
+      tolerance: 0.002,
+      hint: "A probabilidade do par certo é 1/256.",
+      solution: [
+        "L = −ln(1/256) = ln 256 = 8 × ln 2",
+        "≈ **5,55**. É o valor de partida: se a perda não desce daí, o modelo está chutando.",
+      ],
+    },
+    {
+      id: "ex-vlm-9",
+      level: 4,
+      statement:
+        "Uma imagem 448 × 448 é cortada em patches de 14 × 14, e cada grupo de 2 × 2 patches vira um token só antes de ir ao modelo de linguagem. Quantos tokens a imagem ocupa?",
+      answer: 256,
+      unit: "tokens",
+      tolerance: 0.001,
+      solution: [
+        "448/14 = 32: são 32 × 32 = 1024 patches",
+        "1024/4 = **256** tokens",
+      ],
+    },
+    {
+      id: "ex-vlm-10",
+      level: 5,
+      statement:
+        "Uma imagem tem cosseno 0,30 com “gato” e 0,25 com “cachorro”, e só há essas duas frases. Que temperatura τ dá 95 % para “gato”? Dê em unidades de 10⁻².",
+      answer: 1.698,
+      unit: "× 10⁻²",
+      tolerance: 0.003,
+      hint: "p/(1 − p) = e^(Δ/τ).",
+      solution: [
+        "0,95/0,05 = 19 = e^(0,05/τ)",
+        "τ = 0,05/ln 19 ≈ 0,0170 = **1,70 × 10⁻²**",
+        "Cossenos quase iguais viram certeza com τ pequeno: a confiança de um zero-shot depende da temperatura, e não só da imagem.",
       ],
     },
   ],

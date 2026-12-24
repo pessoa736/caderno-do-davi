@@ -179,10 +179,10 @@ Antes de ativar:
 ### Etapa G — conteúdo do zero ao ultra difícil (pedido de 04/12)
 O objetivo: cada matéria começa do nada absoluto, supondo que a pessoa não sabe nada, sem soar forçado, e sobe até questões de prova difíceis. Ordem de trabalho: as matérias com prova mais perto primeiro, que hoje são Cálculo II, Expressão Gráfica, Estática e Química.
 
-- [ ] **Níveis de dificuldade nas questões e exercícios:** campo `nivel` de 1 a 5 (fácil, médio, difícil, muito difícil, ultra difícil) em cada questão e exercício, exibido como rótulo discreto e usado para ordenar dentro do tópico. O validador cobra que cada tópico tenha os 5 níveis.
-- [ ] **Mais questões por tópico:** passar de 6 a 8 para 12 a 15, com pelo menos 2 no nível 5. Distratores continuam sendo erros conceituais reais.
-- [ ] **Bancos maiores:** mais exercícios numéricos por tópico, de 5 a 9 para 10 a 15, todos recalculados no `check-content.ts`; mais problemas na API, cada um com versão Lua.
-- [ ] **Mais simulações:** pelo menos uma por tópico com conta. Primeiras candidatas: Taylor e raio de convergência em Cálculo, peça 3D com as vistas em EG, treliça e cabos em Estática.
+- [x] **Níveis de dificuldade nas questões e exercícios:** campo `nivel` de 1 a 5 (fácil, médio, difícil, muito difícil, ultra difícil) em cada questão e exercício, exibido como rótulo discreto e usado para ordenar dentro do tópico. O validador cobra que cada tópico tenha os 5 níveis.
+- [x] **Mais questões por tópico:** passar de 6 a 8 para 12 a 15, com pelo menos 2 no nível 5. Distratores continuam sendo erros conceituais reais.
+- [x] **Bancos maiores:** mais exercícios numéricos por tópico, de 5 a 9 para 10 a 15, todos recalculados no `check-content.ts`; mais problemas na API, cada um com versão Lua.
+- [x] **Mais simulações:** pelo menos uma por tópico com conta. Primeiras candidatas: Taylor e raio de convergência em Cálculo, peça 3D com as vistas em EG, treliça e cabos em Estática.
 - [ ] **Trilha "do zero":** um tópico 0 por matéria com os pré-requisitos, por exemplo o que é uma série antes dos testes de convergência, e uma seção "antes de começar" curta em cada tópico, que o leitor pode pular.
 - [ ] **Conteúdo didático mais dinâmico:** os exemplos resolvidos já revelam um passo por vez; falta pôr perguntas de previsão no meio da leitura e os exemplos com passos apagados da Etapa D.
 - **Ordem pedida em 04/12:** as matérias com Foco, pela data da prova, e antes da história de CTS da Etapa H. Pelo SIGAA: Cálculo em 07/12, a atividade de CTS em 07/12, EG em 08/12, a recuperação de Química em 11/12, a reposição de Estática em 16/12 e a de Deep Learning em 17/12. Redes II não tem data registrada. CTS não tem conta, então nela o lote é só quiz.
@@ -191,10 +191,12 @@ O objetivo: cada matéria começa do nada absoluto, supondo que a pessoa não sa
   - [x] Cálculo (07/12): as 45 questões antigas ganharam nível, o quiz foi a 15 por tópico em ordem de nível e o validador cobra os 5 níveis; 6 simulações novas e nenhuma com palpite na frente.
   - [x] CTS II (07/12): 7 simulações com gráfico e quiz de 23 para 45, os 5 níveis em todo tópico. Sem exercícios, por ser argumentativa.
   - [x] Expressão Gráfica (24/12): 3 simulações, uma por tópico (peça de cubinhos com as três vistas nos dois diedros, bloco em isométrica e cavaleira com as medidas do papel, e cortes de uma bucha e de uma polia com o plano A–A arrastável), com o motor em `src/lib/eg.ts` conferido contra vistas desenhadas à mão. Quiz de 21 para 45, 15 por tópico, os 5 níveis em ordem. Exercícios de 20 para 34, de 11 a 12 por tópico.
-  - [ ] Química Geral
-  - [ ] Estática
-  - [ ] Deep Learning
-  - [ ] Redes II
+  - [x] Química Geral (24/12): quiz de 81 para 138, de 13 a 15 por tópico; exercícios de 93 para 114, de 10 a 14 por tópico. As simulações já existiam.
+  - [x] Estática (24/12): quiz de 56 para 96, 12 por tópico; exercícios de 52 para 84, de 10 a 11 por tópico.
+  - [x] Deep Learning (24/12): quiz dos dois tópicos da Unidade 1 de 14 para 26; exercícios de 43 para 60, 10 por tópico; 2 simulações, o perceptron com AND, OR, NAND e XOR, e o treino de um neurônio com MSE, entropia cruzada e o vale L = 5w².
+  - [x] Redes II (24/12): quiz de 15 para 26, 13 por tópico; exercícios de 13 para 20, 10 por tópico; 2 simulações, Dijkstra passo a passo contra a escolha do RIP, com custo editável e enlace que cai, e a decisão do BGP critério a critério (`src/lib/redes.ts`).
+  - [x] **Como foram conferidas:** o `npm test` refaz cada questão numérica dos níveis 4 e 5 e cada exercício novo por outro caminho: bisseção no lugar da fórmula, balanço de átomos e carga, malha de pontos para áreas e inércias, sistema linear para forças, busca exaustiva de caminhos em 200 redes sorteadas. Respostas trocadas de propósito são acusadas. A meta agora vale para as sete matérias, sem lista de exceção.
+  - [x] **Posição da resposta certa:** as alternativas aparecem na ordem do arquivo, e a certa era quase sempre a mesma (em Química, a 2ª em 34 de 48; em Deep Learning, a 1ª em 26 de 34). Dava para acertar sem saber. As posições foram redistribuídas, entre 16 % e 35 % em cada matéria, e o `npm test` não deixa voltar.
 - **Saída por matéria:** todos os tópicos com os 5 níveis, a meta de questões e exercícios e ao menos uma simulação; `npm test`, `typecheck`, `build` e E2E de rotas verdes.
 
 ### Etapa H — "Como isso surgiu": história, alegorias e slides (pedido de 04/12)

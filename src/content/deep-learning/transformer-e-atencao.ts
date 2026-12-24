@@ -205,12 +205,12 @@ Para **usar**, há dois caminhos. Por **API**, o texto vai para o servidor de qu
       nivel: 1,
       prompt: "Na analogia da busca, a consulta, a chave e o valor correspondem a:",
       options: [
-        "o que o token procura, a etiqueta de cada token e o conteúdo que vem quando a etiqueta combina",
+        "a posição, a palavra e a frase",
         "a entrada, a saída e o erro da rede",
         "o peso, o viés e a ativação de um neurônio",
-        "a posição, a palavra e a frase",
+        "o que o token procura, a etiqueta de cada token e o conteúdo que vem quando a etiqueta combina",
       ],
-      correct: 0,
+      correct: 3,
       explanation:
         "A consulta é comparada com as chaves por produto escalar; a combinação decide o peso, e o que entra na média é o valor. Peso, viés e ativação são de um neurônio denso; posição é um ingrediente à parte (codificação posicional).",
     },
@@ -241,12 +241,12 @@ Para **usar**, há dois caminhos. Por **API**, o texto vai para o servidor de qu
       nivel: 2,
       prompt: "Para que serve a máscara causal?",
       options: [
-        "Para o token i só olhar os tokens j ≤ i, como é preciso ao gerar texto um token por vez.",
         "Para esconder tokens de pontuação.",
+        "Para o token i só olhar os tokens j ≤ i, como é preciso ao gerar texto um token por vez.",
         "Para reduzir o número de parâmetros pela metade.",
         "Para dividir os escores por √dₖ.",
       ],
-      correct: 0,
+      correct: 1,
       explanation:
         "Ao gerar, o futuro ainda não existe; se o treino deixasse ver o próximo token, o modelo só copiaria. A máscara não muda parâmetros (só zera pesos de pares) e não tem relação com pontuação nem com a escala √dₖ.",
     },
@@ -267,12 +267,12 @@ Para **usar**, há dois caminhos. Por **API**, o texto vai para o servidor de qu
       nivel: 3,
       prompt: "Por que os escores são divididos por √dₖ?",
       options: [
-        "Porque o produto escalar de vetores aleatórios tem variância proporcional a dₖ, e escores grandes fazem a softmax saturar e o gradiente sumir.",
-        "Para que os pesos somem 1.",
         "Para normalizar o comprimento dos vetores valor.",
+        "Para que os pesos somem 1.",
+        "Porque o produto escalar de vetores aleatórios tem variância proporcional a dₖ, e escores grandes fazem a softmax saturar e o gradiente sumir.",
         "Porque a máscara causal exige.",
       ],
-      correct: 0,
+      correct: 2,
       explanation:
         "Somar dₖ produtos de variância 1 dá variância dₖ, desvio √dₖ; dividir por √dₖ volta o desvio a 1. Os pesos já somam 1 por causa da softmax, com ou sem escala. Os valores não são tocados, e a máscara é independente da escala.",
     },
@@ -282,12 +282,12 @@ Para **usar**, há dois caminhos. Por **API**, o texto vai para o servidor de qu
       nivel: 3,
       prompt: "Se você embaralhar a ordem dos tokens de entrada de uma camada de atenção sem codificação de posição, a saída:",
       options: [
-        "sai embaralhada do mesmo jeito, com os mesmos vetores: a atenção não percebe a ordem",
+        "vira zero",
         "muda completamente, porque cada token vê vizinhos diferentes",
         "fica igual, na ordem original",
-        "vira zero",
+        "sai embaralhada do mesmo jeito, com os mesmos vetores: a atenção não percebe a ordem",
       ],
-      correct: 0,
+      correct: 3,
       explanation:
         "A atenção trata a entrada como um conjunto: cada saída depende de q do token e de todas as chaves e valores, sem olhar posição. Por isso a ordem tem de entrar no vetor, pela codificação posicional. \"Vizinhos\" é uma ideia de convolução e de RNN, não de atenção.",
     },
@@ -348,12 +348,12 @@ Para **usar**, há dois caminhos. Por **API**, o texto vai para o servidor de qu
       prompt:
         "Um time quer passar o contexto de um modelo de 4 096 para 32 768 tokens sem mudar mais nada. Na parte da atenção, a memória das matrizes de atenção (se fossem guardadas inteiras) e o número de parâmetros mudam como?",
       options: [
-        "A memória cresce 64 vezes; os parâmetros não mudam.",
-        "Os dois crescem 8 vezes.",
         "A memória cresce 8 vezes; os parâmetros, 64.",
+        "Os dois crescem 8 vezes.",
+        "A memória cresce 64 vezes; os parâmetros não mudam.",
         "Nada muda, porque a atenção é feita em paralelo.",
       ],
-      correct: 0,
+      correct: 2,
       explanation:
         "O contexto cresce 8 vezes e a matriz é n², então 8² = 64. Os parâmetros (W_Q, W_K, W_V, W_O) dependem de d_model, não de n: o mesmo modelo lê textos de qualquer tamanho. Paralelismo muda o tempo de relógio, não a quantidade de contas nem de memória. A codificação de posição é o que pode precisar de ajuste para posições que o treino nunca viu.",
     },

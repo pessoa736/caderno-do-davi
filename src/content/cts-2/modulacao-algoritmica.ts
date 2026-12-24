@@ -196,11 +196,11 @@ A conclusão dos autores é a tese central do texto: **soluções tecnológicas 
       prompt: "Por que a opacidade dos sistemas de decisão automatizada é um problema central?",
       options: [
         "Porque torna os sistemas mais lentos.",
-        "Porque, conhecendo só a entrada e a saída, quem é afetado não consegue entender nem contestar a decisão, e a prestação de contas fica comprometida.",
         "Porque impede que o sistema aprenda.",
+        "Porque, conhecendo só a entrada e a saída, quem é afetado não consegue entender nem contestar a decisão, e a prestação de contas fica comprometida.",
         "Porque o código-fonte é sempre secreto por lei.",
       ],
-      correct: 1,
+      correct: 2,
       explanation:
         "O texto fala de sistemas \"dos quais se conhece apenas a entrada e a saída\", o que torna a decisão opaca aos afetados e dificulta a accountability. As outras opções confundem opacidade com desempenho, com aprendizado ou com uma regra jurídica que não existe.",
     },
@@ -240,12 +240,12 @@ A conclusão dos autores é a tese central do texto: **soluções tecnológicas 
       nivel: 1,
       prompt: "Por que os autores escrevem \"escravizado\" no lugar de \"escravo\"?",
       options: [
-        "Para reforçar que a condição era imposta, compulsória, e não uma identidade.",
+        "Para diferenciar a escravidão brasileira da africana.",
         "Porque \"escravo\" é um termo técnico de computação.",
         "Porque a norma da ABNT exige.",
-        "Para diferenciar a escravidão brasileira da africana.",
+        "Para reforçar que a condição era imposta, compulsória, e não uma identidade.",
       ],
-      correct: 0,
+      correct: 3,
       explanation:
         "As notas do texto dizem que a troca reforça o caráter compulsório da condição; pelo mesmo motivo usam \"escravizador\" no lugar de \"senhor\". As outras opções inventam motivos técnicos ou normativos.",
     },
@@ -271,11 +271,11 @@ A conclusão dos autores é a tese central do texto: **soluções tecnológicas 
       prompt: "Qual é a ligação que o texto faz entre capitalismo e personalização algorítmica?",
       options: [
         "Nenhuma: a personalização é uma escolha técnica neutra.",
-        "O algoritmo busca reter a atenção do usuário, porque tempo de uso vira propaganda e lucro; o caráter econômico está embutido na customização.",
         "As plataformas personalizam para proteger a privacidade.",
+        "O algoritmo busca reter a atenção do usuário, porque tempo de uso vira propaganda e lucro; o caráter econômico está embutido na customização.",
         "A personalização foi criada para combater o racismo.",
       ],
-      correct: 1,
+      correct: 2,
       explanation:
         "Oliveira e Cerqueira: \"O algoritmo quer reter a atenção do usuário, ou seja, seu tempo. Tempo é dinheiro.\" O texto liga isso ao capitalismo de vigilância (Zuboff) e à história de capitalismo e escravidão (Williams). Tratar a personalização como neutra é o mito que o texto desmonta.",
     },
@@ -285,12 +285,12 @@ A conclusão dos autores é a tese central do texto: **soluções tecnológicas 
       nivel: 2,
       prompt: "Qual destes é um método NÃO técnico para uma IA de confiança?",
       options: [
-        "Métodos de explicação",
-        "Testes e validação",
         "Diversidade e equipes de concepção inclusivas",
+        "Testes e validação",
+        "Métodos de explicação",
         "Indicadores de qualidade de serviço",
       ],
-      correct: 2,
+      correct: 0,
       explanation:
         "Diversidade nas equipes está entre os oito métodos não técnicos, ao lado de regulamentação, códigos de conduta, certificação, governança, educação e participação social. Explicação, testes e indicadores estão entre os cinco técnicos.",
     },
@@ -302,10 +302,10 @@ A conclusão dos autores é a tese central do texto: **soluções tecnológicas 
       options: [
         "com regulação adequada, o problema está resolvido.",
         "a IA deve ser proibida.",
-        "soluções tecnológicas não bastam; é preciso combater o racismo estrutural, começando por incluir grupos historicamente excluídos na construção da tecnologia.",
         "basta treinar modelos maiores.",
+        "soluções tecnológicas não bastam; é preciso combater o racismo estrutural, começando por incluir grupos historicamente excluídos na construção da tecnologia.",
       ],
-      correct: 2,
+      correct: 3,
       explanation:
         "As considerações finais dizem que soluções baseadas em tecnologia não são suficientes e defendem mudança \"de dentro para fora\", com inclusão de pessoas pretas, periféricas, mulheres, pessoas trans, PCD e LGBTQIAP+. A regulação aparece no texto, mas como parte, não como solução completa. Proibir a IA não é proposto.",
     },
@@ -333,11 +333,11 @@ A conclusão dos autores é a tese central do texto: **soluções tecnológicas 
         "Conectando com Dagnino: dizer que \"algoritmo é só matemática, portanto neutro\" é um exemplo de:",
       options: [
         "adequação sociotécnica",
-        "tese da neutralidade da C&T, criticada pelos dois textos",
         "conflito aberto",
+        "tese da neutralidade da C&T, criticada pelos dois textos",
         "tecnologia social",
       ],
-      correct: 1,
+      correct: 2,
       explanation:
         "É a imagem da espada, que serviria a qualquer um. Os dois textos mostram que a técnica carrega os valores e as estruturas da sociedade que a produz e que a alimenta com dados. Adequação sociotécnica é justamente a resposta a essa tese, não um exemplo dela.",
     },
@@ -387,12 +387,12 @@ A conclusão dos autores é a tese central do texto: **soluções tecnológicas 
       prompt:
         "Uma empresa audita seu modelo de policiamento preditivo, iguala as taxas de erro entre grupos e publica a documentação. O sistema continua sendo usado para decidir onde patrulhar, em bairros que já eram os mais vigiados. Pelo texto, isso basta?",
       options: [
-        "Não: os métodos técnicos ajudam, mas os dados registram onde a polícia já olhava, e o uso reproduz a seletividade penal. É preciso governança, participação dos afetados e combate ao racismo estrutural.",
         "Sim: com erro igual entre grupos, o sistema ficou neutro.",
+        "Não: os métodos técnicos ajudam, mas os dados registram onde a polícia já olhava, e o uso reproduz a seletividade penal. É preciso governança, participação dos afetados e combate ao racismo estrutural.",
         "Sim, desde que o código seja aberto.",
         "Não, e a única saída é proibir qualquer IA na segurança pública.",
       ],
-      correct: 0,
+      correct: 1,
       explanation:
         "O texto conclui que soluções baseadas em tecnologia não bastam e cita as listas preditivas de Amsterdam como caso. Testes e documentação são métodos técnicos; faltam os não técnicos: responsabilização, participação, regulação. Proibir não é a proposta dos autores, e código aberto não resolve dado enviesado.",
     },

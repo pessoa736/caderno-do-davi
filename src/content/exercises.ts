@@ -916,7 +916,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-cr-4",
       level: 1,
-      statement: "P3. Uma viga em balanço de 3 m está engastada em A e recebe 5 kN para baixo na ponta livre. Qual o módulo do momento de reação no engaste?",
+      statement: "Uma viga em balanço de 3 m está engastada em A e recebe 5 kN para baixo na ponta livre. Qual o módulo do momento de reação no engaste?",
       answer: 15,
       unit: "kN·m",
       tolerance: 0.01,
@@ -926,7 +926,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-cr-5",
       level: 2,
-      statement: "P3. Viga em balanço de 4 m, engastada em A, com carga distribuída de 3 kN/m em todo o comprimento e mais 6 kN para baixo na ponta livre. Qual o módulo do momento no engaste?",
+      statement: "Viga em balanço de 4 m, engastada em A, com carga distribuída de 3 kN/m em todo o comprimento e mais 6 kN para baixo na ponta livre. Qual o módulo do momento no engaste?",
       answer: 48,
       unit: "kN·m",
       tolerance: 0.01,
@@ -936,7 +936,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-cr-6",
       level: 2,
-      statement: "P3. Viga biapoiada de 6 m (A na esquerda, B na direita) com carga distribuída triangular: zero em A e 9 kN/m em B. Qual a reação vertical em B?",
+      statement: "Viga biapoiada de 6 m (A na esquerda, B na direita) com carga distribuída triangular: zero em A e 9 kN/m em B. Qual a reação vertical em B?",
       answer: 18,
       unit: "kN",
       tolerance: 0.01,
@@ -946,7 +946,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-cr-7",
       level: 3,
-      statement: "P3. Uma viga de 6 m tem apoio A em x = 0 e apoio B em x = 4 m (os últimos 2 m são balanço). Há 2 kN/m entre A e B e 10 kN para baixo na ponta, em x = 6 m. Qual a reação vertical em A? Dê com sinal, positivo para cima.",
+      statement: "Uma viga de 6 m tem apoio A em x = 0 e apoio B em x = 4 m (os últimos 2 m são balanço). Há 2 kN/m entre A e B e 10 kN para baixo na ponta, em x = 6 m. Qual a reação vertical em A? Dê com sinal, positivo para cima.",
       answer: -1,
       unit: "kN",
       tolerance: 0.01,
@@ -956,7 +956,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-cr-8",
       level: 3,
-      statement: "P3. Viga de 5 m com pino em A (esquerda) e rolete em B (direita, reação só vertical). Uma força de 10 kN atua a 2 m de A, inclinada para baixo e para a direita, com componente horizontal de 6 kN e vertical de 8 kN. Qual o **módulo** da reação total no pino A?",
+      statement: "Viga de 5 m com pino em A (esquerda) e rolete em B (direita, reação só vertical). Uma força de 10 kN atua a 2 m de A, inclinada para baixo e para a direita, com componente horizontal de 6 kN e vertical de 8 kN. Qual o **módulo** da reação total no pino A?",
       answer: 7.684,
       unit: "kN",
       tolerance: 0.01,
@@ -966,7 +966,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-cr-9",
       level: 3,
-      statement: "P3. Uma barra horizontal de 3 m e 200 N (peso no meio) é articulada na parede em A. A ponta livre segura uma carga de 500 N e é sustentada por um cabo preso à parede, acima de A, fazendo 30° com a barra. Qual a tração no cabo?",
+      statement: "Uma barra horizontal de 3 m e 200 N (peso no meio) é articulada na parede em A. A ponta livre segura uma carga de 500 N e é sustentada por um cabo preso à parede, acima de A, fazendo 30° com a barra. Qual a tração no cabo?",
       answer: 1200,
       unit: "N",
       tolerance: 0.01,
@@ -976,7 +976,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-cr-10",
       level: 4,
-      statement: "P3. Uma escada uniforme de 5 m e 300 N está apoiada numa parede lisa; o pé dela está a 3 m da parede, sobre chão áspero. Qual a força que a parede faz na escada?",
+      statement: "Uma escada uniforme de 5 m e 300 N está apoiada numa parede lisa; o pé dela está a 3 m da parede, sobre chão áspero. Qual a força que a parede faz na escada?",
       answer: 112.5,
       unit: "N",
       tolerance: 0.01,
@@ -1046,7 +1046,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-cen-4",
       level: 1,
-      statement: "P3. Uma seção T tem alma de 2 × 8 cm (largura × altura) e, em cima dela, mesa de 10 × 2 cm. Qual o y_C medido a partir da base da alma?",
+      statement: "Uma seção T tem alma de 2 × 8 cm (largura × altura) e, em cima dela, mesa de 10 × 2 cm. Qual o y_C medido a partir da base da alma?",
       answer: 6.7778,
       unit: "cm",
       tolerance: 0.01,
@@ -1056,7 +1056,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-cen-5",
       level: 2,
-      statement: "P3. Uma placa quadrada de 10 × 10 cm, com o canto inferior esquerdo na origem, tem um furo circular de raio 2 cm centrado em (7; 5). Qual o x_C da placa furada?",
+      statement: "Uma placa quadrada de 10 × 10 cm, com o canto inferior esquerdo na origem, tem um furo circular de raio 2 cm centrado em (7; 5). Qual o x_C da placa furada?",
       answer: 4.7126,
       unit: "cm",
       tolerance: 0.01,
@@ -1066,7 +1066,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-cen-6",
       level: 2,
-      statement: "P3. Qual o momento estático Q_x de um retângulo de 6 cm de base e 12 cm de altura em relação ao eixo x que passa pela sua base?",
+      statement: "Qual o momento estático Q_x de um retângulo de 6 cm de base e 12 cm de altura em relação ao eixo x que passa pela sua base?",
       answer: 432,
       unit: "cm³",
       tolerance: 0.01,
@@ -1076,7 +1076,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-cen-7",
       level: 2,
-      statement: "P3. Um trapézio é formado por um retângulo de 6 × 4 cm (canto inferior esquerdo na origem) e um triângulo retângulo colado à direita dele, com base 3 cm (de x = 6 a x = 9), altura 4 cm e ângulo reto em (6; 0). Qual o x_C do conjunto?",
+      statement: "Um trapézio é formado por um retângulo de 6 × 4 cm (canto inferior esquerdo na origem) e um triângulo retângulo colado à direita dele, com base 3 cm (de x = 6 a x = 9), altura 4 cm e ângulo reto em (6; 0). Qual o x_C do conjunto?",
       answer: 3.8,
       unit: "cm",
       tolerance: 0.01,
@@ -1086,7 +1086,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-cen-8",
       level: 3,
-      statement: "P3. Uma cantoneira em L tem aba horizontal de 8 cm, altura total de 10 cm e espessura de 2 cm, com o canto externo na origem. Qual o x_C?",
+      statement: "Uma cantoneira em L tem aba horizontal de 8 cm, altura total de 10 cm e espessura de 2 cm, com o canto externo na origem. Qual o x_C?",
       answer: 2.5,
       unit: "cm",
       tolerance: 0.01,
@@ -1096,7 +1096,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-cen-9",
       level: 4,
-      statement: "P3. Um perfil I assimétrico tem, de baixo para cima: mesa inferior de 16 × 2 cm, alma de 2 × 12 cm e mesa superior de 8 × 2 cm (larguras × alturas). Qual o y_C medido da base?",
+      statement: "Um perfil I assimétrico tem, de baixo para cima: mesa inferior de 16 × 2 cm, alma de 2 × 12 cm e mesa superior de 8 × 2 cm (larguras × alturas). Qual o y_C medido da base?",
       answer: 6.4444,
       unit: "cm",
       tolerance: 0.01,
@@ -1179,7 +1179,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-int-4",
       level: 2,
-      statement: "P3. Qual o x_C da região sob a curva y = x³, de x = 0 a x = 2 m?",
+      statement: "Qual o x_C da região sob a curva y = x³, de x = 0 a x = 2 m?",
       answer: 1.6,
       unit: "m",
       tolerance: 0.01,
@@ -1189,7 +1189,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-int-5",
       level: 3,
-      statement: "P3. Qual o y_C da região sob a curva y = √x, de x = 0 a x = 4 m?",
+      statement: "Qual o y_C da região sob a curva y = √x, de x = 0 a x = 4 m?",
       answer: 0.75,
       unit: "m",
       tolerance: 0.01,
@@ -1199,7 +1199,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-int-6",
       level: 4,
-      statement: "P3. Qual o y_C da região fechada entre a reta y = x e a parábola y = x², de x = 0 a x = 1 m?",
+      statement: "Qual o y_C da região fechada entre a reta y = x e a parábola y = x², de x = 0 a x = 1 m?",
       answer: 0.4,
       unit: "m",
       tolerance: 0.01,
@@ -1303,7 +1303,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-ine-4",
       level: 1,
-      statement: "P3. Qual o momento de inércia de um retângulo de 6 cm de base e 12 cm de altura em relação ao eixo que passa pela **base**?",
+      statement: "Qual o momento de inércia de um retângulo de 6 cm de base e 12 cm de altura em relação ao eixo que passa pela **base**?",
       answer: 3456,
       unit: "cm⁴",
       tolerance: 0.01,
@@ -1313,7 +1313,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-ine-5",
       level: 1,
-      statement: "P3. Qual o momento de inércia de uma seção circular de **diâmetro** 10 cm em relação a um eixo que passa pelo centro?",
+      statement: "Qual o momento de inércia de uma seção circular de **diâmetro** 10 cm em relação a um eixo que passa pelo centro?",
       answer: 490.87,
       unit: "cm⁴",
       tolerance: 0.01,
@@ -1323,7 +1323,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-ine-6",
       level: 2,
-      statement: "P3. Qual o raio de giração de um retângulo de 4 cm de base e 12 cm de altura em relação ao eixo centroidal horizontal?",
+      statement: "Qual o raio de giração de um retângulo de 4 cm de base e 12 cm de altura em relação ao eixo centroidal horizontal?",
       answer: 3.4641,
       unit: "cm",
       tolerance: 0.01,
@@ -1333,7 +1333,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-ine-7",
       level: 3,
-      statement: "P3. Um perfil I simétrico tem mesas de 12 × 2 cm e alma de 2 × 16 cm (altura total 20 cm). Qual o Ī_x, em relação ao eixo horizontal centroidal?",
+      statement: "Um perfil I simétrico tem mesas de 12 × 2 cm e alma de 2 × 16 cm (altura total 20 cm). Qual o Ī_x, em relação ao eixo horizontal centroidal?",
       answer: 4586.67,
       unit: "cm⁴",
       tolerance: 0.01,
@@ -1343,7 +1343,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-ine-8",
       level: 3,
-      statement: "P3. Para o mesmo perfil I (mesas de 12 × 2 cm, alma de 2 × 16 cm), qual o Ī_y, em relação ao eixo **vertical** centroidal?",
+      statement: "Para o mesmo perfil I (mesas de 12 × 2 cm, alma de 2 × 16 cm), qual o Ī_y, em relação ao eixo **vertical** centroidal?",
       answer: 586.67,
       unit: "cm⁴",
       tolerance: 0.01,
@@ -1353,7 +1353,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-ine-9",
       level: 4,
-      statement: "P3. Volte à seção T do exercício de centroide: alma de 2 × 8 cm com mesa de 10 × 2 cm em cima (y_C = 6,778 cm). Qual o Ī_x centroidal?",
+      statement: "Volte à seção T do exercício de centroide: alma de 2 × 8 cm com mesa de 10 × 2 cm em cima (y_C = 6,778 cm). Qual o Ī_x centroidal?",
       answer: 314.22,
       unit: "cm⁴",
       tolerance: 0.01,
@@ -1436,7 +1436,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-pi-4",
       level: 1,
-      statement: "P3. Qual o I_xy de um retângulo de 6 cm (em x) por 4 cm (em y) com o canto inferior esquerdo na origem?",
+      statement: "Qual o I_xy de um retângulo de 6 cm (em x) por 4 cm (em y) com o canto inferior esquerdo na origem?",
       answer: 144,
       unit: "cm⁴",
       tolerance: 0.01,
@@ -1446,7 +1446,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-pi-5",
       level: 1,
-      statement: "P3. Qual o Ī_xy de uma seção T simétrica em relação ao eixo y (alma de 2 × 8 cm, mesa de 10 × 2 cm em cima), nos eixos centroidais?",
+      statement: "Qual o Ī_xy de uma seção T simétrica em relação ao eixo y (alma de 2 × 8 cm, mesa de 10 × 2 cm em cima), nos eixos centroidais?",
       answer: 0,
       unit: "cm⁴",
       tolerance: 0.01,
@@ -1456,7 +1456,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-pi-6",
       level: 2,
-      statement: "P3. Um retângulo de 4 × 2 cm, com lados paralelos aos eixos, tem o centroide em (−5; 3) cm. Qual o I_xy, com sinal?",
+      statement: "Um retângulo de 4 × 2 cm, com lados paralelos aos eixos, tem o centroide em (−5; 3) cm. Qual o I_xy, com sinal?",
       answer: -120,
       unit: "cm⁴",
       tolerance: 0.01,
@@ -1466,7 +1466,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-pi-7",
       level: 3,
-      statement: "P3. Para a cantoneira em L de aba horizontal 8 cm, altura 10 cm e espessura 2 cm (centroide em (2,5; 3,5) cm), qual o Ī_xy nos eixos centroidais? Dê com sinal.",
+      statement: "Para a cantoneira em L de aba horizontal 8 cm, altura 10 cm e espessura 2 cm (centroide em (2,5; 3,5) cm), qual o Ī_xy nos eixos centroidais? Dê com sinal.",
       answer: -120,
       unit: "cm⁴",
       tolerance: 0.01,
@@ -1476,7 +1476,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-pi-8",
       level: 4,
-      statement: "P3. Uma seção tem, em eixos centroidais, I_x = 800 cm⁴, I_y = 400 cm⁴ e I_xy = −200 cm⁴. Qual o ângulo θp do eixo de I máximo, em graus, medido do eixo x (anti-horário positivo)?",
+      statement: "Uma seção tem, em eixos centroidais, I_x = 800 cm⁴, I_y = 400 cm⁴ e I_xy = −200 cm⁴. Qual o ângulo θp do eixo de I máximo, em graus, medido do eixo x (anti-horário positivo)?",
       answer: 22.5,
       unit: "°",
       tolerance: 0.01,
@@ -1486,7 +1486,7 @@ const exercisesBase: Record<string, Exercise[]> = {
     {
       id: "ex-pi-9",
       level: 4,
-      statement: "P3. Para a mesma seção (I_x = 800, I_y = 400, I_xy = −200 cm⁴), qual o momento de inércia máximo?",
+      statement: "Para a mesma seção (I_x = 800, I_y = 400, I_xy = −200 cm⁴), qual o momento de inércia máximo?",
       answer: 882.84,
       unit: "cm⁴",
       tolerance: 0.01,

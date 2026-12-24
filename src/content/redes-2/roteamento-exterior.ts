@@ -115,6 +115,11 @@ Uma política comum (de Gao e Rexford): rotas de clientes são anunciadas a todo
       answer: "66 sessões em malha completa; 21 com dois route reflectors.",
     },
   ],
+  simulation: {
+    id: "decisao-bgp",
+    prompt:
+      "A rota C tem o caminho mais longo das três. Por que ela é a escolhida? Se as três tiverem o mesmo LOCAL_PREF, qual ganha?",
+  },
   mindmap: {
     label: "BGP",
     note: "Vetor de caminho entre ASes, guiado por política.",
@@ -178,29 +183,22 @@ Uma política comum (de Gao e Rexford): rotas de clientes são anunciadas a todo
     {
       id: "roteamento-exterior-q1",
       kind: "mcq",
+      nivel: 1,
       prompt: "Por que se diz que o BGP é um protocolo de vetor de caminho?",
       options: [
-        "Porque usa Dijkstra sobre o mapa da internet.",
         "Porque cada anúncio carrega a lista de ASes atravessados (AS_PATH), usada na decisão e para evitar laços.",
+        "Porque usa Dijkstra sobre o mapa da internet.",
         "Porque mede o atraso de cada caminho.",
         "Porque só anuncia o próximo salto.",
       ],
-      correct: 1,
+      correct: 0,
       explanation:
         "O AS_PATH é o \"vetor de caminho\": um AS que vê o próprio ASN na lista descarta a rota. Dijkstra é estado de enlace (OSPF). Medir atraso não é papel do BGP. Só o próximo salto seria vetor de distância.",
     },
     {
-      id: "roteamento-exterior-q2",
-      kind: "mcq",
-      prompt: "Qual atributo, quando maior, é preferido e define a política de saída do AS inteiro?",
-      options: ["MED", "AS_PATH", "LOCAL_PREF", "ORIGIN"],
-      correct: 2,
-      explanation:
-        "LOCAL_PREF: padrão 100, maior vence, distribuído só via iBGP. MED também é numérico, mas menor vence e influencia a entrada. AS_PATH mais curto vence. ORIGIN compara i, e e ?.",
-    },
-    {
       id: "roteamento-exterior-q3",
       kind: "num",
+      nivel: 1,
       prompt: "Quantas sessões iBGP são necessárias para uma malha completa entre 10 roteadores?",
       answer: 45,
       tolerance: 0.001,
@@ -209,8 +207,29 @@ Uma política comum (de Gao e Rexford): rotas de clientes são anunciadas a todo
         "n(n−1)/2 = 10·9/2 = 45. Quem responde 90 contou cada sessão duas vezes, uma de cada ponta. Quem responde 9 pensou num route reflector com 9 clientes, que é exatamente a solução para não precisar das 45.",
     },
     {
+      id: "roteamento-exterior-q5",
+      kind: "mcq",
+      nivel: 1,
+      prompt: "Em que porta e protocolo de transporte o BGP estabelece as sessões?",
+      options: ["UDP 520", "UDP 179", "IP protocolo 89", "TCP 179"],
+      correct: 3,
+      explanation:
+        "TCP 179: o BGP confia no TCP para entrega confiável e ordenada, e por isso só manda mudanças. UDP 520 é o RIP. O protocolo IP 89 é o OSPF, que nem usa TCP nem UDP.",
+    },
+    {
+      id: "roteamento-exterior-q2",
+      kind: "mcq",
+      nivel: 2,
+      prompt: "Qual atributo, quando maior, é preferido e define a política de saída do AS inteiro?",
+      options: ["MED", "AS_PATH", "LOCAL_PREF", "ORIGIN"],
+      correct: 2,
+      explanation:
+        "LOCAL_PREF: padrão 100, maior vence, distribuído só via iBGP. MED também é numérico, mas menor vence e influencia a entrada. AS_PATH mais curto vence. ORIGIN compara i, e e ?.",
+    },
+    {
       id: "roteamento-exterior-q4",
       kind: "mcq",
+      nivel: 2,
       prompt:
         "Existem rotas para 200.10.0.0/16 (AS_PATH com 1 AS) e 200.10.5.0/24 (AS_PATH com 5 ASes). Um pacote para 200.10.5.7 vai pela:",
       options: [
@@ -224,17 +243,9 @@ Uma política comum (de Gao e Rexford): rotas de clientes são anunciadas a todo
         "São prefixos diferentes, e a tabela de encaminhamento usa o casamento de prefixo mais longo. O processo de decisão (AS_PATH, MED, idade) só compara rotas para o MESMO prefixo. Foi esse mecanismo que fez o /24 da Pakistan Telecom vencer o /22 do YouTube.",
     },
     {
-      id: "roteamento-exterior-q5",
-      kind: "mcq",
-      prompt: "Em que porta e protocolo de transporte o BGP estabelece as sessões?",
-      options: ["UDP 520", "TCP 179", "IP protocolo 89", "UDP 179"],
-      correct: 1,
-      explanation:
-        "TCP 179: o BGP confia no TCP para entrega confiável e ordenada, e por isso só manda mudanças. UDP 520 é o RIP. O protocolo IP 89 é o OSPF, que nem usa TCP nem UDP.",
-    },
-    {
       id: "roteamento-exterior-q6",
       kind: "num",
+      nivel: 2,
       prompt: "Quantos endereços IPv4 há num prefixo /22?",
       answer: 1024,
       tolerance: 0.001,
@@ -245,30 +256,98 @@ Uma política comum (de Gao e Rexford): rotas de clientes são anunciadas a todo
     {
       id: "roteamento-exterior-q7",
       kind: "mcq",
+      nivel: 2,
       prompt: "O que o RPKI, com ROAs, valida?",
       options: [
-        "Que o caminho inteiro (AS_PATH) é legítimo.",
         "Que o AS que origina um prefixo está autorizado a originá-lo, e com que comprimento máximo.",
+        "Que o caminho inteiro (AS_PATH) é legítimo.",
         "A criptografia do tráfego entre ASes.",
         "A velocidade dos enlaces entre ASes.",
       ],
-      correct: 1,
+      correct: 0,
       explanation:
         "O RPKI faz a validação de origem. A validação do caminho inteiro é objetivo do BGPsec e do ASPA, ainda em adoção. O RPKI não cifra tráfego; isso é papel do TLS e de VPNs. Ele bloqueia sequestros de origem, mas não todos os route leaks.",
     },
     {
       id: "roteamento-exterior-q8",
       kind: "mcq",
+      nivel: 3,
       prompt: "Uma rota aprendida via iBGP é repassada por padrão a:",
       options: [
         "todos os pares iBGP e eBGP",
-        "só aos pares eBGP, e não a outros pares iBGP",
         "só aos pares iBGP",
+        "só aos pares eBGP, e não a outros pares iBGP",
         "ninguém",
+      ],
+      correct: 2,
+      explanation:
+        "Pela regra do iBGP, rota de iBGP não vai a outro par iBGP, porque não há AS_PATH novo para detectar laços internos. Mas ela é anunciada a vizinhos eBGP. Daí a malha completa, ou o route reflector, que é a exceção controlada a essa regra.",
+    },
+    {
+      id: "roteamento-exterior-q9",
+      kind: "mcq",
+      nivel: 3,
+      prompt: "Uma universidade tem dois provedores e quer receber menos tráfego pelo provedor B, sem desligá-lo. O que ela faz nos anúncios para B?",
+      options: [
+        "Diminui o custo OSPF até o roteador de B",
+        "Aumenta o LOCAL_PREF das rotas que envia a B",
+        "Anuncia a B prefixos mais específicos",
+        "Repete o próprio ASN no AS_PATH, para o caminho parecer mais longo",
+      ],
+      correct: 3,
+      explanation:
+        "É o *prepend*: quem compara os dois caminhos tende a escolher o mais curto. O LOCAL_PREF não sai do AS e só controla a SAÍDA. Prefixos mais específicos fariam o contrário e atrairiam todo o tráfego. É um pedido, não uma ordem: se o outro AS tiver LOCAL_PREF definido, ele ganha do AS_PATH.",
+    },
+    {
+      id: "roteamento-exterior-q10",
+      kind: "num",
+      nivel: 4,
+      prompt: "Quatro rotas eBGP para o mesmo prefixo, todas com ORIGIN igual e do mesmo AS vizinho: A (LOCAL_PREF 100, AS_PATH com 2, MED 50), B (100, 2, MED 10), C (90, 1, MED 0) e D (100, 3, MED 5). Qual é o MED da rota escolhida?",
+      answer: 10,
+      tolerance: 0.001,
+      explanation:
+        "LOCAL_PREF primeiro: C sai, com 90, mesmo tendo o caminho mais curto e o menor MED. AS_PATH: D sai, com 3. Entre A e B, o menor MED: B, com 10. Quem olha o MED antes escolhe C. Os critérios não se somam: cada um só é lido se o anterior empatou.",
+    },
+    {
+      id: "roteamento-exterior-q11",
+      kind: "mcq",
+      nivel: 4,
+      prompt: "Um provedor nacional recebe a mesma rota em São Paulo e em Natal, empatada em tudo até o AS_PATH e o MED. O tráfego de um cliente de Natal sai por onde, e como se chama isso?",
+      options: [
+        "Por São Paulo, que tem mais banda",
+        "Por Natal: batata quente, a saída mais perto pelo IGP",
+        "Pelas duas, sempre meio a meio",
+        "Pela que foi aprendida por iBGP, que é mais confiável",
       ],
       correct: 1,
       explanation:
-        "Pela regra do iBGP, rota de iBGP não vai a outro par iBGP, porque não há AS_PATH novo para detectar laços internos. Mas ela é anunciada a vizinhos eBGP. Daí a malha completa, ou o route reflector, que é a exceção controlada a essa regra.",
+        "Empatados os atributos, e as rotas eBGP e iBGP comparadas, vale a menor métrica IGP até o NEXT_HOP: livrar-se do pacote o quanto antes, para gastar menos rede própria. Como o outro AS faz o mesmo na volta, a ida e a volta costumam passar por cidades diferentes.",
+    },
+    {
+      id: "roteamento-exterior-q12",
+      kind: "mcq",
+      nivel: 5,
+      prompt: "Uma empresa tem dois provedores, A e B. Por erro de filtro, ela anuncia a B todas as rotas que aprendeu de A. O que acontece?",
+      options: [
+        "B passa a cobrar menos, porque recebe mais rotas",
+        "Nada: o AS_PATH detecta o laço e descarta os anúncios",
+        "A internet inteira perde a rota para a empresa",
+        "Ela vira trânsito entre os dois provedores, e o tráfego deles passa pelos enlaces dela até saturá-los",
+      ],
+      correct: 3,
+      explanation:
+        "É um *route leak*. Para B, rotas de cliente costumam ter LOCAL_PREF alto, porque o cliente paga: B prefere mandar tráfego por ela. Não há laço, então o AS_PATH não acusa nada. A regra de Gao e Rexford seria anunciar a um provedor só as próprias rotas e as dos seus clientes. O RPKI também não pega: a origem do prefixo está certa.",
+    },
+    {
+      id: "roteamento-exterior-q13",
+      kind: "num",
+      nivel: 5,
+      prompt: "Um ROA autoriza um AS a originar 203.0.112.0/22 com comprimento máximo 24. Quantos prefixos diferentes esse AS pode anunciar como válidos?",
+      answer: 7,
+      unit: "prefixos",
+      tolerance: 0.001,
+      explanation:
+        "Um /22, dois /23 e quatro /24: 1 + 2 + 4 = 7. Um /25 sai inválido. Comprimento máximo folgado é um risco: um atacante que forje a origem no AS_PATH pode anunciar um /24 que o dono não usa, e ele passa como válido. Por isso se recomenda autorizar só o que de fato se anuncia.",
     },
   ],
   problemIds: [],

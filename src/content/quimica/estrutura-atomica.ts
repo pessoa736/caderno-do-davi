@@ -190,8 +190,8 @@ Para íons de metais de transição, remova primeiro os elétrons ns: Cu⁺ = [A
       kind: "mcq",
       nivel: 1,
       prompt: "Qual conjunto de números quânticos (n, l, mₗ, mₛ) é **proibido**?",
-      options: ["(3, 2, −2, +½)", "(2, 2, 0, +½)", "(4, 0, 0, −½)", "(2, 1, −1, −½)"],
-      correct: 1,
+      options: ["(3, 2, −2, +½)", "(2, 1, −1, −½)", "(4, 0, 0, −½)", "(2, 2, 0, +½)"],
+      correct: 3,
       explanation:
         "Em (2, 2, 0, +½), l = 2 não é permitido para n = 2, pois l vai só até n − 1 = 1 (não existe subnível 2d). (3, 2, −2, +½) é um elétron 3d válido, já que |mₗ| ≤ l. (4, 0, 0, −½) é um 4s. (2, 1, −1, −½) é um 2p. Quem marca outra alternativa geralmente confunde a restrição de mₗ (−l a +l) com a de l (0 a n − 1).",
     },
@@ -231,8 +231,8 @@ Para íons de metais de transição, remova primeiro os elétrons ns: Cu⁺ = [A
       kind: "mcq",
       nivel: 2,
       prompt: "Qual é a configuração do íon Fe²⁺ (Fe: Z = 26)?",
-      options: ["[Ar] 3d⁴ 4s²", "[Ar] 3d⁶", "[Ar] 3d⁵ 4s¹", "[Ar] 3d⁶ 4s²"],
-      correct: 1,
+      options: ["[Ar] 3d⁶", "[Ar] 3d⁴ 4s²", "[Ar] 3d⁵ 4s¹", "[Ar] 3d⁶ 4s²"],
+      correct: 0,
       explanation:
         "Fe = [Ar] 3d⁶ 4s². Em metais de transição, os elétrons de maior n (4s) saem primeiro: Fe²⁺ = [Ar] 3d⁶. A alternativa [Ar] 3d⁴ 4s² retira os elétrons na ordem inversa do Aufbau (último a entrar, primeiro a sair), que é o erro mais comum. [Ar] 3d⁵ 4s¹ mistura as duas ideias. [Ar] 3d⁶ 4s² é o átomo neutro.",
     },
@@ -268,12 +268,12 @@ Para íons de metais de transição, remova primeiro os elétrons ns: Cu⁺ = [A
       nivel: 3,
       prompt: "O²⁻, F⁻, Na⁺ e Mg²⁺ têm 10 elétrons cada. Qual é a ordem do maior para o menor raio?",
       options: [
-        "O²⁻ > F⁻ > Na⁺ > Mg²⁺",
-        "Mg²⁺ > Na⁺ > F⁻ > O²⁻",
         "Na⁺ > Mg²⁺ > O²⁻ > F⁻",
+        "Mg²⁺ > Na⁺ > F⁻ > O²⁻",
+        "O²⁻ > F⁻ > Na⁺ > Mg²⁺",
         "Os quatro têm o mesmo raio, porque têm o mesmo número de elétrons",
       ],
-      correct: 0,
+      correct: 2,
       explanation:
         "A nuvem é a mesma, 1s² 2s² 2p⁶, mas o núcleo muda: de Z = 8 a Z = 12 ele puxa cada vez mais, e o íon encolhe. Pôr Na⁺ e Mg²⁺ na frente é pensar nos átomos neutros, que têm a camada n = 3; os íons já a perderam.",
     },
@@ -294,12 +294,12 @@ Para íons de metais de transição, remova primeiro os elétrons ns: Cu⁺ = [A
       nivel: 4,
       prompt: "As quatro primeiras energias de ionização de um elemento são 578, 1817, 2745 e 11 577 kJ/mol. Em que grupo da tabela ele está?",
       options: [
-        "Grupo 13, porque o salto vem depois do 3º elétron",
+        "Grupo 1, porque a primeira energia é a menor",
         "Grupo 14, porque foram dados quatro valores",
         "Grupo 4, porque o 4º elétron é o mais difícil de tirar",
-        "Grupo 1, porque a primeira energia é a menor",
+        "Grupo 13, porque o salto vem depois do 3º elétron",
       ],
-      correct: 0,
+      correct: 3,
       explanation:
         "A energia sobe sempre, mas entre a 3ª e a 4ª ela é multiplicada por mais de 4: o 4º elétron já sai de uma camada interna. São 3 elétrons de valência, ns² np¹, grupo 13 (é o alumínio). A primeira ser a menor vale para qualquer elemento.",
     },

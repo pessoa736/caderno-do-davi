@@ -795,6 +795,44 @@ if (only("sims")) {
     check("sim cortes: no corte total da polia as nervuras ficam fora da hachura (1.680 mm²)", (await readout("área na vista")) === "1.680 mm²", await readout("área na vista"));
     check("sim cortes: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || ")); }
 
+  // Deep Learning e Redes II: contagens de correções feitas à mão, 10 passos de descida e o exemplo de Dijkstra e do BGP
+  { const e0 = errCount(); await openSim("deep-learning/perceptron-e-mlp");
+    await tapText("treinar do zero"); await sleep(300);
+    check("sim perceptron: AND aprendido em 11 correções", (await readout("acertos")) === "4 de 4" && (await readout("correções")) === "11", `${await readout("acertos")} ${await readout("correções")}`);
+    await shot("sim-perceptron");
+    await tapText("XOR"); await tapText("treinar do zero"); await sleep(300);
+    check("sim perceptron: XOR não converge com uma reta", (await readout("acertos")) !== "4 de 4" && (await ev(`/nenhuma reta separa/.test(document.querySelector("${panel}").innerText)`)), await readout("acertos"));
+    await tapText("com camada oculta"); await sleep(300);
+    check("sim perceptron: com camada oculta o XOR sai certo", (await readout("acertos")) === "4 de 4", await readout("acertos"));
+    await noWrap("perceptron");
+    check("sim perceptron: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || ")); }
+  { const e0 = errCount(); await openSim("deep-learning/ativacao-perda-backprop");
+    await tapText("10 passos"); await sleep(300);
+    const mse = num(await readout("saída ŷ"));
+    await tapText("entropia cruzada"); await tapText("10 passos"); await sleep(300);
+    const ce = num(await readout("saída ŷ"));
+    check("sim treino: em 10 passos a MSE quase não sai do lugar e a entropia cruzada passa de 0,9", mse < 0.05 && ce > 0.9, `${mse} ${ce}`);
+    await noWrap("treino"); await noWrapLabels("treino"); await shot("sim-treino");
+    check("sim treino: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || ")); }
+  { const e0 = errCount(); await openSim("redes-2/roteamento-interior");
+    for (let i = 0; i < 4; i++) await tapText("próximo passo");
+    await sleep(300);
+    check("sim Dijkstra: R1–R3–R4–R2–R5 com custo 4; o RIP faz 2 saltos", (await readout("OSPF até R5")) === "custo 4" && (await readout("RIP até R5")) === "2 saltos", `${await readout("OSPF até R5")} ${await readout("RIP até R5")}`);
+    await shot("sim-dijkstra");
+    await tap(`(b)=>(b.getAttribute("aria-label")||"").startsWith("Enlace R3–R4")`, `${panel} svg [role=button]`); await sleep(200);
+    await tapText("derrubar R3–R4"); for (let i = 0; i < 4; i++) await tapText("próximo passo");
+    await sleep(300);
+    check("sim Dijkstra: sem R3–R4 o custo vai a 11 (exercício ex-igp-8)", (await readout("OSPF até R5")) === "custo 11", await readout("OSPF até R5"));
+    await noWrap("Dijkstra");
+    check("sim Dijkstra: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || ")); }
+  { const e0 = errCount(); await openSim("redes-2/roteamento-exterior");
+    const decide = () => ev(`document.querySelector("${panel} tr[data-decide]")?.dataset.decide + ":" + [...document.querySelectorAll("${panel} th")].find(t=>/✓/.test(t.innerText))?.innerText.trim()[0]`);
+    check("sim BGP: no exemplo ganha C, pelo LOCAL_PREF", (await decide()) === "LOCAL_PREF:C", await decide());
+    await tapText("LOCAL_PREF 100 em todas"); await sleep(300);
+    check("sim BGP: com LOCAL_PREF igual ganha B, pelo AS_PATH", (await decide()) === "AS_PATH:B", await decide());
+    await shot("sim-bgp");
+    check("sim BGP: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || ")); }
+
   // equilíbrio: N₂O₄ ⇌ 2 NO₂ (V = 10 L, Kc = 4,6e-3): comprimir à metade → Q = 2K → ← reagentes; aquecer → K ×23,5 → → produtos
   // (valores conferidos em Python, resolvendo Kc = [NO₂]²/[N₂O₄] por bisseção, sem passar pelo motor do site)
   { const e0 = errCount(); await openSim("quimica/equilibrio-quimico");

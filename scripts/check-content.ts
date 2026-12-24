@@ -634,24 +634,31 @@ let nEx = 0;
   }
 
   // Etapa G: matérias feitas cumprem a meta por tópico; o nível, quando há, vai de 1 a 5
-  const etapaG = ["calculo-2", "cts-2", "expressao-grafica", "quimica", "estatica"];
   const semExercicios = ["cts-2"]; // CTS é argumentativa: a meta dela é quiz e simulação
-  const cincoNiveis = ["calculo-2", "cts-2", "expressao-grafica", "quimica", "estatica"]; // matérias já niveladas por inteiro: toda questão com nível, e os 5 níveis em cada tópico
   for (const s of subjects) for (const t of s.topics) {
     const exs = exercises[`${s.id}/${t.slug}`] ?? [];
-    for (const q of t.quiz) if (q.nivel !== undefined && ![1, 2, 3, 4, 5].includes(q.nivel)) err(`${q.id}: nível ${q.nivel} fora de 1 a 5`);
     for (const e of exs) if (![1, 2, 3, 4, 5].includes(e.level)) err(`${e.id}: nível ${e.level} fora de 1 a 5`);
-    if (!etapaG.includes(s.id)) continue;
     const nq = t.quiz.length, n5 = t.quiz.filter((q) => q.nivel === 5).length;
     if (nq < 12 || nq > 15 || n5 < 2) err(`${s.id}/${t.slug}: quiz com ${nq} questões e ${n5} no nível 5 (meta: 12 a 15, ao menos 2 no nível 5)`);
     if (!semExercicios.includes(s.id) && (exs.length < 10 || exs.length > 15)) err(`${s.id}/${t.slug}: ${exs.length} exercícios (meta: 10 a 15)`);
     if (!t.simulation) err(`${s.id}/${t.slug}: sem simulação`);
-    if (cincoNiveis.includes(s.id)) {
-      for (const q of t.quiz) if (q.nivel === undefined) err(`${q.id}: sem nível`);
-      const faltam = [1, 2, 3, 4, 5].filter((n) => !t.quiz.some((q) => q.nivel === n));
-      if (faltam.length) err(`${s.id}/${t.slug}: faltam questões dos níveis ${faltam.join(", ")}`);
-      if (t.quiz.some((q, i) => i > 0 && (q.nivel ?? 0) < (t.quiz[i - 1].nivel ?? 0))) err(`${s.id}/${t.slug}: quiz fora da ordem de nível`);
+    for (const q of t.quiz) if (q.nivel === undefined || ![1, 2, 3, 4, 5].includes(q.nivel)) err(`${q.id}: nível ${q.nivel}, esperado 1 a 5`);
+    const faltam = [1, 2, 3, 4, 5].filter((n) => !t.quiz.some((q) => q.nivel === n));
+    if (faltam.length) err(`${s.id}/${t.slug}: faltam questões dos níveis ${faltam.join(", ")}`);
+    if (t.quiz.some((q, i) => i > 0 && (q.nivel ?? 0) < (t.quiz[i - 1].nivel ?? 0))) err(`${s.id}/${t.slug}: quiz fora da ordem de nível`);
+  }
+
+  // as alternativas aparecem na ordem do arquivo: a posição da certa não pode virar pista
+  for (const s of subjects) {
+    const total = [0, 0, 0, 0];
+    for (const t of s.topics) {
+      const c = [0, 0, 0, 0];
+      for (const q of t.quiz) if (q.kind === "mcq") { c[q.correct]++; total[q.correct]++; }
+      const n = c.reduce((a, b) => a + b, 0);
+      if (n >= 6 && Math.max(...c) > n / 2) err(`${s.id}/${t.slug}: resposta certa na mesma posição em ${Math.max(...c)} de ${n} questões`);
     }
+    const n = total.reduce((a, b) => a + b, 0);
+    if (Math.max(...total) > 0.4 * n || Math.min(...total) < 0.1 * n) err(`${s.id}: posições da resposta certa desequilibradas: ${total.join(", ")} de ${n}`);
   }
 
   // contas das simulações de Cálculo II contra valores conhecidos
@@ -1075,6 +1082,92 @@ let nEx = 0;
     ["perspectivas-q13", E.distPapel(p(-30, 0, 0), p(0, 0, 30)), 0.01], ["perspectivas-q15", 40 / E.K_ISO, 0.01],
     ["cortes-e-secoes-q10", 0.1 + 0.2 + 0.1, 1e-9], ["cortes-e-secoes-q11", 100.2 - 39.9 - 34.9, 1e-9], ["cortes-e-secoes-q14", 0.15 / 2, 1e-9],
   ] as const) perto(q(id), v, tol, `questão ${id}`);
+}
+
+// Redes II e Deep Learning, Unidade 1: motores das simulações por força bruta, e questões e exercícios novos refeitos por outro caminho
+{
+  const N = await import("../src/lib/redes.ts");
+  const D = await import("../src/lib/dl.ts");
+  const { exercises } = await import("../src/content/exercises.ts");
+  const exs = Object.values(exercises).flat();
+  const qs = subjects.filter((s) => ["redes-2", "deep-learning"].includes(s.id)).flatMap((s) => s.topics.flatMap((t) => t.quiz));
+  const ok = (cond: boolean, msg: string) => cond || err(msg);
+  type E = { a: string; b: string; custo: number; caiu?: boolean };
+  /** todos os caminhos simples de a até b, por busca exaustiva */
+  const caminhos = (es: E[], a: string, b: string, visto: string[] = [a]): string[][] => (a === b ? [visto] : es.filter((e) => !e.caiu && (e.a === a || e.b === a)).flatMap((e) => { const v = e.a === a ? e.b : e.a; return visto.includes(v) ? [] : caminhos(es, v, b, [...visto, v]); }));
+  const barato = (es: E[], a: string, b: string) => Math.min(Infinity, ...caminhos(es, a, b).map((c) => N.custoDe(es, c)));
+  const rede: E[] = [["R1", "R2", 10], ["R1", "R3", 1], ["R3", "R4", 1], ["R4", "R2", 1], ["R2", "R5", 1], ["R4", "R5", 10]].map(([a, b, custo]) => ({ a, b, custo }) as E);
+  const ult = (es: E[], o: string) => { const p = N.dijkstra(es, o); return p[p.length - 1]; };
+  ok(N.caminho(ult(rede, "R1").via, "R1", "R5")!.join() === "R1,R3,R4,R2,R5" && ult(rede, "R1").dist.R5 === 4, "dijkstra: exemplo do tópico deveria dar R1–R3–R4–R2–R5, custo 4");
+  ok(N.dijkstra(rede, "R1").map((p) => p.fixado).join() === "R1,R3,R4,R2,R5", "dijkstra: ordem em que os nós são fixados");
+  ok(N.menosSaltos(rede, "R1", "R5")!.join() === "R1,R2,R5", "RIP: 2 saltos, por R2");
+  const sorteio = D.rng(7);
+  for (let k = 0; k < 200; k++) {
+    const nos = ["A", "B", "C", "D", "E", "F"], es: E[] = [];
+    for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) if (sorteio() < 0.5) es.push({ a: nos[i], b: nos[j], custo: 1 + Math.floor(sorteio() * 9), caiu: sorteio() < 0.15 });
+    const u = ult(es, "A");
+    for (const v of nos.slice(1)) {
+      const c = N.caminho(u.via, "A", v), m = barato(es, "A", v);
+      ok((u.dist[v] ?? Infinity) === m && (c === null ? m === Infinity : N.custoDe(es, c) === m), `dijkstra: rede sorteada ${k}, até ${v}`);
+      const r = N.menosSaltos(es, "A", v), s = Math.min(Infinity, ...caminhos(es, "A", v).map((x) => x.length));
+      ok((r?.length ?? Infinity) === s, `RIP: rede sorteada ${k}, até ${v}`);
+    }
+  }
+  // BGP: a decisão por etapas é a ordenação lexicográfica, em qualquer ordem de chegada
+  const rota = (id: string, localPref: number, asPath: number, med: number, origem: 0 | 1 | 2 = 0, ebgp = true, igp = 0) => ({ id, localPref, asPath, med, origem, ebgp, igp });
+  for (let k = 0; k < 500; k++) {
+    const rs = ["A", "B", "C"].map((id) => rota(id, 100 + 10 * Math.floor(sorteio() * 2), 1 + Math.floor(sorteio() * 2), 10 * Math.floor(sorteio() * 2), Math.floor(sorteio() * 2) as 0 | 1, sorteio() < 0.5, Math.floor(sorteio() * 2)));
+    const chave = (r: (typeof rs)[number]) => [900 - r.localPref, r.asPath, r.origem, r.med, r.ebgp ? 0 : 1, r.igp].map((v) => String(v).padStart(3, "0")).join(".");
+    const min = rs.map(chave).sort()[0];
+    ok(chave(rs.find((r) => r.id === N.decidirBgp(rs).vencedora)!) === min && chave(rs.find((r) => r.id === N.decidirBgp([...rs].reverse()).vencedora)!) === min, `BGP: rotas sorteadas ${k}`);
+  }
+  const medDe = (rs: ReturnType<typeof rota>[]) => rs.find((r) => r.id === N.decidirBgp(rs).vencedora)!.med;
+  // perceptron: contagens feitas à mão (e em Python), separabilidade por busca nos pesos
+  const T = (f: keyof typeof D.LOGICAS) => D.treinarPerceptron({ w: [0, 0], b: 0 }, D.LOGICAS[f], 1, 500);
+  ok(T("AND").convergiu && T("AND").n.w.join() === "2,1" && T("AND").n.b === -3, "perceptron: AND termina em w = (2; 1), b = −3");
+  ok(T("NAND").convergiu && !T("XOR").convergiu, "perceptron: NAND converge e XOR não");
+  const tabelas = new Set<string>();
+  for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) for (let c = -9; c <= 9; c++) tabelas.add(D.ENTRADAS.map((x) => D.saidaDegrau({ w: [a, b], b: c / 2 }, x)).join(""));
+  // regiões de 3 dobras no plano: conta os padrões de sinal numa malha
+  const dobras = [[1, 0, 0.1], [0, 1, -0.2], [1, 1, -0.7]], padroes = new Set<string>();
+  for (let i = -300; i <= 300; i++) for (let j = -300; j <= 300; j++) padroes.add(dobras.map(([a, b, c]) => (a * i * 0.02 + b * j * 0.02 + c > 0 ? 1 : 0)).join(""));
+  // descida do gradiente: derivada conferida por diferença, e o limite de η do vale
+  const [mse, ce, vale] = D.perdas1d;
+  for (const p of D.perdas1d) for (const w of [-3, -0.7, 0.4, 1.9]) ok(Math.abs(p.g(w) - (p.f(w + 1e-5) - p.f(w - 1e-5)) / 2e-5) < 1e-6, `descida: derivada de ${p.nome} em ${w}`);
+  const anda = (eta: number, n: number) => Math.abs(D.descida(vale, 1, eta, n).at(-1)!);
+  ok(anda(0.19, 200) < 1e-6 && anda(0.21, 200) > 1e6 && Math.abs(anda(0.2, 50) - 1) < 1e-9, "descida: L = 5w² converge abaixo de η = 0,2 e diverge acima");
+  ok(D.descida(ce, -4, 2, 10).at(-1)! > 2 && D.descida(mse, -4, 2, 10).at(-1)! < -3, "descida: em 10 passos a entropia cruzada corrige o erro e a MSE quase não anda");
+  const conta = (cond: (n: number) => boolean) => { let n = 0; while (!cond(n)) n++; return n; };
+  const num = (f: (x: number) => number, x: number) => (f(x + 1e-6) - f(x - 1e-6)) / 2e-6;
+  const sg = (z: number) => 1 / (1 + Math.exp(-z));
+  const rip = (() => { let b = Infinity, c = 3, n = 0; while (b !== 16) { b = Math.min(16, c + 1); n++; c = Math.min(16, b + 1); } return n; })();
+  const anel: E[] = Array.from({ length: 9 }, (_, i) => ({ a: `n${i}`, b: `n${(i + 1) % 9}`, custo: 1, caiu: i === 0 }));
+  const g2: E[] = [["A", "B", 4], ["A", "C", 2], ["C", "B", 1], ["B", "D", 5], ["C", "D", 8], ["D", "E", 3], ["B", "E", 10]].map(([a, b, custo]) => ({ a, b, custo }) as E);
+  const contas: Record<string, number> = {
+    "roteamento-interior-q8": 100 / 1 + 100 / 10 + 100 / 10, "roteamento-interior-q10": barato(g2, "A", "E"), "roteamento-interior-q12": rip,
+    "ex-igp-7": (20 * 19) / 2 - (18 * 2 + 1), "ex-igp-8": barato(rede.map((e) => (e.a === "R3" && e.b === "R4" ? { ...e, caiu: true } : e)), "R1", "R5"),
+    "ex-igp-9": Math.max(...[1, 2, 3, 4, 5].filter((c) => { const es = rede.map((e) => (e.a === "R1" && e.b === "R2" ? { ...e, custo: c } : e)); const m = barato(es, "R1", "R5"); const best = caminhos(es, "R1", "R5").filter((x) => N.custoDe(es, x) === m); return best.length === 1 && best[0][1] === "R2"; })),
+    "ex-igp-10": barato(anel, "n0", "n4"),
+    "roteamento-exterior-q10": medDe([rota("A", 100, 2, 50), rota("B", 100, 2, 10), rota("C", 90, 1, 0), rota("D", 100, 3, 5)]), "roteamento-exterior-q13": [22, 23, 24].reduce((s, n) => s + 2 ** (n - 22), 0),
+    "ex-bgp-8": 5 * 9 + (5 * 4) / 2, "ex-bgp-9": conta((k) => 4 >> k === 9 >> k) === 4 ? 24 - 4 : NaN, "ex-bgp-10": conta((k) => 2 + k > 4),
+    "perceptron-e-mlp-q9": (9 + 16 - 10) / Math.hypot(3, 4), "perceptron-e-mlp-q10": T("AND").correcoes, "perceptron-e-mlp-q11": conta((h) => 100 * (h + 1) + (h + 1) + 10 * (h + 1) + 10 > 5000), "perceptron-e-mlp-q13": tabelas.size,
+    "ex-mlp-8": 1 - 1 - 0.5, "ex-mlp-9": T("OR").correcoes, "ex-mlp-10": padroes.size,
+    "ativacao-perda-backprop-q8": num((z) => -Math.log(sg(z)), -4), "ativacao-perda-backprop-q10": num((z) => -Math.log(sg(z)), -4) / num((z) => 0.5 * (sg(z) - 1) ** 2, -4),
+    "ativacao-perda-backprop-q11": 2 / 10, "ativacao-perda-backprop-q12": conta((n) => 0.99 ** n <= 0.01),
+    "ex-bp-8": num((w) => -Math.log(sg(2 * w - 0.5)), 0.5), "ex-bp-9": num((w) => 0.5 * (2 * Math.tanh(w)) ** 2, 0.5), "ex-bp-10": conta((n) => 3 * 0.6 ** n < 0.01),
+    "ex-rl-8": 1 + 0.5 * (-1 + 0.9 * 5 - 1), "ex-rl-9": Array.from({ length: 500 }, (_, n) => 0.5 * (0.5 * 0.9) ** n).reduce((a, b) => a + b, 0), "ex-rl-10": D.retorno(Array.from({ length: 800 }, (_, i) => (i % 2 ? 0 : 1)), 0.9),
+    "ex-pt-8": 384 * 5 + 5, "ex-pt-9": (() => { let i = 0, u = 0; for (let x = 0; x < 13; x++) for (let y = 0; y < 12; y++) { const a = x < 10 && y < 10, b = x >= 3 && y >= 2; i += Number(a && b); u += Number(a || b); } return (100 * i) / u; })(), "ex-pt-10": conta((x) => (2 * 400) / (400 + 400 + x + 1) < 0.9),
+    "ex-att-9": Array.from({ length: 2048 }, (_, i) => i + 1).reduce((a, b) => a + b, 0) / 1e6, "ex-att-10": 2 / Math.log(9),
+    "ex-vlm-8": -Math.log(D.softmax(Array(256).fill(0.2))[0]), "ex-vlm-9": (448 / 14) ** 2 / 4, "ex-vlm-10": 100 * (0.05 / Math.log(19)),
+  };
+  for (const [id, v] of Object.entries(contas)) {
+    const q = qs.find((x) => x.id === id), e = exs.find((x) => x.id === id);
+    const alvo = q?.kind === "num" ? q : e;
+    if (!alvo) err(`redes/dl: ${id} não existe`);
+    else if (!(Math.abs(alvo.answer - v) <= 0.8 * alvo.tolerance * Math.max(1, Math.abs(v)))) err(`${id}: resposta ${alvo.answer} ≠ conta ${v}`);
+  }
+  // temperatura e τ dos exercícios inversos: põe de volta na softmax
+  ok(Math.abs(D.softmax([2, 0], 0.9102)[0] - 0.9) < 1e-3 && Math.abs(D.softmax([0.3, 0.25], 0.01698)[0] - 0.95) < 1e-3, "ex-att-10 e ex-vlm-10: a softmax não devolve 90 % e 95 %");
 }
 
 // Deep Learning, Unidade 3: contas da lib/dl contra valores conhecidos, exercícios e quiz numérico refeitos pela conta,

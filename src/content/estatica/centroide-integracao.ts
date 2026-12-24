@@ -199,8 +199,8 @@ Depois varie o expoente n e veja x_C/b se aproximar de 1 quando a curva "encosta
       kind: "mcq",
       nivel: 1,
       prompt: `Na região sob y = f(x), o centroide de uma faixa vertical de largura dx está em:`,
-      options: ["(x, f(x)/2)", "(x, f(x))", "(x/2, f(x))", "(x + dx, f(x)/2)"],
-      correct: 0,
+      options: ["(x + dx, f(x)/2)", "(x, f(x))", "(x/2, f(x))", "(x, f(x)/2)"],
+      correct: 3,
       explanation: `A faixa vai do eixo x até a curva: tem altura f(x) e o centroide fica no meio dela, a f(x)/2. Na horizontal a faixa é finíssima, então x_el = x. Usar f(x) é confundir o centroide da faixa com o ponto da curva: é o erro que faz o fator ½ sumir de ∫ ½ f² dx.`,
     },
     {
@@ -209,12 +209,12 @@ Depois varie o expoente n e veja x_C/b se aproximar de 1 quando a curva "encosta
       nivel: 1,
       prompt: `Você pendura uma chapa fina e irregular por dois furos diferentes e marca, em cada caso, a vertical que passa pelo furo (fio de prumo). O centroide está:`,
       options: [
-        "No cruzamento das duas retas",
         "No meio do segmento entre os dois furos",
+        "No cruzamento das duas retas",
         "No furo mais alto",
         "No ponto mais baixo da chapa",
       ],
-      correct: 0,
+      correct: 1,
       explanation: `Em repouso, o peso (aplicado no centroide) e a força do pino ficam na mesma vertical, então o centroide está sobre a vertical do furo. Duas verticais de furos diferentes só se cruzam num ponto: o centroide. Um terceiro furo serve de conferência.`,
     },
     {
@@ -251,8 +251,8 @@ Depois varie o expoente n e veja x_C/b se aproximar de 1 quando a curva "encosta
       kind: "mcq",
       nivel: 2,
       prompt: `Ao dobrar o número de faixas da regra dos trapézios numa curva suave, o erro cai aproximadamente:`,
-      options: ["Pela metade", "4 vezes", "16 vezes", "Não muda"],
-      correct: 1,
+      options: ["Pela metade", "16 vezes", "4 vezes", "Não muda"],
+      correct: 2,
       explanation: `O erro dos trapézios é proporcional a Δx². Δx pela metade divide o erro por 4: em y = x², 4 faixas dão +3,1 % e 8 faixas dão +0,8 %. A queda de 16 vezes é da regra de Simpson, cujo erro vai com Δx⁴.`,
     },
     {
@@ -261,12 +261,12 @@ Depois varie o expoente n e veja x_C/b se aproximar de 1 quando a curva "encosta
       nivel: 3,
       prompt: `Como achar o centroide do complemento da parábola, ou seja, da parte do retângulo b × h que fica **acima** da curva?`,
       options: [
-        "Tabela com o retângulo (área positiva) e a região sob a curva (área negativa)",
+        "Só integrando de novo; não há atalho",
         "Tabela com o retângulo e a região sob a curva, as duas com área positiva",
         "Com as mesmas fórmulas da região sob a curva",
-        "Só integrando de novo; não há atalho",
+        "Tabela com o retângulo (área positiva) e a região sob a curva (área negativa)",
       ],
-      correct: 0,
+      correct: 3,
       explanation: `O complemento é o retângulo menos a região sob a curva, exatamente a ideia do furo: parte negativa na tabela. Resulta A' = 2bh/3, x_C' = 3b/8 e y_C' = 3h/5. Somar as duas áreas daria o retângulo todo; reaproveitar as fórmulas da região sob a curva dá o centroide da outra região.`,
     },
     {
@@ -296,12 +296,12 @@ Depois varie o expoente n e veja x_C/b se aproximar de 1 quando a curva "encosta
       nivel: 4,
       prompt: "A regra de Simpson ajusta parábolas à borda. Qual é o erro dela na área sob y = x³, de 0 a 2, com só 2 faixas?",
       options: [
-        "Zero",
-        "Cerca de 25 %, como nos trapézios",
         "Pequeno, mas não nulo: a curva é cúbica, e a regra é parabólica",
+        "Cerca de 25 %, como nos trapézios",
+        "Zero",
         "Impossível dizer sem calcular com mais faixas",
       ],
-      correct: 0,
+      correct: 2,
       explanation:
         "Simpson: (1/3)·(0 + 4·1 + 8) = 4, igual à integral, 2⁴/4 = 4. Ela erra para cima numa metade e para baixo na outra, na mesma medida, e por isso é exata até o 3º grau. Os trapézios com 2 faixas dão 5, 25 % a mais.",
     },

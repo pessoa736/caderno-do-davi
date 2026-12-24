@@ -197,12 +197,12 @@ Esse gradiente é muito ruidoso. Subtrair uma **linha de base** b(s) de Gₜ nã
       nivel: 1,
       prompt: "O que diferencia o aprendizado por reforço da aprendizagem supervisionada?",
       options: [
-        "Não há rótulo com a ação certa: o agente recebe recompensas, às vezes atrasadas, pelas consequências do que fez.",
-        "Não há função de perda nem otimização.",
         "Só funciona com imagens.",
+        "Não há função de perda nem otimização.",
+        "Não há rótulo com a ação certa: o agente recebe recompensas, às vezes atrasadas, pelas consequências do que fez.",
         "Os dados são rotulados por pessoas a cada passo.",
       ],
-      correct: 0,
+      correct: 2,
       explanation:
         "O sinal é uma recompensa, não a resposta certa, e ela pode chegar muito depois da ação. Há otimização, sim (do retorno). Funciona com qualquer estado, não só imagem. Rótulo humano a cada passo seria supervisionado.",
     },
@@ -222,12 +222,12 @@ Esse gradiente é muito ruidoso. Subtrair uma **linha de base** b(s) de Gₜ nã
       nivel: 2,
       prompt: "Na regra ε-greedy com ε = 0,1, o agente:",
       options: [
-        "escolhe uma ação aleatória em 10 % das vezes e a de maior Q no resto",
+        "desconta o futuro em 10 %",
         "escolhe sempre a de maior Q e muda Q em 10 %",
         "explora em 90 % das vezes",
-        "desconta o futuro em 10 %",
+        "escolhe uma ação aleatória em 10 % das vezes e a de maior Q no resto",
       ],
-      correct: 0,
+      correct: 3,
       explanation:
         "ε é a probabilidade de explorar. Mudar Q em uma fração é o papel de α; descontar o futuro é o papel de γ. Explorar 90 % seria ε = 0,9.",
     },
@@ -278,12 +278,12 @@ Esse gradiente é muito ruidoso. Subtrair uma **linha de base** b(s) de Gₜ nã
       nivel: 4,
       prompt: "Por que se diz que o Q-learning é off-policy?",
       options: [
-        "Porque o alvo usa max Q(s′), o valor da política gulosa, mesmo que o agente aja com ε-greedy.",
         "Porque ele não usa política nenhuma para agir.",
+        "Porque o alvo usa max Q(s′), o valor da política gulosa, mesmo que o agente aja com ε-greedy.",
         "Porque só aprende com dados de outro agente.",
         "Porque dispensa a equação de Bellman.",
       ],
-      correct: 0,
+      correct: 1,
       explanation:
         "Ele aprende o valor de uma política (a gulosa) enquanto age com outra (a ε-greedy). Isso deixa reaproveitar experiência antiga, como no replay do DQN. Ele age, sim, com uma política; pode aprender com dados próprios; e o alvo é justamente Bellman.",
     },
@@ -318,12 +318,12 @@ Esse gradiente é muito ruidoso. Subtrair uma **linha de base** b(s) de Gₜ nã
       nivel: 4,
       prompt: "O que o Double DQN muda no alvo do DQN, e por quê?",
       options: [
-        "Escolhe a melhor ação de s′ com a rede atual e avalia o Q dela com a rede-alvo, porque o max sobre estimativas com ruído superestima.",
-        "Usa duas vezes mais episódios por atualização.",
         "Dobra o γ para enxergar mais longe.",
+        "Usa duas vezes mais episódios por atualização.",
+        "Escolhe a melhor ação de s′ com a rede atual e avalia o Q dela com a rede-alvo, porque o max sobre estimativas com ruído superestima.",
         "Treina duas redes em jogos diferentes.",
       ],
-      correct: 0,
+      correct: 2,
       explanation:
         "Se cada Q estimado tem ruído, o maior deles tende a ser um erro para cima. Separar quem escolhe de quem avalia corta esse viés. Não tem relação com número de episódios, com γ nem com jogos diferentes.",
     },
@@ -356,12 +356,12 @@ Esse gradiente é muito ruidoso. Subtrair uma **linha de base** b(s) de Gₜ nã
       prompt:
         "Num mundo de grade, cada passo custa −0,04 e a meta dá +1. Um agente com γ = 0,9 aprendeu bem. Se o custo por passo virar −0,5, o que tende a acontecer perto de um buraco que dá −1?",
       options: [
-        "O agente pode preferir cair no buraco, porque terminar logo com −1 sai mais barato que andar vários passos a −0,5.",
+        "A meta deixa de valer +1.",
         "Nada muda, porque o γ é o mesmo.",
         "O agente passa a andar mais devagar e com mais cuidado.",
-        "A meta deixa de valer +1.",
+        "O agente pode preferir cair no buraco, porque terminar logo com −1 sai mais barato que andar vários passos a −0,5.",
       ],
-      correct: 0,
+      correct: 3,
       explanation:
         "Três passos a −0,5 já custam mais que o −1 do buraco. O agente otimiza o número que recebe, e a política ótima muda com a recompensa, mesmo com γ igual. \"Mais cuidado\" é o efeito de um custo menor, não maior. A meta continua +1; só ficou cara de alcançar. É o problema de desenhar a recompensa.",
     },

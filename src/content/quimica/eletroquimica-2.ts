@@ -331,11 +331,11 @@ Na **proteção catódica** um metal **mais ativo** que o ferro (zinco, magnési
       prompt: "Numa pilha de Zn e Cu, qual afirmação está correta?",
       options: [
         "O Zn é o cátodo e ganha massa",
-        "O Zn é o ânodo, é o polo negativo e perde massa",
         "Os elétrons fluem do Cu para o Zn no fio externo",
+        "O Zn é o ânodo, é o polo negativo e perde massa",
         "O ânodo é o polo positivo, onde ocorre a redução",
       ],
-      correct: 1,
+      correct: 2,
       explanation:
         "O Zn tem E°red menor (−0,76 V contra +0,34 V): oxida, então é o **ânodo**; na pilha o ânodo é o polo **negativo** e perde massa (Zn → Zn²⁺ + 2 e⁻). Os elétrons vão do ânodo (Zn) ao cátodo (Cu). Quem diz que o ânodo é positivo está descrevendo a célula eletrolítica, e não a pilha; e a redução é no cátodo.",
     },
@@ -346,11 +346,11 @@ Na **proteção catódica** um metal **mais ativo** que o ferro (zinco, magnési
       prompt: "Qual é a função da ponte salina?",
       options: [
         "Levar os elétrons de uma meia célula à outra",
-        "Fechar o circuito e manter as cargas das soluções equilibradas, com migração de íons",
-        "Aumentar a fem da pilha",
         "Impedir que o ânodo se dissolva",
+        "Aumentar a fem da pilha",
+        "Fechar o circuito e manter as cargas das soluções equilibradas, com migração de íons",
       ],
-      correct: 1,
+      correct: 3,
       explanation:
         "Os elétrons seguem pelo fio externo, não pela ponte. A ponte tem eletrólito: ânions migram para o ânodo (onde se formam cátions) e cátions para o cátodo (onde os cátions são consumidos), de modo que as soluções ficam neutras e a corrente continua. Ela não eleva a fem, e o ânodo se dissolve justamente porque a reação ocorre.",
     },
@@ -395,8 +395,8 @@ Na **proteção catódica** um metal **mais ativo** que o ferro (zinco, magnési
       kind: "mcq",
       nivel: 2,
       prompt: "Uma pilha tem E° = +0,50 V. O que se conclui sobre ΔG° e K?",
-      options: ["ΔG° > 0 e K < 1", "ΔG° < 0 e K > 1", "ΔG° = 0 e K = 1", "ΔG° < 0 e K < 1"],
-      correct: 1,
+      options: ["ΔG° > 0 e K < 1", "ΔG° = 0 e K = 1", "ΔG° < 0 e K > 1", "ΔG° < 0 e K < 1"],
+      correct: 2,
       explanation:
         "ΔG° = −nFE° é negativo quando E° > 0, e ΔG° = −RT ln K então dá ln K > 0, ou seja, K > 1: os produtos são favorecidos. ΔG° > 0 com K < 1 seria o caso de E° < 0. ΔG° = 0 e K = 1 só ocorrem se E° = 0. ΔG° < 0 com K < 1 contradiz ΔG° = −RT ln K.",
     },
@@ -416,8 +416,8 @@ Na **proteção catódica** um metal **mais ativo** que o ferro (zinco, magnési
       kind: "mcq",
       nivel: 2,
       prompt: "Qual metal serve de ânodo de sacrifício para proteger o ferro (E°red Fe²⁺/Fe = −0,44 V)?",
-      options: ["Cu (+0,34 V)", "Ag (+0,80 V)", "Zn (−0,76 V)", "Sn (−0,14 V)"],
-      correct: 2,
+      options: ["Cu (+0,34 V)", "Zn (−0,76 V)", "Ag (+0,80 V)", "Sn (−0,14 V)"],
+      correct: 1,
       explanation:
         "O protetor precisa oxidar mais facilmente que o ferro, ou seja, ter E°red **menor**: o Zn (−0,76 V). Com Cu, Ag ou Sn (E°red maiores) é o ferro que passa a ser o ânodo e corrói mais depressa, como no contato do ferro com o cobre.",
     },
@@ -426,8 +426,8 @@ Na **proteção catódica** um metal **mais ativo** que o ferro (zinco, magnési
       kind: "mcq",
       nivel: 3,
       prompt: "Uma pilha em funcionamento chega ao equilíbrio. Qual é o valor da fem e de Q?",
-      options: ["E = E°, com Q = 1", "E = 0, com Q = K", "E máxima, com Q = 0", "E = 0, com Q = 1"],
-      correct: 1,
+      options: ["E = E°, com Q = 1", "E = 0, com Q = 1", "E máxima, com Q = 0", "E = 0, com Q = K"],
+      correct: 3,
       explanation:
         "No equilíbrio ΔG = 0, então E = 0, e Q já cresceu até K. Com Q = 1 a fem é a padrão, E = E°; e E = 0 com Q = 1 só valeria se E° = 0.",
     },

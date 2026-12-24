@@ -102,6 +102,11 @@ Otimizadores como **momentum** e **Adam** ajustam o passo usando a história dos
       answer: "∂L/∂w₂ = −0,5; ∂L/∂b₂ = −0,5; ∂L/∂w₁ = −0,25; ∂L/∂b₁ = −0,25.",
     },
   ],
+  simulation: {
+    id: "treino-neuronio",
+    prompt:
+      "O peso começa em −4, com a previsão muito errada. Com qual das duas perdas o neurônio se corrige primeiro, usando a mesma taxa? Arrisque antes de dar os 10 passos.",
+  },
   mindmap: {
     label: "Ativação, perda, backprop",
     note: "Como a rede aprende com o erro.",
@@ -160,6 +165,7 @@ Otimizadores como **momentum** e **Adam** ajustam o passo usando a história dos
     {
       id: "ativacao-perda-backprop-q1",
       kind: "num",
+      nivel: 1,
       prompt: "Quanto vale a derivada da sigmoide em z = 0?",
       answer: 0.25,
       tolerance: 0.001,
@@ -167,19 +173,9 @@ Otimizadores como **momentum** e **Adam** ajustam o passo usando a história dos
         "σ(0) = 0,5 e σ′(0) = 0,5·(1 − 0,5) = 0,25, o valor máximo da derivada. Quem responde 0,5 deu σ(0), e não a derivada. Quem responde 1 confundiu com a tanh, cuja derivada em 0 vale 1.",
     },
     {
-      id: "ativacao-perda-backprop-q2",
-      kind: "num",
-      prompt:
-        "Entropia cruzada binária com y = 1 e ŷ = 0,8. Dê L em unidades de 10⁻² (se L = 0,05, digite 5).",
-      answer: 22.31,
-      tolerance: 0.005,
-      unit: "× 10⁻²",
-      explanation:
-        "L = −ln 0,8 ≈ 0,2231 → 22,31. Quem usa log na base 10 obtém 0,0969. Quem calcula (1 − 0,8)² = 0,04 usou o MSE.",
-    },
-    {
       id: "ativacao-perda-backprop-q3",
       kind: "mcq",
+      nivel: 1,
       prompt: "Para classificação em 10 classes exclusivas, a combinação usual de saída e perda é:",
       options: [
         "sigmoide em cada saída + MSE",
@@ -192,22 +188,51 @@ Otimizadores como **momentum** e **Adam** ajustam o passo usando a história dos
         "A softmax dá uma distribuição que soma 1, e a entropia cruzada categórica pune o −ln da probabilidade da classe certa. Sigmoide com MSE satura. Sigmoide independente por saída serve para classes NÃO exclusivas (multirrótulo). Linear com MSE é para regressão.",
     },
     {
+      id: "ativacao-perda-backprop-q6",
+      kind: "mcq",
+      nivel: 1,
+      prompt: "Durante o treino, a perda passa a oscilar cada vez mais e depois vira NaN. A causa mais provável é:",
+      options: [
+        "poucas épocas",
+        "taxa de aprendizado pequena demais",
+        "taxa de aprendizado grande demais",
+        "uso de ReLU",
+      ],
+      correct: 2,
+      explanation:
+        "Passos grandes atravessam o mínimo e cada vez caem mais longe, até estourar. η pequeno demais deixa a perda caindo devagar, sem oscilar. Poucas épocas param cedo, mas não explodem. A ReLU, sozinha, não causa divergência.",
+    },
+    {
+      id: "ativacao-perda-backprop-q2",
+      kind: "num",
+      nivel: 2,
+      prompt:
+        "Entropia cruzada binária com y = 1 e ŷ = 0,8. Dê L em unidades de 10⁻² (se L = 0,05, digite 5).",
+      answer: 22.31,
+      tolerance: 0.005,
+      unit: "× 10⁻²",
+      explanation:
+        "L = −ln 0,8 ≈ 0,2231 → 22,31. Quem usa log na base 10 obtém 0,0969. Quem calcula (1 − 0,8)² = 0,04 usou o MSE.",
+    },
+    {
       id: "ativacao-perda-backprop-q4",
       kind: "mcq",
+      nivel: 2,
       prompt: "Por que a ReLU substituiu a sigmoide nas camadas ocultas de redes profundas?",
       options: [
-        "Porque sua saída fica entre 0 e 1.",
         "Porque sua derivada é 1 para z > 0, o que evita o encolhimento exponencial do gradiente pela regra da cadeia.",
+        "Porque sua saída fica entre 0 e 1.",
         "Porque ela é diferenciável em todo ponto.",
         "Porque ela nunca tem gradiente zero.",
       ],
-      correct: 1,
+      correct: 0,
       explanation:
         "O produto de derivadas ≤ 0,25 da sigmoide faz o gradiente sumir, e com ReLU os fatores valem 1 nos neurônios ativos. A saída entre 0 e 1 é da sigmoide. A ReLU NÃO é diferenciável em 0 e TEM gradiente zero para z < 0, que é o problema do neurônio morto.",
     },
     {
       id: "ativacao-perda-backprop-q5",
       kind: "num",
+      nivel: 2,
       prompt:
         "Softmax de z = (2, 1, 0): qual é a probabilidade da primeira classe? Dê em unidades de 10⁻² (se fosse 0,05, digite 5).",
       answer: 66.52,
@@ -217,32 +242,91 @@ Otimizadores como **momentum** e **Adam** ajustam o passo usando a história dos
         "e² / (e² + e¹ + e⁰) = 7,389 / 11,107 ≈ 0,6652 → 66,52. Quem divide os escores, 2/(2 + 1 + 0) = 0,667, chega perto só por coincidência, porque normalizou sem exponencial. Com z = (4, 2, 0), por exemplo, a softmax dá 0,867 e a divisão simples continua dando 0,667.",
     },
     {
-      id: "ativacao-perda-backprop-q6",
-      kind: "mcq",
-      prompt: "Durante o treino, a perda passa a oscilar cada vez mais e depois vira NaN. A causa mais provável é:",
-      options: [
-        "taxa de aprendizado grande demais",
-        "taxa de aprendizado pequena demais",
-        "poucas épocas",
-        "uso de ReLU",
-      ],
-      correct: 0,
-      explanation:
-        "Passos grandes atravessam o mínimo e cada vez caem mais longe, até estourar. η pequeno demais deixa a perda caindo devagar, sem oscilar. Poucas épocas param cedo, mas não explodem. A ReLU, sozinha, não causa divergência.",
-    },
-    {
       id: "ativacao-perda-backprop-q7",
       kind: "mcq",
+      nivel: 3,
       prompt: "No backpropagation, o \"sinal de erro\" δ de uma camada é usado para:",
       options: [
         "recalcular o forward pass",
-        "calcular os gradientes dos pesos daquela camada e, multiplicado por Wᵀ e por σ′, o δ da camada anterior",
-        "trocar a função de ativação",
         "medir a acurácia",
+        "trocar a função de ativação",
+        "calcular os gradientes dos pesos daquela camada e, multiplicado por Wᵀ e por σ′, o δ da camada anterior",
+      ],
+      correct: 3,
+      explanation:
+        "∂L/∂Wˡ = δˡ(aˡ⁻¹)ᵀ e δˡ⁻¹ = (Wˡ)ᵀδˡ ⊙ σ′(zˡ⁻¹). Reaproveitar δ é o que faz o backward custar quase o mesmo que o forward. O forward não é refeito, porque os valores dele foram guardados.",
+    },
+    {
+      id: "ativacao-perda-backprop-q8",
+      kind: "num",
+      nivel: 3,
+      prompt: "Uma saída sigmoide com entropia cruzada tem z = −4 e alvo y = 1. Quanto vale ∂L/∂z, com sinal?",
+      answer: -0.982,
+      tolerance: 0.002,
+      explanation:
+        "Com sigmoide e entropia cruzada, ∂L/∂z = ŷ − y. ŷ = σ(−4) = 0,018, e o gradiente é −0,982. A previsão está confiante e errada, e o gradiente é quase o maior possível: é quando mais se precisa dele.",
+    },
+    {
+      id: "ativacao-perda-backprop-q9",
+      kind: "mcq",
+      nivel: 3,
+      prompt: "Somar 100 a todos os escores antes da softmax:",
+      options: [
+        "deixa todas as probabilidades iguais",
+        "não muda nada nas probabilidades",
+        "aumenta a probabilidade da maior classe",
+        "faz as probabilidades somarem mais que 1",
       ],
       correct: 1,
       explanation:
-        "∂L/∂Wˡ = δˡ(aˡ⁻¹)ᵀ e δˡ⁻¹ = (Wˡ)ᵀδˡ ⊙ σ′(zˡ⁻¹). Reaproveitar δ é o que faz o backward custar quase o mesmo que o forward. O forward não é refeito, porque os valores dele foram guardados.",
+        "e^(z + 100) = e^z·e¹⁰⁰, e o fator comum se cancela na divisão. Só as diferenças entre os escores importam. É o que permite subtrair o maior escore antes de calcular, para a exponencial não estourar. Multiplicar os escores, sim, mudaria: é o papel da temperatura.",
+    },
+    {
+      id: "ativacao-perda-backprop-q10",
+      kind: "num",
+      nivel: 4,
+      prompt: "No mesmo caso (z = −4, y = 1), troque a perda por ½(ŷ − y)². Quantas vezes o gradiente ∂L/∂z fica menor que o da entropia cruzada?",
+      answer: 56.6,
+      unit: "vezes",
+      tolerance: 0.01,
+      explanation:
+        "Com a MSE aparece mais um fator: (ŷ − y)·ŷ(1 − ŷ). A razão é 1/[ŷ(1 − ŷ)] = 1/(0,018 × 0,982) ≈ 56,6. O neurônio está muito errado e quase não aprende, porque a sigmoide saturou. Na entropia cruzada esse fator se cancela, e é por isso que ela é a perda da classificação.",
+    },
+    {
+      id: "ativacao-perda-backprop-q11",
+      kind: "num",
+      nivel: 4,
+      prompt: "A perda é L(w) = 5w². A partir de que taxa de aprendizado η a descida do gradiente deixa de convergir?",
+      answer: 0.2,
+      tolerance: 0.002,
+      explanation:
+        "∇L = 10w, e cada passo faz w ← (1 − 10η)·w. Converge se |1 − 10η| < 1, isto é, 0 < η < 0,2. Entre 0,1 e 0,2 ela ainda converge, mas pulando de um lado para o outro do mínimo. Em 0,2 fica presa no mesmo valor, trocando de sinal.",
+    },
+    {
+      id: "ativacao-perda-backprop-q12",
+      kind: "num",
+      nivel: 5,
+      prompt: "A perda é L = ½(w₁² + 100·w₂²), um vale comprido. Com η = 0,01, w₂ vai a zero num passo só. Em quantos passos w₁ cai a 1 % do valor inicial?",
+      answer: 459,
+      unit: "passos",
+      tolerance: 0.003,
+      explanation:
+        "w₂ ← (1 − 0,01·100)·w₂ = 0, mas w₁ ← 0,99·w₁. São precisos ln(0,01)/ln(0,99) = 458,2, ou 459 passos. Aumentar η além de 0,02 faria w₂ divergir. A direção mais íngreme limita o passo da mais plana: é o problema que o momentum e o Adam atacam.",
+    },
+    {
+      id: "ativacao-perda-backprop-q13",
+      kind: "mcq",
+      nivel: 5,
+      prompt: "O que acontece se todos os pesos de um MLP começam com o mesmo valor?",
+      options: [
+        "O gradiente é zero em toda a rede, e nada muda",
+        "A rede treina normalmente, só que mais devagar",
+        "Só a primeira camada treina",
+        "Os neurônios de cada camada recebem o mesmo gradiente e continuam iguais para sempre",
+      ],
+      correct: 3,
+      explanation:
+        "Neurônios iguais dão saídas iguais, recebem δ iguais e fazem a mesma atualização: a camada inteira vale por um neurônio só. O gradiente em geral não é zero, e a perda até cai, o que esconde o problema. Por isso os pesos começam com valores aleatórios pequenos. Os vieses podem começar em zero.",
     },
   ],
   problemIds: [],

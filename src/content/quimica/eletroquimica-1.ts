@@ -299,8 +299,8 @@ Os íons espectadores (Na⁺, K⁺) entram na massa molar do composto, mas não 
       kind: "mcq",
       nivel: 1,
       prompt: "Em qual destas espécies o oxigênio tem Nox −1?",
-      options: ["H₂O", "H₂O₂", "CO₂", "Fe₂O₃"],
-      correct: 1,
+      options: ["H₂O", "CO₂", "H₂O₂", "Fe₂O₃"],
+      correct: 2,
       explanation:
         "No peróxido de hidrogênio, H₂O₂: 2(+1) + 2x = 0, então x = −1 (a ligação O–O não conta como transferência). Em H₂O, CO₂ e Fe₂O₃ o oxigênio é −2, o valor usual.",
     },
@@ -320,8 +320,8 @@ Os íons espectadores (Na⁺, K⁺) entram na massa molar do composto, mas não 
       kind: "mcq",
       nivel: 2,
       prompt: "Na reação Cu(s) + 2 Ag⁺(aq) → Cu²⁺(aq) + 2 Ag(s), o que acontece com o íon Ag⁺?",
-      options: ["Oxida e é o agente redutor", "Reduz e é o agente oxidante", "Oxida e é o agente oxidante", "Reduz e é o agente redutor"],
-      correct: 1,
+      options: ["Oxida e é o agente redutor", "Reduz e é o agente redutor", "Oxida e é o agente oxidante", "Reduz e é o agente oxidante"],
+      correct: 3,
       explanation:
         "O Ag⁺ vai de +1 a 0: ganha um elétron, **reduz**. Quem reduz é, ao mesmo tempo, o agente **oxidante** (ele oxida o Cu). As opções que juntam 'oxida' com 'agente oxidante', ou 'reduz' com 'agente redutor', misturam o papel na reação com o nome do agente: são sempre opostos.",
     },
@@ -341,8 +341,8 @@ Os íons espectadores (Na⁺, K⁺) entram na massa molar do composto, mas não 
       kind: "mcq",
       nivel: 2,
       prompt: "No roteiro de meio ácido, o que se faz logo depois de balancear os átomos que não são O nem H?",
-      options: ["Balancear o H com H⁺", "Balancear o O com H₂O", "Balancear a carga com e⁻", "Igualar os elétrons das duas semirreações"],
-      correct: 1,
+      options: ["Balancear o O com H₂O", "Balancear o H com H⁺", "Balancear a carga com e⁻", "Igualar os elétrons das duas semirreações"],
+      correct: 0,
       explanation:
         "Primeiro o O, com H₂O; só depois o H, com H⁺; a carga com e⁻ vem por último, e só então se igualam os elétrons. A ordem importa porque as H₂O do passo do O trazem hidrogênios que precisam ser contados no passo do H.",
     },
@@ -362,12 +362,12 @@ Os íons espectadores (Na⁺, K⁺) entram na massa molar do composto, mas não 
       nivel: 3,
       prompt: "Uma equação balanceada em meio ácido tem 6 H⁺ do lado esquerdo. Como convertê-la para meio básico?",
       options: [
-        "Somar 6 OH⁻ aos dois lados e juntar H⁺ + OH⁻ em 6 H₂O do lado em que está o H⁺",
+        "Dividir toda a equação por 6",
         "Trocar cada H⁺ por um OH⁻ e manter o resto",
         "Somar 6 OH⁻ só ao lado direito",
-        "Dividir toda a equação por 6",
+        "Somar 6 OH⁻ aos dois lados e juntar H⁺ + OH⁻ em 6 H₂O do lado em que está o H⁺",
       ],
-      correct: 0,
+      correct: 3,
       explanation:
         "Somar o mesmo número de OH⁻ aos dois lados preserva o balanço; no lado do H⁺, os 6 H⁺ + 6 OH⁻ viram 6 H₂O, e depois se simplifica a água. Trocar H⁺ por OH⁻ muda a carga; somar OH⁻ só de um lado desbalanceia a carga e os átomos; dividir por 6 não elimina o H⁺.",
     },

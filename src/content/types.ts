@@ -85,7 +85,11 @@ export type SimulationId =
   | "iou-mascara"
   | "vistas-peca"
   | "perspectiva-bloco"
-  | "corte-bucha";
+  | "corte-bucha"
+  | "perceptron-xor"
+  | "treino-neuronio"
+  | "dijkstra-ospf"
+  | "decisao-bgp";
 
 export interface MindNode {
   label: string; // curto (≤ 28 caracteres) — cabe no celular

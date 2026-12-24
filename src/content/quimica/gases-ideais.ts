@@ -231,12 +231,12 @@ O parâmetro *a* mede as atrações (grande para gases polares ou com muitos el�
       nivel: 1,
       prompt: "Em que condições um gás real se aproxima mais do comportamento ideal?",
       options: [
-        "Alta temperatura e baixa pressão",
+        "Baixa temperatura e baixa pressão",
         "Baixa temperatura e alta pressão",
         "Alta temperatura e alta pressão",
-        "Baixa temperatura e baixa pressão",
+        "Alta temperatura e baixa pressão",
       ],
-      correct: 0,
+      correct: 3,
       explanation:
         "Com P baixa, as moléculas ficam distantes (volume próprio desprezível). Com T alta, a energia cinética supera as atrações. Baixa T com alta P é a condição oposta, perto da liquefação. Alta P sempre torna o volume próprio relevante. Baixa T aumenta o peso das atrações, mesmo com P baixa.",
     },
@@ -245,8 +245,8 @@ O parâmetro *a* mede as atrações (grande para gases polares ou com muitos el�
       kind: "mcq",
       nivel: 2,
       prompt: "Um gás em recipiente rígido é aquecido de 20 °C para 40 °C. A pressão:",
-      options: ["dobra", "aumenta cerca de 7 %", "não muda, pois o volume é fixo", "cai pela metade"],
-      correct: 1,
+      options: ["dobra", "não muda, pois o volume é fixo", "aumenta cerca de 7 %", "cai pela metade"],
+      correct: 2,
       explanation:
         "P ∝ T absoluta: 313,15/293,15 = 1,068, ou seja, +6,8 %. 'Dobra' é o erro de usar a razão em Celsius (40/20). 'Não muda' confunde volume fixo com pressão fixa. 'Cai pela metade' inverte a proporcionalidade, como se valesse P ∝ 1/T.",
     },
@@ -279,12 +279,12 @@ O parâmetro *a* mede as atrações (grande para gases polares ou com muitos el�
       nivel: 2,
       prompt: "Na equação de van der Waals, (P + an²/V²)(V − nb) = nRT, o termo **b** corrige:",
       options: [
-        "as atrações entre as moléculas",
         "o volume ocupado pelas próprias moléculas",
+        "as atrações entre as moléculas",
         "a variação da massa molar com a temperatura",
         "as colisões inelásticas com a parede",
       ],
-      correct: 1,
+      correct: 0,
       explanation:
         "nb é o volume excluído: o espaço realmente disponível ao movimento é V − nb. As atrações estão no termo a (an²/V²), que se soma à pressão medida porque as atrações reduzem a força dos impactos. Massa molar não varia com T, e o modelo mantém as colisões elásticas.",
     },
@@ -305,12 +305,12 @@ O parâmetro *a* mede as atrações (grande para gases polares ou com muitos el�
       nivel: 3,
       prompt: "Dois balões iguais, na mesma temperatura e pressão, têm um He e o outro Ar. O que é igual nos dois?",
       options: [
-        "O número de moléculas e a energia cinética média",
         "A massa de gás e a velocidade média",
+        "O número de moléculas e a energia cinética média",
         "A velocidade média e a densidade",
         "Só o volume: o Ar tem mais moléculas, porque é mais pesado",
       ],
-      correct: 0,
+      correct: 1,
       explanation:
         "Mesmos P, V e T dão o mesmo n (Avogadro), e a energia cinética média só depende de T. Como o He é 10 vezes mais leve, para ter a mesma energia ele anda cerca de 3 vezes mais rápido. Massa e densidade são maiores no de Ar.",
     },

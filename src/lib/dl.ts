@@ -259,3 +259,52 @@ export function dice(a: boolean[], b: boolean[]): number {
   });
   return s ? (2 * i) / s : 1;
 }
+
+// ---------- Perceptron e treino de um neurônio (Unidade 1) ----------
+export type Ponto2 = [number, number];
+export const ENTRADAS: Ponto2[] = [[0, 0], [0, 1], [1, 0], [1, 1]];
+export const LOGICAS = {
+  AND: [0, 0, 0, 1],
+  OR: [0, 1, 1, 1],
+  NAND: [1, 1, 1, 0],
+  XOR: [0, 1, 1, 0],
+} as const;
+export type Logica = keyof typeof LOGICAS;
+export interface Neuronio { w: Ponto2; b: number }
+export const saidaDegrau = (n: Neuronio, x: Ponto2) => (n.w[0] * x[0] + n.w[1] * x[1] + n.b >= 0 ? 1 : 0);
+export const acertos = (n: Neuronio, alvo: readonly number[]) => ENTRADAS.filter((x, i) => saidaDegrau(n, x) === alvo[i]).length;
+
+/** Mostra os exemplos em ordem a partir de `i` até errar um e corrige os pesos. Sem erro nos quatro, devolve null. */
+export function corrigir(n: Neuronio, alvo: readonly number[], eta: number, i = 0): { n: Neuronio; i: number } | null {
+  for (let k = 0; k < ENTRADAS.length; k++) {
+    const j = (i + k) % ENTRADAS.length, x = ENTRADAS[j], e = alvo[j] - saidaDegrau(n, x);
+    if (e) return { n: { w: [n.w[0] + eta * e * x[0], n.w[1] + eta * e * x[1]], b: n.b + eta * e }, i: (j + 1) % ENTRADAS.length };
+  }
+  return null;
+}
+/** Repete `corrigir` até não errar ou até `max` correções. */
+export function treinarPerceptron(n: Neuronio, alvo: readonly number[], eta = 1, max = 100): { n: Neuronio; correcoes: number; convergiu: boolean } {
+  let i = 0;
+  for (let c = 0; c < max; c++) {
+    const r = corrigir(n, alvo, eta, i);
+    if (!r) return { n, correcoes: c, convergiu: true };
+    n = r.n;
+    i = r.i;
+  }
+  return { n, correcoes: max, convergiu: corrigir(n, alvo, eta, i) === null };
+}
+
+const sigmoide = (z: number) => 1 / (1 + Math.exp(-z));
+/** Perdas de um peso só, com alvo 1 e entrada 1 nas duas primeiras (ŷ = σ(w)): f é a perda e g, a derivada. */
+export interface Perda1d { id: string; nome: string; f: (w: number) => number; g: (w: number) => number; w0: number; wmax: number; eta: number; etaMax: number; passo: number }
+export const perdas1d: Perda1d[] = [
+  { id: "mse", nome: "sigmoide + MSE", f: (w) => 0.5 * (sigmoide(w) - 1) ** 2, g: (w) => (sigmoide(w) - 1) * sigmoide(w) * (1 - sigmoide(w)), w0: -4, wmax: 7, eta: 2, etaMax: 10, passo: 0.5 },
+  { id: "ce", nome: "sigmoide + entropia cruzada", f: (w) => Math.log1p(Math.exp(-w)), g: (w) => sigmoide(w) - 1, w0: -4, wmax: 7, eta: 2, etaMax: 10, passo: 0.5 },
+  { id: "vale", nome: "vale L = 5w²", f: (w) => 5 * w * w, g: (w) => 10 * w, w0: -1.5, wmax: 2, eta: 0.05, etaMax: 0.25, passo: 0.01 },
+];
+/** Trajetória da descida do gradiente: w₀, w₁, …, wₙ (para cedo se sair muito do gráfico). */
+export function descida(p: Perda1d, w0: number, eta: number, n: number): number[] {
+  const t = [w0];
+  while (t.length <= n && Math.abs(t[t.length - 1]) < 1e6) t.push(t[t.length - 1] - eta * p.g(t[t.length - 1]));
+  return t;
+}

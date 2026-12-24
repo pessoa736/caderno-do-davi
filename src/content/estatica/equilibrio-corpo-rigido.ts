@@ -249,11 +249,11 @@ Características do diagrama:
       prompt: `Uma viga plana é apoiada por **dois pinos**, um em cada extremidade. Ela é:`,
       options: [
         "Isostática",
-        "Hiperestática (4 incógnitas, 3 equações)",
         "Hipostática",
+        "Hiperestática (4 incógnitas, 3 equações)",
         "Impossível de estar em equilíbrio",
       ],
-      correct: 1,
+      correct: 2,
       explanation: `Cada pino tem 2 reações: 4 incógnitas contra 3 equações. A estática determina as verticais, mas não como Ax e Bx se dividem; isso depende da deformação da viga. Hipostática seria com menos de 3 reações. Ela está em equilíbrio, só não é determinável pela estática.`,
     },
     {
@@ -261,8 +261,8 @@ Características do diagrama:
       kind: "mcq",
       nivel: 3,
       prompt: `Uma barra tem pino em A (reações Ax, Ay) e é sustentada por um cabo em B com tração T desconhecida. Qual equação dá T diretamente, numa só incógnita?`,
-      options: ["ΣFx = 0", "ΣFy = 0", "ΣM_A = 0", "ΣM_B = 0"],
-      correct: 2,
+      options: ["ΣM_A = 0", "ΣFy = 0", "ΣFx = 0", "ΣM_B = 0"],
+      correct: 0,
       explanation: `Ax e Ay passam por A e têm momento zero em relação a A, então ΣM_A = 0 envolve só T e as cargas conhecidas. ΣFx e ΣFy misturam T com Ax ou Ay. ΣM_B elimina T e deixa as reações do pino, o oposto do que se quer.`,
     },
     {
@@ -325,12 +325,12 @@ Características do diagrama:
       nivel: 5,
       prompt: "Uma viga tem pino em A e um rolete inclinado em B, montado de um jeito que a reação dele aponta exatamente para A. São 3 reações e 3 equações. A viga:",
       options: [
-        "é instável: as três reações passam por A, e nenhuma resiste a um momento em torno de A",
+        "é estável, mas só para cargas verticais",
         "é isostática, porque 3 incógnitas pedem 3 equações",
         "é hiperestática, porque o rolete inclinado conta como dois",
-        "é estável, mas só para cargas verticais",
+        "é instável: as três reações passam por A, e nenhuma resiste a um momento em torno de A",
       ],
-      correct: 0,
+      correct: 3,
       explanation:
         "Contar incógnitas não basta. ΣM_A não tem nenhuma reação: qualquer carga com momento em torno de A gira a viga até a geometria mudar. Nas equações isso aparece como um sistema sem solução. É a vinculação imprópria por reações concorrentes.",
     },

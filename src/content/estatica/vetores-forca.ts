@@ -222,11 +222,11 @@ Note que i·i = j·j = k·k = 1 e i·j = j·k = k·i = 0, porque os eixos são o
       prompt: `Qual é o vetor unitário na direção de r = 3 i + 4 j + 12 k m?`,
       options: [
         "(3 i + 4 j + 12 k)/19",
-        "(3 i + 4 j + 12 k)/13",
         "(3 i + 4 j + 12 k)/169",
+        "(3 i + 4 j + 12 k)/13",
         "(3 i + 4 j + 12 k)/5",
       ],
-      correct: 1,
+      correct: 2,
       explanation: `|r| = √(9 + 16 + 144) = √169 = 13 m, e u = r/|r|. Dividir por 19 é somar as componentes em vez de usar Pitágoras; por 169 é esquecer a raiz; por 5 é usar só x e y (módulo 2D). O resultado é adimensional e tem módulo 1.`,
     },
     {
@@ -258,8 +258,8 @@ Note que i·i = j·j = k·k = 1 e i·j = j·k = k·i = 0, porque os eixos são o
       kind: "mcq",
       nivel: 2,
       prompt: `Duas forças de 6 N e 8 N atuam no mesmo ponto, com ângulo entre elas desconhecido. O que se pode afirmar sobre o módulo R da resultante?`,
-      options: ["R = 14 N", "R = 10 N", "2 N ≤ R ≤ 14 N", "R ≥ 14 N"],
-      correct: 2,
+      options: ["R = 14 N", "R = 10 N", "R ≥ 14 N", "2 N ≤ R ≤ 14 N"],
+      correct: 3,
       explanation: `Pela lei dos cossenos, R varia entre |8 − 6| = 2 N (sentidos opostos) e 8 + 6 = 14 N (mesmo sentido). R = 10 N só ocorre a 90°; R = 14 N só se colineares. R ≥ 14 N violaria a desigualdade triangular.`,
     },
     {

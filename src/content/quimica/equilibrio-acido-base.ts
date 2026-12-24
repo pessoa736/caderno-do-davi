@@ -244,8 +244,8 @@ Ka grande implica Kb pequeno, e vice-versa. O íon acetato (CH₃COO⁻), base c
       kind: "mcq",
       nivel: 1,
       prompt: "Qual é a base conjugada do íon amônio, NH₄⁺?",
-      options: ["NH₄OH", "NH₃", "NH₂⁻", "NH₅²⁺"],
-      correct: 1,
+      options: ["NH₃", "NH₄OH", "NH₂⁻", "NH₅²⁺"],
+      correct: 0,
       explanation:
         "A base conjugada se forma quando o ácido **perde um** H⁺: NH₄⁺ → NH₃ + H⁺. NH₂⁻ perdeu dois prótons: é a base conjugada do NH₃, não do NH₄⁺. NH₄OH é só outra forma de escrever amônia em água, e quem o escolhe confunde 'base conjugada' com 'base de Arrhenius'. NH₅²⁺ seria o NH₄⁺ ganhando um próton, o sentido oposto.",
     },
@@ -284,8 +284,8 @@ Ka grande implica Kb pequeno, e vice-versa. O íon acetato (CH₃COO⁻), base c
       kind: "mcq",
       nivel: 2,
       prompt: "Ao diluir uma solução de ácido fraco, o que acontece com a porcentagem de ionização?",
-      options: ["Aumenta", "Diminui", "Fica igual, porque Ka não muda", "Fica igual, porque depende só do ácido"],
-      correct: 0,
+      options: ["Fica igual, porque depende só do ácido", "Diminui", "Fica igual, porque Ka não muda", "Aumenta"],
+      correct: 3,
       explanation:
         "Ka é constante, mas a diluição reduz Q abaixo de Ka e o equilíbrio HA ⇌ H⁺ + A⁻ se desloca para o lado com mais partículas: a fração ionizada **cresce** (x/C₀ ≈ √(Ka/C₀)). A [H⁺] total ainda cai. 'Fica igual' confunde constância de Ka com constância da fração ionizada.",
     },
@@ -314,8 +314,8 @@ Ka grande implica Kb pequeno, e vice-versa. O íon acetato (CH₃COO⁻), base c
       kind: "mcq",
       nivel: 3,
       prompt: "Qual é o pH de uma solução de HCl 1,0 × 10⁻⁸ mol/L a 25 °C?",
-      options: ["8,00", "Aproximadamente 6,98", "Exatamente 7,00", "6,00"],
-      correct: 1,
+      options: ["8,00", "Exatamente 7,00", "Aproximadamente 6,98", "6,00"],
+      correct: 2,
       explanation:
         "A água já fornece 1,0 × 10⁻⁷ mol/L de H⁺, bem mais que o HCl. Resolvendo [H⁺] = C + Kw/[H⁺], resulta [H⁺] = 1,05 × 10⁻⁷ mol/L e pH = 6,98: ligeiramente ácida. 8,00 sai de −log(10⁻⁸) direto, o que daria uma solução básica por adição de ácido. 6,00 vem de confundir pH + pOH = 14 com subtração.",
     },

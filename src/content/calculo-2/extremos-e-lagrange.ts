@@ -180,12 +180,12 @@ Ex.: para eˣcos y em (0, 0), f = 1, f_x = 1, f_y = 0, f_xx = 1, f_xy = 0, f_yy 
       nivel: 1,
       prompt: "Geometricamente, a condição ∇f = λ∇g diz que, no ponto ótimo:",
       options: [
-        "A curva de nível de f é tangente à curva de restrição g = k.",
         "A curva de nível de f é perpendicular à restrição.",
+        "A curva de nível de f é tangente à curva de restrição g = k.",
         "∇f é zero.",
         "f e g têm o mesmo valor.",
       ],
-      correct: 0,
+      correct: 1,
       explanation:
         "Gradientes paralelos significam normais paralelas, ou seja, curvas tangentes. Se a curva de nível cruzasse a restrição, daria para andar sobre a restrição e aumentar f. ∇f não precisa ser zero.",
     },
@@ -195,12 +195,12 @@ Ex.: para eˣcos y em (0, 0), f = 1, f_x = 1, f_y = 0, f_xx = 1, f_xy = 0, f_yy 
       nivel: 1,
       prompt: "Um ponto crítico de f(x, y) é um ponto do domínio onde:",
       options: [
-        "∇f = (0, 0) ou alguma derivada parcial não existe.",
+        "o teste da segunda derivada dá D > 0.",
         "f atinge o seu valor máximo.",
         "f vale zero.",
-        "o teste da segunda derivada dá D > 0.",
+        "∇f = (0, 0) ou alguma derivada parcial não existe.",
       ],
-      correct: 0,
+      correct: 3,
       explanation:
         "Ponto crítico é só candidato: gradiente nulo ou parcial inexistente. Depois é que se decide se é máximo, mínimo ou sela; uma sela é ponto crítico e não é extremo.",
     },
@@ -209,8 +209,8 @@ Ex.: para eˣcos y em (0, 0), f = 1, f_x = 1, f_y = 0, f_xx = 1, f_xy = 0, f_yy 
       kind: "mcq",
       nivel: 2,
       prompt: "Num ponto crítico, f_xx = 2, f_yy = 3 e f_xy = 4. O ponto é:",
-      options: ["Ponto de sela", "Mínimo local", "Máximo local", "O teste não decide"],
-      correct: 0,
+      options: ["Máximo local", "Mínimo local", "Ponto de sela", "O teste não decide"],
+      correct: 2,
       explanation:
         "D = 2·3 − 4² = −10 < 0: sela. Quem olha só f_xx > 0 marca mínimo, mas o termo misto domina.",
     },
@@ -220,12 +220,12 @@ Ex.: para eˣcos y em (0, 0), f = 1, f_x = 1, f_y = 0, f_xx = 1, f_xy = 0, f_yy 
       nivel: 2,
       prompt: "No teste da segunda derivada, D = 0 num ponto crítico. Isso quer dizer:",
       options: [
-        "O teste não decide; é preciso estudar f perto do ponto.",
         "O ponto é de sela.",
+        "O teste não decide; é preciso estudar f perto do ponto.",
         "O ponto é um extremo, mas não se sabe se máximo ou mínimo.",
         "f é constante perto do ponto.",
       ],
-      correct: 0,
+      correct: 1,
       explanation:
         "Com D = 0, tudo pode acontecer: x⁴ + y⁴ tem mínimo na origem, −x⁴ − y⁴ tem máximo e x³ + y² não tem extremo, e as três dão D = 0.",
     },
@@ -237,10 +237,10 @@ Ex.: para eˣcos y em (0, 0), f = 1, f_x = 1, f_y = 0, f_xx = 1, f_xy = 0, f_yy 
       options: [
         "mínimo local",
         "sela",
-        "máximo local",
         "o teste não decide",
+        "máximo local",
       ],
-      correct: 2,
+      correct: 3,
       explanation: "D = f_xx·f_yy − f_xy² = 6 − 1 = 5 > 0, e f_xx < 0: máximo local. Olhar só o sinal de D esquece que D > 0 serve para máximo e para mínimo; quem decide é o sinal de f_xx.",
     },
     {
@@ -249,12 +249,12 @@ Ex.: para eˣcos y em (0, 0), f = 1, f_x = 1, f_y = 0, f_xx = 1, f_xy = 0, f_yy 
       nivel: 2,
       prompt: "Qual é o ponto crítico de f(x, y) = x² + y² − 4x + 6y?",
       options: [
-        "(2, −3)",
-        "(−2, 3)",
         "(4, −6)",
+        "(−2, 3)",
+        "(2, −3)",
         "(0, 0)",
       ],
-      correct: 0,
+      correct: 2,
       explanation:
         "f_x = 2x − 4 = 0 dá x = 2; f_y = 2y + 6 = 0 dá y = −3. Completando quadrados, f = (x − 2)² + (y + 3)² − 13: é um mínimo, de valor −13.",
     },
@@ -331,12 +331,12 @@ Ex.: para eˣcos y em (0, 0), f = 1, f_x = 1, f_y = 0, f_xx = 1, f_xy = 0, f_yy 
       nivel: 5,
       prompt: "Minimize f(x, y) = y sobre a curva y³ = x² pelo método de Lagrange. O que acontece?",
       options: [
-        "o método acha o mínimo em (1, 1)",
-        "a curva não tem ponto de mínimo",
         "o mínimo está em (0, 0), onde ∇g = 0, e a condição ∇f = λ∇g não tem solução ali",
+        "a curva não tem ponto de mínimo",
+        "o método acha o mínimo em (1, 1)",
         "o mínimo vem de λ = 0",
       ],
-      correct: 2,
+      correct: 0,
       explanation: "Na curva, y = x^(2/3) ≥ 0, com mínimo 0 na origem. Mas ∇g = (−2x, 3y²) é nulo ali, e ∇f = (0, 1) nunca é múltiplo do vetor nulo. O método só vale onde ∇g ≠ 0; pontos com ∇g = 0 precisam ser testados à parte.",
     },
     {

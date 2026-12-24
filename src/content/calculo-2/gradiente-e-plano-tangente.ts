@@ -166,12 +166,12 @@ f é **diferenciável** em (a, b) quando o erro dessa aproximação some mais r�
       nivel: 1,
       prompt: "Em que direção f cresce mais rápido a partir de um ponto P?",
       options: [
-        "Na direção de ∇f(P).",
         "Na direção do eixo da maior derivada parcial.",
+        "Na direção de ∇f(P).",
         "Ao longo da curva de nível que passa por P.",
         "Na direção de −∇f(P).",
       ],
-      correct: 0,
+      correct: 1,
       explanation:
         "D_u f = |∇f|cos θ é máximo em θ = 0. O eixo da maior parcial só coincide com isso se a outra parcial for zero. Ao longo da curva de nível a taxa é zero, e −∇f é a direção de maior decrescimento.",
     },
@@ -181,12 +181,12 @@ f é **diferenciável** em (a, b) quando o erro dessa aproximação some mais r�
       nivel: 1,
       prompt: "Qual a relação entre ∇f(P) e a curva de nível de f que passa por P?",
       options: [
-        "∇f(P) é perpendicular à curva de nível em P.",
-        "∇f(P) é tangente à curva de nível em P.",
         "∇f(P) aponta para o centro de curvatura da curva de nível.",
+        "∇f(P) é tangente à curva de nível em P.",
+        "∇f(P) é perpendicular à curva de nível em P.",
         "Não há relação geral.",
       ],
-      correct: 0,
+      correct: 2,
       explanation:
         "Ao longo da curva de nível f não varia, então D_u f = ∇f · u = 0 para u tangente: ∇f é perpendicular. Confundir com tangente é o erro clássico.",
     },
@@ -196,12 +196,12 @@ f é **diferenciável** em (a, b) quando o erro dessa aproximação some mais r�
       nivel: 1,
       prompt: "Para f(x, y) = x² + y², quanto vale ∇f(1, 2)?",
       options: [
-        "(2, 4)",
+        "(2, 2)",
         "(1, 2)",
         "5",
-        "(2, 2)",
+        "(2, 4)",
       ],
-      correct: 0,
+      correct: 3,
       explanation:
         "∇f = (f_x, f_y) = (2x, 2y) é um vetor. Em (1, 2): (2, 4). O número 5 é o valor de f no ponto, não o gradiente.",
     },
@@ -270,10 +270,10 @@ f é **diferenciável** em (a, b) quando o erro dessa aproximação some mais r�
       options: [
         "P é máximo local",
         "f é constante perto de P",
-        "não existe plano tangente em P",
         "P é ponto crítico: toda derivada direcional ali vale 0, e P pode ser máximo, mínimo ou sela",
+        "não existe plano tangente em P",
       ],
-      correct: 3,
+      correct: 2,
       explanation: "Gradiente nulo só diz que o plano tangente é horizontal. Em x² + y², x² − y² e −x² − y², a origem tem ∇f = 0 e é, respectivamente, mínimo, sela e máximo. O plano tangente existe, só é horizontal.",
     },
     {

@@ -207,8 +207,8 @@ Limitações que aparecem na prática:
       kind: "mcq",
       nivel: 2,
       prompt: "Num lote de N pares do CLIP, onde estão os pares certos na matriz de similaridades N × N?",
-      options: ["Na diagonal.", "Na primeira linha.", "Abaixo da diagonal.", "Em qualquer lugar; a ordem é sorteada."],
-      correct: 0,
+      options: ["Na primeira linha.", "Na diagonal.", "Abaixo da diagonal.", "Em qualquer lugar; a ordem é sorteada."],
+      correct: 1,
       explanation:
         "A imagem i e o texto i formam o par i, então o certo é a entrada (i, i). Os outros N − 1 de cada linha são negativos. \"Abaixo da diagonal\" lembra a máscara causal, que é outra coisa.",
     },
@@ -231,12 +231,12 @@ Limitações que aparecem na prática:
       prompt:
         "Uma foto de gato tem 99 % entre {gato, cachorro, carro}. Você acrescenta \"tigre\" à lista. A probabilidade de gato:",
       options: [
-        "pode cair bastante, porque a softmax reparte a massa com uma classe parecida, mesmo com a imagem igual",
+        "vai a zero",
         "continua 99 %, porque a imagem não mudou",
         "sobe, porque há mais classes",
-        "vai a zero",
+        "pode cair bastante, porque a softmax reparte a massa com uma classe parecida, mesmo com a imagem igual",
       ],
-      correct: 0,
+      correct: 3,
       explanation:
         "O cosseno com \"gato\" não muda, mas a normalização da softmax inclui o tigre, que pode ter cosseno quase igual. O resultado depende do conjunto de rótulos. Ela não sobe ao acrescentar concorrentes e não zera, porque a softmax nunca dá zero.",
     },
@@ -255,12 +255,12 @@ Limitações que aparecem na prática:
       nivel: 4,
       prompt: "Num VLM como o LLaVA, o que faz o projetor?",
       options: [
-        "Leva os vetores do codificador de visão para a dimensão e o \"espaço\" dos tokens do modelo de linguagem.",
-        "Corta a imagem em patches.",
         "Gera o texto da resposta.",
+        "Corta a imagem em patches.",
+        "Leva os vetores do codificador de visão para a dimensão e o \"espaço\" dos tokens do modelo de linguagem.",
         "Calcula a perda contrastiva.",
       ],
-      correct: 0,
+      correct: 2,
       explanation:
         "O projetor é a ponte: transforma a saída do ViT em algo que o modelo de linguagem recebe como se fossem palavras. Cortar em patches é o começo do ViT; gerar é o modelo de linguagem; a perda contrastiva é do treino do CLIP.",
     },

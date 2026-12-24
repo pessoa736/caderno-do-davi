@@ -285,8 +285,8 @@ A mesma relação reaparece em Eletroquímica 2, onde ΔG° = −nFE°: por isso
       nivel: 2,
       prompt:
         "N₂ + 3 H₂ ⇌ 2 NH₃ tem Kc = 0,50 numa certa temperatura. Uma mistura tem [N₂] = [H₂] = [NH₃] = 0,50 mol/L. Para onde a reação evolui?",
-      options: ["Para a direita (forma mais NH₃)", "Para a esquerda (forma mais N₂ e H₂)", "Está em equilíbrio", "Não dá para saber sem a pressão"],
-      correct: 1,
+      options: ["Para a direita (forma mais NH₃)", "Está em equilíbrio", "Para a esquerda (forma mais N₂ e H₂)", "Não dá para saber sem a pressão"],
+      correct: 2,
       explanation:
         "Q = [NH₃]² / ([N₂][H₂]³) = 0,50² / (0,50 × 0,50³) = 0,25 / 0,0625 = 4,0. Como Q > K (0,50), há produto demais e a reação anda para a esquerda. Quem escolhe a direita compara só as concentrações iguais e conclui que 'falta' amônia; quem diz 'em equilíbrio' supõe que concentrações iguais significam equilíbrio. Q e K são suficientes: a pressão não é necessária.",
     },
@@ -368,12 +368,12 @@ A mesma relação reaparece em Eletroquímica 2, onde ΔG° = −nFE°: por isso
       nivel: 4,
       prompt: "N₂O₄(g) ⇌ 2 NO₂(g) está em equilíbrio num cilindro com êmbolo solto. Injeta-se argônio, mantendo T e a pressão total. O equilíbrio:",
       options: [
-        "desloca para o NO₂",
+        "desloca para o NO₂, e K aumenta",
         "não se desloca, porque o argônio não reage",
         "desloca para o N₂O₄, porque entrou mais gás",
-        "desloca para o NO₂, e K aumenta",
+        "desloca para o NO₂",
       ],
-      correct: 0,
+      correct: 3,
       explanation:
         "Para manter a pressão total, o êmbolo sobe: o volume cresce e as pressões parciais dos dois gases caem, como numa expansão. Q fica menor que K, e o sistema vai para o lado com mais mols de gás. Em recipiente rígido a resposta seria “não se desloca”: ali as pressões parciais não mudam. K só muda com T.",
     },

@@ -104,6 +104,11 @@ $$ z^l = W^l a^{l-1} + b^l \\qquad a^l = \\sigma(z^l) \\qquad a^0 = x
       answer: "ŷ = 6,5 (seria 5,5 sem a ReLU).",
     },
   ],
+  simulation: {
+    id: "perceptron-xor",
+    prompt:
+      "Leve a reta à mão até acertar os quatro pontos do AND. Depois escolha o XOR: antes de tentar, diga por que uma reta só não vai bastar.",
+  },
   mindmap: {
     label: "Perceptron → MLP",
     note: "De uma reta a fronteiras arbitrárias.",
@@ -161,6 +166,7 @@ $$ z^l = W^l a^{l-1} + b^l \\qquad a^l = \\sigma(z^l) \\qquad a^0 = x
     {
       id: "perceptron-e-mlp-q1",
       kind: "num",
+      nivel: 1,
       prompt: "Um neurônio tem w = (2, −1, 0,5), b = 0,5 e recebe x = (1, 3, 4). Quanto vale z = w·x + b?",
       answer: 1.5,
       tolerance: 0.005,
@@ -168,22 +174,9 @@ $$ z^l = W^l a^{l-1} + b^l \\qquad a^l = \\sigma(z^l) \\qquad a^0 = x
         "2·1 + (−1)·3 + 0,5·4 + 0,5 = 2 − 3 + 2 + 0,5 = 1,5. Quem obtém 1,0 esqueceu o viés. Quem obtém 7,5 ignorou o sinal do peso negativo.",
     },
     {
-      id: "perceptron-e-mlp-q2",
-      kind: "mcq",
-      prompt: "Por que um perceptron de uma camada não aprende o XOR?",
-      options: [
-        "Porque a taxa de aprendizado é pequena demais.",
-        "Porque as classes do XOR não são linearmente separáveis, e o perceptron só traça uma reta.",
-        "Porque o XOR tem poucos exemplos.",
-        "Porque o perceptron não tem viés.",
-      ],
-      correct: 1,
-      explanation:
-        "Os pontos de classe 1 ficam em diagonais opostas, e nenhuma reta os separa. Nenhuma taxa de aprendizado, quantidade de exemplos ou viés muda isso: o limite é a forma da fronteira, não o treino.",
-    },
-    {
       id: "perceptron-e-mlp-q3",
       kind: "num",
+      nivel: 1,
       prompt: "Quantos parâmetros (pesos + vieses) tem um MLP 3–4–1?",
       answer: 21,
       tolerance: 0.001,
@@ -191,36 +184,54 @@ $$ z^l = W^l a^{l-1} + b^l \\qquad a^l = \\sigma(z^l) \\qquad a^0 = x
         "Oculta: 3·4 pesos + 4 vieses = 16. Saída: 4·1 + 1 = 5. Total: 21. Quem responde 16 esqueceu os vieses (12 + 4). Quem responde 8 somou os neurônios em vez dos parâmetros.",
     },
     {
-      id: "perceptron-e-mlp-q4",
-      kind: "mcq",
-      prompt: "Uma rede com 5 camadas lineares (sem ativação) empilhadas equivale a:",
-      options: [
-        "uma rede 5 vezes mais expressiva",
-        "uma única camada linear (afim)",
-        "um MLP com ReLU",
-        "uma rede que aproxima qualquer função contínua",
-      ],
-      correct: 1,
-      explanation:
-        "Composição de afins é afim: o produto das matrizes vira uma matriz só. Expressividade e aproximação universal exigem ativação não linear entre as camadas.",
-    },
-    {
       id: "perceptron-e-mlp-q5",
       kind: "mcq",
+      nivel: 1,
       prompt: "Na regra do perceptron w ← w + η(y − ŷ)x, o que acontece quando o exemplo é classificado corretamente?",
       options: [
-        "Os pesos aumentam um pouco.",
         "Os pesos não mudam.",
+        "Os pesos aumentam um pouco.",
         "Os pesos são zerados.",
         "O viés dobra.",
       ],
-      correct: 1,
+      correct: 0,
       explanation:
         "Se ŷ = y, o fator (y − ŷ) é zero e não há atualização: o perceptron só aprende com os erros. É diferente da descida do gradiente com perda suave, em que exemplos certos, mas com pouca margem, ainda geram gradiente.",
     },
     {
+      id: "perceptron-e-mlp-q2",
+      kind: "mcq",
+      nivel: 2,
+      prompt: "Por que um perceptron de uma camada não aprende o XOR?",
+      options: [
+        "Porque a taxa de aprendizado é pequena demais.",
+        "Porque o XOR tem poucos exemplos.",
+        "Porque as classes do XOR não são linearmente separáveis, e o perceptron só traça uma reta.",
+        "Porque o perceptron não tem viés.",
+      ],
+      correct: 2,
+      explanation:
+        "Os pontos de classe 1 ficam em diagonais opostas, e nenhuma reta os separa. Nenhuma taxa de aprendizado, quantidade de exemplos ou viés muda isso: o limite é a forma da fronteira, não o treino.",
+    },
+    {
+      id: "perceptron-e-mlp-q4",
+      kind: "mcq",
+      nivel: 2,
+      prompt: "Uma rede com 5 camadas lineares (sem ativação) empilhadas equivale a:",
+      options: [
+        "uma rede 5 vezes mais expressiva",
+        "uma rede que aproxima qualquer função contínua",
+        "um MLP com ReLU",
+        "uma única camada linear (afim)",
+      ],
+      correct: 3,
+      explanation:
+        "Composição de afins é afim: o produto das matrizes vira uma matriz só. Expressividade e aproximação universal exigem ativação não linear entre as camadas.",
+    },
+    {
       id: "perceptron-e-mlp-q6",
       kind: "mcq",
+      nivel: 2,
       prompt: "Se a camada l tem 64 neurônios e a anterior tem 128, a matriz Wˡ tem dimensão:",
       options: ["128 × 64", "64 × 128", "64 × 64", "192 × 1"],
       correct: 1,
@@ -230,16 +241,85 @@ $$ z^l = W^l a^{l-1} + b^l \\qquad a^l = \\sigma(z^l) \\qquad a^0 = x
     {
       id: "perceptron-e-mlp-q7",
       kind: "mcq",
+      nivel: 3,
       prompt: "O teorema da aproximação universal garante que:",
       options: [
-        "qualquer MLP treinado aprende qualquer função.",
         "existe um MLP com uma camada oculta larga o bastante que aproxima qualquer função contínua num domínio limitado.",
+        "qualquer MLP treinado aprende qualquer função.",
         "redes rasas são sempre melhores que profundas.",
         "o backpropagation sempre encontra o mínimo global.",
       ],
-      correct: 1,
+      correct: 0,
       explanation:
         "É um teorema de existência: diz que os pesos existem, não que o treino os encontra nem com quantos neurônios. As outras opções transformam \"existe\" em \"é fácil\" ou em \"é melhor\", e nenhuma das duas coisas está no teorema.",
+    },
+    {
+      id: "perceptron-e-mlp-q8",
+      kind: "mcq",
+      nivel: 3,
+      prompt: "Um neurônio com w = (1; 1) e b = −1,5 faz o AND de duas entradas binárias (degrau: 1 se z ≥ 0). Mudando só o viés para −0,5, ele passa a fazer:",
+      options: ["o NAND", "o OR", "o XOR", "o mesmo AND, com outra escala"],
+      correct: 1,
+      explanation:
+        "z = x₁ + x₂ − 0,5 é ≥ 0 com uma ou duas entradas em 1: é o OR. O viés desloca a reta sem girá-la: ela sai de x₁ + x₂ = 1,5 e vai para 0,5, deixando (0,1) e (1,0) do outro lado. O XOR pediria deixar (1,1) de fora ao mesmo tempo, e uma reta não faz isso. O NAND pede pesos negativos.",
+    },
+    {
+      id: "perceptron-e-mlp-q9",
+      kind: "num",
+      nivel: 3,
+      prompt: "Um neurônio tem w = (3; 4) e b = −10. Qual é a distância do ponto (3; 4) até a reta de decisão w·x + b = 0?",
+      answer: 3,
+      tolerance: 0.003,
+      explanation:
+        "z = 9 + 16 − 10 = 15, e a distância é |z|/|w| = 15/5 = 3. O z cresce se você multiplicar w e b por 10, mas a reta continua no mesmo lugar: por isso é preciso dividir pelo módulo de w para falar em distância.",
+    },
+    {
+      id: "perceptron-e-mlp-q10",
+      kind: "num",
+      nivel: 4,
+      prompt: "Um perceptron começa com w = (0; 0), b = 0 e η = 1, e aprende o AND com os exemplos sempre na ordem (0,0), (0,1), (1,0), (1,1). Degrau: 1 se z ≥ 0. Quantas vezes os pesos são atualizados até ele acertar os quatro?",
+      answer: 11,
+      unit: "atualizações",
+      tolerance: 0.001,
+      explanation:
+        "Só há atualização quando ele erra. Repetindo as passagens, chega-se a w = (2; 1) e b = −3 depois de 11 correções em 5 passagens, e a 6ª não tem erro. Com o AND são só 4 exemplos e mesmo assim ele ziguezagueia. O teorema garante que termina, não que termina logo.",
+    },
+    {
+      id: "perceptron-e-mlp-q11",
+      kind: "num",
+      nivel: 4,
+      prompt: "Uma rede tem 100 entradas, uma camada oculta de h neurônios e 10 saídas, com vieses. Qual é o maior h com no máximo 5000 parâmetros?",
+      answer: 44,
+      unit: "neurônios",
+      tolerance: 0.001,
+      explanation:
+        "Oculta: 100h + h. Saída: 10h + 10. Total: 111h + 10 ≤ 5000, então h ≤ 44,95: 44 neurônios, 4894 parâmetros. Quem esquece os vieses acha 110h ≤ 5000 e h = 45, que passa do limite.",
+    },
+    {
+      id: "perceptron-e-mlp-q12",
+      kind: "mcq",
+      nivel: 5,
+      prompt: "Acrescentar às entradas uma terceira, igual ao produto x₁·x₂, permite que UM perceptron aprenda o XOR?",
+      options: [
+        "Não: o produto já é combinação linear de x₁ e x₂",
+        "Não: o XOR não é separável em nenhum espaço",
+        "Sim: x₁ + x₂ − 2·x₁x₂ − 0,5 ≥ 0 só vale em (0,1) e (1,0)",
+        "Sim, mas só com uma camada oculta a mais",
+      ],
+      correct: 2,
+      explanation:
+        "Com a terceira entrada os quatro pontos passam a morar em 3D, e (1,1,1) sai do plano dos outros: um plano separa as classes. É o mesmo que a camada oculta faz, com a diferença de que ali a rede descobre sozinha qual transformação usar. O produto não é combinação linear, e é exatamente por isso que ajuda.",
+    },
+    {
+      id: "perceptron-e-mlp-q13",
+      kind: "num",
+      nivel: 5,
+      prompt: "Há 16 funções lógicas de duas entradas binárias. Quantas um único perceptron consegue representar?",
+      answer: 14,
+      unit: "funções",
+      tolerance: 0.001,
+      explanation:
+        "Só o XOR e o XNOR ficam de fora: neles as classes estão em diagonais opostas do quadrado. As outras 14, incluindo as constantes, têm uma reta que resolve. Com duas entradas a exceção parece pequena, mas ela explode: com 4 entradas, só 1882 das 65 536 funções são separáveis.",
     },
   ],
   problemIds: [],

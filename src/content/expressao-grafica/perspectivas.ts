@@ -172,12 +172,12 @@ Quanto mais inclinado o eixo de fuga, mais se reduz.
       nivel: 1,
       prompt: "Qual medida pode ser tomada com a régua, em verdadeira grandeza, num desenho isométrico?",
       options: [
-        "Uma aresta paralela a um dos eixos isométricos.",
+        "O diâmetro de um furo, medido na elipse.",
         "A diagonal de uma face.",
         "Um chanfro a 45° na peça.",
-        "O diâmetro de um furo, medido na elipse.",
+        "Uma aresta paralela a um dos eixos isométricos.",
       ],
-      correct: 0,
+      correct: 3,
       explanation:
         "Só linhas paralelas aos eixos mantêm o tamanho real no desenho isométrico. Diagonais e chanfros se deformam, e o furo vira elipse.",
     },
@@ -187,12 +187,12 @@ Quanto mais inclinado o eixo de fuga, mais se reduz.
       nivel: 1,
       prompt: "Qual é a principal característica da perspectiva cavaleira?",
       options: [
-        "A face frontal aparece em verdadeira grandeza, e a profundidade recua num eixo oblíquo.",
-        "Os três eixos fazem ângulos iguais com o plano do desenho.",
         "As linhas de profundidade convergem para um ponto de fuga.",
+        "Os três eixos fazem ângulos iguais com o plano do desenho.",
+        "A face frontal aparece em verdadeira grandeza, e a profundidade recua num eixo oblíquo.",
         "Todas as faces aparecem deformadas igualmente.",
       ],
-      correct: 0,
+      correct: 2,
       explanation:
         "É uma projeção oblíqua com a frente paralela ao papel. Ângulos iguais é a isométrica; ponto de fuga é a perspectiva cônica.",
     },
@@ -222,12 +222,12 @@ Quanto mais inclinado o eixo de fuga, mais se reduz.
       nivel: 2,
       prompt: "Uma chapa com vários furos e um contorno curvo numa face só. Qual perspectiva é mais rápida e por quê?",
       options: [
-        "Cavaleira, com a face furada de frente, porque os furos ficam circulares.",
         "Isométrica, porque todos os furos viram elipses iguais.",
+        "Cavaleira, com a face furada de frente, porque os furos ficam circulares.",
         "Isométrica, porque só ela mostra as três dimensões.",
         "Tanto faz: as duas exigem elipses para os furos.",
       ],
-      correct: 0,
+      correct: 1,
       explanation:
         "Na cavaleira a face frontal fica em verdadeira grandeza: os furos são círculos com compasso. A isométrica exige uma elipse para cada furo. As duas mostram as três dimensões.",
     },
@@ -237,12 +237,12 @@ Quanto mais inclinado o eixo de fuga, mais se reduz.
       nivel: 2,
       prompt: "No desenho isométrico, um círculo de diâmetro d numa face da peça aparece como:",
       options: [
-        "Uma elipse inscrita num losango de lado d.",
+        "Uma elipse inscrita num quadrado de lado d.",
         "Um círculo de diâmetro d.",
         "Um círculo de diâmetro 0,816·d.",
-        "Uma elipse inscrita num quadrado de lado d.",
+        "Uma elipse inscrita num losango de lado d.",
       ],
-      correct: 0,
+      correct: 3,
       explanation:
         "O quadrado de lado d em volta do círculo vira um losango isométrico de lado d, e o círculo vira a elipse tangente aos lados desse losango.",
     },
@@ -300,12 +300,12 @@ Quanto mais inclinado o eixo de fuga, mais se reduz.
       nivel: 4,
       prompt: "No desenho isométrico de um cubo de arame, os 8 vértices aparecem em só 7 pontos do papel. Quais dois vértices coincidem?",
       options: [
-        "Os extremos da diagonal do cubo que aponta para quem olha.",
-        "Dois vértices opostos da face de cima.",
         "Os extremos de uma aresta vertical.",
+        "Dois vértices opostos da face de cima.",
+        "Os extremos da diagonal do cubo que aponta para quem olha.",
         "Os dois vértices mais afastados na horizontal.",
       ],
-      correct: 0,
+      correct: 2,
       explanation:
         "Na isométrica olha-se ao longo da diagonal do cubo, então ela vira um ponto: o vértice da frente em cima cobre o de trás embaixo. Os outros 6 formam um hexágono regular. É por isso que um cubo de arame em isométrica fica ambíguo e as arestas ocultas são deixadas de fora.",
     },
@@ -326,12 +326,12 @@ Quanto mais inclinado o eixo de fuga, mais se reduz.
       nivel: 5,
       prompt: "Na PROJEÇÃO isométrica verdadeira (fator 0,816 nos eixos), quanto mede o eixo maior da elipse de um círculo de diâmetro d desenhado numa face do cubo?",
       options: [
-        "d, porque o diâmetro paralelo ao papel não encolhe.",
         "0,816·d, porque tudo encolhe por esse fator.",
+        "d, porque o diâmetro paralelo ao papel não encolhe.",
         "1,22·d, como na elipse do desenho isométrico.",
         "0,707·d, porque a face está inclinada.",
       ],
-      correct: 0,
+      correct: 1,
       explanation:
         "O fator 0,816 vale para as direções dos eixos. Em qualquer face há um diâmetro paralelo ao papel, e ele aparece com o tamanho real d. É o eixo maior. No DESENHO isométrico tudo é ampliado por 1/0,816, e aí ele vai a 1,22·d. O eixo menor da projeção é d/√3 ≈ 0,577·d.",
     },

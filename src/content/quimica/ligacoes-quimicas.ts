@@ -205,8 +205,8 @@ Exemplos: no etano (C₂H₆) os C são sp³; no eteno (C₂H₄), sp², molécu
       kind: "mcq",
       nivel: 1,
       prompt: "Qual é a geometria molecular da água, H₂O?",
-      options: ["Linear", "Angular", "Tetraédrica", "Trigonal plana"],
-      correct: 1,
+      options: ["Linear", "Trigonal plana", "Tetraédrica", "Angular"],
+      correct: 3,
       explanation:
         "O O tem 4 domínios (2 ligações e 2 pares livres): a geometria eletrônica é tetraédrica e a molecular, considerando só os átomos, é angular (≈ 104,5°). 'Linear' vem de ignorar os pares livres. 'Tetraédrica' confunde geometria eletrônica com molecular. 'Trigonal plana' conta só 3 domínios.",
     },
@@ -245,8 +245,8 @@ Exemplos: no etano (C₂H₆) os C são sp³; no eteno (C₂H₄), sp², molécu
       kind: "mcq",
       nivel: 2,
       prompt: "Qual é a hibridização do carbono no CO₂?",
-      options: ["sp³", "sp²", "sp", "sp³d"],
-      correct: 2,
+      options: ["sp", "sp²", "sp³", "sp³d"],
+      correct: 0,
       explanation:
         "O C do CO₂ tem 2 domínios (duas ligações duplas, cada uma conta 1) e nenhum par livre → linear, 180°, sp. Os dois orbitais p restantes formam as duas ligações π. 'sp²' vem de pensar nas ligações duplas (como no eteno) sem contar domínios. 'sp³' vem de contar os 4 pares ligantes como 4 domínios.",
     },
@@ -292,12 +292,12 @@ Exemplos: no etano (C₂H₆) os C são sp³; no eteno (C₂H₄), sp², molécu
       nivel: 3,
       prompt: "CO₂ e SO₂ têm a fórmula AO₂ e ligações polares, mas o CO₂ é apolar e o SO₂ é polar. Por quê?",
       options: [
-        "O S tem um par livre: a molécula é angular, e os dipolos das ligações não se cancelam",
+        "O C faz ligações duplas, e ligação dupla não tem dipolo",
         "A ligação S–O é mais polar que a C–O",
         "O SO₂ tem massa molar maior",
-        "O C faz ligações duplas, e ligação dupla não tem dipolo",
+        "O S tem um par livre: a molécula é angular, e os dipolos das ligações não se cancelam",
       ],
-      correct: 0,
+      correct: 3,
       explanation:
         "Ligação polar não basta: conta a soma vetorial. No CO₂, linear, os dois dipolos são opostos e somam zero. No SO₂, com 3 domínios e 1 par livre, eles formam um ângulo de cerca de 119° e sobra uma resultante. Ligação dupla entre átomos diferentes tem dipolo, sim.",
     },
@@ -317,8 +317,8 @@ Exemplos: no etano (C₂H₆) os C são sp³; no eteno (C₂H₄), sp², molécu
       kind: "mcq",
       nivel: 4,
       prompt: "Qual é a ordem crescente do comprimento da ligação C–O em CO, CO₂, CO₃²⁻ e CH₃OH?",
-      options: ["CO < CO₂ < CO₃²⁻ < CH₃OH", "CH₃OH < CO₃²⁻ < CO₂ < CO", "CO < CO₂ < CH₃OH < CO₃²⁻", "CO₂ < CO < CO₃²⁻ < CH₃OH"],
-      correct: 0,
+      options: ["CO < CO₂ < CH₃OH < CO₃²⁻", "CH₃OH < CO₃²⁻ < CO₂ < CO", "CO < CO₂ < CO₃²⁻ < CH₃OH", "CO₂ < CO < CO₃²⁻ < CH₃OH"],
+      correct: 2,
       explanation:
         "Quanto maior a ordem de ligação, mais curta. CO: 3; CO₂: 2; CO₃²⁻: 4/3, porque 4 pares se dividem por 3 ligações iguais na ressonância; CH₃OH: 1. O erro comum é tratar o carbonato como se tivesse só ligações simples e colocá-lo depois do álcool.",
     },
@@ -338,12 +338,12 @@ Exemplos: no etano (C₂H₆) os C são sp³; no eteno (C₂H₄), sp², molécu
       nivel: 5,
       prompt: "NH₃ tem momento de dipolo de 1,47 D, e NF₃, só 0,23 D. As duas são piramidais, e a diferença de eletronegatividade é parecida nas ligações N–H (0,84) e N–F (0,94). O que explica?",
       options: [
-        "No NH₃ os dipolos das ligações somam com o do par livre; no NF₃ eles apontam para o outro lado e quase o cancelam",
         "O NF₃ é quase plano, e os dipolos se cancelam por simetria",
+        "No NH₃ os dipolos das ligações somam com o do par livre; no NF₃ eles apontam para o outro lado e quase o cancelam",
         "A ligação N–F é quase apolar, e a N–H é muito polar",
         "O par livre do NF₃ participa de uma ligação π com os F",
       ],
-      correct: 0,
+      correct: 1,
       explanation:
         "Em N–H o lado negativo é o N, então os dipolos apontam para o mesmo lado que o par livre. Em N–F o negativo é o F, e eles apontam contra o par livre. O tamanho dos dipolos é parecido; o que muda é o sentido. É um caso em que o par livre não pode ficar fora da soma vetorial.",
     },

@@ -180,7 +180,7 @@ A escala principal vai na legenda. Um detalhe ampliado leva a sua própria escal
     },
     {
       title: "Do CAD para a folha",
-      text: "No Fusion, o modelo 3D gera as vistas automaticamente, mas quem escolhe o método de projeção, a vista frontal, as vistas necessárias e a escala da folha é você, nas configurações do desenho. Na P3, a legenda precisa ter o símbolo correto do diedro, que é um dos itens avaliados.",
+      text: "No Fusion, o modelo 3D gera as vistas automaticamente, mas quem escolhe o método de projeção, a vista frontal, as vistas necessárias e a escala da folha é você, nas configurações do desenho. Confira também se a legenda leva o símbolo do diedro que você escolheu: o programa não avisa quando ele não combina com as vistas.",
     },
   ],
   quiz: [
@@ -189,8 +189,8 @@ A escala principal vai na legenda. Um detalhe ampliado leva a sua própria escal
       kind: "mcq",
       nivel: 1,
       prompt: "No 1º diedro (ABNT), onde fica a vista superior em relação à frontal?",
-      options: ["Acima", "Abaixo", "À direita", "À esquerda"],
-      correct: 1,
+      options: ["Abaixo", "Acima", "À direita", "À esquerda"],
+      correct: 0,
       explanation:
         "No 1º diedro a peça fica entre o observador e o plano, e a vista vai para o lado oposto ao de onde se olha: olhando de cima, ela aparece embaixo. \"Acima\" é a posição do 3º diedro, o erro mais comum. As laterais é que ficam à direita ou à esquerda.",
     },
@@ -199,8 +199,8 @@ A escala principal vai na legenda. Um detalhe ampliado leva a sua própria escal
       kind: "mcq",
       nivel: 1,
       prompt: "No 1º diedro, a vista lateral ESQUERDA (peça vista pela esquerda) é desenhada:",
-      options: ["à esquerda da frontal", "à direita da frontal", "acima da frontal", "abaixo da frontal"],
-      correct: 1,
+      options: ["à esquerda da frontal", "acima da frontal", "à direita da frontal", "abaixo da frontal"],
+      correct: 2,
       explanation:
         "Lado oposto: olhou pela esquerda, desenha à direita. Quem marca \"à esquerda\" aplicou a regra do 3º diedro. As outras duas posições são das vistas superior e inferior.",
     },
@@ -224,8 +224,8 @@ A escala principal vai na legenda. Um detalhe ampliado leva a sua própria escal
       kind: "mcq",
       nivel: 2,
       prompt: "Qual dimensão é comum às vistas superior e lateral?",
-      options: ["Largura", "Altura", "Profundidade", "Nenhuma"],
-      correct: 2,
+      options: ["Profundidade", "Altura", "Largura", "Nenhuma"],
+      correct: 0,
       explanation:
         "A superior mostra largura × profundidade, e a lateral mostra profundidade × altura. A profundidade é a dimensão compartilhada, e ela \"gira\" 90° entre as duas, por isso se usa a linha a 45°. Largura é comum à frontal e à superior; altura, à frontal e à lateral.",
     },
@@ -267,12 +267,12 @@ A escala principal vai na legenda. Um detalhe ampliado leva a sua própria escal
       nivel: 3,
       prompt: "No 1º diedro, a lateral esquerda fica à direita da frontal. Nessa vista lateral, a face da FRENTE da peça aparece como uma linha. De que lado?",
       options: [
-        "Do lado mais afastado da frontal.",
+        "Dos dois lados, porque a face é vista de topo.",
         "Do lado encostado na frontal.",
         "Em cima, porque a vista gira 90°.",
-        "Dos dois lados, porque a face é vista de topo.",
+        "Do lado mais afastado da frontal.",
       ],
-      correct: 0,
+      correct: 3,
       explanation:
         "Quem olha a peça pela esquerda tem a frente dela à sua direita. Como essa vista é desenhada à direita da frontal, a frente cai no lado de fora, longe da frontal. O mesmo vale para a superior: a frente fica embaixo. No 3º diedro é o contrário: a frente fica encostada na frontal, e aplicar essa regra aqui é o erro comum.",
     },
@@ -282,12 +282,12 @@ A escala principal vai na legenda. Um detalhe ampliado leva a sua própria escal
       nivel: 3,
       prompt: "Uma placa tem um furo cilíndrico vertical que a atravessa. Como o furo aparece na vista frontal, sem corte?",
       options: [
-        "Duas linhas tracejadas e, entre elas, uma linha de centro.",
-        "Duas linhas contínuas grossas e, entre elas, uma linha de centro.",
         "Só a linha de centro, porque o furo está escondido.",
+        "Duas linhas contínuas grossas e, entre elas, uma linha de centro.",
+        "Duas linhas tracejadas e, entre elas, uma linha de centro.",
         "Um círculo tracejado com duas linhas de centro.",
       ],
-      correct: 0,
+      correct: 2,
       explanation:
         "O contorno do furo existe, mas está atrás do material: linha tracejada. O eixo leva linha de centro. Contínua grossa só apareceria num corte pelo furo. O círculo aparece na superior, onde o furo é visto de frente.",
     },

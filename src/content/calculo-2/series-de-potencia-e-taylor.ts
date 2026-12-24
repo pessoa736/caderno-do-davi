@@ -261,11 +261,11 @@ Se a série truncada for **alternada** (sen x, cos x, ln(1 + x) e arctan x com x
       prompt: "No resto de Lagrange Rₙ(x) = f⁽ⁿ⁺¹⁾(c)/(n+1)! · (x − a)ⁿ⁺¹, o número c é:",
       options: [
         "igual ao centro a",
-        "igual a x",
         "algum ponto entre a e x, em geral desconhecido; por isso se usa uma cota M para |f⁽ⁿ⁺¹⁾|",
+        "igual a x",
         "o ponto onde f⁽ⁿ⁺¹⁾ vale zero",
       ],
-      correct: 2,
+      correct: 1,
       explanation:
         "O teorema só garante que c existe entre a e x, como no teorema do valor médio. Na prática ninguém calcula c: limita-se |f⁽ⁿ⁺¹⁾| por M no intervalo inteiro. Usar c = a é o erro mais comum, e subestima o erro quando a derivada cresce entre a e x, como em eˣ.",
     },
@@ -283,8 +283,8 @@ Se a série truncada for **alternada** (sen x, cos x, ln(1 + x) e arctan x com x
       kind: "mcq",
       nivel: 3,
       prompt: "O intervalo de convergência de Σₙ₌₁ xⁿ/n é:",
-      options: ["(−1, 1)", "[−1, 1)", "(−1, 1]", "[−1, 1]"],
-      correct: 1,
+      options: ["(−1, 1)", "(−1, 1]", "[−1, 1)", "[−1, 1]"],
+      correct: 2,
       explanation:
         "R = 1. Em x = 1 vira a harmônica, que diverge. Em x = −1 vira Σ (−1)ⁿ/n, que converge por Leibniz. Então o intervalo é [−1, 1). A opção (−1, 1) esqueceu de testar os extremos. (−1, 1] é o intervalo de ln(1 + x), que é parecido mas troca os sinais.",
     },
@@ -362,10 +362,10 @@ Se a série truncada for **alternada** (sen x, cos x, ln(1 + x) e arctan x com x
       options: [
         "que f é a função zero",
         "que a série de Maclaurin de f diverge para todo x ≠ 0",
-        "que o raio de convergência da série é 0",
         "que ser infinitamente derivável não basta: a série converge em toda parte, mas para 0, não para f",
+        "que o raio de convergência da série é 0",
       ],
-      correct: 3,
+      correct: 2,
       explanation: "A série de Maclaurin de f é 0 + 0x + 0x² + …, que converge para a função zero. Como f(x) > 0 para x ≠ 0, a série não representa f em lugar nenhum fora da origem. Ter todas as derivadas não garante que a função seja igual à sua série de Taylor.",
     },
   ],

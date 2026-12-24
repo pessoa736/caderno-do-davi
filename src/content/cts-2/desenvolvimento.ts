@@ -167,12 +167,12 @@ export const topic: Topic = {
       nivel: 1,
       prompt: "Qual é a proposta final de Lisboa em relação ao conceito de desenvolvimento?",
       options: [
-        "Abandoná-lo e pensar em alternativas como o ecoenvolvimento.",
         "Reconceituá-lo como desenvolvimento sustentável.",
+        "Abandoná-lo e pensar em alternativas como o ecoenvolvimento.",
         "Redefini-lo como expansão das liberdades.",
         "Medi-lo por indicadores sociais, e não pelo PIB.",
       ],
-      correct: 0,
+      correct: 1,
       explanation:
         "Lisboa diz que adjetivos não mudam o fundo do conceito e propõe abandoná-lo. Redefinir como liberdade é a proposta de Sen.",
     },
@@ -197,12 +197,12 @@ export const topic: Topic = {
       nivel: 1,
       prompt: "Pela etimologia que Lisboa usa, o que é \"des-envolver\"?",
       options: [
-        "A negação (des) daquilo que está envolvido e protegido.",
-        "O progresso técnico contínuo de uma sociedade.",
         "Envolver a comunidade no planejamento da economia.",
+        "O progresso técnico contínuo de uma sociedade.",
+        "A negação (des) daquilo que está envolvido e protegido.",
         "A expansão das liberdades substantivas.",
       ],
-      correct: 0,
+      correct: 2,
       explanation:
         "O prefixo \"des\" nega o que está envolvido e protegido. É por isso que Lisboa propõe o ecoenvolvimento. Progresso técnico contínuo é justamente a ideia que ele critica, e liberdades substantivas é o vocabulário de Sen.",
     },
@@ -212,12 +212,12 @@ export const topic: Topic = {
       nivel: 2,
       prompt: "Para Lisboa, o que é o subdesenvolvimento?",
       options: [
-        "Um produto do próprio desenvolvimento, resultado da exploração colonial e neocolonial.",
+        "A privação de capacidades básicas das pessoas.",
         "Uma etapa anterior que todos os países atravessam antes de se industrializar.",
         "A falta de capital e de tecnologia nos países periféricos.",
-        "A privação de capacidades básicas das pessoas.",
+        "Um produto do próprio desenvolvimento, resultado da exploração colonial e neocolonial.",
       ],
-      correct: 0,
+      correct: 3,
       explanation:
         "Lisboa segue Josué de Castro: o subdesenvolvimento é subproduto do desenvolvimento. A etapa anterior é a visão teleológica que ele critica; \"privação de capacidades\" é o vocabulário de Sen.",
     },
@@ -227,12 +227,12 @@ export const topic: Topic = {
       nivel: 2,
       prompt: "Por que, segundo Sen, nenhuma fome coletiva ocorreu numa democracia efetiva?",
       options: [
-        "Porque eleições e crítica pública dão aos governantes incentivo para preveni-la.",
-        "Porque democracias são sempre mais ricas que ditaduras.",
         "Porque democracias produzem mais alimentos.",
+        "Porque democracias são sempre mais ricas que ditaduras.",
+        "Porque eleições e crítica pública dão aos governantes incentivo para preveni-la.",
         "Porque a imprensa livre distribui alimentos diretamente.",
       ],
-      correct: 0,
+      correct: 2,
       explanation:
         "O argumento é de incentivos: quem precisa vencer eleições e enfrentar a crítica não pode ignorar uma fome. Sen cita democracias pobres, como a Índia pós-independência e Botsuana, então não é questão de riqueza.",
     },
@@ -257,12 +257,12 @@ export const topic: Topic = {
       nivel: 2,
       prompt: "Segundo Lisboa, o par desenvolvimento/subdesenvolvimento nasce com a Revolução Industrial. E o termo \"subdesenvolvido\" se espalha a partir de:",
       options: [
-        "o discurso de posse de Truman, em 1949, que anuncia o programa Ponto Quatro.",
         "o manifesto de Prebisch para a CEPAL, também de 1949.",
+        "o discurso de posse de Truman, em 1949, que anuncia o programa Ponto Quatro.",
         "a conferência do México de 1994.",
         "o relatório que criou o IDH.",
       ],
-      correct: 0,
+      correct: 1,
       explanation:
         "Truman define a maior parte do mundo como \"subdesenvolvida\" e anuncia ajuda: o conceito nasce como cavalo de Troia da missão civilizadora do Ocidente. Prebisch aparece no texto por tratar a industrialização como meio; a conferência de 1994 aparece porque lá a preocupação era proteger a Terra do desenvolvimento.",
     },
@@ -272,12 +272,12 @@ export const topic: Topic = {
       nivel: 3,
       prompt: "O exemplo dos afro-americanos, mais ricos que os moradores de Kerala mas com menor chance de chegar à velhice, serve para mostrar que:",
       options: [
-        "A renda não mede bem a privação de capacidades.",
+        "Transferências de renda resolvem a mortalidade.",
         "A Índia é mais desenvolvida que os Estados Unidos.",
         "A expectativa de vida depende só de genética.",
-        "Transferências de renda resolvem a mortalidade.",
+        "A renda não mede bem a privação de capacidades.",
       ],
-      correct: 0,
+      correct: 3,
       explanation:
         "Sen atribui a diferença a disposições sociais: saúde pública, educação, violência. A renda maior não se converteu em capacidade de viver mais.",
     },
@@ -286,8 +286,8 @@ export const topic: Topic = {
       kind: "mcq",
       nivel: 3,
       prompt: "Qual autor é citado por Lisboa para dizer que a ideia de desenvolver mobiliza os povos da periferia a aceitar enormes sacrifícios?",
-      options: ["Celso Furtado", "Gunnar Myrdal", "Josué de Castro", "Aristóteles"],
-      correct: 0,
+      options: ["Josué de Castro", "Gunnar Myrdal", "Celso Furtado", "Aristóteles"],
+      correct: 2,
       explanation:
         "É Furtado. Myrdal aparece com a \"religião de Estado\", Josué de Castro com o subdesenvolvimento como produto, e Aristóteles está no texto de Sen.",
     },
@@ -298,12 +298,12 @@ export const topic: Topic = {
       prompt:
         "Um país garante o direito de voto a todos, mas boa parte da população morre cedo por falta de saneamento e de atendimento de saúde. Nos termos de Sen, o que falta?",
       options: [
-        "Oportunidades reais: o aspecto de processo (o voto) está presente, mas o que as pessoas podem de fato realizar, não.",
         "Processos: o direito de voto não conta como liberdade.",
+        "Oportunidades reais: o aspecto de processo (o voto) está presente, mas o que as pessoas podem de fato realizar, não.",
         "Só renda: com mais renda, o resto se resolve sozinho.",
         "Nada: se o processo é livre, o resultado não importa.",
       ],
-      correct: 0,
+      correct: 1,
       explanation:
         "Sen separa dois aspectos da liberdade, processos e oportunidades reais, e diz que os dois importam. Olhar só o processo é o erro que ele atribui aos libertários; olhar só o resultado é o dos consequencialistas. A renda sozinha não resolve: a sobrevivência depende de disposições sociais como saúde pública.",
     },
@@ -314,12 +314,12 @@ export const topic: Topic = {
       prompt:
         "Sen cita estudos segundo os quais os escravizados do sul dos EUA tinham cestas de consumo melhores que as de trabalhadores rurais livres. Para que serve o exemplo?",
       options: [
-        "Para mostrar que a liberdade tem valor próprio: mesmo assim os escravizados fugiam, e consumo não mede a privação.",
+        "Para criticar o trabalho assalariado, pior que a escravidão.",
         "Para mostrar que a escravidão era economicamente aceitável.",
         "Para provar que o consumo é a melhor medida de bem-estar.",
-        "Para criticar o trabalho assalariado, pior que a escravidão.",
+        "Para mostrar que a liberdade tem valor próprio: mesmo assim os escravizados fugiam, e consumo não mede a privação.",
       ],
-      correct: 0,
+      correct: 3,
       explanation:
         "Bons indicadores de consumo e de expectativa de vida não tornam aceitável um sistema que nega a liberdade. É o mesmo argumento da renda como meio: a privação de liberdade pesa por si, e os escravizados fugiam mesmo com consumo maior.",
     },
@@ -345,12 +345,12 @@ export const topic: Topic = {
       nivel: 4,
       prompt: "Qual destas ideias Lisboa NÃO defende?",
       options: [
-        "Que o contrário do desenvolvimento é o decrescimento econômico.",
+        "Que a crise da ideia de desenvolvimento é uma crise de hegemonia.",
         "Que a economia popular não é a mesma coisa que economia informal.",
         "Que o estilo de vida dos países ricos não é generalizável.",
-        "Que a crise da ideia de desenvolvimento é uma crise de hegemonia.",
+        "Que o contrário do desenvolvimento é o decrescimento econômico.",
       ],
-      correct: 0,
+      correct: 3,
       explanation:
         "Lisboa diz que o contrário do desenvolvimento não é o decrescimento, mas a possibilidade de a sociedade se pensar por si mesma e usar a própria diversidade. As outras três estão no texto: a economia popular produz fora das relações mercantis, o padrão dos ricos não cabe no planeta e as elites não conseguem mais apresentar seus interesses como os do povo.",
     },
@@ -361,12 +361,12 @@ export const topic: Topic = {
       prompt:
         "Um relatório propõe trocar o PIB por um novo \"índice de desenvolvimento humano e sustentável\", com pesos fixos para renda, saúde, educação e meio ambiente. Como cada autor reagiria?",
       options: [
-        "Lisboa: os adjetivos não mudam o fundo do conceito, que deve ser abandonado. Sen: um índice ajuda a chamar atenção, mas nenhuma ordenação única encerra a questão, e os pesos devem ser debatidos em público.",
-        "Os dois aplaudiriam, porque o índice inclui o meio ambiente e não só a renda.",
         "Lisboa aceitaria, porque é sustentável; Sen recusaria, porque o índice inclui a renda.",
+        "Os dois aplaudiriam, porque o índice inclui o meio ambiente e não só a renda.",
+        "Lisboa: os adjetivos não mudam o fundo do conceito, que deve ser abandonado. Sen: um índice ajuda a chamar atenção, mas nenhuma ordenação única encerra a questão, e os pesos devem ser debatidos em público.",
         "Sen recusaria qualquer indicador; Lisboa aceitaria, desde que medido em escala local.",
       ],
-      correct: 0,
+      correct: 2,
       explanation:
         "Para Lisboa, humano, sustentável, local e outros adjetivos revelam a carência do conceito. Sen não despreza a renda nem indicadores, mas diz que ponderar liberdades exige valoração explícita e que não há ordenação completa. As outras opções invertem as posições: Lisboa desconfia do \"estranho consenso\" do desenvolvimento sustentável, e Sen não recusa medir.",
     },
@@ -377,12 +377,12 @@ export const topic: Topic = {
       prompt:
         "Um governo melhora por decreto a alfabetização e a saúde, sem consultar ninguém e proibindo a crítica pública. Os indicadores sobem. Pela perspectiva de Sen, o que fica faltando?",
       options: [
-        "A condição de agente e a liberdade política: as pessoas deveriam participar da escolha das prioridades, e essas liberdades valem por si mesmas.",
         "Nada: as capacidades aumentaram, e isso é tudo o que importa.",
+        "A condição de agente e a liberdade política: as pessoas deveriam participar da escolha das prioridades, e essas liberdades valem por si mesmas.",
         "Renda: sem crescimento do PIB não há desenvolvimento.",
         "Tradição: Sen defende manter os modos de vida como estão.",
       ],
-      correct: 0,
+      correct: 1,
       explanation:
         "Sen dá às liberdades políticas um papel constitutivo, que não depende do efeito econômico, e vê a pessoa como agente, não paciente de programas. O debate público sobre valores é parte do desenvolvimento. Sen também não defende a tradição como tal: defende que quem vive nela decida.",
     },

@@ -231,8 +231,8 @@ Isso dá um sistema linear 3×3 nas trações. Resolva por substituição, Crame
       kind: "mcq",
       nivel: 2,
       prompt: `Um peso W é sustentado por dois cabos simétricos, cada um a **30° com a horizontal**. Qual a tração em cada cabo?`,
-      options: ["W/2", "W", "0,577·W", "2·W"],
-      correct: 1,
+      options: ["W/2", "0,577·W", "W", "2·W"],
+      correct: 2,
       explanation: `ΣFy = 0: 2·T·sen 30° = W ⇒ T = W/(2·0,5) = W. **W/2** ignora os ângulos (só valeria com cabos verticais). **0,577·W** = W/(2·cos 30°) é o erro de trocar seno por cosseno. **2·W** inverte a razão.`,
     },
     {
@@ -252,11 +252,11 @@ Isso dá um sistema linear 3×3 nas trações. Resolva por substituição, Crame
       prompt: `No DCL de um anel que sustenta um peso por meio de três cabos, quais forças devem aparecer?`,
       options: [
         "As forças que o anel exerce sobre os três cabos",
-        "As trações dos três cabos atuando sobre o anel, saindo do anel ao longo de cada cabo",
-        "As trações dos cabos e também as forças internas do metal do anel",
         "Só o peso, porque as trações são incógnitas",
+        "As trações dos cabos e também as forças internas do metal do anel",
+        "As trações dos três cabos atuando sobre o anel, saindo do anel ao longo de cada cabo",
       ],
-      correct: 1,
+      correct: 3,
       explanation: `O DCL mostra forças **sobre** o corpo isolado; cada cabo puxa o anel na direção do cabo, afastando-se dele. As forças que o anel faz nos cabos são o par ação-reação e vão no DCL dos cabos. Forças internas se cancelam aos pares e não entram. Incógnitas também são desenhadas, com letra.`,
     },
     {

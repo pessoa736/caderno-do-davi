@@ -209,8 +209,8 @@ Depois mexa nos controles. Observe o resíduo Σ A·(x − x_C): ele é sempre z
       kind: "mcq",
       nivel: 1,
       prompt: `O momento estático Q_x de uma área A em relação ao eixo x, sendo (x_C, y_C) o centroide da área, vale:`,
-      options: ["A·y_C", "A·x_C", "A·y_C²", "A·(x_C + y_C)"],
-      correct: 0,
+      options: ["A·y_C²", "A·x_C", "A·y_C", "A·(x_C + y_C)"],
+      correct: 2,
       explanation: `Q_x = ∫ y dA = A·y_C: usa a distância **ao eixo x**, que é a coordenada y. A·x_C é o Q_y (eixos trocados). A·y_C² mistura com o momento de **inércia**, que tem a distância ao quadrado e é assunto dos próximos tópicos.`,
     },
     {
@@ -253,12 +253,12 @@ Depois mexa nos controles. Observe o resíduo Σ A·(x − x_C): ele é sempre z
       nivel: 2,
       prompt: `Sobre o centroide de um anel (coroa circular), qual afirmação é verdadeira?`,
       options: [
-        "Está no centro do anel, onde não há material",
+        "Está a 4R/(3π) do centro",
         "Está sobre o anel, na metade da espessura",
         "Não existe, porque o anel é vazio no meio",
-        "Está a 4R/(3π) do centro",
+        "Está no centro do anel, onde não há material",
       ],
-      correct: 0,
+      correct: 3,
       explanation: `O anel tem centro de simetria (e infinitos eixos de simetria), então o centroide é o centro geométrico, um ponto sem material. O centroide é uma média e não precisa pertencer à figura. A distância 4R/(3π) é a do semicírculo.`,
     },
     {
@@ -299,12 +299,12 @@ Depois mexa nos controles. Observe o resíduo Σ A·(x − x_C): ele é sempre z
       nivel: 4,
       prompt: "Fura-se uma chapa homogênea num ponto qualquer, longe do centroide. Para onde vai o centroide da chapa furada?",
       options: [
-        "Para o lado oposto ao furo, sobre a reta que passa pelo centro do furo e pelo centroide antigo",
         "Para perto do furo, sobre a mesma reta",
+        "Para o lado oposto ao furo, sobre a reta que passa pelo centro do furo e pelo centroide antigo",
         "Para o meio do segmento entre o furo e o centroide antigo",
         "Não muda, se o furo for pequeno",
       ],
-      correct: 0,
+      correct: 1,
       explanation:
         "A chapa cheia é a furada mais a rodela retirada, e o centroide da cheia fica entre os dois, na reta que os liga. Se o antigo está entre o furo e o novo, o novo está do lado oposto. Num furo pequeno a mudança é pequena, mas existe.",
     },

@@ -338,12 +338,12 @@ Depois compare a barra do perfil com a do retângulo de mesma área e mesma altu
       nivel: 5,
       prompt: "Num quadrado, compare o Ī em relação a um eixo paralelo ao lado com o Ī em relação à diagonal.",
       options: [
-        "São iguais, e iguais ao de qualquer eixo pelo centro",
+        "Só dá para comparar conhecendo o lado",
         "O da diagonal é maior, porque há material mais longe dela",
         "O da diagonal é menor, porque ela passa pelos cantos",
-        "Só dá para comparar conhecendo o lado",
+        "São iguais, e iguais ao de qualquer eixo pelo centro",
       ],
-      correct: 0,
+      correct: 3,
       explanation:
         "Ī_x = Ī_y = a⁴/12 e Ī_xy = 0, por simetria. O círculo de Mohr vira um ponto: girar os eixos não muda nada. Na diagonal há pontos mais longe do eixo, mas são poucos, e a conta fecha exata. O mesmo vale para o triângulo equilátero e o hexágono regular.",
     },
