@@ -4,14 +4,20 @@ import * as React from "react"
 import { cn } from "cn"
 import { Slider as SliderPrimitive } from "radix-ui"
 
+/** Quem é lido em voz alta é a bolinha, não a barra: o nome é obrigatório, para nenhum controle sair como "slider" e só. */
+type Nome = { "aria-label": string; "aria-labelledby"?: never } | { "aria-labelledby": string; "aria-label"?: never }
+
 function Slider({
   className,
   defaultValue,
   value,
   min = 0,
   max = 100,
+  "aria-label": rotulo,
+  "aria-labelledby": rotuladoPor,
+  "aria-valuetext": valorTexto,
   ...props
-}: React.ComponentProps<typeof SliderPrimitive.Root>) {
+}: Omit<React.ComponentProps<typeof SliderPrimitive.Root>, "aria-label" | "aria-labelledby"> & Nome) {
   const _values = React.useMemo(
     () =>
       Array.isArray(value)
@@ -52,6 +58,9 @@ function Slider({
         <SliderPrimitive.Thumb
           data-slot="slider-thumb"
           key={index}
+          aria-label={rotulo}
+          aria-labelledby={rotuladoPor}
+          aria-valuetext={valorTexto}
           className="block size-4 shrink-0 rounded-full border border-primary bg-card shadow-sm ring-ring/50 transition-[color,box-shadow] hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
         />
       ))}

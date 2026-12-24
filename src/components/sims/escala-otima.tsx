@@ -39,7 +39,7 @@ export default function EscalaOtima() {
           <span className="text-muted-foreground">quanto o empreendimento produz</span>
           <span className="font-mono">{q} un./semana</span>
         </div>
-        <Slider value={[lq]} min={0} max={3} step={0.01} onValueChange={([v]) => setLq(v)} className="py-1" />
+        <Slider value={[lq]} min={0} max={3} step={0.01} onValueChange={([v]) => setLq(v)} className="py-1" aria-label="quanto o empreendimento produz" aria-valuetext={`${q} unidades por semana`} />
       </label>
       <div className="flex flex-wrap gap-1.5">
         <Btn onClick={() => setLq(Math.log10(5))}>Cooperativa (5)</Btn>

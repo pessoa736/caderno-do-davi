@@ -76,7 +76,7 @@ export default function EletroliseFaraday() {
           <Slider value={[I]} min={1} max={100} step={1} onValueChange={([x]) => {
               setI(x);
               setMostrar(false);
-            }} className="py-1" />
+            }} className="py-1" aria-label="corrente I" aria-valuetext={`${I} A`} />
         </div>
         <div className="space-y-1.5">
           <div className="flex justify-between text-xs">
@@ -85,7 +85,7 @@ export default function EletroliseFaraday() {
               {tMin} min = {fmt(t)} s
             </span>
           </div>
-          <Slider value={[tMin]} min={1} max={240} step={1} onValueChange={([x]) => setTMin(x)} className="py-1" />
+          <Slider value={[tMin]} min={1} max={240} step={1} onValueChange={([x]) => setTMin(x)} className="py-1" aria-label="tempo t" aria-valuetext={`${tMin} min`} />
         </div>
       </div>
 

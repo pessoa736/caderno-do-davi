@@ -16,7 +16,7 @@ export function UnitSection({ subject: s, unit: u }: { subject: Subject; unit: S
           Unidade {u.n} · {u.title}
         </h3>
         {u.focus && (
-          <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${u.focus === "alta" ? "bg-destructive/15 text-destructive" : "bg-muted text-foreground"}`}>
+          <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${u.focus === "alta" ? "bg-destructive/15 text-[var(--red-texto)]" : "bg-muted text-foreground"}`}>
             {FOCO[u.focus]}
           </span>
         )}

@@ -47,7 +47,7 @@ export default function DecisaoBgp() {
               <tr key={n} className={cn("border-t", e?.decidiu && "bg-hl/20")} data-decide={e?.decidiu ? n : undefined}>
                 <td className="py-1.5">{n}</td>
                 {rs.map((k) => (
-                  <td key={k.id} className={cn("py-1.5 text-center", !e || !antes.includes(k.id) ? "opacity-35" : e.sobram.includes(k.id) ? "font-semibold" : "text-bad line-through")}>
+                  <td key={k.id} className={cn("py-1.5 text-center", !e || !antes.includes(k.id) ? "text-muted-foreground" : e.sobram.includes(k.id) ? "font-semibold" : "text-[var(--red-texto)] line-through")}>
                     {v(k)}
                   </td>
                 ))}

@@ -59,7 +59,7 @@ export default function SomaVetores() {
         <input type="checkbox" checked={tipTail} onChange={(e) => setTipTail(e.target.checked)} /> desenhar ponta-a-cauda (regra do polígono)
       </label>
       {f.map((x, i) => (
-        <div key={i} className={cn("space-y-2 rounded-lg border p-2", !x.on && "opacity-50")}>
+        <div key={i} className={cn("space-y-2 rounded-lg border p-2", !x.on && "border-dashed")}>
           <label className={cn("flex items-center gap-2 text-sm font-medium", COLORS[i])}>
             <input type="checkbox" checked={x.on} onChange={(e) => upd(i, "on", e.target.checked)} />F{i + 1}
             <span className="ml-auto font-mono text-xs text-muted-foreground">

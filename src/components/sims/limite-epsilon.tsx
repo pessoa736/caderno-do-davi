@@ -35,7 +35,7 @@ export default function LimiteEpsilon() {
           <span className="text-muted-foreground">tolerância ε</span>
           <span className="font-mono">{fmt(eps)}</span>
         </div>
-        <Slider value={[k]} min={0.3} max={3} step={0.1} onValueChange={([v]) => setK(v)} className="py-1" />
+        <Slider value={[k]} min={0.3} max={3} step={0.1} onValueChange={([v]) => setK(v)} className="py-1" aria-label="tolerância ε" aria-valuetext={fmt(eps)} />
       </label>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`Primeiros ${NV} termos de ${s.nome} e a faixa de largura ε em volta do limite`}>
         <rect x={28} y={sy(s.L + eps)} width={W - 36} height={faixa} className="fill-hl" fillOpacity={0.35} />

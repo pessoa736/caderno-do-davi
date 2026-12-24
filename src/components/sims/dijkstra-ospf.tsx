@@ -35,7 +35,7 @@ export default function DijkstraOspf() {
   const atual = es[sel];
   return (
     <div className="space-y-3">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`Rede com 5 roteadores; Dijkstra a partir de R1, passo ${n} de ${passos.length}: fixou ${p.fixado}`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="group" aria-label={`Rede com 5 roteadores; Dijkstra a partir de R1, passo ${n} de ${passos.length}: fixou ${p.fixado}`}>
         {es.map((e, i) => {
           const [x1, y1] = POS[e.a], [x2, y2] = POS[e.b];
           const arvore = p.via[e.a] === e.b || p.via[e.b] === e.a;

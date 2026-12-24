@@ -61,7 +61,7 @@ export default function PhAcidoFraco() {
           <span className="text-muted-foreground">concentração inicial C₀</span>
           <span className="font-mono">{sci(c, 2)} mol/L</span>
         </div>
-        <Slider value={[v]} min={V_MIN} max={V_MAX} step={0.05} onValueChange={([x]) => setV(x)} className="py-1" />
+        <Slider value={[v]} min={V_MIN} max={V_MAX} step={0.05} onValueChange={([x]) => setV(x)} className="py-1" aria-label="concentração inicial C₀" aria-valuetext={`${sci(c, 2)} mol/L`} />
         <div className="grid grid-cols-2 gap-1.5">
           <Btn disabled={v <= V_MIN + 1e-9} onClick={() => setV(Math.max(V_MIN, Math.round((v - 1) * 100) / 100))}>
             diluir 10×

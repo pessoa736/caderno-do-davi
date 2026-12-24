@@ -43,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="flex min-h-dvh flex-col">
-        <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/70">
+        <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
           <nav className="mx-auto flex h-12 max-w-shell items-center gap-1 px-3 text-sm sm:px-4 lg:px-6">
             <Link href="/" className="mr-auto whitespace-nowrap font-semibold tracking-tight">
               Caderno<span className="text-muted-foreground"> do Davi</span>

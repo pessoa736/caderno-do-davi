@@ -79,7 +79,7 @@ export default function PressaoVapor() {
               <span className="text-muted-foreground">pressão externa</span>
               <span className="font-mono">{fmt(P)} kPa</span>
             </div>
-            <Slider value={[P]} min={20} max={250} step={1} onValueChange={([x]) => setP(x)} className="py-1" />
+            <Slider value={[P]} min={20} max={250} step={1} onValueChange={([x]) => setP(x)} className="py-1" aria-label="pressão externa" aria-valuetext={`${fmt(P)} kPa`} />
           </div>
 
           <svg viewBox={`0 0 ${W} ${Hh}`} className="w-full" role="img" aria-label={`Curva de pressão de vapor do ${l.nome}`}>

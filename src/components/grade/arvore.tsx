@@ -308,7 +308,7 @@ export function Arvore({ g, marcas }: { g: Grade; marcas: Record<string, Marca> 
         <svg
           width="100%"
           height="100%"
-          role="img"
+          role="group"
           aria-label={`Árvore de pré-requisitos com ${nos.length} matérias em ${ncol} colunas`}
           className="block"
         >
@@ -373,7 +373,7 @@ export function Arvore({ g, marcas }: { g: Grade; marcas: Record<string, Marca> 
                 onClick={() => setSel((s) => (s === n.code ? null : n.code))}
                 role="button"
                 tabIndex={0}
-                aria-label={`${it.name}, ${n.code}${estado}`}
+                aria-label={`${n.code} · ${it.ch} h${it.nivel ? ` · ${it.nivel}º` : ""} ${it.name}${estado}`}
                 aria-pressed={n.code === sel2}
                 onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setSel((s) => (s === n.code ? null : n.code))}
                 data-no={n.code}

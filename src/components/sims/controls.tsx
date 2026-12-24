@@ -1,4 +1,5 @@
 "use client";
+import { useId } from "react";
 import { Slider } from "@/components/ui/slider";
 import { fmt } from "@/lib/compare";
 import { cn } from "@/lib/utils";
@@ -21,17 +22,18 @@ export function Knob({
   step?: number;
   unit?: string;
 }) {
+  const id = useId();
   return (
     <label className="block space-y-1.5">
       <div className="flex justify-between text-xs">
-        <span className="text-muted-foreground">
+        <span className="text-muted-foreground" id={id}>
           <Idx>{label}</Idx>
         </span>
         <span className="font-mono">
           {fmt(value, 4)} {unit}
         </span>
       </div>
-      <Slider value={[value]} min={min} max={max} step={step} onValueChange={([v]) => set(v)} className="py-1" />
+      <Slider value={[value]} min={min} max={max} step={step} onValueChange={([v]) => set(v)} className="py-1" aria-labelledby={id} aria-valuetext={`${fmt(value, 4)}${unit ? ` ${unit}` : ""}`} />
     </label>
   );
 }

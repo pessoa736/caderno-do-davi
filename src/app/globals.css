@@ -28,6 +28,7 @@
   --ring: #8c8170;
   /* cores semânticas das simulações e dos acertos; as matérias usam a mesma paleta */
   --red: #b0372a;
+  --red-texto: #9c2f23; /* letra miúda vermelha sobre fundo tingido: o vermelho normal não chega a 4,5:1 ali */
   --green: #4e6851;
   --hl: #8f6219;
   --chem: var(--green);
@@ -48,7 +49,7 @@
   --lua-kw: #7a3e8f;
   --lua-str: #4e6851;
   --lua-num: #8f6219;
-  --lua-com: #8c8170;
+  --lua-com: #695f4d;
   --lua-lib: #3d6680;
   --lua-typ: #2c7068;
 }
@@ -73,6 +74,7 @@
   --input: #4a463f;
   --ring: #7a705f;
   --red: #e06f5e;
+  --red-texto: #e88372;
   --green: #8eab90;
   --hl: #d6a24a;
   --cat-obrigatoria: #b5a990;
@@ -80,7 +82,7 @@
   --lua-kw: #c9a0d8;
   --lua-str: #8eab90;
   --lua-num: #d6a24a;
-  --lua-com: #7a705f;
+  --lua-com: #9c917c;
   --lua-lib: #8db2cc;
   --lua-typ: #74c2b5;
 }

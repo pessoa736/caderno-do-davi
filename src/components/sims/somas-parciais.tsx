@@ -35,7 +35,7 @@ export default function SomasParciais() {
           <span className="text-muted-foreground">termos somados</span>
           <span className="font-mono">n = {n.toLocaleString("pt-BR")}</span>
         </div>
-        <Slider value={[m]} min={0} max={4} step={0.05} onValueChange={([v]) => setM(v)} className="py-1" />
+        <Slider value={[m]} min={0} max={4} step={0.05} onValueChange={([v]) => setM(v)} className="py-1" aria-label="termos somados" aria-valuetext={n.toLocaleString("pt-BR")} />
       </label>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`Somas parciais de ${s.nome} até n = ${n}`}>
         <line x1={30} y1={H - 18} x2={W - 8} y2={H - 18} className="stroke-foreground" />

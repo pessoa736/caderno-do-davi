@@ -54,7 +54,8 @@ export function Md({ text, className }: { text: string; className?: string }) {
           // cada linha "$$ ..." é uma equação em destaque; linhas seguidas ficam no mesmo quadro
           const eqs = lines.map((l) => l.replace(/^\s*\$\$\s?/, "").replace(/\s?\$\$\s*$/, "")).filter((l) => l.trim());
           return (
-            <div key={bi} className="formula">
+            // a que passa da largura do celular rola para o lado; com foco, dá para rolar pelo teclado
+            <div key={bi} className="formula" {...(eqs.some((f) => f.length > 60) ? { tabIndex: 0, role: "group", "aria-label": "fórmula" } : {})}>
               {eqs.map((f, fi) => (
                 <div key={fi} dangerouslySetInnerHTML={{ __html: tex(f, true) }} />
               ))}

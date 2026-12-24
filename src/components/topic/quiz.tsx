@@ -44,7 +44,7 @@ export function Quiz({ questions, quizKey }: { questions: Question[]; quizKey: s
         <span>
           {i + 1}/{questions.length}
         </span>
-        <Progress value={(i / questions.length) * 100} className="h-1.5" />
+        <Progress value={(i / questions.length) * 100} aria-label="Quanto do quiz já foi" className="h-1.5" />
       </div>
       <QuestionCard
         key={`${round}-${i}`}

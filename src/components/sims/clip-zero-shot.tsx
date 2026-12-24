@@ -56,7 +56,7 @@ export default function ClipZeroShot() {
           <span className="text-muted-foreground">temperatura τ</span>
           <span className="font-mono">{fmt(tau, 3)}</span>
         </div>
-        <Slider value={[lt]} min={-2} max={0} step={0.05} onValueChange={([v]) => setLt(v)} className="py-1" />
+        <Slider value={[lt]} min={-2} max={0} step={0.05} onValueChange={([v]) => setLt(v)} className="py-1" aria-label="temperatura τ" aria-valuetext={fmt(tau, 3)} />
       </label>
       <svg viewBox={`0 0 ${W} 182`} className="w-full" role="img" aria-label="Direções das frases e da imagem no espaço comum, e as probabilidades zero-shot">
         <circle cx={C} cy={C} r={R} className="fill-none stroke-muted-foreground/30" strokeDasharray="3 3" />

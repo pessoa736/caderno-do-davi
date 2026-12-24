@@ -51,7 +51,7 @@ export function SubjectCard({ subject: s }: { subject: Subject }) {
         {focus.length > 0 && (
           <div className="flex items-start gap-2 text-sm">
             <span
-              className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-xs font-medium ${level === "alta" ? "bg-destructive/15 text-destructive" : "bg-muted text-foreground"}`}
+              className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-xs font-medium ${level === "alta" ? "bg-destructive/15 text-[var(--red-texto)]" : "bg-muted text-foreground"}`}
             >
               {level === "alta" ? "Foco" : "Atenção"}
             </span>
