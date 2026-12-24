@@ -21,9 +21,9 @@ export function MarcaBotoes({ item, marca, compacto }: { item: Item; marca?: Mar
       aria-pressed={marca === m}
       data-marca={m}
       title={titulo}
-      onClick={() => marcar(item.code, m)}
+      onClick={() => marcar(item.code, m, item.name)}
       className={cn(
-        "min-h-9 rounded-md border px-2 text-xs font-medium transition-colors sm:px-2.5",
+        "min-h-9 rounded-md border px-2 text-xs font-medium transition-colors pointer-coarse:min-h-11 sm:px-2.5",
         marca === m ? cor : "border-border text-muted-foreground hover:bg-accent",
       )}
     >
@@ -39,17 +39,32 @@ export function MarcaBotoes({ item, marca, compacto }: { item: Item; marca?: Mar
   );
 }
 
-/** Pré, correquisitos, o que libera, equivalências, turmas do semestre e a ementa (as duas últimas carregadas só quando abre). */
-export function Detalhe({ g, code, marcas }: { g: Grade; code: string; marcas: Record<string, Marca> }) {
-  const it = g.itens.get(code)!;
+/** A ementa e as equivalências, que quase ninguém procura: ficam recolhidas, e a ementa só é carregada quando abre. */
+function Mais({ code, equiv }: { code: string; equiv: string | null }) {
+  const [aberto, setAberto] = useState(false);
   const [ementa, setEmenta] = useState<string | null | undefined>(undefined);
   useEffect(() => {
+    if (!aberto) return;
     let vivo = true;
     import("@/content/grade/ementas").then((m) => vivo && setEmenta(m.ementas[code] ?? null));
     return () => {
       vivo = false;
     };
-  }, [code]);
+  }, [code, aberto]);
+  return (
+    <details onToggle={(e) => setAberto(e.currentTarget.open)} data-mais={code}>
+      <summary className="flex min-h-11 cursor-pointer items-center gap-1 text-sm font-medium">Ementa e equivalências</summary>
+      <p className="text-muted-foreground">{ementa === undefined ? "carregando…" : (ementa ?? "O SIGAA não traz a ementa.")}</p>
+      <p className="mt-2 break-words">
+        <span className="font-medium">Equivalências:</span> {equiv ?? "nenhuma"}
+      </p>
+    </details>
+  );
+}
+
+/** O que pesa na decisão primeiro: o que a matéria pede, o que ela libera e as turmas. O resto fica em Mais. */
+export function Detalhe({ g, code, marcas }: { g: Grade; code: string; marcas: Record<string, Marca> }) {
+  const it = g.itens.get(code)!;
   const libera = g.libera.get(code) ?? [];
   const coDe = g.coDe.get(code) ?? [];
   const fora = [...codigosDe(it.pre), ...codigosDe(it.co)].filter((c) => !g.itens.has(c));
@@ -57,11 +72,16 @@ export function Detalhe({ g, code, marcas }: { g: Grade; code: string; marcas: R
   const nome = (c: string) =>
     g.itens.has(c) ? `${g.itens.get(c)!.name} (${c})${feito(c) ? " ✓" : marcas[c] === "cursando" ? " (pagando)" : ""}` : `${c}*`;
   return (
-    <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[10rem_1fr]" data-detalhe={code}>
+    <div className="space-y-3 text-sm" data-detalhe={code}>
+      <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-[10rem_1fr]">
       <dt className="font-medium">Pré-requisitos</dt>
       <dd>{exprTexto(it.pre, nome)}</dd>
-      <dt className="font-medium">Correquisitos</dt>
-      <dd>{exprTexto(it.co, nome)}</dd>
+      {it.co && (
+        <>
+          <dt className="font-medium">Correquisitos</dt>
+          <dd>{exprTexto(it.co, nome)}</dd>
+        </>
+      )}
       <dt className="font-medium">Libera</dt>
       <dd>{libera.length ? libera.map((c) => nome(c)).join(" · ") : "nada nesta grade"}</dd>
       {coDe.length > 0 && (
@@ -70,20 +90,22 @@ export function Detalhe({ g, code, marcas }: { g: Grade; code: string; marcas: R
           <dd>{coDe.map((c) => nome(c)).join(" · ")}</dd>
         </>
       )}
-      <dt className="font-medium">Equivalências</dt>
-      <dd className="break-words">{it.equiv ?? "nenhuma"}</dd>
       <dt className="font-medium">Turmas</dt>
       <dd>
         <TurmasDe code={code} />
       </dd>
-      <dt className="font-medium">Ementa</dt>
-      <dd className="text-muted-foreground">{ementa === undefined ? "carregando…" : (ementa ?? "o SIGAA não traz a ementa")}</dd>
-      {it.obs && <p className="text-xs text-[var(--red)] sm:col-span-2">Atenção: {it.obs}</p>}
+      </dl>
+      {it.obs && (
+        <p className="border-l-4 border-[var(--hl)] pl-2 text-xs">
+          <strong>Atenção:</strong> {it.obs}
+        </p>
+      )}
+      <Mais code={code} equiv={it.equiv} />
       {fora.length > 0 && (
-        <p className="text-xs text-muted-foreground sm:col-span-2">
+        <p className="text-xs text-muted-foreground">
           * Código que não está nesta estrutura curricular, em geral o de um currículo antigo ou de outro curso. Ele vale se estiver no seu histórico.
         </p>
       )}
-    </dl>
+    </div>
   );
 }

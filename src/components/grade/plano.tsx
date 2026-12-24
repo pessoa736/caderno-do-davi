@@ -1,25 +1,46 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { Info } from "@/components/ui/info";
 import { cn } from "@/lib/utils";
 import { entradasDosPerfis, planejar, satisfaz, PERFIS, type ContextoSugestao, type EntradaPlano, type Grade, type Item, type PerfilRitmo, type Plano as PlanoT, type Vaga } from "@/lib/grade";
 import { marcar, setGrade, type GradeState, type Marca } from "@/lib/grade-store";
 import { estruturas } from "@/content/grade/dados";
 import { MarcaBotoes } from "./comum";
+import type { Destino } from "./comeco";
 
 const semAcento = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-function Passo({ n, titulo, info, children }: { n: number; titulo: string; info?: React.ReactNode; children: React.ReactNode }) {
+/**
+ * Um passo do plano. Com `resumo`, o passo pode ficar recolhido: a linha do resumo diz o essencial, e o resto abre num
+ * toque. Quem já marcou as matérias em outro lugar não precisa passar por elas de novo para ver o plano.
+ */
+function Passo({ n, titulo, info, resumo, fechado, children }: { n: number; titulo: string; info?: React.ReactNode; resumo?: React.ReactNode; fechado?: boolean; children: React.ReactNode }) {
+  const [aberto, setAberto] = useState(!fechado);
+  const numero = <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-foreground text-xs text-background">{n}</span>;
   return (
-    <section className="space-y-3 rounded-lg border bg-card/60 p-3 sm:p-4" aria-labelledby={`passo-${n}`}>
-      <h2 id={`passo-${n}`} className="flex items-baseline gap-2 text-base font-semibold">
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-foreground text-xs text-background">{n}</span>
-        <span>
-          {titulo}
-          {info && <Info titulo={titulo}>{info}</Info>}
-        </span>
-      </h2>
-      {children}
+    <section className="space-y-3 rounded-lg border bg-card/60 p-3 sm:p-4" aria-labelledby={`passo-${n}`} data-passo-n={n}>
+      <div className="flex items-start gap-2">
+        {numero}
+        <div className="min-w-0 flex-1">
+          <h2 id={`passo-${n}`} className="text-base font-semibold leading-6">
+            {titulo}
+            {info && <Info titulo={titulo}>{info}</Info>}
+          </h2>
+          {resumo && <p className="text-sm text-muted-foreground">{resumo}</p>}
+        </div>
+        {resumo && (
+          <button type="button" aria-expanded={aberto} aria-controls={`passo-${n}-corpo`} onClick={() => setAberto((x) => !x)} className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-md border px-2.5 text-xs font-medium hover:bg-accent pointer-coarse:min-h-11" data-acao="abrir-passo">
+            {aberto ? "Fechar" : "Mudar"}
+            <ChevronDown className={cn("size-4 transition-transform", aberto && "rotate-180")} aria-hidden />
+          </button>
+        )}
+      </div>
+      {aberto && (
+        <div id={`passo-${n}-corpo`} className="space-y-3">
+          {children}
+        </div>
+      )}
     </section>
   );
 }
@@ -84,7 +105,7 @@ function Sugerida({ v, g, marcas }: { v: Vaga; g: Grade; marcas: Record<string, 
         <button
           type="button"
           onClick={() => {
-            marcar(code, "quero");
+            marcar(code, "quero", it.name);
             setAberto(false);
           }}
           className="min-h-9 shrink-0 rounded-md border border-[var(--hl)] px-2.5 text-xs font-medium hover:bg-accent"
@@ -108,7 +129,7 @@ function Sugerida({ v, g, marcas }: { v: Vaga; g: Grade; marcas: Record<string, 
         <span className="flex shrink-0 gap-1">
           <button
             type="button"
-            onClick={() => marcar(v.code, "quero")}
+            onClick={() => marcar(v.code, "quero", v.name)}
             className="min-h-9 rounded-md border px-2 text-xs font-medium hover:bg-accent"
             data-acao="fixar-sugerida"
             aria-label={`Quero ${v.name}`}
@@ -199,7 +220,7 @@ function VagaOptativa({ v, g, marcas, feitas }: { v: Vaga; g: Grade; marcas: Rec
                 <button
                   type="button"
                   onClick={() => {
-                    marcar(it.code, "quero");
+                    marcar(it.code, "quero", it.name);
                     setAberto(false);
                   }}
                   className="min-h-9 shrink-0 rounded-md border border-[var(--hl)] px-2.5 text-xs font-medium hover:bg-accent"
@@ -217,10 +238,54 @@ function VagaOptativa({ v, g, marcas, feitas }: { v: Vaga; g: Grade; marcas: Rec
   );
 }
 
-export function Plano({ g, st }: { g: Grade; st: GradeState }) {
+/** O próximo semestre vem em destaque e aberto; os outros, numa linha com os nomes, que abre num toque. */
+function Semestre({ n, s, aberto, proximo, children }: { n: number; s: Vaga[]; aberto: boolean; proximo: boolean; children: React.ReactNode }) {
+  const ch = s.reduce((a, v) => a + v.ch, 0);
+  const resumo = (
+    <span className="shrink-0 text-sm font-normal text-muted-foreground" data-resumo>
+      {s.length} {s.length === 1 ? "matéria" : "matérias"} · {ch} h
+    </span>
+  );
+  if (proximo)
+    return (
+      <li className="scroll-mt-32 rounded-xl border-2 border-foreground/70 bg-card p-4" data-semestre={n}>
+        <h3 className="flex flex-wrap items-baseline justify-between gap-x-3 text-lg font-semibold">
+          <span>Próximo semestre</span>
+          {resumo}
+        </h3>
+        {children}
+      </li>
+    );
+  return (
+    <li className="scroll-mt-32 rounded-lg border bg-card" data-semestre={n}>
+      <details open={aberto} className="group">
+        <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-3 px-3 py-2 [&::-webkit-details-marker]:hidden">
+          <h3 className="font-semibold">Semestre {n}</h3>
+          {resumo}
+          <ChevronDown className="ml-auto size-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+          <span className="w-full truncate text-sm text-muted-foreground group-open:hidden">{s.map((v) => v.name).join(", ")}</span>
+        </summary>
+        <div className="px-3 pb-3">{children}</div>
+      </details>
+    </li>
+  );
+}
+
+export function Plano({ g, st, destino }: { g: Grade; st: GradeState; destino?: (Destino & { n: number }) | null }) {
   const [mostrar, setMostrar] = useState(false);
+  const [todos, setTodos] = useState(false); // todos os semestres abertos, e não só o próximo
   const [busca, setBusca] = useState("");
+  // veio de uma pergunta do começo da página: o plano já aparece montado, no pedaço que responde a ela
+  const n = destino?.n;
+  const alvo = destino?.alvo;
+  useEffect(() => {
+    if (!alvo) return;
+    setMostrar(true);
+    const t = setTimeout(() => document.querySelector(alvo === "proximo" ? '[data-semestre="1"], [data-veredito]' : "[data-plano]")?.scrollIntoView({ block: "start" }), 60);
+    return () => clearTimeout(t);
+  }, [n, alvo]);
   const marcas = st.marcas;
+  const jaMarcou = Object.keys(marcas).length > 0;
   const chMax = st.chMax || g.estrutura.chMaxPeriodo;
   const perfil = PERFIS.find((p) => p.id === st.perfil) ?? PERFIS.find((p) => p.id === "personalizado")!;
   const obrig = [...g.itens.values()].filter((it) => it.obrigatoria).sort((a, b) => a.nivel! - b.nivel! || a.code.localeCompare(b.code));
@@ -302,6 +367,13 @@ export function Plano({ g, st }: { g: Grade; st: GradeState }) {
       <Passo
         n={1}
         titulo="Obrigatórias que você já pagou ou está pagando"
+        fechado={jaMarcou}
+        resumo={
+          <span data-contagem-obrig>
+            {obrig.filter((it) => marcas[it.code] === "feita").length} de {obrig.length} obrigatórias pagas
+            {obrig.some((it) => marcas[it.code] === "cursando") && `, ${obrig.filter((it) => marcas[it.code] === "cursando").length} pagando`}.
+          </span>
+        }
         info={
           <>
             <p>
@@ -323,9 +395,9 @@ export function Plano({ g, st }: { g: Grade; st: GradeState }) {
                 aria-pressed={on}
                 data-code={it.code}
                 data-marca-atual={m}
-                onClick={() => marcar(it.code, "feita")}
+                onClick={() => marcar(it.code, "feita", it.name)}
                 className={cn(
-                  "min-h-9 rounded-md border px-2 py-1 text-left text-xs leading-tight",
+                  "min-h-9 rounded-md border px-2 py-1 text-left text-xs leading-tight pointer-coarse:min-h-11",
                   on
                     ? "border-[var(--green)] bg-[var(--green)] text-background"
                     : m === "cursando"
@@ -339,10 +411,6 @@ export function Plano({ g, st }: { g: Grade; st: GradeState }) {
             );
           })}
         </div>
-        <p className="text-xs text-muted-foreground" data-contagem-obrig>
-          {obrig.filter((it) => marcas[it.code] === "feita").length} de {obrig.length} obrigatórias pagas
-          {obrig.some((it) => marcas[it.code] === "cursando") && `, ${obrig.filter((it) => marcas[it.code] === "cursando").length} pagando`}.
-        </p>
         <label className="flex min-h-10 items-start gap-2 text-sm">
           <input
             type="checkbox"
@@ -360,7 +428,16 @@ export function Plano({ g, st }: { g: Grade; st: GradeState }) {
         </label>
       </Passo>
 
-      <Passo n={2} titulo="Optativas que você já pagou, está pagando ou quer pagar">
+      <Passo
+        n={2}
+        titulo="Optativas que você já pagou, está pagando ou quer pagar"
+        fechado={jaMarcou}
+        resumo={
+          chOptConta >= g.estrutura.chOptMin
+            ? `${chOptConta} h marcadas: o mínimo de ${g.estrutura.chOptMin} h está coberto.`
+            : `${chOptConta} h marcadas de ${g.estrutura.chOptMin} h. O plano sugere as que faltam.`
+        }
+      >
         <p className="text-sm">
           Mínimo de optativas nesta estrutura: <strong>{g.estrutura.chOptMin} h</strong>. Pagas: {chOptPaga} h · pagando: {chOptPagando} h · quero:{" "}
           {chOptQuero} h
@@ -409,7 +486,7 @@ export function Plano({ g, st }: { g: Grade; st: GradeState }) {
               role="radio"
               aria-checked={perfil.id === p.id}
               data-perfil={p.id}
-              onClick={() => setGrade({ perfil: p.id })}
+              onClick={() => perfil.id !== p.id && setGrade({ perfil: p.id }, `Ritmo do plano: ${p.nome}.`)}
               className={cn(
                 "min-h-14 rounded-md border px-3 py-2 text-left leading-tight",
                 perfil.id === p.id ? "border-foreground bg-foreground text-background" : "hover:bg-accent",
@@ -439,7 +516,7 @@ export function Plano({ g, st }: { g: Grade; st: GradeState }) {
       </Passo>
 
       {plano && (
-        <section aria-labelledby="resultado" className="space-y-4" data-plano>
+        <section aria-labelledby="resultado" className="scroll-mt-32 space-y-4" data-plano>
           <h2 id="resultado" className="text-lg font-semibold">
             Seu plano
             <Info titulo="Como o plano é montado">
@@ -455,7 +532,7 @@ export function Plano({ g, st }: { g: Grade; st: GradeState }) {
             </Info>
           </h2>
           <div
-            className={cn("space-y-2 rounded-lg border-2 p-3 text-sm", plano.metaPossivel ? "border-[var(--green)]" : "border-[var(--red)]")}
+            className={cn("space-y-2 rounded-lg border-2 p-3 text-sm", plano.metaPossivel ? "border-[var(--green)]" : "border-[var(--hl)]")}
             data-veredito={plano.metaPossivel ? "possivel" : "impossivel"}
           >
             {plano.semestres.length === 0 ? (
@@ -480,7 +557,7 @@ export function Plano({ g, st }: { g: Grade; st: GradeState }) {
               </p>
             ) : (
               <p>
-                Em {st.meta} {st.meta === 1 ? "semestre" : "semestres"} não dá. O mínimo é <strong>{plano.minimo} semestres</strong>
+                Dá em <strong>{plano.minimo} semestres</strong>, e o plano abaixo mostra como. Em {st.meta} não cabe
                 {plano.cadeiaCritica.length >= plano.minimo ? (
                   <>
                     , porque esta cadeia de pré-requisitos precisa de um semestre por matéria:{" "}
@@ -490,12 +567,11 @@ export function Plano({ g, st }: { g: Grade; st: GradeState }) {
                   <>
                     , porque faltam {plano.chFalta} h e o teto é de {chMax} h por semestre.
                   </>
-                )}{" "}
-                Abaixo, o plano mais curto.
+                )}
               </p>
             )}
             {plano.semestres.length > 0 && (
-              <p className={cn("text-xs", fim > prazoMax ? "font-medium text-[var(--red)]" : "text-muted-foreground")} data-prazo>
+              <p className={cn("text-xs", fim > prazoMax ? "border-l-4 border-[var(--hl)] pl-2 font-medium" : "text-muted-foreground")} data-prazo>
                 {st.periodos > 0 || atual ? (
                   <>
                     Contando {st.periodos > 0 ? `os ${st.periodos} períodos já fechados` : ""}
@@ -527,44 +603,41 @@ export function Plano({ g, st }: { g: Grade; st: GradeState }) {
             </div>
           )}
           {plano.avisos.map((a) => (
-            <p key={a} className="text-sm text-[var(--red)]">
+            <p key={a} className="border-l-4 border-[var(--hl)] pl-2 text-sm">
               {a}
             </p>
           ))}
 
           <p className="text-xs text-muted-foreground">O plano não sabe quais turmas vão abrir: confira no SIGAA antes da matrícula.</p>
-          <ol className="grid gap-3 lg:grid-cols-2">
-            {plano.semestres.map((s, i) => {
-              const ch = s.reduce((a, v) => a + v.ch, 0);
-              return (
-                <li key={i} className="rounded-lg border bg-card p-3" data-semestre={i + 1}>
-                  <h3 className="flex items-baseline justify-between gap-2 font-semibold">
-                    <span>Semestre {i + 1}</span>
-                    <span className="text-sm font-normal text-muted-foreground" data-resumo>
-                      {s.length} {s.length === 1 ? "matéria" : "matérias"} · {ch} h
-                    </span>
-                  </h3>
-                  <ul className="mt-2 space-y-1.5">
-                    {s.map((v) =>
-                      v.motivo === "livre" ? (
-                        <VagaOptativa key={v.code} v={v} g={g} marcas={marcas} feitas={feitasSet} />
-                      ) : v.motivo === "sugerida" ? (
-                        <Sugerida key={v.code} v={v} g={g} marcas={marcas} />
-                      ) : (
-                        <li key={v.code} className="text-sm leading-snug" data-code={v.code}>
-                          <span>{v.name}</span>{" "}
-                          <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">
-                            {v.code} · {v.ch} h
-                          </span>
-                          <span className="block text-xs text-muted-foreground">{motivoTexto(v, g)}</span>
-                        </li>
-                      ),
-                    )}
-                  </ul>
-                </li>
-              );
-            })}
+          <ol className="space-y-3">
+            {plano.semestres.map((s, i) => (
+              <Semestre key={i} n={i + 1} s={s} aberto={i === 0 || todos} proximo={i === 0}>
+                <ul className={cn("mt-2 space-y-1.5", i === 0 && "lg:grid lg:grid-cols-2 lg:gap-x-8 lg:gap-y-2 lg:space-y-0")}>
+                  {s.map((v) =>
+                    v.motivo === "livre" ? (
+                      <VagaOptativa key={v.code} v={v} g={g} marcas={marcas} feitas={feitasSet} />
+                    ) : v.motivo === "sugerida" ? (
+                      <Sugerida key={v.code} v={v} g={g} marcas={marcas} />
+                    ) : (
+                      <li key={v.code} className="text-sm leading-snug" data-code={v.code}>
+                        <span>{v.name}</span>{" "}
+                        <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">
+                          {v.code} · {v.ch} h
+                        </span>
+                        {/* obrigatória é o normal: só o que entrou por outro motivo diz qual */}
+                        {v.motivo !== "obrigatoria" && <span className="block text-xs text-muted-foreground">{motivoTexto(v, g)}</span>}
+                      </li>
+                    ),
+                  )}
+                </ul>
+              </Semestre>
+            ))}
           </ol>
+          {plano.semestres.length > 1 && (
+            <button type="button" onClick={() => setTodos((x) => !x)} aria-pressed={todos} className="min-h-11 rounded-md border px-4 text-sm hover:bg-accent" data-acao="abrir-semestres">
+              {todos ? "Mostrar só o próximo" : "Abrir todos os semestres"}
+            </button>
+          )}
         </section>
       )}
     </div>

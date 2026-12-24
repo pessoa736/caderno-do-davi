@@ -31,6 +31,7 @@ export interface GradeState {
   perfil: PerfilId; // ritmo do plano; "personalizado" usa meta e chMax
   linhas: LinhaSalva[];
   professores?: string[]; // ids dos professores de que a pessoa gosta (src/content/grade/docentes.ts)
+  comecou?: boolean; // já passou pelo "Comece por aqui": quem está no 1º semestre não tem nada para marcar
 }
 
 export const GRADE_KEY = "caderno:grade:v1";
@@ -59,6 +60,7 @@ function load(): GradeState {
 
 function save(next: GradeState) {
   cache = next;
+  esquecerFeito(); // o "antes" guardado é do estado anterior a esta mudança: desfazer depois dela apagaria as duas
   try {
     localStorage.setItem(GRADE_KEY, JSON.stringify(next));
   } catch {}
@@ -70,6 +72,7 @@ function subscribe(l: () => void) {
   const onStorage = (e: StorageEvent) => {
     if (e.key === GRADE_KEY) {
       cache = null;
+      esquecerFeito(); // outra aba mudou a grade
       l();
     }
   };
@@ -84,17 +87,59 @@ export function useGrade(): GradeState {
   return useSyncExternalStore(subscribe, load, () => gradeVazia);
 }
 
-export function setGrade(patch: Partial<GradeState>) {
-  save({ ...load(), ...patch });
+/** Muda a grade. Com `feito`, a mudança pode ser desfeita por alguns segundos, e o texto diz o que mudou. */
+export function setGrade(patch: Partial<GradeState>, feito?: string) {
+  const antes = load();
+  save({ ...antes, ...patch });
+  if (feito) registrar(feito, antes);
 }
 
-/** Alterna a marca: tocar de novo na mesma marca tira. */
-export function marcar(code: string, m: Marca) {
+const MARCOU: Record<Marca, string> = { feita: "como paga", cursando: "como pagando", quero: "como quero" };
+
+/** Alterna a marca: tocar de novo na mesma marca tira. `nome` é o da matéria, para o aviso de desfazer. */
+export function marcar(code: string, m: Marca, nome: string) {
   const s = load();
   const marcas = { ...s.marcas };
-  if (marcas[code] === m) delete marcas[code];
+  const tira = marcas[code] === m;
+  if (tira) delete marcas[code];
   else marcas[code] = m;
-  save({ ...s, marcas });
+  setGrade({ marcas }, tira ? `Tirei a marca de ${nome}.` : `${nome}, marcada ${MARCOU[m]}.`);
+}
+
+// ---------------------------------------------------------------- desfazer
+// Errar não custa nada: cada mudança guarda a grade de antes, e o aviso no pé da página (desfazer.tsx) volta a ela.
+// Só a última, e só enquanto a página está aberta.
+
+export interface Feito {
+  n: number;
+  texto: string;
+  antes: GradeState;
+}
+let feito: Feito | null = null;
+let nFeito = 0;
+const ouvintesFeito = new Set<() => void>();
+const mudaFeito = (f: Feito | null) => {
+  feito = f;
+  ouvintesFeito.forEach((l) => l());
+};
+function registrar(texto: string, antes: GradeState) {
+  mudaFeito({ n: ++nFeito, texto, antes });
+}
+export function useFeito(): Feito | null {
+  return useSyncExternalStore(
+    (l) => {
+      ouvintesFeito.add(l);
+      return () => ouvintesFeito.delete(l);
+    },
+    () => feito,
+    () => null,
+  );
+}
+export function desfazer() {
+  if (feito) save(feito.antes);
+}
+export function esquecerFeito() {
+  if (feito) mudaFeito(null);
 }
 
 /** Marca ou tira um professor da lista dos que a pessoa gosta. */

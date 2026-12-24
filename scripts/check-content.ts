@@ -1726,6 +1726,39 @@ let nEx = 0;
     if (!sujo.ok || sujo.descartados !== 2 || sujo.arquivo.grade?.marcas.B !== "feita") err("grade: marca ou linha estranha não foi descartada sozinha");
   }
 
+  // retrato do curso (grade-resumo.ts): o caminho feito, o que está liberado e o semestre inteiro num toque
+  {
+    const R = await import("../src/lib/grade-resumo.ts");
+    const re = (m: string) => err(`retrato da grade: ${m}`);
+    for (const e of Object.values(D.estruturas)) {
+      const g = G.montarGrade(e, D.componentes);
+      const hObrig = e.obrigatorias.reduce((a, o) => a + D.componentes[o.code].ch, 0);
+      const vazio = R.caminho(g, {});
+      if (vazio.pct !== 0 || vazio.h !== 0 || vazio.hTotal !== hObrig + e.chOptMin || vazio.obrig !== e.obrigatorias.length) re(`${e.id}: caminho vazio ${JSON.stringify(vazio)}`);
+      const tudoObrig = Object.fromEntries(e.obrigatorias.map((o) => [o.code, "feita" as const]));
+      if (R.caminho(g, tudoObrig).pct !== Math.floor((100 * hObrig) / (hObrig + e.chOptMin))) re(`${e.id}: só com as obrigatórias, ${R.caminho(g, tudoObrig).pct}%`);
+      const tudo = Object.fromEntries([...g.itens.keys()].map((c) => [c, "feita" as const]));
+      if (R.caminho(g, tudo).pct !== 100 || R.caminho(g, tudo).hOptFaltam !== 0) re(`${e.id}: com tudo pago, ${R.caminho(g, tudo).pct}%`); // optativa além do mínimo não passa de 100
+      // o que está liberado é o que o planejador aceita no primeiro semestre: pré-requisito todo pago
+      const ate2 = Object.fromEntries(e.obrigatorias.filter((o) => o.nivel <= 2).map((o) => [o.code, "feita" as const]));
+      const livres = R.jaPode(g, ate2, false);
+      for (const it of livres) if (ate2[it.code] || !it.obrigatoria || !G.satisfaz(it.pre, (c) => ate2[c] === "feita")) re(`${e.id}: ${it.code} não devia estar liberada`);
+      const presas = [...g.itens.values()].filter((it) => it.obrigatoria && !ate2[it.code] && !livres.some((l) => l.code === it.code));
+      for (const it of presas) if (G.satisfaz(it.pre, (c) => ate2[c] === "feita")) re(`${e.id}: ${it.code} devia estar liberada`);
+      // semestre inteiro: um toque marca, outro tira, e o resto fica como estava
+      const [, its] = R.niveis(g)[0];
+      const um = R.semestreInteiro(its, { XX: "quero", [its[0].code]: "cursando" });
+      if (!its.every((it) => um[it.code] === "feita") || um.XX !== "quero") re(`${e.id}: marcar o semestre inteiro`);
+      if (JSON.stringify(R.semestreInteiro(its, um)) !== '{"XX":"quero"}') re(`${e.id}: tirar o semestre inteiro`);
+    }
+    const g = G.montarGrade(D.estruturas.generalista, D.componentes);
+    const pg = Object.fromEntries(D.estruturas.generalista.obrigatorias.filter((o) => o.nivel === 1).map((o) => [o.code, "cursando" as const]));
+    if (R.jaPode(g, pg, true).length <= R.jaPode(g, pg, false).length) re("contando o que está pagando, o próximo semestre libera mais matérias");
+    if (R.jaPode(g, pg, true).some((it) => pg[it.code])) re("o que já está pagando não é o que falta pagar");
+    for (const [s, v] of [["7,5", 7.5], ["", null], ["10", 10]] as const) if (R.lerNota(s) !== v) re(`nota "${s}" lida como ${R.lerNota(s)}`);
+    for (const s of ["11", "-1", "abc", "7,5,2"]) if (!Number.isNaN(R.lerNota(s))) re(`nota "${s}" devia ser inválida`);
+  }
+
   // histórico do SIGAA em PDF: leitor de PDF próprio, interpretação e aplicação na grade, com um PDF sintético
   // no mesmo formato (scripts/grade/historico-sintetico.ts). O histórico real só é conferido fora do repositório.
   {

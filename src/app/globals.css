@@ -219,3 +219,16 @@ body:has([data-palco]) [data-rascunho-botao] {
   box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-primary, currentColor) 12%, transparent);
   transition: background 0.2s;
 }
+
+/* Quem pede menos movimento no aparelho não recebe animação nem transição de tela, em nenhuma página. As simulações
+   que andam sozinhas conferem a mesma preferência no código delas. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

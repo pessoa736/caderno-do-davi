@@ -2,18 +2,13 @@
 import { useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { Plus, X } from "lucide-react";
 import { Info } from "@/components/ui/info";
-import { contarPeriodos, indices, PERIODO_RE, semestreAnterior, semestreDe, type Grade, type Situacao } from "@/lib/grade";
+import { semestreAnterior, semestreDe, type Grade, type Indices as Resultado, type Situacao } from "@/lib/grade";
+import { indicesDe, type LinhaLida } from "@/lib/grade-resumo";
 import { setGrade, type GradeState, type LinhaSalva } from "@/lib/grade-store";
 
 const num = (v: number, min: number, max = min) => v.toLocaleString("pt-BR", { minimumFractionDigits: min, maximumFractionDigits: max });
 const fmt = (v: number | null, casas = 4) => (v === null ? "—" : num(v, casas));
 const hs = (v: number) => num(v, 0, 2); // horas e somas: sem casas quando é inteiro
-const leNota = (s: string) => {
-  const t = s.trim().replace(",", ".");
-  if (!t) return null;
-  const n = Number(t);
-  return Number.isFinite(n) && n >= 0 && n <= 10 ? n : NaN;
-};
 const novoId = () => Math.random().toString(36).slice(2, 9);
 const semAssinatura = () => () => {};
 
@@ -28,37 +23,15 @@ const campo = "h-10 w-full rounded-md border border-input bg-background px-2 tex
 
 export function Indices({ g, st }: { g: Grade; st: GradeState }) {
   const linhas = st.linhas;
-  const set = (ls: LinhaSalva[]) => setGrade({ linhas: ls });
+  const set = (ls: LinhaSalva[], feito?: string) => setGrade({ linhas: ls }, feito);
   const muda = (id: string, patch: Partial<LinhaSalva>) => set(linhas.map((l) => (l.id === id ? { ...l, ...patch } : l)));
   const CHM = g.estrutura.chTotal;
   const DP = g.estrutura.prazoPadrao;
   // a data só existe no navegador: no servidor fica null e o P conta todos os períodos
   const atual = useSyncExternalStore(semAssinatura, () => semestreDe(new Date()), () => null);
 
-  const info = useMemo(
-    () =>
-      linhas.map((l, i) => {
-        const n = leNota(l.nota);
-        const p = l.periodo?.trim() ?? "";
-        const pOk = PERIODO_RE.test(p) && (!atual || p <= atual);
-        const fora = pOk && p === atual && !st.contarAtual; // semestre atual sem a opção: fica fora da conta
-        return { l, i, n, p, pOk, fora };
-      }),
-    [linhas, atual, st.contarAtual],
-  );
-  const lista = useMemo(() => contarPeriodos(info.filter((x) => x.pOk).map((x) => x.p), atual, st.contarAtual), [info, atual, st.contarAtual]);
-  const P = st.pManual ? st.periodos : lista.length;
+  const { info, lista, P, r } = useMemo(() => indicesDe(st, g.estrutura, atual), [st, g, atual]);
   const contam = info.filter((x) => !x.fora);
-  const r = useMemo(
-    () =>
-      indices(
-        info.filter((x) => !x.fora).map((x) => ({ ch: x.l.ch, nota: x.n === null || Number.isNaN(x.n) ? null : x.n, situacao: x.l.situacao })),
-        P,
-        CHM,
-        DP,
-      ),
-    [info, P, CHM, DP],
-  );
 
   const semNota = contam.filter((x) => x.l.situacao === "aprovado" && x.n === null).length;
   const notaRuim = info.filter((x) => Number.isNaN(x.n)).length;
@@ -72,7 +45,7 @@ export function Indices({ g, st }: { g: Grade; st: GradeState }) {
     const novas = Object.entries(st.marcas)
       .filter(([c, m]) => m === marca && !ja.has(c) && g.itens.has(c))
       .map(([c]) => ({ id: novoId(), code: c, nome: g.itens.get(c)!.name, ch: g.itens.get(c)!.ch, nota: "", situacao: "aprovado" as Situacao, ...(periodo ? { periodo } : {}) }));
-    set([...linhas, ...novas]);
+    set([...linhas, ...novas], novas.length ? `${novas.length === 1 ? "Uma matéria trazida" : `${novas.length} matérias trazidas`} para os índices.` : undefined);
   };
   const temCursando = !!atual && Object.entries(st.marcas).some(([c, m]) => m === "cursando" && g.itens.has(c) && !linhas.some((l) => l.code === c && l.periodo === atual));
 
@@ -93,21 +66,24 @@ export function Indices({ g, st }: { g: Grade; st: GradeState }) {
         <h2 id="res-ind" className="text-lg font-semibold">
           Seus índices
         </h2>
-        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-5" data-indices>
+        <dl className="grid grid-cols-2 gap-2 lg:grid-cols-5" data-indices>
           {(
             [
-              ["MC", r.mc, "média de conclusão"],
-              ["FECH", r.fech, "eficiência em carga horária"],
-              ["FEPL", r.fepl, "eficiência em períodos letivos"],
-              ["IEA", r.iea, "índice de eficiência acadêmica"],
-              ["IRA", r.ira, "rendimento acadêmico, índice antigo"],
+              ["MC", r.mc, "média de conclusão", "A média das matérias em que você passou, com peso pelas horas. Reprovação não entra."],
+              ["FECH", r.fech, "eficiência em carga horária", "Das horas em que você se matriculou, quantas aprovou. Trancar e reprovar baixam."],
+              ["FEPL", r.fepl, "eficiência em períodos letivos", "O quanto você andou perto do ritmo previsto. Aprovar mais horas por semestre sobe."],
+              ["IEA", r.iea, "índice de eficiência acadêmica", "Os três acima multiplicados. É ele que ordena a matrícula."],
+              ["IRA", r.ira, "rendimento acadêmico, índice antigo", "Como a MC, mas a reprovação entra. Alguns editais ainda pedem."],
             ] as const
-          ).map(([k, v, d]) => (
-            <div key={k} className={`rounded-lg border bg-card p-3 ${k === "IEA" ? "border-primary/50" : ""} ${k === "IRA" ? "col-span-2 border-dashed sm:col-span-1" : ""}`} data-indice={k}>
+          ).map(([k, v, d, frase]) => (
+            <div key={k} className={`rounded-lg border bg-card p-3 ${k === "IEA" ? "border-primary/50" : ""} ${k === "IRA" ? "col-span-2 border-dashed lg:col-span-1" : ""}`} data-indice={k}>
               <dt className="text-xs text-muted-foreground">
                 <span className="font-semibold text-foreground">{k}</span> · {d}
               </dt>
               <dd className="font-mono text-xl font-semibold tabular-nums">{fmt(v)}</dd>
+              <dd className="mt-1 text-xs leading-snug text-muted-foreground" data-indice-frase>
+                {frase}
+              </dd>
             </div>
           ))}
         </dl>
@@ -204,7 +180,7 @@ export function Indices({ g, st }: { g: Grade; st: GradeState }) {
             </button>
           )}
           {linhas.length > 0 && (
-            <button type="button" onClick={() => set([])} className="min-h-10 rounded-md px-3 text-sm text-muted-foreground hover:bg-accent">
+            <button type="button" onClick={() => set([], "Limpei as matérias dos índices.")} className="min-h-10 rounded-md px-3 text-sm text-muted-foreground hover:bg-accent">
               Limpar tudo
             </button>
           )}
@@ -281,7 +257,7 @@ export function Indices({ g, st }: { g: Grade; st: GradeState }) {
               </label>
               <button
                 type="button"
-                onClick={() => set(linhas.filter((x) => x.id !== l.id))}
+                onClick={() => set(linhas.filter((x) => x.id !== l.id), `${l.nome || "Matéria"}, fora dos índices.`)}
                 className="col-span-1 inline-flex h-10 items-center justify-center rounded-md border text-muted-foreground hover:bg-accent hover:text-foreground"
                 aria-label={`remover linha ${i + 1}`}
                 title="Remover"
@@ -320,7 +296,7 @@ export function Indices({ g, st }: { g: Grade; st: GradeState }) {
   );
 }
 
-type R = ReturnType<typeof indices>;
+type R = Resultado;
 
 /** Cada índice com a fórmula e, embaixo, a mesma fórmula com os números da pessoa. */
 function Conta({ r, P, CHM, DP }: { r: R; P: number; CHM: number; DP: number }) {
@@ -412,10 +388,8 @@ function Barra({ v, total, rotulo }: { v: number; total: number; rotulo: string 
   );
 }
 
-type Info = { l: LinhaSalva; i: number; n: number | null; p: string; pOk: boolean; fora: boolean };
-
 /** Matéria por matéria: a média × CH de cada uma e em quais índices ela entra. */
-function TabelaMaterias({ info }: { info: Info[] }) {
+function TabelaMaterias({ info }: { info: LinhaLida[] }) {
   if (!info.length) return null;
   const ok = (b: boolean) => (b ? "✓" : "–");
   const linhas = [...info].reverse().map((x) => {

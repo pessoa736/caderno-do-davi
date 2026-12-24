@@ -75,7 +75,7 @@ export function HistoricoPdf({ g, st }: { g: Grade; st: GradeState }) {
           <p>Marca o que você pagou e está pagando e preenche os índices. O PDF é lido aqui mesmo, no navegador, e não fica guardado.</p>
         </Info>
       </p>
-      <label className="flex min-h-10 cursor-pointer items-center justify-center rounded-md border bg-background px-3 text-sm font-medium hover:bg-accent focus-within:ring-2 focus-within:ring-ring">
+      <label className="flex min-h-11 cursor-pointer items-center justify-center rounded-md border bg-background px-3 text-sm font-medium hover:bg-accent focus-within:ring-2 focus-within:ring-ring">
         {fase === "lendo" ? "Lendo…" : lido ? "Escolher outro PDF" : "Escolher o PDF do histórico"}
         <input
           id="historico-pdf"
@@ -140,10 +140,10 @@ export function HistoricoPdf({ g, st }: { g: Grade; st: GradeState }) {
               </p>
             )}
             {lido.h.desconhecidas.length > 0 && (
-              <p className="text-[var(--red)]">Situações que eu não conheço e ficaram de fora: {lido.h.desconhecidas.join(", ")}.</p>
+              <p className="border-l-4 border-[var(--hl)] pl-2">Situações que eu não conheço e ficaram de fora: {lido.h.desconhecidas.join(", ")}.</p>
             )}
             {curriculoDiferente && (
-              <p className="text-[var(--red)]">
+              <p className="border-l-4 border-[var(--hl)] pl-2">
                 Seu histórico é do currículo {lido.h.curriculo}; esta página usa a estrutura {e.codigo} ({e.vigor}). Confira as marcas.
               </p>
             )}

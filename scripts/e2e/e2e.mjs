@@ -1122,6 +1122,42 @@ if (only("grade")) {
   const geral = D.estruturas.generalista;
   const abas = await ev(`[...document.querySelectorAll("[role=tab]")].map(x=>x.innerText.trim()).join("|")`);
   check("grade: abas Matérias|Árvore|Plano|Índices", abas === "Matérias|Árvore|Plano|Índices", abas);
+  // primeira visita: um toque por semestre inteiro, o caminho feito na barra, e desfazer em vez de confirmar
+  {
+    const comeco = () => ev(`document.querySelector("[data-comeco]")?.dataset.comeco ?? null`);
+    const pct = () => ev(`document.querySelector("[data-percorrido]")?.dataset.percorrido ?? null`);
+    check("grade começo: quem nunca marcou nada vê 'O que você já pagou?'", (await comeco()) === "primeira" && (await pct()) === null, String(await comeco()));
+    await semRolagem("[primeira visita]");
+    await shot("grade-primeira-visita");
+    const doNivel = (n) => geral.obrigatorias.filter((o) => o.nivel === n).map((o) => o.code).sort().join();
+    const pagasDe = async () => Object.entries(await marcas()).filter(([, m]) => m === "feita").map(([c]) => c).sort().join();
+    await tap(`(b)=>b.dataset.inteiro==="1"`, "[data-inteiro]"); await sleep(250);
+    check("grade começo: tocar em '1º semestre' marca as matérias dele", (await pagasDe()) === doNivel(1), await pagasDe());
+    const chTot = geral.obrigatorias.reduce((a, o) => a + D.componentes[o.code].ch, 0) + geral.chOptMin;
+    const ch1 = geral.obrigatorias.filter((o) => o.nivel === 1).reduce((a, o) => a + D.componentes[o.code].ch, 0);
+    check(`grade começo: a barra mostra o caminho feito (${ch1} de ${chTot} h)`, (await pct()) === String(Math.floor((100 * ch1) / chTot)) && (await comeco()) === "primeira", String(await pct()));
+    const aviso = await ev(`document.querySelector("[data-feito]")?.innerText ?? ""`);
+    check("grade começo: o aviso diz o que mudou e traz Desfazer", /1º semestre inteiro/.test(aviso) && /Desfazer/.test(aviso), aviso);
+    await tap(`(b)=>b.dataset.acao==="desfazer"`, "[data-feito] button"); await sleep(250);
+    check("grade começo: Desfazer volta ao que era e o aviso some", (await pagasDe()) === "" && !(await ev(`!!document.querySelector("[data-feito]")`)), await pagasDe());
+    await tap(`(b)=>b.dataset.inteiro==="1"`, "[data-inteiro]"); await tap(`(b)=>b.dataset.inteiro==="2"`, "[data-inteiro]"); await tap(`(b)=>b.dataset.inteiro==="2"`, "[data-inteiro]"); await sleep(250);
+    check("grade começo: tocar de novo num semestre tira as marcas dele", (await pagasDe()) === doNivel(1), await pagasDe());
+    await tap(`(b)=>b.dataset.acao==="comecar"`); await sleep(300);
+    check("grade começo: depois de Pronto vêm as três perguntas", (await comeco()) === "perguntas" && (await ev(`document.querySelectorAll("[data-pergunta]").length`)) === 3, String(await comeco()));
+    await semRolagem("[três perguntas]");
+    await shot("grade-perguntas");
+    await tap(`(b)=>b.dataset.pergunta==="proximo"`, "[data-pergunta]"); await sleep(900);
+    const prox = await ev(`(()=>{const s=document.querySelector('[data-semestre="1"]');if(!s)return null;const r=s.getBoundingClientRect();return {y:Math.round(r.top),t:s.querySelector("h3").innerText,fechados:[...document.querySelectorAll("[data-semestre] details")].every(d=>!d.open)}})()`);
+    check("grade começo: 'O que eu pago no próximo semestre?' leva ao plano montado, com o próximo aberto e os outros numa linha", prox && prox.y >= 100 && prox.y < 400 && /Próximo semestre/.test(prox.t) && prox.fechados, JSON.stringify(prox));
+    await shot("grade-proximo-semestre");
+    await tap(`(b)=>b.dataset.pergunta==="indice"`, "[data-pergunta]"); await sleep(500);
+    check("grade começo: 'Como está meu índice?' leva aos índices, cada um com uma frase", (await ev(`document.querySelectorAll("[data-indice-frase]").length`)) === 5);
+    // volta ao estado vazio para o resto do teste; a primeira visita não se repete para quem tocou em Pronto
+    await ev(`localStorage.setItem("caderno:grade:v1", JSON.stringify({comecou:true, perfil:"adequado"}))`); await go("/"); await go("/grade#materias");
+    await waitFor(`document.querySelector("[data-grade-pronta]")`);
+    check("grade começo: quem já tocou em Pronto não vê a primeira visita de novo", (await comeco()) === "perguntas", String(await comeco()));
+  }
+  await tap(`(b)=>b.dataset.acao==="ajustes"`); await sleep(200);
   await tap(`(b)=>b.dataset.info==="Sobre esta estrutura"`, "[data-info]");
   const info = await waitFor(`document.querySelector("[data-estrutura-info]")?.innerText||null`);
   await tap(`(b)=>b.getAttribute("aria-label")==="Fechar"`, "[data-info-aberto] button"); await sleep(250);
@@ -1141,7 +1177,8 @@ if (only("grade")) {
 
   // detalhe: pré-requisito com nome e ementa carregada sob demanda
   await tap(`(b)=>b.closest("li")?.dataset.code==="ECT3302"`, "[data-nivel] li button[aria-expanded]");
-  const det = await waitFor(`(()=>{const d=document.querySelector('[data-detalhe="ECT3302"]');return d && !/carregando/.test(d.innerText) ? d.innerText : null})()`);
+  await tap(`(s)=>s.closest("[data-mais]")?.dataset.mais==="ECT3302"`, "[data-mais] summary");
+  const det = await waitFor(`(()=>{const d=document.querySelector('[data-detalhe="ECT3302"]');return d && /Equivalências/.test(d.innerText) && !/carregando/.test(d.innerText) ? d.innerText : null})()`);
   check("grade: Cálculo II mostra Cálculo I (ECT3207) como pré-requisito e a ementa", det && /Cálculo Diferencial e Integral I \(ECT3207\)/.test(det) && /Séries de potência/i.test(det), String(det).slice(0, 300));
 
   // turmas do semestre no detalhe: as mesmas do arquivo raspado, com o horário descrito pelo mesmo leitor
@@ -1260,6 +1297,8 @@ if (only("grade")) {
   await tap(`(b)=>b.dataset.perfil==="personalizado"`); await sleep(200);
   await setInput("#meta", 5); await sleep(100);
   await tap(`(b)=>b.dataset.acao==="montar"`); await sleep(500);
+  await tap(`(b)=>b.dataset.acao==="abrir-semestres"`); await sleep(200);
+  check("grade plano: 'Abrir todos os semestres' abre todos", await ev(`[...document.querySelectorAll("[data-semestre] details")].every(d=>d.open)`));
   const lerPlano = () => ev(`[...document.querySelectorAll("[data-semestre]")].map(s=>({resumo:s.querySelector("[data-resumo]").innerText, codes:[...s.querySelectorAll("li[data-code]")].map(l=>l.dataset.code)}))`);
   let pl = await lerPlano();
   m = await marcas();
@@ -1278,7 +1317,7 @@ if (only("grade")) {
   await sleep(400);
   const imp = await ev(`({v:document.querySelector("[data-veredito]")?.dataset.veredito, t:document.querySelector("[data-veredito]")?.innerText, meta:document.querySelector("#meta").value})`);
   const min = G.planejar(g, { ...ent, meta: 1 }).minimo;
-  check(`grade plano: meta de 1 semestre é impossível e diz o mínimo (${min})`, imp.meta === "1" && imp.v === "impossivel" && imp.t.includes(`O mínimo é ${min} semestres`), JSON.stringify(imp));
+  check(`grade plano: meta de 1 semestre é impossível e diz o mínimo (${min})`, imp.meta === "1" && imp.v === "impossivel" && imp.t.includes(`Dá em ${min} semestres`), JSON.stringify(imp));
   await shot("grade-plano-impossivel");
 
   // índices: trazer as pagas, notas, períodos; conferir com o motor
@@ -1326,7 +1365,6 @@ if (only("grade")) {
     const S = await import(`${ROOT}/scripts/grade/historico-sintetico.ts`);
     const H = await import(`${ROOT}/src/lib/historico.ts`);
     const T = await import(`${ROOT}/src/lib/pdf-texto.ts`);
-    const { inflateSync } = await import("node:zlib");
     const { mkdtempSync, writeFileSync } = await import("node:fs");
     const { tmpdir } = await import("node:os");
     const dir = mkdtempSync(tmpdir() + "/e2e-historico-");
@@ -1354,7 +1392,8 @@ if (only("grade")) {
     check("grade histórico: canto do PDF no topo, antes das abas, sem estourar 412 px", canto && canto.w <= VW && canto.acimaDasAbas && /Histórico do SIGAA/.test(canto.txt), JSON.stringify(canto));
     await escolher("historico_sintetico.pdf");
     const resumo = await waitFor(`document.querySelector("[data-historico-resumo]")?.innerText || null`);
-    const h = H.lerHistorico(await T.textoDoPdf(S.pdfHistoricoSintetico(), async (b) => new Uint8Array(inflateSync(b))));
+    check("grade histórico: o Desfazer da marca de antes some, porque desfazê-la agora apagaria o PDF junto", !(await ev(`!!document.querySelector("[data-feito]")`)));
+    const h = H.lerHistorico(await T.textoDoPdf(S.pdfHistoricoSintetico()));
     const esp = H.aplicarHistorico(h, g, { ECT3203: "feita", DCA3606: "quero" });
     const st = await lerGrade();
     check("grade histórico: marcas iguais às do motor (6 pagas, 3 pagando, ECT3203 sem Paguei, DCA3606 mantida)", ordena(st.marcas ?? {}) === ordena(esp.marcas) && esp.pagas.length === 6 && esp.cursando.length === 3, `${ordena(st.marcas ?? {})} vs ${ordena(esp.marcas)}`);
@@ -1378,7 +1417,10 @@ if (only("grade")) {
     // plano: contando o que está pagando, ele não volta; sem contar, volta (optativa como quero). A grade nova está
     // no perfil Adequado, então o esperado sai de entradaDoPerfil.
     await tapText("Plano", "[role=tab]"); await sleep(400);
+    check("grade histórico: com as matérias já marcadas, os passos 1 e 2 vêm recolhidos com o resumo", (await ev(`[...document.querySelectorAll('[data-acao="abrir-passo"]')].map(b=>b.getAttribute("aria-expanded")).join()`)) === "false,false" && /obrigatórias pagas, 2 pagando|obrigatórias pagas, \d pagando/.test(await ev(`document.querySelector("[data-contagem-obrig]").innerText`)));
+    await tap(`(b)=>b.dataset.acao==="abrir-passo"&&b.closest("[data-passo-n]").dataset.passoN==="1"`); await sleep(200);
     await tap(`(b)=>b.dataset.acao==="montar"`); await sleep(500);
+    await tap(`(b)=>b.dataset.acao==="abrir-semestres"`); await sleep(200);
     const de = (mm, k) => Object.keys(mm).filter((c) => mm[c] === k);
     const planoDe = async () => (await lerPlano()).map((s) => s.codes);
     const entDe = (stx, base) => (stx.perfil && stx.perfil !== "personalizado" ? G.entradasDosPerfis(g, { ...base, sugerir: ctxDe(stx) })[stx.perfil] : { ...base, meta: stx.meta, chMax: stx.chMax || geral.chMaxPeriodo, sugerir: ctxDe(stx) });

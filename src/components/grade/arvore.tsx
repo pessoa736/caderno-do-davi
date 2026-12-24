@@ -1,8 +1,11 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Info } from "@/components/ui/info";
+import { cn } from "@/lib/utils";
 import { arvore, cadeia, codigosDe, posicoes, satisfaz, type Grade } from "@/lib/grade";
 import type { Marca } from "@/lib/grade-store";
+import { larguraTexto, quebrar } from "@/lib/largura-texto";
+import { jaPode } from "@/lib/grade-resumo";
 import { Detalhe, MarcaBotoes } from "./comum";
 
 const W = 156;
@@ -17,17 +20,20 @@ const KMAX = 2;
 type Vista = { x: number; y: number; k: number };
 const limita = (k: number) => Math.min(KMAX, Math.max(KMIN, k));
 
-const corta = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s);
+const LETRA = 11; // tamanho do nome no quadro da matéria
 
-/** Quebra o nome em até duas linhas de ~25 caracteres. */
+/** O nome em até duas linhas que cabem no quadro, medidas pela largura das letras da fonte. A segunda termina em "…" se sobrar texto. */
 function duasLinhas(nome: string): [string, string] {
-  const max = 25;
-  if (nome.length <= max) return [nome, ""];
-  const palavras = nome.split(" ");
-  let a = "";
-  while (palavras.length && (a + " " + palavras[0]).trim().length <= max) a = (a + " " + palavras.shift()).trim();
-  if (!a) a = palavras.shift() ?? "";
-  return [corta(a, max), corta(palavras.join(" "), max)];
+  const max = W - 14;
+  const cabe = (s: string) => larguraTexto(s, LETRA) * 1.03 <= max; // peso 500 é um pouco mais largo que o 400 da tabela
+  const corta = (s: string) => {
+    if (cabe(s)) return s;
+    let n = s.length;
+    while (n > 1 && !cabe(s.slice(0, n).trimEnd() + "…")) n--;
+    return s.slice(0, n).trimEnd() + "…";
+  };
+  const [a = "", ...resto] = quebrar(nome, max / 1.03, LETRA);
+  return [corta(a), corta(resto.join(" "))];
 }
 
 export function Arvore({ g, marcas }: { g: Grade; marcas: Record<string, Marca> }) {
@@ -210,6 +216,7 @@ export function Arvore({ g, marcas }: { g: Grade; marcas: Record<string, Marca> 
 
   const feito = (c: string) => marcas[c] === "feita";
   const liberada = (c: string) => !feito(c) && satisfaz(g.itens.get(c)!.pre, feito);
+  const podem = useMemo(() => jaPode(g, marcas, false), [g, marcas]);
   const aceso = (c: string) => !destaque || c === sel2 || destaque.antes.has(c) || destaque.depois.has(c);
 
   const arestas: { de: string; para: string; co: boolean }[] = [];
@@ -228,6 +235,28 @@ export function Arvore({ g, marcas }: { g: Grade; marcas: Record<string, Marca> 
           <p>Arraste para mover; use dois dedos, ou a roda do mouse, para aproximar e afastar.</p>
         </Info>
       </p>
+      {podem.length > 0 && (
+        <div className="space-y-1.5" data-ja-posso>
+          <h2 className="text-sm font-semibold">Você já pode pagar</h2>
+          <div className="flex flex-wrap gap-1.5">
+            {podem.map((it) => (
+              <button
+                key={it.code}
+                type="button"
+                aria-pressed={it.code === sel2}
+                data-pode={it.code}
+                onClick={() => {
+                  setSel(it.code);
+                  centraliza(it.code);
+                }}
+                className={cn("min-h-9 rounded-full border-2 px-3 text-left text-xs leading-tight pointer-coarse:min-h-11", it.code === sel2 ? "border-[var(--red)]" : "border-foreground/60 hover:bg-accent")}
+              >
+                {it.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
         <span className="flex items-center gap-1.5">
           <span className="inline-block size-3 rounded-sm border border-[var(--green)] bg-[var(--green)]/30" /> já paguei
@@ -244,7 +273,19 @@ export function Arvore({ g, marcas }: { g: Grade; marcas: Record<string, Marca> 
         <span className="flex items-center gap-1.5">
           <span className="inline-block size-3 rounded-sm border border-border bg-card" /> ainda bloqueada
         </span>
-        <label className="ml-auto flex min-h-10 items-center gap-2 text-sm">
+      </div>
+      {/* os botões ficam fora do desenho: em cima dele, cobriam as matérias do canto */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <button type="button" aria-label="Afastar" onClick={() => botaoZoom(1 / 1.3)} className="size-11 rounded-md border text-lg leading-none hover:bg-accent">
+          −
+        </button>
+        <button type="button" aria-label="Aproximar" onClick={() => botaoZoom(1.3)} className="size-11 rounded-md border text-lg leading-none hover:bg-accent">
+          +
+        </button>
+        <button type="button" onClick={verTudo} className="h-11 rounded-md border px-3 text-sm hover:bg-accent" data-acao="ver-tudo">
+          Ver tudo
+        </button>
+        <label className="ml-auto flex min-h-11 items-center gap-2 text-sm">
           <input type="checkbox" checked={todas} onChange={(e) => setTodas(e.target.checked)} className="size-4" />
           todas as optativas com requisito
         </label>
@@ -342,11 +383,11 @@ export function Arvore({ g, marcas }: { g: Grade; marcas: Record<string, Marca> 
                 <text x={7} y={13} fontSize={10} className="fill-muted-foreground font-mono">
                   {n.code} · {it.ch} h{it.nivel ? ` · ${it.nivel}º` : ""}
                 </text>
-                <text x={7} y={27} fontSize={11.5} className="fill-foreground" fontWeight={500}>
+                <text x={7} y={27} fontSize={LETRA} className="fill-foreground" fontWeight={500}>
                   {l1}
                 </text>
                 {l2 && (
-                  <text x={7} y={40} fontSize={11.5} className="fill-foreground" fontWeight={500}>
+                  <text x={7} y={40} fontSize={LETRA} className="fill-foreground" fontWeight={500}>
                     {l2}
                   </text>
                 )}
@@ -355,17 +396,6 @@ export function Arvore({ g, marcas }: { g: Grade; marcas: Record<string, Marca> 
           })}
           </g>
         </svg>
-        <div className="absolute right-2 top-2 flex gap-1.5" onPointerDown={(e) => e.stopPropagation()}>
-          <button type="button" aria-label="Afastar" onClick={() => botaoZoom(1 / 1.3)} className="size-10 rounded-md border bg-background/90 text-lg leading-none shadow-sm">
-            −
-          </button>
-          <button type="button" aria-label="Aproximar" onClick={() => botaoZoom(1.3)} className="size-10 rounded-md border bg-background/90 text-lg leading-none shadow-sm">
-            +
-          </button>
-          <button type="button" onClick={verTudo} className="h-10 rounded-md border bg-background/90 px-3 text-sm shadow-sm" data-acao="ver-tudo">
-            Ver tudo
-          </button>
-        </div>
       </div>
       <p className="text-xs text-muted-foreground">
         {nos.length} matérias

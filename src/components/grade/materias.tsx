@@ -1,8 +1,11 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import type { Grade, Item } from "@/lib/grade";
-import type { Marca } from "@/lib/grade-store";
+import { niveis, semestreInteiro } from "@/lib/grade-resumo";
+import { lerGradeSalva, setGrade, type Marca } from "@/lib/grade-store";
 import { Info } from "@/components/ui/info";
+import { cn } from "@/lib/utils";
 import { Detalhe, MarcaBotoes } from "./comum";
 import { ProfessoresPreferidos } from "./professores";
 
@@ -18,7 +21,7 @@ function Linha({ g, item, marca, marcas }: { g: Grade; item: Item; marca?: Marca
           type="button"
           onClick={() => setAberto((v) => !v)}
           aria-expanded={aberto}
-          className="min-h-9 min-w-0 flex-1 text-left"
+          className="min-h-9 min-w-0 flex-1 text-left pointer-coarse:min-h-11"
         >
           <span className="block text-sm font-medium leading-snug">{item.name}</span>
           <span className="block font-mono text-xs text-muted-foreground">
@@ -36,16 +39,62 @@ function Linha({ g, item, marca, marcas }: { g: Grade; item: Item; marca?: Marca
   );
 }
 
+/** Um semestre ideal. O que já está todo pago começa recolhido: sobra na tela o que ainda pede uma decisão. */
+function Nivel({ g, n, its, marcas, fechado, alternar }: { g: Grade; n: number; its: Item[]; marcas: Record<string, Marca>; fechado: boolean; alternar: () => void }) {
+  const pagas = its.filter((it) => marcas[it.code] === "feita").length;
+  const tudo = pagas === its.length;
+  return (
+    <div className="self-start rounded-lg border bg-card/60 px-3 py-1" data-nivel={n}>
+      <div className="flex items-center gap-2">
+        <h3 className="min-w-0 flex-1">
+          <button type="button" aria-expanded={!fechado} onClick={alternar} className="flex min-h-11 w-full items-center gap-2 text-left" data-acao="abrir-nivel">
+            <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", fechado && "-rotate-90")} aria-hidden />
+            <span className="text-sm font-semibold">{n}º semestre</span>
+            <span className="text-sm text-muted-foreground" data-nivel-resumo>
+              {tudo ? "tudo pago" : pagas ? `${pagas} de ${its.length} pagas` : `${its.length} ${its.length === 1 ? "matéria" : "matérias"} · ${its.reduce((a, it) => a + it.ch, 0)} h`}
+            </span>
+          </button>
+        </h3>
+        {!tudo && (
+          <button
+            type="button"
+            onClick={() => setGrade({ marcas: semestreInteiro(its, marcas) }, `${n}º semestre inteiro, marcado como pago.`)}
+            className="min-h-9 shrink-0 rounded-md border px-2.5 text-xs font-medium text-muted-foreground hover:bg-accent pointer-coarse:min-h-11"
+            data-acao="paguei-tudo"
+          >
+            Paguei tudo
+          </button>
+        )}
+      </div>
+      {!fechado && (
+        <ul className="border-t">
+          {its.map((it) => (
+            <Linha key={it.code} g={g} item={it} marca={marcas[it.code]} marcas={marcas} />
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export function Materias({ g, marcas, professores }: { g: Grade; marcas: Record<string, Marca>; professores: string[] }) {
   const [busca, setBusca] = useState("");
   const [soMarcadas, setSoMarcadas] = useState(false);
   const [limite, setLimite] = useState(30);
   const itens = [...g.itens.values()];
-  const niveis = useMemo(() => {
-    const m = new Map<number, Item[]>();
-    for (const it of g.itens.values()) if (it.obrigatoria) m.set(it.nivel!, [...(m.get(it.nivel!) ?? []), it]);
-    return [...m.entries()].sort((a, b) => a[0] - b[0]);
-  }, [g]);
+  const semestres = useMemo(() => niveis(g), [g]);
+  // recolhido só o que já estava pago quando a aba abriu: marcar a última matéria não some com a lista debaixo do dedo
+  const [fechados, setFechados] = useState<ReadonlySet<number>>(new Set());
+  useEffect(() => {
+    const m = lerGradeSalva().marcas;
+    setFechados(new Set(semestres.filter(([, its]) => its.every((it) => m[it.code] === "feita")).map(([n]) => n)));
+  }, [semestres]);
+  const alternar = (n: number) =>
+    setFechados((s) => {
+      const t = new Set(s);
+      if (!t.delete(n)) t.add(n);
+      return t;
+    });
   const q = semAcento(busca.trim());
   const optativas = itens
     .filter((it) => !it.obrigatoria)
@@ -71,20 +120,8 @@ export function Materias({ g, marcas, professores }: { g: Grade; marcas: Record<
           Obrigatórias, por semestre ideal
         </h2>
         <div className="grid gap-4 lg:grid-cols-2">
-          {niveis.map(([n, its]) => (
-            <div key={n} className="rounded-lg border bg-card/60 px-3 py-2" data-nivel={n}>
-              <h3 className="flex items-baseline justify-between pt-1 text-sm font-semibold">
-                <span>{n}º semestre</span>
-                <span className="font-normal text-muted-foreground">
-                  {its.length} {its.length === 1 ? "matéria" : "matérias"} · {its.reduce((a, it) => a + it.ch, 0)} h
-                </span>
-              </h3>
-              <ul>
-                {its.map((it) => (
-                  <Linha key={it.code} g={g} item={it} marca={marcas[it.code]} marcas={marcas} />
-                ))}
-              </ul>
-            </div>
+          {semestres.map(([n, its]) => (
+            <Nivel key={n} g={g} n={n} its={its} marcas={marcas} fechado={fechados.has(n)} alternar={() => alternar(n)} />
           ))}
         </div>
       </section>

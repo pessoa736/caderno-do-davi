@@ -16,7 +16,7 @@ export function Info({ titulo, children, jogo, className }: { titulo: string; ch
         aria-label={`Saiba mais: ${titulo}`}
         data-info={titulo}
         className={cn(
-          "-my-2 inline-grid size-9 shrink-0 place-items-center rounded-full align-middle",
+          "-my-2 inline-grid size-9 shrink-0 place-items-center rounded-full align-middle pointer-coarse:-my-3 pointer-coarse:size-11",
           jogo ? "text-[#a99c84] hover:bg-white/10 hover:text-[#f1e6d0]" : "text-muted-foreground hover:bg-accent hover:text-foreground",
           className,
         )}

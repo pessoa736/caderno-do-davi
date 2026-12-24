@@ -121,6 +121,7 @@ function lerGrade(v: unknown, descartados: { n: number }): GradeState | undefine
     perfil: (PERFIS_IDS as readonly string[]).includes(v.perfil as string) ? (v.perfil as GradeState["perfil"]) : "personalizado",
     linhas,
     ...(professores.length ? { professores } : {}),
+    ...(v.comecou === true ? { comecou: true } : {}),
   };
 }
 
