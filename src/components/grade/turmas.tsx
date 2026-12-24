@@ -93,7 +93,7 @@ export function TurmasDe({ code }: { code: string }) {
             </a>
             .
           </p>
-          <p>Toque no coração para marcar os professores de que você gosta: as turmas deles passam na frente.</p>
+          <p>Toque na estrela para marcar os professores de que você gosta: as turmas deles passam na frente.</p>
         </Info>
       </p>
     </div>

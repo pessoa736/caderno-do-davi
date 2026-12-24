@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Heart } from "lucide-react";
+import { Star } from "lucide-react";
 import { Info } from "@/components/ui/info";
 import { cn } from "@/lib/utils";
 import { MAX_PREFERIDOS, notaTexto, type BaseDocentes } from "@/lib/docentes";
@@ -20,7 +20,7 @@ export function carregarDocentes(): Promise<DadosDocentes> {
   return cache;
 }
 
-/** Um professor: o nome, a nota dos alunos e o coração que marca "gosto". */
+/** Um professor: o nome, a nota dos alunos e a estrela que marca "gosto". */
 export function Professor({ id, base, gosto }: { id: string; base: BaseDocentes; gosto: boolean }) {
   const d = base.docentes[id];
   if (!d) return null;
@@ -33,7 +33,7 @@ export function Professor({ id, base, gosto }: { id: string; base: BaseDocentes;
         onClick={() => alternarProfessor(id)}
         className="-ml-2 grid size-9 shrink-0 place-items-center rounded-md hover:bg-accent"
       >
-        <Heart aria-hidden className={cn("size-4", gosto ? "fill-[var(--red)] text-[var(--red)]" : "text-muted-foreground")} />
+        <Star aria-hidden className={cn("size-4", gosto ? "fill-[var(--hl)] text-[var(--hl)]" : "text-muted-foreground")} />
       </button>
       <span className="min-w-0 text-xs leading-snug">
         {d.nome}{" "}
@@ -73,8 +73,8 @@ export function ProfessoresPreferidos({ preferidos }: { preferidos: string[] }) 
       </summary>
       <div className="space-y-2 pb-3">
         <p className="flex items-center gap-1 text-xs text-muted-foreground">
-          Busque e toque no coração.
-          <Info titulo="Para que serve o coração">
+          Busque e toque na estrela.
+          <Info titulo="Para que serve a estrela">
             <p>
               As turmas de quem você marcou passam na frente na Party e ganham o selo de sugerida em cada matéria. As outras são sugeridas pela nota
               que os alunos dão no SIGAA.

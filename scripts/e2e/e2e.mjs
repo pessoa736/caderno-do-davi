@@ -222,7 +222,8 @@ await shot("home-unidades");
     check("leitura: na aba Quiz o tempo para e só aparece o cadeado com o tempo que falta", l1.s - l0.s <= 1.5 && trava.trava && /Faltam/.test(trava.texto ?? ""), JSON.stringify([l0.s, l1.s, trava]));
     await tapText("Ir para a leitura", "button");
     await sleep(600);
-    await ev(`window.scrollTo(0, document.body.scrollHeight)`);
+    // no fim da página o último pedaço do texto ainda ocupa a tela, e aí o tempo conta: um espaço embaixo tira o texto de vista
+    await ev(`(()=>{const d=document.createElement("div");d.style.height="100vh";document.body.append(d);window.scrollTo(0, document.documentElement.scrollHeight);return true})()`);
     await sleep(2500);
     const l2 = await lt();
     await sleep(2000);
@@ -1047,7 +1048,7 @@ if (only("grade")) {
     await ev(`document.querySelector('[data-turmas="ECT3302"]')?.scrollIntoView({block:"center"})`); await sleep(300);
     await shot("grade-turmas");
 
-    // professores: nome e nota em cada turma, o coração marca, a turma dele vira a sugerida, e a marca sobrevive à recarga
+    // professores: nome e nota em cada turma, a estrela marca, a turma dele vira a sugerida, e a marca sobrevive à recarga
     const X = await import(`${ROOT}/src/content/grade/docentes.ts`);
     const N = await import(`${ROOT}/src/lib/docentes.ts`);
     const base = { docentes: X.docentes, porTurma: X.docentesDaTurma, media: X.docentesConsulta.media };
@@ -1603,6 +1604,16 @@ if (only("party")) {
   const q1 = await perg();
   await sleep(500); await B.shot("party-pergunta");
   await semRolagem(B, "perguntas");
+  // a estrela marca o professor sem trocar a pergunta que está na tela
+  const estrela = () => B.ev(`document.querySelector("[data-pergunta] [data-gosto]")?.getAttribute("aria-pressed") ?? "sem professor"`);
+  await B.tap(`(b)=>b.offsetParent`, "[data-pergunta] [data-gosto]");
+  await sleep(300);
+  const marcado = await estrela();
+  await B.shot("party-pergunta-estrela");
+  check("party: a estrela marca o professor e a pergunta continua a mesma", marcado === "true" && (await perg()) === q1, `${marcado} ${await perg()}`);
+  await B.tap(`(b)=>b.offsetParent`, "[data-pergunta] [data-gosto]");
+  await sleep(200);
+  check("party: tocar de novo tira a estrela", (await estrela()) === "false", await estrela());
   await B.tap(`(b)=>b.offsetParent`, '[data-resposta="quero"]');
   const q2 = await B.waitFor(`(()=>{const x=document.querySelector("[data-pergunta]")?.dataset.pergunta;return x&&x!==${JSON.stringify(q1)}?x:null})()`);
   check("party: depois de aceitar uma turma, vem outra pergunta", !!q1 && !!q2 && q1.split("/")[0] !== q2.split("/")[0], `${q1} → ${q2}`);

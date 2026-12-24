@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Heart } from "lucide-react";
+import { Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Info } from "@/components/ui/info";
 import { docentes } from "@/content/grade/docentes";
@@ -141,7 +141,7 @@ function Docente({ id, gosto }: { id: string; gosto: boolean }) {
   return (
     <span className="flex items-center gap-1.5">
       <button type="button" aria-pressed={gosto} aria-label={`Gosto de ${d.nome}`} onClick={() => alternarProfessor(id)} className="-ml-2 grid size-10 shrink-0 place-items-center rounded-full hover:bg-white/10" data-gosto={id}>
-        <Heart aria-hidden className={cn("size-5", gosto ? "fill-[#ff7a6b] text-[#ff7a6b]" : "text-[#a99c84]")} />
+        <Star aria-hidden className={cn("size-5", gosto ? "fill-[#e6a93f] text-[#e6a93f]" : "text-[#a99c84]")} />
       </button>
       <span className="min-w-0 text-sm">
         {d.nome} <span className="whitespace-nowrap text-[#a99c84]">{d.nota !== undefined ? `nota ${notaTexto(d.nota)}` : "sem nota"}</span>
@@ -155,7 +155,7 @@ export function PassoPerguntas({ motor, lim, perfil, aoMudar, aoAcabar }: { moto
   const [antes, setAntes] = useState<Ajustes[]>([]); // para desfazer
   const ajustes = perfil.ajustes ?? {};
   const gosto = new Set(perfil.professores ?? []);
-  // o coração não troca a pergunta que está na tela: vale para as próximas
+  // a estrela não troca a pergunta que está na tela: vale para as próximas
   const chave = useMemo(() => JSON.stringify([perfil.ajustes, perfil.bloqueios, perfil.chMax, perfil.estrutura, perfil.marcas]), [perfil]);
   useEffect(() => {
     // num timer: a tela responde ao toque antes de o motor rodar

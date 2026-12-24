@@ -25,7 +25,7 @@ const CINZA: AvatarT = { e: "👤", c: 0 };
 
 const BASE_DOCENTES = { docentes, porTurma: docentesDaTurma, media: 0 };
 
-/** Quem dá a turma, com a nota dos alunos; ♥ nos que esta pessoa marcou (os dos outros não aparecem). */
+/** Quem dá a turma, com a nota dos alunos; ★ nos que esta pessoa marcou (os dos outros não aparecem). */
 function Professores({ code, turma }: { code: string; turma: string }) {
   const gosto = useGrade().professores ?? [];
   const ids = docentesDe(BASE_DOCENTES, code, turma);
@@ -34,7 +34,7 @@ function Professores({ code, turma }: { code: string; turma: string }) {
     <span className="block text-xs text-[#cbbfa8]" data-professores-turma={`${code}/${turma}`}>
       {ids.map((id) => {
         const d = docentes[id];
-        return `${gosto.includes(id) ? "♥ " : ""}${d.nome}${d.nota !== undefined ? ` (${notaTexto(d.nota)})` : ""}`;
+        return `${gosto.includes(id) ? "★ " : ""}${d.nome}${d.nota !== undefined ? ` (${notaTexto(d.nota)})` : ""}`;
       }).join(" · ")}
     </span>
   );
