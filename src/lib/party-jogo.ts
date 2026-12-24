@@ -137,13 +137,18 @@ const str = (x: unknown, max: number): x is string => typeof x === "string" && x
 const int = (x: unknown, min: number, max: number): x is number => Number.isInteger(x) && (x as number) >= min && (x as number) <= max;
 const FASES: Fase[] = ["sala", "horarios", "votacao", "semana"];
 
-/** Tira quebra de linha, caractere de controle, caractere invisível e espaço sobrando. */
+/** Tira quebra de linha, caractere de controle, caractere invisível, pilha de acentos e espaço sobrando. */
 export const limparTexto = (s: string, max: number) =>
   s
+    .slice(0, 20 * max) // corta antes de limpar: o texto vem de fora e pode ser enorme
     .replace(/[\s\u0000-\u001f\u007f-\u009f]+/g, " ") // quebra de linha e tab viram espaço
-    .replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, "") // invisíveis e troca de direção do texto somem
+    // invisíveis e troca de direção do texto somem; os quatro do fim ocupam espaço mas não têm desenho, e dariam um apelido em branco
+    .replace(/[\u00ad\u034f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\u{e0000}-\u{e007f}\u115f\u1160\u2800\u3164\uffa0]/gu, "")
+    .replace(/(\p{M}{3})\p{M}+/gu, "$1") // acento empilhado, que invade as linhas de cima e de baixo
     .trim()
-    .slice(0, max);
+    .slice(0, max)
+    .replace(/[\ud800-\udbff]$/, "") // metade de um emoji cortado no fim
+    .trim();
 
 export const ehAvatar = (x: unknown): x is Avatar => obj(x) && AVATARES.includes(x.e as string) && int(x.c, 0, N_CORES - 1);
 
@@ -270,7 +275,7 @@ export function proximaProposta(r: ResultadoParty, decididas: Set<string>, pacto
 
 /** Fecha a votação: quem não votou conta como se não estivesse. Pacto só com 2 ou mais na turma (contando quem já topou). */
 export function resolverVotos(p: PropostaPub): NonNullable<PropostaPub["fim"]> {
-  const sim = p.quem.filter((a) => p.votos[a] === true);
+  const sim = p.quem.filter((a) => p.votos[a] === true); // a comparação com `true` deixa de fora um apelido como "constructor", que todo objeto tem
   const nao = p.quem.filter((a) => p.votos[a] === false);
   return { fechou: sim.length + p.ja.length >= 2, sim, nao };
 }

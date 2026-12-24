@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { ArrowUp, CheckCircle2, Eraser, ListChecks, ListOrdered, NotebookPen, Play, Puzzle, SquarePen, XCircle } from "lucide-react";
 
 type Mode = "blocos" | "pseudo" | "editor";
+const MODOS: unknown[] = ["blocos", "pseudo", "editor"] satisfies Mode[];
 
 interface Verdict {
   passed: number;
@@ -66,19 +67,26 @@ export function LuaLab({ p, spec }: { p: PublicProblem; spec: LuaSpec }) {
   const defs = useMemo(() => gerarAnotacoes(spec.signature, [...p.examples, ...p.hidden]), [spec.signature, p.examples, p.hidden]);
   const campos = useMemo(() => [...new Set([...(spec.note ?? "").matchAll(/([A-Za-z_]\w*) = /g)].map((m) => m[1]))], [spec.note]);
 
+  const [lido, setLido] = useState(false); // só grava depois de ler: gravar antes apagaria o que estava salvo
+
   useEffect(() => {
     try {
       const s = JSON.parse(localStorage.getItem(key) ?? "null");
       if (s) {
-        setMode(s.mode ?? "blocos");
-        setPlaced((s.placed ?? []).filter((i: number) => i < pool.length));
-        setCode(s.code ?? "");
+        // o que foi salvo pode ser de uma versão antiga do problema ou de um arquivo carregado em /progresso
+        if (MODOS.includes(s.mode)) setMode(s.mode);
+        if (Array.isArray(s.placed)) setPlaced([...new Set<unknown>(s.placed)].filter((i): i is number => Number.isInteger(i) && (i as number) >= 0 && (i as number) < pool.length));
+        if (typeof s.code === "string") setCode(s.code);
       }
     } catch {}
+    setLido(true);
   }, [key, pool.length]);
   useEffect(() => {
-    localStorage.setItem(key, JSON.stringify({ mode, placed, code }));
-  }, [key, mode, placed, code]);
+    if (!lido) return;
+    try {
+      localStorage.setItem(key, JSON.stringify({ mode, placed, code }));
+    } catch {} // armazenamento cheio ou bloqueado: o código vale só até fechar a página
+  }, [key, lido, mode, placed, code]);
 
   const assembled = [spec.signature, ...placed.map((i) => pool[i]), "end"].join("\n");
   const program = mode === "editor" ? code : assembled;

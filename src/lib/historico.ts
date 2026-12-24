@@ -55,7 +55,11 @@ const CODIGO = /^[A-Z]{3}\d{4}(\.\d)?$/;
 /** Agrupa itens pela altura (tolerância de 1,5 pt), de cima para baixo e da esquerda para a direita. */
 export function linhasDeTexto(itens: ItemTexto[]): ItemTexto[][] {
   const porFluxo = new Map<number, ItemTexto[]>();
-  for (const it of itens) porFluxo.set(it.fluxo, [...(porFluxo.get(it.fluxo) ?? []), it]);
+  for (const it of itens) {
+    const f = porFluxo.get(it.fluxo);
+    if (f) f.push(it);
+    else porFluxo.set(it.fluxo, [it]);
+  }
   const out: ItemTexto[][] = [];
   for (const f of [...porFluxo.keys()].sort((a, b) => a - b)) {
     const its = porFluxo.get(f)!.slice().sort((a, b) => b.y - a.y || a.x - b.x);
@@ -81,7 +85,7 @@ export function lerHistorico(itens: ItemTexto[]): Historico {
   let curso: string | null = null;
   let enfase: string | null = null;
   let emPendentes = false;
-  const pendentes: string[] = [];
+  const pendentes = new Set<string>();
   ls.forEach((l, i) => {
     const txt = l.map((x) => x.texto.trim());
     const mc = txt.join(" ").match(/\bMC:\s*(\d+[.,]\d+)/);
@@ -96,7 +100,7 @@ export function lerHistorico(itens: ItemTexto[]): Historico {
     // lista de obrigatórias pendentes (fim do histórico, pode passar de página): código em x≈52, sem período
     if (/Obrigat[óo]rios\s+Pendentes/i.test(txt.join(" "))) emPendentes = true;
     else if (emPendentes && !CODIGO.test(txt[0] ?? "") && /Componentes Curriculares|Optativ/i.test(txt.join(" "))) emPendentes = false;
-    if (emPendentes && l[0].x < 70 && CODIGO.test(txt[0]) && !pendentes.includes(txt[0])) pendentes.push(txt[0]);
+    if (emPendentes && l[0].x < 70 && CODIGO.test(txt[0])) pendentes.add(txt[0]);
 
     const p = l.findIndex((x) => x.x < 70 && PERIODO.test(x.texto.trim()));
     if (p < 0) return;
@@ -138,7 +142,7 @@ export function lerHistorico(itens: ItemTexto[]): Historico {
     curriculo,
     curso,
     enfase,
-    pendentes,
+    pendentes: [...pendentes],
     desconhecidas: [...desconhecidas],
   };
 }
@@ -222,9 +226,10 @@ export function aplicarHistorico(h: Historico, g: Grade, marcasAntes: Record<str
   const cursando: string[] = [];
   const desmarcadas: string[] = [];
   const foraDaGrade: Aplicado["foraDaGrade"] = [];
+  const ultima = new Map(h.linhas.map((l) => [l.code, l]));
   for (const [code, m] of melhor) {
     if (!g.itens.has(code)) {
-      const l = h.linhas.filter((x) => x.code === code).pop()!;
+      const l = ultima.get(code)!;
       foraDaGrade.push({ code, nome: l.nome, sigla: l.sigla });
       continue;
     }

@@ -1,5 +1,9 @@
 import fengari from "fengari";
-import { checkSyntax, runLua } from "../lib/lua-harness";
+import { luaG_runerror } from "fengari/src/ldebug.js";
+import { TValue } from "fengari/src/lobject.js";
+import { checkSyntax, limitarTexto, runLua } from "../lib/lua-harness";
+
+limitarTexto(TValue, luaG_runerror);
 
 self.onmessage = (e: MessageEvent<{ code: string; fn: string; cases: unknown[][] } | { check: string; id: number }>) => {
   if ("check" in e.data) {

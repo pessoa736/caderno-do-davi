@@ -7,6 +7,11 @@ import { limparPreferidos } from "./docentes.ts";
 
 export const APP = "estudos-ect";
 export const VERSAO = 1;
+/**
+ * Tetos do arquivo que chega. O navegador guarda uns 5 milhões de letras por site; um progresso com tudo respondido e
+ * todos os códigos Lua salvos fica abaixo de 300 mil.
+ */
+export const TETO = { texto: 5_000_000, registros: 20_000, chave: 200, codigos: 500, codigo: 100_000, linhas: 500 };
 
 /** Código salvo de cada problema do Lua Lab (chave `lua:<id>` no localStorage). */
 export type LuaSalvo = Record<string, { mode?: string; placed?: number[]; code?: string }>;
@@ -26,14 +31,20 @@ export function montarArquivo(progresso: State, lua: LuaSalvo, grade?: GradeStat
 
 const obj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const num = (v: unknown) => typeof v === "number" && Number.isFinite(v);
+const texto = (v: unknown, max: number): v is string => typeof v === "string" && v.length <= max;
 
 /** Só os registros com o formato certo passam; o resto é descartado e contado. */
-function filtra<T>(v: unknown, ok: (x: unknown) => x is T, descartados: { n: number }): Record<string, T> {
+function filtra<T>(v: unknown, ok: (x: unknown) => x is T, descartados: { n: number }, max = TETO.registros): Record<string, T> {
   const out: Record<string, T> = {};
   if (!obj(v)) return out;
+  let n = 0;
   for (const [k, x] of Object.entries(v)) {
-    if (ok(x)) out[k] = x;
-    else descartados.n++;
+    // nome que todo objeto já tem (`__proto__`, `constructor`) não é id de nada daqui e trocaria o protótipo do resultado
+    if (k in Object.prototype || k.length > TETO.chave || !ok(x) || n >= max) descartados.n++;
+    else {
+      out[k] = x;
+      n++;
+    }
   }
   return out;
 }
@@ -42,15 +53,16 @@ const isCard = (x: unknown): x is Card =>
   obj(x) && num(x.box) && (x.box as number) >= 0 && (x.box as number) <= 5 && num(x.due) && num(x.seen) && num(x.right) && (x.right as number) <= (x.seen as number);
 const isNum = (x: unknown): x is number => num(x);
 const isLua = (x: unknown): x is LuaSalvo[string] =>
-  obj(x) && (x.code === undefined || typeof x.code === "string") && (x.placed === undefined || (Array.isArray(x.placed) && x.placed.every(Number.isInteger)));
+  obj(x) && (x.code === undefined || texto(x.code, TETO.codigo)) && (x.placed === undefined || (Array.isArray(x.placed) && x.placed.length <= 200 && x.placed.every(Number.isInteger)));
 
 export type Leitura = { ok: true; arquivo: ArquivoProgresso; descartados: number } | { ok: false; erro: string };
 
 /** Lê o texto de um arquivo salvo. Erros dizem o que está errado, sem jargão. */
-export function lerArquivo(texto: string): Leitura {
+export function lerArquivo(conteudo: string): Leitura {
+  if (conteudo.length > TETO.texto) return { ok: false, erro: "Este arquivo é grande demais para ser um progresso do site." };
   let d: unknown;
   try {
-    d = JSON.parse(texto);
+    d = JSON.parse(conteudo);
   } catch {
     return { ok: false, erro: "O texto não é um arquivo de progresso: ele precisa começar com { e ter sido gerado em Salvar." };
   }
@@ -67,7 +79,7 @@ export function lerArquivo(texto: string): Leitura {
     // arquivos antigos não têm leitura: o campo só entra quando existe, para a ida e volta devolver o mesmo objeto
     ...(p.leitura === undefined ? {} : { leitura: filtra(p.leitura, (x): x is number => num(x) && (x as number) >= 0, descartados) }),
   };
-  const lua = filtra(d.lua, isLua, descartados);
+  const lua = filtra(d.lua, isLua, descartados, TETO.codigos);
   const grade = d.grade === undefined ? undefined : lerGrade(d.grade, descartados);
   return {
     ok: true,
@@ -90,7 +102,7 @@ function lerGrade(v: unknown, descartados: { n: number }): GradeState | undefine
   const linhas: GradeState["linhas"] = [];
   if (Array.isArray(v.linhas))
     for (const l of v.linhas) {
-      if (obj(l) && typeof l.id === "string" && typeof l.code === "string" && typeof l.nome === "string" && num(l.ch) && typeof l.nota === "string" && SITUACOES.includes(l.situacao as string) && (l.periodo === undefined || typeof l.periodo === "string"))
+      if (linhas.length < TETO.linhas && obj(l) && texto(l.id, 80) && texto(l.code, 40) && texto(l.nome, 300) && num(l.ch) && texto(l.nota, 20) && SITUACOES.includes(l.situacao as string) && (l.periodo === undefined || texto(l.periodo, 20)))
         linhas.push({ id: l.id, code: l.code, nome: l.nome, ch: l.ch as number, nota: l.nota, situacao: l.situacao as GradeState["linhas"][number]["situacao"], ...(typeof l.periodo === "string" ? { periodo: l.periodo } : {}) });
       else descartados.n++;
     }

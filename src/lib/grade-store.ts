@@ -47,6 +47,8 @@ function load(): GradeState {
     // grade salva antes dos perfis: fica no personalizado, com a meta e o teto que a pessoa já tinha escolhido
     cache = salvo ? { ...gradeVazia, perfil: "personalizado", ...salvo } : gradeVazia;
     if (!ehEstrutura(cache!.estrutura)) cache = { ...cache!, estrutura: "generalista" };
+    if (!cache!.marcas || typeof cache!.marcas !== "object" || Array.isArray(cache!.marcas)) cache = { ...cache!, marcas: {} };
+    if (!Array.isArray(cache!.linhas)) cache = { ...cache!, linhas: [] };
     // salvo antes do P automático: quem digitou um P e tem matéria sem período continua com o P dela
     if (salvo && !("pManual" in salvo) && cache!.periodos > 0 && cache!.linhas.some((l) => !l.periodo)) cache = { ...cache!, pManual: true };
   } catch {

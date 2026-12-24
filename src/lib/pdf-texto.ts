@@ -2,7 +2,8 @@
 // JasperReports/OpenPDF com Helvetica padrão (WinAnsi), sem fonte embutida, fluxos FlateDecode e o
 // texto posicionado por `Tm`. Não é um leitor de PDF geral: fonte CID/Identity-H, fluxo de objetos
 // e criptografia ficam de fora, e o histórico não usa nenhum deles.
-// A descompressão é injetada: no navegador, `DecompressionStream("deflate")`; no teste, zlib do node.
+// O arquivo vem de fora, então tudo tem teto (LIMITES): um PDF malfeito ou gigante vira uma mensagem de erro, não uma aba travada.
+import { GrandeDemais, inflarAte } from "./inflar.ts";
 
 export interface ItemTexto {
   fluxo: number; // ordem do fluxo de conteúdo no arquivo (página, no histórico)
@@ -12,7 +13,9 @@ export interface ItemTexto {
   texto: string;
 }
 
-export type Inflar = (b: Uint8Array) => Promise<Uint8Array>;
+/** Folga larga sobre um histórico de verdade, que tem menos de 1 MB, umas dezenas de fluxos e alguns milhares de textos. */
+export const LIMITES = { arquivo: 8 * 1024 * 1024, aberto: 24 * 1024 * 1024, fluxos: 2000, itens: 40_000, niveis: 16 };
+const GRANDE = "Este PDF é grande demais para ser um histórico do SIGAA.";
 
 // WinAnsiEncoding: igual ao Latin-1, menos a faixa 0x80–0x9F
 const WIN_ANSI_80: Record<number, string> = {
@@ -28,12 +31,24 @@ const latin1 = (u: Uint8Array, a = 0, b = u.length) => {
 };
 
 /** Fluxos FlateDecode do arquivo, já descomprimidos, na ordem em que aparecem. */
-export async function fluxos(pdf: Uint8Array, inflar: Inflar): Promise<Uint8Array[]> {
+export async function fluxos(pdf: Uint8Array): Promise<Uint8Array[]> {
+  if (pdf.length > LIMITES.arquivo) throw new Error(GRANDE);
   const s = latin1(pdf);
   if (!s.startsWith("%PDF")) throw new Error("O arquivo não é um PDF.");
   if (/\/Encrypt\b/.test(s)) throw new Error("O PDF está protegido por senha; baixe o histórico de novo no SIGAA.");
   const out: Uint8Array[] = [];
-  const re = /<<((?:[^<>]|<<[^<>]*>>|<[^<>]*>)*)>>\s*stream\r?\n/g;
+  let aberto = 0;
+  // objetos que são só um número (o /Length indireto aponta para eles), achados uma vez só
+  let numeros: Map<string, number> | null = null;
+  const numeroDe = (id: string) => {
+    if (!numeros) {
+      numeros = new Map();
+      for (const n of s.matchAll(/(?:^|\s)(\d{1,10}\s{1,8}\d{1,5})\s{1,8}obj\s{0,8}(\d{1,10})/g)) if (!numeros.has(n[1].replace(/\s+/, " "))) numeros.set(n[1].replace(/\s+/, " "), Number(n[2]));
+    }
+    return numeros.get(id);
+  };
+  // o dicionário de um fluxo cabe em poucas linhas: o teto do {0,4000} impede que um arquivo malfeito faça a busca varrer tudo a cada "<<"
+  const re = /<<((?:[^<>]|<<[^<>]{0,4000}>>|<[^<>]{0,4000}>){0,4000})>>\s{0,8}stream\r?\n/g;
   for (let m; (m = re.exec(s)); ) {
     const dic = m[1];
     const ini = m.index + m[0].length;
@@ -42,15 +57,19 @@ export async function fluxos(pdf: Uint8Array, inflar: Inflar): Promise<Uint8Arra
     const lenInd = dic.match(/\/Length\s+(\d+)\s+(\d+)\s+R/);
     if (lenDir) fim = ini + Number(lenDir[1]);
     else if (lenInd) {
-      const obj = s.match(new RegExp(`(?:^|[\\r\\n\\s])${lenInd[1]}\\s+${lenInd[2]}\\s+obj\\s*(\\d+)`));
-      fim = obj ? ini + Number(obj[1]) : s.indexOf("endstream", ini);
+      const n = numeroDe(`${lenInd[1]} ${lenInd[2]}`);
+      fim = n !== undefined ? ini + n : s.indexOf("endstream", ini);
     } else fim = s.indexOf("endstream", ini);
     if (fim < ini) continue;
     re.lastIndex = fim;
     if (!/\/FlateDecode/.test(dic) || /\/Subtype\s*\/Image/.test(dic)) continue;
+    if (out.length >= LIMITES.fluxos) throw new Error(GRANDE);
     try {
-      out.push(await inflar(pdf.subarray(ini, fim)));
-    } catch {
+      const u = await inflarAte(pdf.subarray(ini, fim), "deflate", LIMITES.aberto - aberto);
+      aberto += u.length;
+      out.push(u);
+    } catch (e) {
+      if (e instanceof GrandeDemais) throw new Error(GRANDE);
       // fluxo que não abre (fonte, imagem com outro filtro): não tem texto do histórico
     }
   }
@@ -112,7 +131,12 @@ function tokens(u: Uint8Array): Tok[] {
       continue;
     }
     if (c === 60 || c === 62) { i += 2; continue; } // << >> de dicionário inline: ignorado
-    if (c === 91) { pilha.push([]); i++; continue; }
+    if (c === 91) {
+      if (pilha.length > LIMITES.niveis) throw new Error("Este PDF está malformado: listas dentro de listas demais.");
+      pilha.push([]);
+      i++;
+      continue;
+    }
     if (c === 93) { const a = pilha.length > 1 ? pilha.pop()! : []; push({ t: "arr", v: a }); i++; continue; }
     if (c === 47) {
       let j = i + 1;
@@ -149,6 +173,7 @@ export function textoDoFluxo(u: Uint8Array, fluxo = 0): ItemTexto[] {
     if (aberto && aberto.fonte === fonte) aberto.texto += texto;
     else {
       aberto = { fluxo, x: lx, y: ly, fonte, texto };
+      if (itens.length >= LIMITES.itens) throw new Error(GRANDE);
       itens.push(aberto);
     }
   };
@@ -171,7 +196,7 @@ export function textoDoFluxo(u: Uint8Array, fluxo = 0): ItemTexto[] {
         if (a?.t === "arr") {
           const b: number[] = [];
           for (const x of a.v) {
-            if (x.t === "str") b.push(...x.v);
+            if (x.t === "str") for (const y of x.v) b.push(y); // sem espalhar: um texto de 200 mil letras estouraria a pilha
             else if (x.t === "num" && x.v < -200) b.push(32); // recuo grande = espaço
           }
           mostra(b);
@@ -184,15 +209,13 @@ export function textoDoFluxo(u: Uint8Array, fluxo = 0): ItemTexto[] {
   return itens.filter((x) => x.texto.trim() !== "");
 }
 
-export async function textoDoPdf(pdf: Uint8Array, inflar: Inflar): Promise<ItemTexto[]> {
-  const fs = await fluxos(pdf, inflar);
-  return fs.flatMap((f, i) => textoDoFluxo(f, i));
+export async function textoDoPdf(pdf: Uint8Array): Promise<ItemTexto[]> {
+  const out: ItemTexto[] = [];
+  let i = 0;
+  for (const f of await fluxos(pdf)) {
+    for (const it of textoDoFluxo(f, i)) out.push(it);
+    if (out.length > LIMITES.itens) throw new Error(GRANDE);
+    i++;
+  }
+  return out;
 }
-
-/** Descompressão no navegador (zlib = "deflate" no DecompressionStream). */
-export const inflarNavegador: Inflar = async (b) => {
-  const ds = new DecompressionStream("deflate");
-  const copia = new Uint8Array(b); // DecompressionStream não aceita subarray de SharedArrayBuffer
-  const r = new Response(new Blob([copia]).stream().pipeThrough(ds));
-  return new Uint8Array(await r.arrayBuffer());
-};

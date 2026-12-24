@@ -67,7 +67,7 @@ export function QuestionCard({ q, onAnswer, onNext, nextLabel = "Próxima" }: { 
             disabled={result !== null}
             onChange={(e) => setVal(e.target.value)}
             placeholder="valor (com sinal)"
-            className="w-36 rounded-md border bg-background px-2 py-1.5 font-mono text-sm"
+            className="w-44 rounded-md border bg-background px-2 py-1.5 font-mono text-sm"
           />
           {q.unit && <span className="text-sm text-muted-foreground">{q.unit}</span>}
           <Button size="sm" type="submit" disabled={result !== null || !val.trim()}>

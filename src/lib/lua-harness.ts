@@ -13,14 +13,50 @@ export interface LuaRun {
   fatal?: string;
 }
 
-// Globais auxiliares: print capturado, serialização Lua → JSON e execução protegida.
+/**
+ * Teto de um texto dentro da VM, em bytes. O relógio de 4 s não protege a memória: `while true do s = s .. s end` passa de
+ * 5 GB em menos de 1 s e derruba a aba inteira.
+ */
+const MAX_TEXTO = 16 * 1024 * 1024;
+
+let vm: unknown = null; // a VM que está rodando; é uma por vez, porque tudo aqui é síncrono
+
+/**
+ * Liga o teto na concatenação (`..`), que a VM faz sem passar por nenhuma função Lua. Recebe duas peças internas do
+ * fengari: a classe dos valores e a função que lança erro de Lua com o número da linha.
+ */
+export function limitarTexto(TValue: { prototype: { vslen(): number } }, erroLua: (L: unknown, msg: Uint8Array) => void) {
+  const tamanho = TValue.prototype.vslen;
+  TValue.prototype.vslen = function () {
+    const n = tamanho.call(this);
+    if (n > MAX_TEXTO) {
+      if (vm) erroLua(vm, new TextEncoder().encode("texto grande demais"));
+      throw new RangeError("texto grande demais");
+    }
+    return n;
+  };
+}
+
+// Globais auxiliares: sem as bibliotecas que saem da VM, print capturado, serialização Lua → JSON e execução protegida.
+// As que saem: no navegador, `package`, `require`, `dofile` e `loadfile` do fengari buscam arquivos pela rede, e
+// `package.loadlib` roda JavaScript de qualquer endereço. Um código Lua colado de outra pessoa não precisa de nada disso.
 const PRELUDE = String.raw`
+for _, nome in ipairs({ "package", "require", "dofile", "loadfile", "io", "debug" }) do _G[nome] = nil end
+os = { time = os.time, clock = os.clock, date = os.date, difftime = os.difftime }
+do
+  local rep = string.rep
+  string.rep = function(s, n, sep)
+    if (#s + #(sep or "")) * n > ${MAX_TEXTO} then error("texto grande demais", 2) end
+    return rep(s, n, sep)
+  end
+end
 __out = {}
 print = function(...)
   local t = {}
   for i = 1, select("#", ...) do t[#t + 1] = tostring((select(i, ...))) end
   __out[#__out + 1] = table.concat(t, "\t")
 end
+io = { write = function(...) __out[#__out + 1] = table.concat({ ... }) end }
 local function str(s)
   return '"' .. (s:gsub('[%c"\\]', function(c)
     if c == '"' then return '\\"' elseif c == "\\" then return "\\\\" end
@@ -70,7 +106,12 @@ export function toLua(v: Json): string {
 
 // Tipagem mínima do que usamos do fengari.
 interface Fengari {
-  lua: { LUA_OK: number; lua_pcall(L: unknown, a: number, r: number, e: number): number; lua_tojsstring(L: unknown, i: number): string; lua_settop(L: unknown, i: number): void };
+  lua: {
+    LUA_OK: number;
+    lua_pcall(L: unknown, a: number, r: number, e: number): number;
+    lua_tojsstring(L: unknown, i: number): string;
+    lua_settop(L: unknown, i: number): void;
+  };
   lauxlib: { luaL_newstate(): unknown; luaL_loadbuffer(L: unknown, s: Uint8Array, sz: number | null, name: Uint8Array): number };
   lualib: { luaL_openlibs(L: unknown): void };
   to_luastring(s: string): Uint8Array;
@@ -104,6 +145,7 @@ const tidy = (e: string) => e.replace(/^\[string "(.*?)"\]:/, "$1:").replace(/^=
 export function runLua(f: Fengari, code: string, fnName: string, cases: Json[][]): LuaRun {
   const L = f.lauxlib.luaL_newstate();
   f.lualib.luaL_openlibs(L);
+  vm = L;
   const p = exec(f, L, PRELUDE, "=prelude");
   if (typeof p !== "string") return { fatal: "erro interno: " + p.err };
   const u = exec(f, L, code, "=codigo");

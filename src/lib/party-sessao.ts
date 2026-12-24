@@ -94,6 +94,27 @@ export interface Sessao {
 
 let idReacao = 0;
 
+/**
+ * Freio por pessoa para o que chega da rede: cada uma pode mandar 40 mensagens de uma vez e mais 10 por segundo. Um
+ * jogador de verdade manda um punhado por minuto; sem o freio, quem mandasse mil por segundo faria o host refazer e
+ * reenviar o estado para todos a cada uma.
+ */
+export class Freio {
+  private baldes = new Map<string, { n: number; t: number }>();
+  passa(de: string, agora = Date.now()): boolean {
+    const b = this.baldes.get(de) ?? { n: 40, t: agora };
+    b.n = Math.min(40, b.n + ((agora - b.t) / 1000) * 10);
+    b.t = agora;
+    this.baldes.set(de, b);
+    if (b.n < 1) return false;
+    b.n--;
+    return true;
+  }
+  esquece(de: string) {
+    this.baldes.delete(de);
+  }
+}
+
 abstract class Base {
   protected ouvintes = new Set<() => void>();
   protected visao: Visao = { status: "conectando", motivo: "", estado: null, reacoes: [], erroRede: null };
@@ -157,6 +178,7 @@ export class SessaoHost extends Base implements Sessao {
   private jogadores = new Map<string, Jogador>();
   private conhecidos = new Set<string>(); // apelidos de quem já entrou (quem cair pode voltar no meio do jogo)
   private banidos = new Set<string>();
+  private freio = new Freio();
   private fase: Fase = "sala";
   private pactos: Pactos = new Map();
   private vetos: Vetos = new Map();
@@ -287,7 +309,7 @@ export class SessaoHost extends Base implements Sessao {
   }
 
   private receber(m: unknown, de: string) {
-    if (this.fechada || this.banidos.has(de)) return;
+    if (this.fechada || this.banidos.has(de) || !this.freio.passa(de)) return;
     const r = lerReacao(m);
     if (r) {
       const j = this.jogadores.get(de);
@@ -333,6 +355,7 @@ export class SessaoHost extends Base implements Sessao {
   }
 
   private saiu(id: string) {
+    this.freio.esquece(id);
     const j = this.jogadores.get(id);
     if (!j || id === this.meuId) return;
     this.jogadores.delete(id);
@@ -406,7 +429,7 @@ export class SessaoHost extends Base implements Sessao {
 
   private registrarVoto(apelido: string, n: number, sim: boolean) {
     const p = this.proposta;
-    if (this.fase !== "votacao" || !p || p.n !== n || p.fim || !p.quem.includes(apelido) || apelido in p.votos) return;
+    if (this.fase !== "votacao" || !p || p.n !== n || p.fim || !p.quem.includes(apelido) || Object.hasOwn(p.votos, apelido)) return;
     this.proposta = { ...p, votos: { ...p.votos, [apelido]: sim } };
     this.talvezFechar();
     this.transmitir();
@@ -414,7 +437,8 @@ export class SessaoHost extends Base implements Sessao {
 
   private talvezFechar() {
     const p = this.proposta;
-    if (p && !p.fim && p.quem.every((a) => a in p.votos)) this.fecharVotacao();
+    // hasOwn, e não `in`: um apelido como "constructor" contaria como voto dado
+    if (p && !p.fim && p.quem.every((a) => Object.hasOwn(p.votos, a))) this.fecharVotacao();
   }
 
   private fecharVotacao() {
@@ -544,6 +568,8 @@ export class SessaoConvidado extends Base implements Sessao {
     }, 1000);
   }
 
+  private freio = new Freio();
+
   private receber(m: unknown, de: string) {
     if (this.fechada) return;
     if (de === this.o.host) {
@@ -558,6 +584,7 @@ export class SessaoConvidado extends Base implements Sessao {
       else if (msg.t === "fim") this.acabou(msg.motivo);
       return;
     }
+    if (!this.freio.passa(de)) return;
     const r = lerReacao(m);
     const j = this.visao.estado?.jogadores.find((x) => x.id === de);
     if (r && j) this.guardarReacao(r.e, j.apelido, j.avatar.c);
@@ -609,9 +636,13 @@ export interface VisaoVitrine {
 }
 
 const TTL_ANUNCIO = 30_000;
+// o lobby é aberto a qualquer um: sem teto, uma pessoa só encheria a lista de parties inventadas
+const MAX_POR_PESSOA = 3;
+const MAX_ANUNCIOS = 60;
 
 export class Vitrine {
   private ads = new Map<string, { a: Anuncio; de: string; visto: number }>();
+  private freio = new Freio();
   private ouvintes = new Set<() => void>();
   private visao: VisaoVitrine = { anuncios: [], pessoas: 0, conectada: false, erro: null };
   private limpeza: ReturnType<typeof setInterval>;
@@ -621,12 +652,15 @@ export class Vitrine {
   constructor(sala: Sala) {
     this.sala = sala;
     sala.aoReceber((m, de) => {
+      if (!this.freio.passa(de)) return;
       const msg = lerMsgLobby(m);
       if (!msg) return;
       if (msg.t === "anuncio") {
         const k = `${msg.a.sala}.${msg.a.host}`;
         const velho = this.ads.get(k);
-        if (velho && velho.a.seq >= msg.a.seq) return;
+        // quem anunciou primeiro é o dono do anúncio: outra pessoa não troca o nome nem o número de jogadores dele
+        if (velho && (velho.de !== de || velho.a.seq >= msg.a.seq)) return;
+        if (!velho && (this.ads.size >= MAX_ANUNCIOS || [...this.ads.values()].filter((v) => v.de === de).length >= MAX_POR_PESSOA)) return;
         this.ads.set(k, { a: msg.a, de, visto: Date.now() });
       } else {
         // só quem anunciou pode retirar
@@ -640,6 +674,7 @@ export class Vitrine {
       this.atualizar();
     });
     sala.aoSair((id) => {
+      this.freio.esquece(id);
       for (const [k, v] of this.ads) if (v.de === id) this.ads.delete(k);
       this.atualizar();
     });

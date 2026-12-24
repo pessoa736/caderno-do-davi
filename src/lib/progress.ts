@@ -32,7 +32,10 @@ function load(): State {
   if (cache) return cache;
   try {
     const raw = localStorage.getItem(KEY);
-    cache = raw ? { ...empty, ...JSON.parse(raw) } : empty;
+    const s = { ...empty, ...(raw ? JSON.parse(raw) : null) };
+    // um campo estragado volta vazio em vez de derrubar toda página que mostra o progresso
+    for (const k of ["cards", "solved", "quizBest", "visited"] as const) if (!s[k] || typeof s[k] !== "object" || Array.isArray(s[k])) s[k] = {};
+    cache = s;
   } catch {
     cache = empty;
   }

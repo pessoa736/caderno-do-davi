@@ -1858,11 +1858,12 @@ if (only("party")) {
   await A.shot("party-semana-bia");
   await B.shot("party-semana-da-bia");
 
-  // a semana como imagem: PNG de verdade, uma pessoa ou todo mundo (o mais alto), feita no aparelho
+  // a semana como imagem: PNG de verdade, uma pessoa ou todo mundo (o mais alto), feita no aparelho. O teste guarda o
+  // blob na criação, porque a CSP do site estático não deixa a página buscar um blob: com fetch
   const imagem = async (rotulo) => {
-    await A.ev(`(()=>{window.__img=null;navigator.canShare=undefined;if(!window.__clique){window.__clique=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download)window.__img={nome:this.download,href:this.href};else window.__clique.call(this)}}return true})()`);
+    await A.ev(`(()=>{window.__img=null;navigator.canShare=undefined;if(!window.__clique){window.__blobs=new Map();const criar=URL.createObjectURL;URL.createObjectURL=(b)=>{const u=criar.call(URL,b);window.__blobs.set(u,b);return u};window.__clique=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download)window.__img={nome:this.download,href:this.href};else window.__clique.call(this)}}return true})()`);
     await A.tap(`(b)=>b.offsetParent && b.innerText.trim()===${JSON.stringify(rotulo)}`, "[data-imagem] button");
-    return A.waitFor(`(async()=>{if(!window.__img)return null;const b=await(await fetch(window.__img.href)).blob();const i=await createImageBitmap(b);const d=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});return {nome:window.__img.nome,tipo:b.type,w:i.width,h:i.height,dados:d.split(",")[1]}})()`, 10000);
+    return A.waitFor(`(async()=>{if(!window.__img)return null;const b=window.__blobs.get(window.__img.href);const i=await createImageBitmap(b);const d=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});return {nome:window.__img.nome,tipo:b.type,w:i.width,h:i.height,dados:d.split(",")[1]}})()`, 10000);
   };
   const [umaS, todasS] = [await imagem("Imagem desta semana"), await imagem("Imagem de todo mundo")];
   for (const [i, n] of [[umaS, "party-imagem-uma"], [todasS, "party-imagem-todas"]]) if (i?.dados) fs.writeFileSync(`${OUT}/${n}.png`, Buffer.from(i.dados, "base64"));

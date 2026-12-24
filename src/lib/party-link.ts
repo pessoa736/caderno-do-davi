@@ -5,8 +5,10 @@
 // Funções puras (só usam APIs que o node também tem), para o `npm test` chamar direto.
 import { ESTRUTURA_IDS, ehEstrutura } from "../content/grade/tipos.ts";
 import { limparPreferidos } from "./docentes.ts";
+import { GrandeDemais, inflarAte } from "./inflar.ts";
 import { limparAjustes, type Ajustes } from "./party-ajustes.ts";
 import { lerCodigo } from "./horario.ts";
+import { limparTexto } from "./party-jogo.ts";
 import { blocosParaCodigo, type MarcaParty, type PerfilParty } from "./party.ts";
 
 const VERSAO = 1;
@@ -39,13 +41,13 @@ const deB64url = (s: string) => {
   return Uint8Array.from(b, (ch) => ch.charCodeAt(0));
 };
 
-async function passar(dados: Uint8Array, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> {
-  const r = new Response(new Blob([dados as BlobPart]).stream().pipeThrough(stream));
+async function comprimir(dados: Uint8Array): Promise<Uint8Array> {
+  const r = new Response(new Blob([dados as BlobPart]).stream().pipeThrough(new CompressionStream("deflate-raw")));
   return new Uint8Array(await r.arrayBuffer());
 }
 
-/** Limpa o apelido: sem quebra de linha nem espaço sobrando, até 24 caracteres. */
-export const limparApelido = (s: string) => s.replace(/\s+/g, " ").trim().slice(0, APELIDO_MAX);
+/** Limpa o apelido, que aparece na tela dos outros: sem quebra de linha, caractere invisível nem troca de direção, até 24 caracteres. */
+export const limparApelido = (s: string) => limparTexto(s, APELIDO_MAX);
 
 export async function codificarPerfil(p: PerfilParty): Promise<string> {
   const por = (m: MarcaParty) =>
@@ -69,7 +71,7 @@ export async function codificarPerfil(p: PerfilParty): Promise<string> {
   const j = limparAjustes(p.ajustes);
   if (Object.keys(j).length) c.j = j;
   const json = new TextEncoder().encode(JSON.stringify(c));
-  return b64url(await passar(json, new CompressionStream("deflate-raw")));
+  return b64url(await comprimir(json));
 }
 
 export type LeituraPerfil = { ok: true; perfil: PerfilParty } | { ok: false; erro: string };
@@ -77,10 +79,9 @@ export type LeituraPerfil = { ok: true; perfil: PerfilParty } | { ok: false; err
 export async function decodificarPerfil(codigo: string): Promise<LeituraPerfil> {
   let c: Compacto;
   try {
-    const bytes = await passar(deB64url(codigo.trim()), new DecompressionStream("deflate-raw"));
-    if (bytes.length > 40_000) return { ok: false, erro: "código grande demais" };
-    c = JSON.parse(new TextDecoder().decode(bytes));
-  } catch {
+    c = JSON.parse(new TextDecoder().decode(await inflarAte(deB64url(codigo.trim()), "deflate-raw", 40_000)));
+  } catch (e) {
+    if (e instanceof GrandeDemais) return { ok: false, erro: "código grande demais" };
     return { ok: false, erro: "não é um código de perfil (cortado ao copiar?)" };
   }
   if (!c || typeof c !== "object" || c.v !== VERSAO) return { ok: false, erro: "código de outra versão do site" };

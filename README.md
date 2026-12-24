@@ -79,22 +79,17 @@ No Termux/Android os scripts chamam `node node_modules/...` direto (o shebang `/
 
 ### E2E (`npm run e2e`)
 
-`scripts/e2e/run.sh` sobe `next start` e **um** Chromium headless (viewport 412×892, toque real via CDP), roda `scripts/e2e/e2e.mjs` e derruba tudo ao sair, mesmo se o teste quebrar. Recusa rodar se a porta já responde (processo órfão) ou se o build é mais velho que o código — sem isso o teste passa contra o build antigo sem avisar. Capturas de tela em `.e2e/shots/`. `ONLY=lua npm run e2e` roda uma seção (`rotas`, `exercicios`, `lua`, `sims`). Precisa de Chromium (no Termux: `chromium-browser`, do tur-repo; outro binário via `CHROME=`).
+`scripts/e2e/run.sh` sobe `next start` e **um** Chromium headless (viewport 412×892, toque real via CDP), roda `scripts/e2e/e2e.mjs` e derruba tudo ao sair, mesmo se o teste quebrar. Recusa rodar se a porta já responde (processo órfão) ou se o build é mais velho que o código — sem isso o teste passa contra o build antigo sem avisar. Capturas de tela em `.e2e/shots/`. `ONLY=lua npm run e2e` roda uma seção (`rotas`, `exercicios`, `lua`, `sims`, `grade`, `party`). Precisa de Chromium (no Termux: `chromium-browser`, do tur-repo; outro binário via `CHROME=`).
 
-## API de correção (Lua Lab)
-
-| Método | Rota | Resposta |
-|---|---|---|
-| GET | `/api/problems?subject=&topic=` | lista resumida |
-| GET | `/api/problems/:id` | enunciado, `starter` (JavaScript, legado: a interface Lua não usa), exemplos (com esperado), **entradas** dos testes ocultos |
-| POST | `/api/problems/:id/submit` | body `{ "results": [ {"value": ...} \| {"error": "..."} ] }` (um por teste oculto) → `{ passed, total, cases, solution? }` |
-
-O código do aluno **nunca roda no servidor**: executa num Web Worker no navegador (o motor tem 8 s para carregar e o programa 4 s para terminar; laço infinito é morto). O servidor só recebe as saídas, recalcula o esperado com o gabarito (`reference`) e compara com tolerância relativa. A solução de referência só é devolvida quando todos os testes passam.
+Para testar o site como ele vai para o GitHub Pages, com a política de segurança (CSP) que o `postbuild` põe em cada página:
 
 ```bash
-curl localhost:3000/api/problems?subject=estatica
-curl localhost:3000/api/problems/<id>
+GITHUB_PAGES=true npm run build && E2E_ESTATICO=1 npm run e2e
 ```
+
+## Correção do Lua Lab
+
+Tudo acontece no navegador, sem servidor. Cada problema vai para a página com 10 casos ou mais (entradas e saída esperada, calculadas no build a partir do gabarito em `reference`), e o código do aluno roda num Web Worker: o motor tem 8 s para carregar e o programa 4 s para terminar, então um laço infinito morre sem travar a aba. Dentro da VM não há `require`, `io`, `package` nem `debug`, e um texto não passa de 16 MB. A comparação usa tolerância relativa.
 
 ## Estrutura
 
@@ -102,7 +97,7 @@ curl localhost:3000/api/problems/<id>
 src/content/types.ts          esquema de conteúdo (leia antes de escrever conteúdo)
 src/content/<materia>/*.ts    um arquivo por tópico
 src/content/exercises.ts      exercícios de papel e lápis, por tópico (resposta numérica + resolução)
-src/content/problems/*.ts     problemas (server-only: contêm gabarito)
+src/content/problems/*.ts     problemas, com o gabarito (`reference`) que gera os casos no build
 src/content/problems/lua.ts   versão Lua de cada problema: blocos, armadilhas, pseudocódigo, dicas
 src/components/sims/*.tsx     simulações (cada uma é um chunk carregado sob demanda)
 src/components/topic/*        abas, hook, mapa mental, exemplo resolvido, quiz, exercício
@@ -113,6 +108,7 @@ src/lib/runner.ts             roda o harness num Web Worker com dois relógios (
 src/lib/node-stub.cjs         stub de módulos de node que o fengari cita (ver next.config.ts)
 src/workers/lua.worker.ts     worker do Lua
 scripts/check-content.ts      validador do conteúdo (npm test)
+scripts/csp.mjs               põe a CSP nas páginas do site estático (roda sozinho depois do build do Pages)
 scripts/e2e/                  E2E no celular (npm run e2e)
 ```
 

@@ -3,7 +3,8 @@
 # e derruba tudo ao sair (trap), mesmo se o teste quebrar, estourar o tempo ou levar Ctrl-C.
 #
 #   npm run build && npm run e2e          # tudo
-#   ONLY=lua npm run e2e                  # uma seção: rotas | exercicios | lua
+#   ONLY=lua npm run e2e                  # uma seção: rotas | exercicios | lua | sims | grade | party
+#   GITHUB_PAGES=true npm run build && E2E_ESTATICO=1 npm run e2e    # o site estático que vai para o ar, com a CSP
 #
 # Por que assim (Termux): `process_manage kill` e `pkill -f` matam só o shell-wrapper e deixam servidor e
 # Chromium órfãos (ppid=1) por horas; a rodada seguinte falha em EADDRINUSE e o teste passa a rodar contra o
@@ -44,7 +45,12 @@ trap 'exit 143' TERM INT HUP
 
 set -m   # cada `&` abaixo vira líder do próprio grupo -> `kill -- -PID` derruba a árvore inteira
 cd "$ROOT" || exit 1
-node node_modules/next/dist/bin/next start -p "$PORT" -H 127.0.0.1 >"$OUT/next.log" 2>&1 &
+if [ -n "${E2E_ESTATICO:-}" ]; then
+  grep -q 'http-equiv="Content-Security-Policy"' "$ROOT/out/index.html" 2>/dev/null || { echo "ABORT: out/ não tem a CSP. Rode: GITHUB_PAGES=true npm run build"; exit 2; }
+  node scripts/e2e/estatico.mjs out "$PORT" >"$OUT/next.log" 2>&1 &
+else
+  node node_modules/next/dist/bin/next start -p "$PORT" -H 127.0.0.1 >"$OUT/next.log" 2>&1 &
+fi
 PIDS+=($!)
 "$CHROME" --headless=new --no-sandbox --disable-gpu --in-process-gpu --no-zygote \
   --disable-dev-shm-usage --disable-breakpad --disable-extensions --disable-component-update \
@@ -58,7 +64,7 @@ PIDS+=($!)
 
 for i in $(seq 1 60); do curl -sf -m 1 "http://127.0.0.1:$PORT/" >/dev/null && break; sleep 0.5; done
 for i in $(seq 1 60); do curl -sf -m 1 "http://127.0.0.1:$CDP/json/version" >/dev/null && break; sleep 0.5; done
-curl -sf -m 2 "http://127.0.0.1:$PORT/" >/dev/null || { echo "ABORT: next não subiu"; tail -5 "$OUT/next.log"; exit 3; }
+curl -sf -m 2 "http://127.0.0.1:$PORT/" >/dev/null || { echo "ABORT: o servidor não subiu"; tail -5 "$OUT/next.log"; exit 3; }
 curl -sf -m 2 "http://127.0.0.1:$CDP/json/version" >/dev/null || { echo "ABORT: chromium não subiu"; tail -5 "$OUT/chrome.log"; exit 3; }
 echo "[ok] app :$PORT e chromium :$CDP no ar; processos agora: $(ps -e -o pid= | wc -l)"
 

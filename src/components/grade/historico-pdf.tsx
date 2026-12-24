@@ -5,7 +5,7 @@ import { Info } from "@/components/ui/info";
 import { indices, montarGrade, type Grade } from "@/lib/grade";
 import { setGrade, type GradeState } from "@/lib/grade-store";
 import { aplicarHistorico, estruturaDoHistorico, lerHistorico, type Aplicado, type Historico } from "@/lib/historico";
-import { inflarNavegador, textoDoPdf } from "@/lib/pdf-texto";
+import { LIMITES, textoDoPdf } from "@/lib/pdf-texto";
 import { componentes, estruturas } from "@/content/grade/dados";
 import type { EstruturaId } from "@/content/grade/tipos";
 
@@ -29,8 +29,9 @@ export function HistoricoPdf({ g, st }: { g: Grade; st: GradeState }) {
   const ler = async (arq: File) => {
     setFase("lendo");
     try {
-      const bytes = new Uint8Array(await arq.arrayBuffer());
-      const h = lerHistorico(await textoDoPdf(bytes, inflarNavegador));
+      // antes de abrir: um vídeo escolhido por engano não vai inteiro para a memória
+      if (arq.size > LIMITES.arquivo) throw new Error(`Este arquivo tem ${Math.round(arq.size / 1024 / 1024)} MB. O histórico do SIGAA tem menos de 1 MB.`);
+      const h = lerHistorico(await textoDoPdf(new Uint8Array(await arq.arrayBuffer())));
       if (!h.linhas.length) throw new Error("Não achei nenhuma matéria neste PDF. Ele é o histórico emitido pelo SIGAA?");
       const det = estruturaDoHistorico(h, estruturas);
       const alvo = (det.id ?? st.estrutura) as EstruturaId;

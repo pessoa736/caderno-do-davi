@@ -1,30 +1,42 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { replaceAll, useProgress } from "@/lib/progress";
-import { juntar, juntarGrade, lerArquivo, montarArquivo, resumo, type ArquivoProgresso, type LuaSalvo } from "@/lib/progress-file";
+import { juntar, juntarGrade, lerArquivo, montarArquivo, resumo, TETO, type ArquivoProgresso, type LuaSalvo } from "@/lib/progress-file";
 import { gradeVazia, trocarGrade, useGrade } from "@/lib/grade-store";
 import { Button } from "@/components/ui/button";
 
 // Código salvo do Lua Lab: uma chave `lua:<id>` por problema (ver lua-lab.tsx).
 function lerLua(): LuaSalvo {
   const out: LuaSalvo = {};
-  for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i)!;
-    if (!k.startsWith("lua:")) continue;
-    try {
-      out[k.slice(4)] = JSON.parse(localStorage.getItem(k) ?? "null") ?? {};
-    } catch {}
-  }
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i)!;
+      if (!k.startsWith("lua:")) continue;
+      try {
+        out[k.slice(4)] = JSON.parse(localStorage.getItem(k) ?? "null") ?? {};
+      } catch {}
+    }
+  } catch {} // navegador com o armazenamento bloqueado: não há nada salvo
   return out;
 }
 
-function gravarLua(lua: LuaSalvo, substituir: boolean) {
-  if (substituir) for (const k of Object.keys(lerLua())) localStorage.removeItem(`lua:${k}`);
-  for (const [id, v] of Object.entries(lua)) {
-    // ao juntar, o código que já está neste navegador ganha: é o mais recente aqui
-    if (!substituir && localStorage.getItem(`lua:${id}`)) continue;
-    localStorage.setItem(`lua:${id}`, JSON.stringify(v));
-  }
+/** Devolve quantos códigos não couberam no armazenamento do navegador (ou todos, se ele está bloqueado). */
+function gravarLua(lua: LuaSalvo, substituir: boolean): number {
+  let fora = 0;
+  if (substituir)
+    for (const k of Object.keys(lerLua()))
+      try {
+        localStorage.removeItem(`lua:${k}`);
+      } catch {}
+  for (const [id, v] of Object.entries(lua))
+    try {
+      // ao juntar, o código que já está neste navegador ganha: é o mais recente aqui
+      if (!substituir && localStorage.getItem(`lua:${id}`)) continue;
+      localStorage.setItem(`lua:${id}`, JSON.stringify(v));
+    } catch {
+      fora++;
+    }
+  return fora;
 }
 
 function Resumo({ r }: { r: ReturnType<typeof resumo> }) {
@@ -123,18 +135,24 @@ export function ProgressTransfer() {
   }
 
   async function lerDoArquivo(f: File | undefined) {
-    if (f) ler(await f.text());
+    if (!f) return;
+    // antes de abrir: um vídeo escolhido por engano não vai inteiro para a memória
+    if (f.size > 2 * TETO.texto) ler(" ".repeat(TETO.texto + 1));
+    else ler(await f.text());
   }
 
   function aplicar(modo: "juntar" | "substituir") {
     if (!lido) return;
     if (modo === "substituir" && !confirm("Apagar o progresso deste navegador e ficar só com o do arquivo?")) return;
     replaceAll(modo === "juntar" ? juntar(st, lido.arquivo.progresso) : lido.arquivo.progresso);
-    gravarLua(lido.arquivo.lua, modo === "substituir");
+    const fora = gravarLua(lido.arquivo.lua, modo === "substituir");
     if (modo === "substituir") trocarGrade(lido.arquivo.grade ?? gradeVazia);
     else trocarGrade(juntarGrade(grade, lido.arquivo.grade) ?? gradeVazia);
     atualLua();
-    setFeito(modo === "juntar" ? "Pronto: o progresso do arquivo foi juntado ao deste navegador." : "Pronto: este navegador agora tem só o progresso do arquivo.");
+    setFeito(
+      (modo === "juntar" ? "Pronto: o progresso do arquivo foi juntado ao deste navegador." : "Pronto: este navegador agora tem só o progresso do arquivo.") +
+        (fora ? ` ${fora === 1 ? "Um código" : `${fora} códigos`} do Lua Lab não ${fora === 1 ? "coube" : "couberam"} no armazenamento do navegador.` : ""),
+    );
     setLido(null);
     setColado("");
     if (fileRef.current) fileRef.current.value = "";

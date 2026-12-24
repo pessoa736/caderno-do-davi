@@ -535,12 +535,22 @@ Hoje a grade abre como uma ferramenta, com 4 abas, muitos números e avisos. Que
 
 O site não tem conta nem servidor no GitHub Pages, mas lê coisas de fora no navegador: PDF do histórico, arquivo de progresso, links de perfil, mensagens P2P da party e código Lua. Uma passada dedicada, com o que for achado virando item aqui:
 
-- [ ] **Entradas que vêm de fora:** conferir o leitor de PDF próprio (`src/lib/pdf-texto.ts`) contra PDF malformado ou gigante (travar a aba, estourar memória no inflate), o arquivo de progresso (`src/lib/progress-file.ts`) contra JSON enorme ou com `__proto__`, e o código de perfil `#p=` e o convite `#entrar=` contra valores longos ou quebrados.
-- [ ] **Party P2P:** revisar a validação de forma e tamanho de toda mensagem (`src/lib/party-sessao.ts`, `src/lib/party-jogo.ts`), o que cada um vê do outro (IP pelo WebRTC, apelido) e se `/termos` diz isso direito.
-- [ ] **HTML injetado:** os dois `dangerouslySetInnerHTML` (`src/app/layout.tsx` e `src/lib/md.tsx`) só podem receber conteúdo do próprio repositório; conferir que nada digitado pela pessoa ou vindo da rede chega neles.
-- [ ] **Lua Lab:** o fengari roda num Worker (`src/workers/lua.worker.ts`); conferir limite de tempo e de memória para laço infinito e que o código não alcança a página.
-- [ ] **Cabeçalhos:** o GitHub Pages não deixa pôr cabeçalho; avaliar uma CSP por `<meta>` (scripts só do próprio site, `connect-src` só para os relays e STUN da party) sem quebrar KaTeX, Motion e o worker.
-- [ ] **Dependências:** `npm audit` e conferir as versões de Next, Trystero e fengari; ver se vale ligar o Dependabot no GitHub.
+- [x] **Entradas que vêm de fora (24/12).**
+  - *PDF do histórico* (`src/lib/pdf-texto.ts`): um PDF de 1 MB que abre em 1 GB ocupava 3,1 GB de memória, o bastante para derrubar a aba num celular. Agora há teto de tamanho (8 MB fechado, 24 MB aberto, com a descompressão parando no meio, `src/lib/inflar.ts`), de fluxos, de textos e de listas aninhadas. O `npm test` lê 13 PDFs hostis e 300 cópias estragadas ao acaso: nenhum trava, estoura a pilha ou dá erro interno.
+  - *Arquivo de progresso* (`src/lib/progress-file.ts`): `__proto__` no arquivo trocava o protótipo do registro lido (só dele, não o dos outros objetos). Nomes assim agora caem fora, e há teto de texto, registros, códigos Lua e linhas.
+  - *O que volta do armazenamento do navegador*: modo, blocos e código do Lua Lab são conferidos ao ler (um arquivo carregado podia pôr um bloco que não existe). Com o armazenamento bloqueado ou cheio, o Lua Lab e a página de progresso quebravam; agora seguem sem salvar. Página que quebra mostra o que fazer, em português (`src/app/error.tsx`).
+  - *Links*: `#p=` não existe mais. O convite `#entrar=` passa por uma expressão com tamanho fixo.
+- [x] **Party P2P (24/12).** Toda mensagem já era conferida em forma e tamanho. O que faltava:
+  - freio por pessoa (40 mensagens de uma vez, mais 10 por segundo): sem ele, uma pessoa mandando mil por segundo fazia o host reenviar o estado para todos a cada uma;
+  - lobby: no máximo 3 parties por pessoa e 60 no total, e só quem anunciou muda ou retira o anúncio;
+  - perfil comprimido que abre grande demais para na metade do caminho;
+  - apelido sem caractere invisível, texto invertido nem acento empilhado;
+  - **defeito achado:** quem escolhesse o apelido "constructor" tinha o voto dado como feito, e a votação fechava sem ele.
+  - `/termos` já dizia o que cada um vê do outro (IP, apelido, o que vai só para o host); entrou a anotação de 30 s ao voltar para a mesma party.
+- [x] **HTML injetado (24/12):** conferidos os dois `dangerouslySetInnerHTML` e quem chama o `Md` e a `Linha`. Só recebem texto de `src/content`; o script do tema é uma constante. Nada digitado, lido de arquivo ou vindo da rede chega neles.
+- [x] **Lua Lab (24/12):** o relógio de 4 s já matava o laço infinito, mas não protegia a memória: `while true do s = s .. s end` passava de 5 GB e derrubava a aba. Agora um texto para em 16 MB com "texto grande demais" e o número da linha (medido no Chrome: pico de 385 MB). A VM perdeu `package`, `require`, `dofile`, `loadfile`, `io` e `debug`: em navegador, essas funções do fengari buscam arquivos pela rede, e uma delas roda JavaScript de qualquer endereço. **Sobra:** encher uma tabela sem parar chega a uns 1,2 GB nos 4 s, num computador.
+- [x] **CSP (24/12):** cada página do site estático leva uma política em `<meta>`, posta depois do build por `scripts/csp.mjs`: só roda script do próprio build (arquivo do site ou hash do que está no HTML), conexão só com o próprio site e com os relays (`wss:`), nada de `<object>`, `<iframe>` ou formulário para fora. O E2E roda sobre a pasta `out/` com `E2E_ESTATICO=1`, e violação da política conta como erro.
+- [x] **Dependências (24/12):** o `npm audit` acusava 3 pacotes, um deles crítico (Next 16.1.6). No GitHub Pages não há servidor, então o site no ar não era atingido; quem roda `npm run dev` ou `npm run serve`, que escutam na rede toda, era. Next 16.5.3, PostCSS 8.5.23 e sharp 0.35.6: `npm audit` zerado. Trystero, fengari, KaTeX e React sem aviso. **Falta** rodar no Termux: depois do `git pull`, `npm install`. O Dependabot de segurança se liga em Settings → Code security do repositório; vale a pena, porque só abre PR quando sai uma correção.
 - [x] ~~**API fora do Pages:**~~ a API saiu em 17/12; a correção do Lua Lab é no navegador (seção 20).
 
 ## 20. Lua Lab de Estática completo, editor de verdade e correção no navegador (pedido de 17/12/2026)

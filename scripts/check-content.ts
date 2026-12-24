@@ -506,6 +506,23 @@ let nEx = 0;
   ok(e2?.line === 1 && /unfinished string/.test(e2.msg), `string sem fechar: ${JSON.stringify(e2)}`);
   ok(checkSyntax(fengari, "while true do end") === null, "laço infinito só compila, não pode travar nem acusar");
   ok(runLua(fengari, "x = = 1", "f", []).fatal !== undefined, "rodar código quebrado tem de dar erro fatal");
+
+  // a VM não alcança a página: sem rede, sem arquivos e sem JavaScript, mesmo num código colado de outra pessoa
+  const { limitarTexto } = await import("../src/lib/lua-harness.ts");
+  const interno = async <T,>(m: Promise<T>) => (await m as unknown as { default: T }).default; // CommonJS lido pelo node: tudo vem no default
+  limitarTexto((await interno(import("fengari/src/lobject.js"))).TValue, (await interno(import("fengari/src/ldebug.js"))).luaG_runerror);
+  const roda = (corpo: string) => runLua(fengari, `function f() ${corpo} end`, "f", [[]]).results?.[0];
+  for (const x of ["require", "package", "dofile", "loadfile", "debug", "os.execute", "os.getenv", "os.exit", "os.remove", "io.open", "io.popen", "io.lines"])
+    ok(roda(`return ${x} == nil`)?.value === true, `a VM do Lua Lab ainda tem ${x}`);
+  ok(JSON.stringify(roda(`io.write("a", 1) print("b", 2) return os.time() > 0 and os.clock() >= 0`)) === '{"value":true,"logs":["a1","b\\t2"]}', "print, io.write, os.time ou os.clock pararam de funcionar");
+  // texto que dobra sem parar: erro de Lua com mensagem, em vez de gigabytes
+  for (const x of ["local s = 'x' while true do s = s .. s end", "local s = 'x' while true do s = s:rep(2) end", "return string.rep('ab', 1e9)"]) {
+    const t0 = performance.now();
+    const e = roda(x)?.error ?? "";
+    ok(/texto grande demais/.test(e) && performance.now() - t0 < 3000, `texto sem fim (${x}) deu "${e}" em ${Math.round(performance.now() - t0)} ms`);
+  }
+  ok(roda("local ok, m = pcall(function() local s = 'x' while true do s = s .. s end end) return tostring(ok) .. m")?.value === "falsecodigo:1: texto grande demais", "pcall do aluno não pega o erro de texto grande demais");
+  ok(/overflow/.test(roda("local function g(n) return 1 + g(n) end return g(1)")?.error ?? ""), "recursão sem fim não deu erro de pilha");
   // cores: palavra-chave, número, string, comentário e biblioteca, com o código remontado igual
   const cod = 'local r = math.sqrt(2) -- raiz\nreturn "ok", 1e-3';
   const lin = E.colorir(cod);
@@ -1431,6 +1448,22 @@ let nEx = 0;
   if ("leitura" in P.juntar(a, b)) err("progresso: juntar inventou um campo de leitura que nenhum dos dois tinha");
   const ruimL = P.lerArquivo(JSON.stringify({ app: "estudos-ect", versao: 1, progresso: { ...a, leitura: { "x/y": -5, "x/z": "dez", "x/w": 40 } } }));
   if (!ruimL.ok || ruimL.descartados !== 2 || ruimL.arquivo.progresso.leitura?.["x/w"] !== 40) err("progresso: tempo de leitura negativo ou não numérico não foi descartado");
+
+  // arquivo hostil: nome que todo objeto já tem, registros demais, código enorme e texto acima do teto
+  const carta = '{"box":1,"due":1,"seen":1,"right":1}';
+  const sujo = P.lerArquivo(`{"app":"estudos-ect","versao":1,"progresso":{"cards":{"__proto__":${carta},"constructor":${carta},"toString":${carta},"ok":${carta}},"solved":{"__proto__":5},"quizBest":{},"visited":{}},"lua":{"__proto__":{"code":"x"},"a":{"code":"return 1"},"b":{"code":"${"x".repeat(P.TETO.codigo + 1)}"}}}`);
+  if (!sujo.ok) err("progresso: um registro estranho derrubou o arquivo inteiro");
+  else {
+    const c = sujo.arquivo.progresso.cards;
+    if (Object.keys(c).join() !== "ok" || Object.getPrototypeOf(c) !== Object.prototype || "box" in c) err(`progresso: __proto__ passou: ${Object.keys(c)}`);
+    if (Object.keys(sujo.arquivo.lua).join() !== "a") err(`progresso: códigos Lua aceitos: ${Object.keys(sujo.arquivo.lua)}`);
+    if (sujo.descartados !== 6) err(`progresso: ${sujo.descartados} registros descartados, esperado 6`);
+  }
+  if (({} as Record<string, unknown>).box !== undefined) err("progresso: o arquivo mexeu em todos os objetos da página");
+  const muitos = P.lerArquivo(JSON.stringify({ app: "estudos-ect", versao: 1, progresso: { cards: {}, solved: Object.fromEntries(Array.from({ length: P.TETO.registros + 50 }, (_, i) => [`p${i}`, 1])), quizBest: {}, visited: {} } }));
+  if (!muitos.ok || Object.keys(muitos.arquivo.progresso.solved).length !== P.TETO.registros || muitos.descartados !== 50) err("progresso: o teto de registros não valeu");
+  const enorme = P.lerArquivo(" ".repeat(P.TETO.texto + 1));
+  if (enorme.ok || !/grande demais/.test(enorme.erro)) err("progresso: arquivo acima do teto foi lido");
 }
 
 // grade curricular (/grade): dados do SIGAA coerentes, requisitos legíveis, planejador sem violar requisito, índices
@@ -1696,13 +1729,11 @@ let nEx = 0;
   // histórico do SIGAA em PDF: leitor de PDF próprio, interpretação e aplicação na grade, com um PDF sintético
   // no mesmo formato (scripts/grade/historico-sintetico.ts). O histórico real só é conferido fora do repositório.
   {
-    const { inflateSync } = await import("node:zlib");
     const T = await import("../src/lib/pdf-texto.ts");
     const H = await import("../src/lib/historico.ts");
     const S = await import("./grade/historico-sintetico.ts");
     const he = (m: string) => err(`histórico: ${m}`);
-    const inflar = async (b: Uint8Array) => new Uint8Array(inflateSync(b));
-    const h = H.lerHistorico(await T.textoDoPdf(S.pdfHistoricoSintetico(), inflar));
+    const h = H.lerHistorico(await T.textoDoPdf(S.pdfHistoricoSintetico()));
     if (h.linhas.length !== S.LINHAS_SINTETICAS.length) he(`leu ${h.linhas.length} linhas, esperado ${S.LINHAS_SINTETICAS.length} (o ENADE, sem código, não conta)`);
     for (const [i, l] of S.LINHAS_SINTETICAS.entries()) {
       const x = h.linhas[i];
@@ -1741,14 +1772,68 @@ let nEx = 0;
       [new TextEncoder().encode("%PDF-1.4\ntrailer << /Encrypt 5 0 R /Root 1 0 R >>"), /senha/],
     ] as const)
       try {
-        await T.textoDoPdf(bytes, inflar);
+        await T.textoDoPdf(bytes);
         he(`aceitou arquivo que devia recusar (${msg})`);
       } catch (x) {
         if (!msg.test((x as Error).message)) he(`mensagem errada: ${(x as Error).message}`);
       }
 
+    // PDF hostil ou estragado: tem de virar erro (ou texto nenhum) depressa, sem travar a aba nem encher a memória
+    {
+      const { deflateSync } = await import("node:zlib");
+      const pdf = (...partes: (string | Uint8Array)[]) => new Uint8Array(Buffer.concat(["%PDF-1.4\n", ...partes].map((x) => Buffer.from(x as string, typeof x === "string" ? "latin1" : undefined))));
+      const fluxo = (conteudo: string | Uint8Array) => {
+        const z = deflateSync(conteudo);
+        return [`1 0 obj <</Filter/FlateDecode/Length ${z.length}>>stream\n`, new Uint8Array(z), "\nendstream endobj\n"];
+      };
+      const MB = 1024 * 1024;
+      const hostis: [string, Uint8Array, RegExp | null][] = [
+        ["bomba: 64 MB de zeros em 64 KB", pdf(...fluxo(new Uint8Array(64 * MB))), /grande demais/],
+        ["quatro fluxos de 10 MB", pdf(...[1, 2, 3, 4].flatMap(() => fluxo(new Uint8Array(10 * MB).fill(32)))), /grande demais/],
+        ["arquivo acima do teto", pdf(new Uint8Array(T.LIMITES.arquivo)), /grande demais/],
+        ["um dicionário que nunca fecha", pdf("<<", "a".repeat(6 * MB)), null],
+        ["um milhão de <<", pdf("<<".repeat(MB)), null],
+        ["dicionários dentro de um que nunca fecha", pdf("<<", "<<a>>".repeat(MB)), null],
+        ["listas dentro de listas", pdf(...fluxo("[".repeat(2 * MB))), /malformado/],
+        ["um texto de 2 milhões de letras", pdf(...fluxo(`BT [(${"a".repeat(2 * MB)})] TJ ET`)), null],
+        ["100 mil textos soltos", pdf(...fluxo("BT 1 0 0 1 9 9 Tm (a) Tj ET ".repeat(100_000))), /grande demais/],
+        ["parêntese que não fecha", pdf(...fluxo("BT (abc")), null],
+        ["escape no fim do arquivo", pdf(...fluxo("BT (abc\\")), null],
+        ["tamanho indireto que aponta para si", pdf("7 0 obj 7 0 obj <</Filter/FlateDecode/Length 7 0 R>>stream\nxx"), null],
+        ["tamanho maior que o arquivo", pdf("<</Filter/FlateDecode/Length 999999999>>stream\nxx"), null],
+      ];
+      for (const [nome, bytes, esperado] of hostis) {
+        const t0 = performance.now();
+        let msg = "";
+        try {
+          H.lerHistorico(await T.textoDoPdf(bytes));
+        } catch (x) {
+          msg = (x as Error).message;
+          if (x instanceof RangeError) he(`PDF hostil (${nome}): estourou a pilha ou a memória: ${msg}`);
+        }
+        const ms = performance.now() - t0;
+        if (esperado ? !esperado.test(msg) : msg !== "") he(`PDF hostil (${nome}): mensagem "${msg}"`);
+        if (ms > 4000) he(`PDF hostil (${nome}): levou ${Math.round(ms)} ms`);
+      }
+      // estragos ao acaso num histórico bom: 300 cópias com bytes trocados ou cortadas; nenhuma pode travar nem lançar erro interno
+      const bom = S.pdfHistoricoSintetico();
+      let semente = 7;
+      const acaso = (n: number) => (semente = (semente * 48271) % 2147483647) % n;
+      const t0 = performance.now();
+      for (let i = 0; i < 300; i++) {
+        const b = bom.slice(0, i % 3 === 0 ? 1 + acaso(bom.length) : bom.length);
+        for (let k = 0; k < 1 + acaso(12); k++) b[acaso(b.length)] = acaso(256);
+        try {
+          H.lerHistorico(await T.textoDoPdf(b));
+        } catch (x) {
+          if (!/PDF/.test((x as Error).message)) he(`histórico estragado (${i}): erro interno "${(x as Error).message}"`);
+        }
+      }
+      if (performance.now() - t0 > 8000) he(`300 históricos estragados levaram ${Math.round(performance.now() - t0)} ms`);
+    }
+
     // estrutura pelo histórico: campo "Ênfase:" e lista de obrigatórias pendentes (as duas vêm da estrutura do aluno)
-    const ler = async (op: Parameters<typeof S.pdfHistoricoSintetico>[1]) => H.lerHistorico(await T.textoDoPdf(S.pdfHistoricoSintetico(S.LINHAS_SINTETICAS, op), inflar));
+    const ler = async (op: Parameters<typeof S.pdfHistoricoSintetico>[1]) => H.lerHistorico(await T.textoDoPdf(S.pdfHistoricoSintetico(S.LINHAS_SINTETICAS, op)));
     const pendGen = S.pendentesDe(D.estruturas.generalista.obrigatorias);
     const pendComp = S.pendentesDe(D.estruturas.computacao.obrigatorias);
     const casos: [string, Parameters<typeof S.pdfHistoricoSintetico>[1], string | null, RegExp][] = [
@@ -2208,6 +2293,13 @@ let nEx = 0;
     const r = await L.decodificarPerfil(c);
     if (r.ok || !r.erro.includes(motivo)) pe(`código ruim (${motivo}) ${r.ok ? "foi aceito" : `deu outro erro: ${r.erro}`}`);
   }
+  // bomba: um código que cabe numa mensagem da rede e abre em 5 MB para na metade do caminho
+  const bomba = await fazer({ v: 1, a: "x".repeat(5_000_000), e: 0, h: 300 });
+  const rb = await L.decodificarPerfil(bomba);
+  if (bomba.length > 8000 || rb.ok || !/grande demais/.test(rb.erro)) pe(`código que abre em 5 MB (${bomba.length} caracteres): ${rb.ok ? "aceito" : rb.erro}`);
+  // apelido aparece na tela dos outros: nada invisível, invertido ou empilhado, e emoji não é cortado ao meio
+  for (const [entra, sai] of [["\u202eanA\u202c", "anA"], ["\u200b\u2060\u3164\u2800", ""], ["A\u0301\u0301\u0301\u0301\u0301\u0301na", "A\u0301\u0301\u0301na"], ["João", "João"], ["x".repeat(23) + "🦊", "x".repeat(23)], ["Ana\tClara\n", "Ana Clara"]] as const)
+    if (L.limparApelido(entra) !== sai) pe(`apelido ${JSON.stringify(entra)} virou ${JSON.stringify(L.limparApelido(entra))}, esperado ${JSON.stringify(sai)}`);
   console.log(`party: código de perfil com ${cod.length} caracteres`);
 }
 
@@ -2247,6 +2339,32 @@ let nEx = 0;
     pares.push("bia");
     chegar("bia");
     if (v.get().erro !== null || v.get().pessoas !== 1) je("o erro de rede ficou depois de alguém conectar");
+    await v.fechar();
+  }
+
+  // freio: uma pessoa pode mandar 40 mensagens de uma vez e mais 10 por segundo; as outras não pagam por ela
+  {
+    const f = new S.Freio();
+    const passam = (de: string, n: number, t: number) => Array.from({ length: n }, () => f.passa(de, t)).filter(Boolean).length;
+    const r = [passam("eva", 1000, 0), passam("bia", 5, 0), passam("eva", 1000, 1000), passam("eva", 1000, 60_000)];
+    if (r.join() !== "40,5,10,40") je(`freio: ${r}`);
+  }
+
+  // lobby aberto: uma pessoa só não enche a lista nem mexe no anúncio de outra
+  {
+    let receber = (_m: unknown, _de: string) => {};
+    const v = new S.Vitrine({ meuId: "eu", enviar() {}, aoReceber: (f) => ((receber = f), () => {}), aoEntrar: () => () => {}, aoSair: () => () => {}, aoErro: () => () => {}, pares: () => [], sair: async () => {} });
+    const anuncio = (sala: string, nome: string, seq: number, jogadores = 1) => ({ t: "anuncio", a: { v: J.PROTO, sala, host: "h1", nome, emoji: "🎉", comSenha: false, jogadores, fase: "sala", seq } });
+    const daBia = "B".repeat(22);
+    receber(anuncio(daBia, "Turma da Bia", 1), "bia");
+    receber(anuncio(daBia, "Golpe", 999_999), "eva");
+    receber({ t: "retirar", sala: daBia }, "eva");
+    receber(anuncio(daBia, "Turma da Bia", 2, 4), "bia");
+    if (v.get().anuncios.map((a) => `${a.nome}/${a.jogadores}`).join() !== "Turma da Bia/4") je(`outra pessoa mexeu no anúncio: ${JSON.stringify(v.get().anuncios)}`);
+    for (let i = 0; i < 30; i++) receber(anuncio(`${"E".repeat(20)}${String(i).padStart(2, "0")}`, "x", 1), "eva");
+    if (v.get().anuncios.length !== 4) je(`uma pessoa pôs ${v.get().anuncios.length - 1} parties no lobby, o teto é 3`);
+    for (let k = 0; k < 40; k++) for (let i = 0; i < 3; i++) receber(anuncio(`${"F".repeat(18)}${String(k).padStart(2, "0")}${String(i).padStart(2, "0")}`, "x", 1), `robo${k}`);
+    if (v.get().anuncios.length !== 60) je(`o lobby guardou ${v.get().anuncios.length} anúncios, o teto é 60`);
     await v.fechar();
   }
 
@@ -2443,6 +2561,29 @@ let nEx = 0;
   if (vit.get().anuncios.length) je("a party fechada continua na vitrine");
   for (const x of [bia, tarde, errada, falso]) x.sair();
   vit.fechar();
+  // apelido igual a um nome que todo objeto tem ("constructor"): o voto é dele, e a votação espera por ele
+  {
+    const h = await S.criarParty({ rede: "local", nome: "T", emoji: "🎉", publica: false, senha: "", eu: { perfil: perf("Ana"), avatar: { e: "🦊", c: 0 } }, jogo, pausaResultadoMs: 60_000, pausaMotorMs: 5 });
+    const c = J.lerConvite(h.convite)!;
+    const x = await S.entrarParty({ rede: "local", sala: c.sala, host: c.host, senha: "", eu: { perfil: perf("constructor"), avatar: { e: "🐸", c: 1 } } });
+    await sleep(300);
+    h.comecar();
+    h.rodar();
+    await sleep(900);
+    const p = h.get().estado!.proposta;
+    if (!p || !p.quem.includes("constructor") || !p.quem.includes("Ana")) je(`proposta para Ana e constructor: ${JSON.stringify(p?.quem)}`);
+    else {
+      h.votar(p.n, true);
+      await sleep(120);
+      if (h.get().estado!.proposta!.fim) je('a votação fechou sem o voto de quem se chama "constructor"');
+      x.votar(p.n, true);
+      await sleep(120);
+      const q = h.get().estado!.proposta!;
+      if (!q.fim?.fechou || q.fim.sim.length !== 2) je(`o voto de "constructor" não contou: ${JSON.stringify(q.fim)}`);
+    }
+    x.sair();
+    await h.sair();
+  }
   console.log(`jogo da party: ${vistos.length} propostas, ${fim.pactos.length} pactos, ${fim.passes.length} passe(s)`);
 }
 
