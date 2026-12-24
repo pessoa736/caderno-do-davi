@@ -1614,10 +1614,14 @@ if (only("party")) {
   await B.tap(`(b)=>b.offsetParent`, "[data-pergunta] [data-gosto]");
   await sleep(200);
   check("party: tocar de novo tira a estrela", (await estrela()) === "false", await estrela());
-  await B.tap(`(b)=>b.offsetParent`, '[data-resposta="quero"]');
+  const ajB = async () => JSON.parse(await B.ev(`localStorage.getItem("caderno:party:v1")`)).ajustes;
+  // dedo nervoso: toques seguidos valem por uma resposta só, senão a pessoa aceitaria uma turma que nem viu
+  for (let i = 0; i < 3; i++) await B.tap(`(b)=>b.offsetParent`, '[data-resposta="quero"]');
   const q2 = await B.waitFor(`(()=>{const x=document.querySelector("[data-pergunta]")?.dataset.pergunta;return x&&x!==${JSON.stringify(q1)}?x:null})()`);
   check("party: depois de aceitar uma turma, vem outra pergunta", !!q1 && !!q2 && q1.split("/")[0] !== q2.split("/")[0], `${q1} → ${q2}`);
-  const ajB = async () => JSON.parse(await B.ev(`localStorage.getItem("caderno:party:v1")`)).ajustes;
+  await sleep(700);
+  const seguidos = { aceitas: Object.keys((await ajB()).aceitas ?? {}), n: await B.ev(`[...document.querySelectorAll("p")].map((p)=>p.textContent).find((t)=>/^pergunta \\d+$/.test(t))`), q: await perg() };
+  check("party: três toques seguidos respondem só a pergunta que estava na tela", seguidos.aceitas.length === 1 && seguidos.n === "pergunta 2" && seguidos.q === q2, JSON.stringify(seguidos));
   check("party: a turma aceita e os limites ficam guardados", (await ajB()).aceitas?.[q1.split("/")[0]] === q1.split("/")[1] && (await ajB()).diaN === 2 && (await ajB()).diaH === 4 && (await ajB()).estilo === "dias", JSON.stringify(await ajB()));
   await sleep(300);
   await B.tap(`(b)=>b.offsetParent`, '[data-resposta="depois"]');

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Star } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -150,8 +150,18 @@ function Docente({ id, gosto }: { id: string; gosto: boolean }) {
   );
 }
 
+/** A pergunta na tela, com o número dela e as respostas (`chave`) de que ela saiu. */
+interface Vez {
+  previa: Opcao | null;
+  pergunta: Pergunta | null;
+  n: number;
+  chave: string;
+}
+const ENTRADA_MS = 220; // o cartão leva isso para entrar
+
 export function PassoPerguntas({ motor, lim, perfil, aoMudar, aoAcabar }: { motor: Contexto; lim: { inicio: string; fim: string } | null; perfil: PerfilParty; aoMudar: (a: Ajustes) => void; aoAcabar: (acabou: boolean) => void }) {
-  const [vez, setVez] = useState<{ previa: Opcao | null; pergunta: Pergunta | null } | null>(null);
+  const [vez, setVez] = useState<Vez | null>(null);
+  const naTela = useRef<{ id: string; desde: number } | null>(null); // o cartão que a pessoa está vendo
   const [antes, setAntes] = useState<Ajustes[]>([]); // para desfazer
   const ajustes = perfil.ajustes ?? {};
   const gosto = new Set(perfil.professores ?? []);
@@ -159,18 +169,22 @@ export function PassoPerguntas({ motor, lim, perfil, aoMudar, aoAcabar }: { moto
   const chave = useMemo(() => JSON.stringify([perfil.ajustes, perfil.bloqueios, perfil.chMax, perfil.estrutura, perfil.marcas]), [perfil]);
   useEffect(() => {
     // num timer: a tela responde ao toque antes de o motor rodar
-    const t = setTimeout(() => setVez(proximaPergunta(motor, perfil)), 30);
+    const t = setTimeout(() => setVez({ ...proximaPergunta(motor, perfil), n: antes.length + 1, chave }), 30);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chave, motor]);
 
-  const acabou = !!vez && (!vez.previa || !vez.pergunta || antes.length >= MAX_PERGUNTAS);
+  const q = vez && vez.n <= MAX_PERGUNTAS ? vez.pergunta : null;
+  const acabou = !!vez && (!vez.previa || !q);
   useEffect(() => aoAcabar(acabou), [acabou, aoAcabar]);
 
   if (!vez) return <p className="py-10 text-center text-sm text-[#a99c84]">Montando sua agenda…</p>;
   const { previa } = vez;
-  const q = antes.length < MAX_PERGUNTAS ? vez.pergunta : null;
+  const pensando = vez.chave !== chave; // já respondeu, e o motor ainda está refazendo a agenda
+  const id = q ? `${q.code}/${q.turma}` : "";
   const dizer = (r: Resposta) => {
+    // num toque duplo, o segundo cairia na pergunta seguinte antes de ela aparecer: só vale com o cartão dela já na tela
+    if (pensando || naTela.current?.id !== id || performance.now() < naTela.current.desde) return;
     setAntes((a) => [...a, ajustes]);
     aoMudar(responder(motor, perfil, q!, r));
   };
@@ -224,9 +238,9 @@ export function PassoPerguntas({ motor, lim, perfil, aoMudar, aoAcabar }: { moto
       </div>
     );
   return (
-    <div className="space-y-4">
+    <div aria-busy={pensando} className={cn("space-y-4 transition-opacity", pensando && "opacity-50 delay-200")}>
       <div className="flex items-center justify-between">
-        <Hud>pergunta {antes.length + 1}</Hud>
+        <Hud>pergunta {vez.n}</Hud>
         <Info jogo titulo="Como funcionam as perguntas">
           <p>O jogo monta sua agenda e pergunta sobre cada turma que entrou nela. Se você trocar uma, ele remonta tudo antes da próxima pergunta.</p>
           <p>A nota, de 0 a 10, é a que os alunos dão ao professor no SIGAA, publicada nos dados abertos da UFRN.</p>
@@ -235,13 +249,16 @@ export function PassoPerguntas({ motor, lim, perfil, aoMudar, aoAcabar }: { moto
       </div>
       <AnimatePresence mode="wait">
         <motion.article
-          key={`${q.code}/${q.turma}`}
+          key={id}
+          ref={(el) => {
+            if (el && naTela.current?.id !== id) naTela.current = { id, desde: performance.now() + ENTRADA_MS };
+          }}
           initial={{ x: 60, opacity: 0, rotate: 2 }}
           animate={{ x: 0, opacity: 1, rotate: 0 }}
           exit={{ x: -60, opacity: 0, rotate: -2 }}
-          transition={{ duration: 0.22 }}
+          transition={{ duration: ENTRADA_MS / 1000 }}
           className="space-y-3 rounded-3xl border-2 border-[#e6a93f] bg-[#221e18] p-5"
-          data-pergunta={`${q.code}/${q.turma}`}
+          data-pergunta={id}
         >
           <h3 className="text-2xl font-bold leading-tight">{q.name}</h3>
           <div>
