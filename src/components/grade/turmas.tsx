@@ -1,5 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
+import { turmasSugeridas } from "@/lib/docentes";
+import { useGrade } from "@/lib/grade-store";
+import { carregarDocentes, Professor, type DadosDocentes } from "./professores";
 import { descreverHorario, limitesDoSemestre, situacaoDoSemestre, turmasDoComponente, turmasPorCodigo, type TurmaLida } from "@/lib/horario";
 
 interface Dados {
@@ -7,14 +10,15 @@ interface Dados {
   data: string;
   porCodigo: Map<string, TurmaLida[]>;
   lim: { inicio: string; fim: string } | null;
+  profs: DadosDocentes;
 }
 
 let cache: Promise<Dados> | null = null;
 /** As turmas só carregam quando alguém abre o detalhe de uma matéria (são ~40 KB), e uma vez só. */
 function carregar(): Promise<Dados> {
-  cache ??= import("@/content/grade/turmas").then((m) => {
+  cache ??= Promise.all([import("@/content/grade/turmas"), carregarDocentes()]).then(([m, profs]) => {
     const porCodigo = turmasPorCodigo(m.turmas);
-    return { semestre: m.turmasConsulta.semestre, data: m.turmasConsulta.data, porCodigo, lim: limitesDoSemestre([...porCodigo.values()].flat()) };
+    return { semestre: m.turmasConsulta.semestre, data: m.turmasConsulta.data, porCodigo, lim: limitesDoSemestre([...porCodigo.values()].flat()), profs };
   });
   return cache;
 }
@@ -28,6 +32,7 @@ const hojeIso = () => {
 /** Turmas da matéria no semestre raspado, com o horário em português e o código do SIGAA ao lado. */
 export function TurmasDe({ code }: { code: string }) {
   const [d, setD] = useState<Dados | null>(null);
+  const gosto = new Set(useGrade().professores ?? []);
   useEffect(() => {
     let vivo = true;
     carregar().then((x) => vivo && setD(x));
@@ -37,6 +42,9 @@ export function TurmasDe({ code }: { code: string }) {
   }, [code]);
   if (!d) return <p className="text-muted-foreground">carregando…</p>;
   const ts = turmasDoComponente(d.porCodigo, code);
+  // componente em partes: a sugestão é entre as turmas da mesma parte
+  const partes = [...new Set(ts.map((t) => t.code))];
+  const sugeridas = new Map(partes.flatMap((c) => [...turmasSugeridas(d.profs, ts.filter((t) => t.code === c), gosto)]));
   const situacao = situacaoDoSemestre(d.lim, hojeIso());
   return (
     <div className="space-y-1.5" data-turmas={code}>
@@ -44,24 +52,44 @@ export function TurmasDe({ code }: { code: string }) {
         <p className="text-muted-foreground">Nenhuma turma para o curso em {d.semestre}.</p>
       ) : (
         <ul className="space-y-1">
-          {ts.map((t) => (
+          {ts.map((t) => {
+            const chave = `${t.code}/${t.turma}`;
+            const motivo = sugeridas.get(chave);
+            return (
             <li key={t.code + t.turma} data-turma={t.turma} className="flex items-baseline gap-2 leading-snug">
               <span className="font-mono text-xs font-semibold">{t.turma}</span>
               <span className="min-w-0 flex-1">
                 {t.parte && <span className="text-muted-foreground">{t.parte}: </span>}
                 {descreverHorario(t.periodos, d.lim ?? undefined)}
+                {motivo && (
+                  <span className="mt-1 block w-fit rounded border border-[var(--green)] px-1.5 text-xs font-medium text-[var(--green)]" data-sugerida-turma={motivo}>
+                    {motivo === "preferido" ? "sugerida: você gosta" : "sugerida: maior nota"}
+                  </span>
+                )}
+                {(d.profs.porTurma[chave] ?? []).map((id) => (
+                  <Professor key={id} id={id} base={d.profs} gosto={gosto.has(id)} />
+                ))}
+                {!d.profs.porTurma[chave] && <span className="block text-xs text-muted-foreground">professor a definir</span>}
               </span>
               <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground" title="vagas reservadas ao curso de C&T">
                 {t.vagas} {t.vagas === 1 ? "vaga" : "vagas"}
               </span>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
       <p className="text-xs text-muted-foreground" data-turmas-fonte>
         Turmas de {d.semestre}, do SIGAA público em {br(d.data)}. Vagas reservadas ao curso de C&amp;T. Turma aberta não é vaga garantida: a
         matrícula é no SIGAA.
         {situacao === "passado" && <strong className="text-foreground"> Atenção: {d.semestre} já terminou, estas turmas são antigas.</strong>}
+      </p>
+      <p className="text-xs text-muted-foreground" data-professores-fonte>
+        A nota é a média, de 0 a 10, da avaliação que os alunos fazem do professor no SIGAA em todas as turmas dele, de {d.profs.de} a {d.profs.ate}, dos{" "}
+        <a href={d.profs.fonte} className="underline underline-offset-2" rel="noopener noreferrer">
+          dados abertos da UFRN
+        </a>
+        . Toque no coração para marcar os professores de que você gosta.
       </p>
     </div>
   );

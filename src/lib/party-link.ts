@@ -1,9 +1,10 @@
 // Perfil da party num código curto: é o que o convidado manda ao host quando entra na party (party-sessao.ts).
 // O código é o JSON do perfil comprimido (deflate-raw, CompressionStream do próprio navegador) em base64url, e o host
 // o confere ao abrir: estrutura conhecida, códigos de matéria e horários no formato certo, teto dentro do normal.
-// Leva só apelido, estrutura, marcas, horários bloqueados e teto de horas: nada de nome real, matrícula nem notas.
+// Leva só apelido, estrutura, marcas, professores preferidos, horários bloqueados e teto de horas: nada de nome real, matrícula nem notas.
 // Funções puras (só usam APIs que o node também tem), para o `npm test` chamar direto.
 import { ESTRUTURA_IDS, ehEstrutura } from "../content/grade/tipos.ts";
+import { limparPreferidos } from "./docentes.ts";
 import { lerCodigo } from "./horario.ts";
 import { blocosParaCodigo, type MarcaParty, type PerfilParty } from "./party.ts";
 
@@ -23,6 +24,7 @@ interface Compacto {
   b?: string; // bloqueios no formato do SIGAA, "2M12 35T34"
   h: number; // teto de horas
   n?: 1; // não contar o que está pagando
+  p?: string; // professores preferidos, separados por espaço
 }
 
 const b64url = (bytes: Uint8Array) => {
@@ -60,6 +62,8 @@ export async function codificarPerfil(p: PerfilParty): Promise<string> {
   if (q) c.q = q;
   if (b) c.b = b;
   if (p.contarCursando === false) c.n = 1;
+  const profs = limparPreferidos(p.professores);
+  if (profs.length) c.p = profs.join(" ");
   const json = new TextEncoder().encode(JSON.stringify(c));
   return b64url(await passar(json, new CompressionStream("deflate-raw")));
 }
@@ -99,5 +103,7 @@ export async function decodificarPerfil(codigo: string): Promise<LeituraPerfil> 
   }
   const perfil: PerfilParty = { apelido, estrutura, marcas, bloqueios, chMax: c.h };
   if (c.n === 1) perfil.contarCursando = false;
+  const profs = typeof c.p === "string" ? limparPreferidos(c.p.split(" ")) : [];
+  if (profs.length) perfil.professores = profs;
   return { ok: true, perfil };
 }

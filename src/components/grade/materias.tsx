@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import type { Grade, Item } from "@/lib/grade";
 import type { Marca } from "@/lib/grade-store";
 import { Detalhe, MarcaBotoes } from "./comum";
+import { ProfessoresPreferidos } from "./professores";
 
 const semAcento = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
@@ -34,7 +35,7 @@ function Linha({ g, item, marca, marcas }: { g: Grade; item: Item; marca?: Marca
   );
 }
 
-export function Materias({ g, marcas }: { g: Grade; marcas: Record<string, Marca> }) {
+export function Materias({ g, marcas, professores }: { g: Grade; marcas: Record<string, Marca>; professores: string[] }) {
   const [busca, setBusca] = useState("");
   const [soMarcadas, setSoMarcadas] = useState(false);
   const [limite, setLimite] = useState(30);
@@ -58,6 +59,7 @@ export function Materias({ g, marcas }: { g: Grade; marcas: Record<string, Marca
         foi aprovado; <strong>Pagando</strong>, o que está cursando agora; <strong>Quero</strong>, as optativas que pretende pagar. As marcas
         valem para a árvore, o plano e os índices. Tocar de novo na marca ativa tira a marca.
       </p>
+      <ProfessoresPreferidos preferidos={professores} />
       <section aria-labelledby="obrig" className="space-y-4">
         <h2 id="obrig" className="text-lg font-semibold">
           Obrigatórias, por semestre ideal

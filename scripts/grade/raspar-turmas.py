@@ -7,7 +7,8 @@ src/content/grade/turmas.ts.
 
 O portal do curso (curso/turmas.jsf) é o único público que traz o horário no formato do SIGAA (35T12) e as vagas
 reservadas ao curso; a consulta geral de turmas (turmas/listar.jsf) só traz turma e docente.
-O nome do docente NÃO entra no site (decisão de 04/12/2026: o site não cita professores)."""
+Os docentes de cada turma vão para scripts/grade/docentes-turmas.json. Depois deste, rode gerar-docentes.py, que junta
+as avaliações e gera src/content/grade/docentes.ts (o nome só aparece na Grade e na Party; decisão de 24/12/2026)."""
 import datetime, html, http.cookiejar, json, os, re, socket, sys, time, urllib.parse, urllib.request
 
 # a rede do celular anuncia IPv6 mas não roteia: sem isto cada pedido espera o timeout inteiro
@@ -18,6 +19,7 @@ CURSO = "10320810"  # Ciências e Tecnologia, Natal (o mesmo id da lista de curr
 URL = f"https://sigaa.ufrn.br/sigaa/public/curso/turmas.jsf?lc=pt_BR&id={CURSO}"
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "src", "content", "grade", "turmas.ts")
+OUT_DOC = os.path.join(ROOT, "scripts", "grade", "docentes-turmas.json")
 # um código de horário: dias 2 a 7, turno M/T/N e as aulas; depois do grupo vem o período "(dd/mm/aaaa - dd/mm/aaaa)"
 TOKEN = re.compile(r"^[2-7]+[MTN][1-6]+$")
 PERIODO = re.compile(r"^((?:[2-7]+[MTN][1-6]+ ?)+)\((\d\d/\d\d/\d{4}) - (\d\d/\d\d/\d{4})\)$")
@@ -59,14 +61,15 @@ def ler(pagina, semestre):
             tds = [limpar(t) for t in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
             if len(tds) != 5:
                 raise SystemExit(f"{code}: linha com {len(tds)} colunas (o SIGAA mudou a tabela?): {tds}")
-            per, turma, _docente, vagas, horario = tds
+            per, turma, docente, vagas, horario = tds
             if per != semestre:
                 raise SystemExit(f"{code} {turma}: período {per}, esperado {semestre}")
             partes = [p.strip() for p in horario.split(", ")] if horario else []
             for p in partes:
                 if not PERIODO.match(p):
                     raise SystemExit(f"{code} {turma}: horário que o leitor não entende: {horario!r}")
-            turmas.append({"code": code, "nome": nome, "turma": turma, "vagas": int(vagas or 0), "horario": horario})
+            turmas.append({"code": code, "nome": nome, "turma": turma, "vagas": int(vagas or 0), "horario": horario,
+                           "docentes": [d.strip() for d in docente.split(" , ") if d.strip()]})
     total = re.search(r'id="foot_lt">\s*(\d+)\s*Turmas', pagina)
     if not total:
         raise SystemExit("sem o total de turmas no rodapé (o SIGAA mudou a página?)")
@@ -90,9 +93,13 @@ def main():
         pagina = baixar(ano, periodo)
     turmas = ler(pagina, semestre)
     hoje = datetime.date.today().isoformat()
+    docentes = {f"{t['code']}/{t['turma']}": t.pop("docentes") for t in turmas}
+    with open(OUT_DOC, "w", encoding="utf-8") as f:
+        corpo = ",\n".join(f"  {json.dumps(k)}: {json.dumps(docentes[k], ensure_ascii=False)}" for k in sorted(docentes))
+        f.write(f'{{\n "semestre": "{semestre}",\n "data": "{hoje}",\n "turmas": {{\n{corpo}\n }}\n}}\n')
     linhas = ",\n".join("  " + json.dumps(t, ensure_ascii=False) for t in turmas)
     ts = f"""// GERADO por scripts/grade/raspar-turmas.py a partir do SIGAA público. Não edite à mão: rode o script de novo.
-// Sem o nome do docente, de propósito: o site não cita professores.
+// O nome do docente fica em docentes.ts (scripts/grade/gerar-docentes.py).
 import type {{ Turma }} from "./tipos.ts";
 
 export const turmasConsulta = {{ data: "{hoje}", semestre: "{semestre}", fonte: "{URL}" }};
@@ -104,6 +111,7 @@ export const turmas: Turma[] = [
     open(OUT, "w", encoding="utf-8").write(ts)
     codigos = len({t["code"] for t in turmas})
     print(f"{len(turmas)} turmas de {codigos} componentes em {semestre} → {os.path.relpath(OUT, ROOT)}")
+    print("agora rode scripts/grade/gerar-docentes.py para atualizar os professores")
 
 
 if __name__ == "__main__":

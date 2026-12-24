@@ -1,6 +1,7 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import { ehEstrutura, type EstruturaId } from "@/content/grade/tipos";
+import { MAX_PREFERIDOS } from "@/lib/docentes";
 import type { PerfilId, Situacao } from "@/lib/grade";
 
 // O que a pessoa marcou na página /grade. Fica só neste navegador, como o resto do progresso,
@@ -29,6 +30,7 @@ export interface GradeState {
   contarCursando: boolean; // no plano, o que está sendo cursado conta como pago a partir do próximo semestre
   perfil: PerfilId; // ritmo do plano; "personalizado" usa meta e chMax
   linhas: LinhaSalva[];
+  professores?: string[]; // ids dos professores de que a pessoa gosta (src/content/grade/docentes.ts)
 }
 
 export const GRADE_KEY = "caderno:grade:v1";
@@ -91,6 +93,14 @@ export function marcar(code: string, m: Marca) {
   if (marcas[code] === m) delete marcas[code];
   else marcas[code] = m;
   save({ ...s, marcas });
+}
+
+/** Marca ou tira um professor da lista dos que a pessoa gosta. */
+export function alternarProfessor(id: string) {
+  const s = load();
+  const atual = s.professores ?? [];
+  if (!atual.includes(id) && atual.length >= MAX_PREFERIDOS) return;
+  save({ ...s, professores: atual.includes(id) ? atual.filter((x) => x !== id) : [...atual, id] });
 }
 
 export function lerGradeSalva(): GradeState {

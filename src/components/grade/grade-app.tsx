@@ -110,7 +110,7 @@ export function GradeApp() {
           </TabsList>
         </div>
         <TabsContent value="materias">
-          <Materias g={g} marcas={st.marcas} />
+          <Materias g={g} marcas={st.marcas} professores={st.professores ?? []} />
         </TabsContent>
         <TabsContent value="arvore">
           <Arvore g={g} marcas={st.marcas} />

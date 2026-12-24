@@ -5,7 +5,7 @@ import { avisarErro, repositorio } from "@/content/apoio";
 export const metadata: Metadata = { title: "Termos de uso e privacidade" };
 
 // Texto escrito pelo autor do site, sem revisão de advogado. Quando mudar algo aqui, atualize a data.
-const ATUALIZADO = "16 de dezembro de 2026";
+const ATUALIZADO = "24 de dezembro de 2026";
 
 function H2({ id, children }: { id: string; children: React.ReactNode }) {
   return (
@@ -59,6 +59,19 @@ export default function Termos() {
             estudo, são permitidas pela Lei de Direitos Autorais, Lei 9.610/1998, art. 46, III.
           </li>
           <li>
+            Na Grade e na Party, cada turma mostra o professor que o SIGAA público informa e a média da avaliação que os alunos fazem dele no
+            SIGAA, publicada pela UFRN nos{" "}
+            <a href="https://dados.ufrn.br/dataset/avaliacoes-de-docencia" className="underline underline-offset-2" rel="noopener noreferrer">
+              dados abertos
+            </a>
+            . Quem tem menos de 20 avaliações aparece sem nota. A nota não é minha e não é um julgamento meu sobre o professor. Se você é um
+            deles e quer corrigir ou retirar o seu nome,{" "}
+            <a href={avisarErro} className="underline underline-offset-2" rel="noopener noreferrer">
+              abra uma issue no GitHub
+            </a>{" "}
+            e eu retiro.
+          </li>
+          <li>
             Se você é autor de alguma obra citada e quer que algo seja corrigido ou retirado,{" "}
             <a href={avisarErro} className="underline underline-offset-2" rel="noopener noreferrer">
               abra uma issue no GitHub
@@ -84,7 +97,7 @@ export default function Termos() {
             <Link href="/grade" className="underline underline-offset-2">
               Grade
             </Link>
-            : as matérias que você marcou como paga, pagando ou quero, o ritmo do plano e as notas que você pôs na calculadora de índices;
+            : as matérias que você marcou como paga, pagando ou quero, os professores de que você gosta, o ritmo do plano e as notas que você pôs na calculadora de índices;
           </li>
           <li>
             na{" "}
@@ -140,7 +153,7 @@ export default function Termos() {
           </li>
           <li>
             O que vai para a party: apelido, avatar, estrutura, os horários livres e o teto de horas. As marcas da Grade (paga, pagando,
-            quero) vão só para quem criou a party, que roda a conta; os outros veem quantas matérias você pagou e, no fim, a grade que saiu.
+            quero) e os professores de que você gosta vão só para quem criou a party, que roda a conta; os outros veem quantas matérias você pagou e, no fim, a grade que saiu.
             Uma party aberta aparece no lobby, com o nome e quantas pessoas tem, para quem estiver no lobby naquela hora. O convite leva o
             código da sala depois do <code>#</code>, que não vai para servidor nenhum; a senha, quando há, não vai no convite.
           </li>

@@ -1040,6 +1040,36 @@ if (only("grade")) {
     check("grade: as turmas dizem o semestre, a data da consulta e que turma aberta não é vaga garantida", fonte.includes(TT.turmasConsulta.semestre) && /\d\d\/\d\d\/\d{4}/.test(fonte) && /não é vaga garantida/.test(fonte), fonte);
     await ev(`document.querySelector('[data-turmas="ECT3302"]')?.scrollIntoView({block:"center"})`); await sleep(300);
     await shot("grade-turmas");
+
+    // professores: nome e nota em cada turma, o coração marca, a turma dele vira a sugerida, e a marca sobrevive à recarga
+    const X = await import(`${ROOT}/src/content/grade/docentes.ts`);
+    const N = await import(`${ROOT}/src/lib/docentes.ts`);
+    const base = { docentes: X.docentes, porTurma: X.docentesDaTurma, media: X.docentesConsulta.media };
+    const profs = `JSON.stringify([...document.querySelectorAll('[data-turmas="ECT3302"] [data-turma]')].map(li=>[...li.querySelectorAll("[data-professor]")].map(p=>p.dataset.professor)))`;
+    const espProfs = JSON.stringify((por.get("ECT3302") ?? []).map((t) => X.docentesDaTurma[`${t.code}/${t.turma}`] ?? []));
+    check("grade: cada turma mostra o professor dela", (await ev(profs)) === espProfs, espProfs);
+    const sug = `JSON.stringify([...document.querySelectorAll('[data-turmas="ECT3302"] [data-sugerida-turma]')].map(x=>[x.closest("[data-turma]").dataset.turma,x.dataset.sugeridaTurma]))`;
+    const espSug = (g) => JSON.stringify([...N.turmasSugeridas(base, por.get("ECT3302"), new Set(g))].map(([k, m]) => [k.split("/")[1], m]));
+    check("grade: a turma sugerida é a do motor", (await ev(sug)) === espSug([]), `${await ev(sug)} ${espSug([])}`);
+    const alvo = X.docentesDaTurma["ECT3302/01"][0];
+    await tap(`(b)=>b.closest("[data-professor]")?.dataset.professor===${JSON.stringify(alvo)}`, '[data-turmas="ECT3302"] [data-professor] button');
+    await sleep(300);
+    check("grade: marcar que gosta sugere a turma dele", (await ev(sug)) === espSug([alvo]) && /preferido/.test(espSug([alvo])), await ev(sug));
+    await shot("grade-professor-preferido");
+    await tap(`(b)=>/Professores de que você gosta \\(1\\)/.test(b.innerText)`, "[data-professores] summary");
+    const naLista = await waitFor(`document.querySelector('[data-lista="preferidos"] [data-professor]')?.dataset.professor ?? null`);
+    check("grade: o professor marcado aparece na lista de preferidos", naLista === alvo, String(naLista));
+    await ev(`(()=>{const el=document.querySelector('[data-professores] input[type="search"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(el,"helton");el.dispatchEvent(new Event("input",{bubbles:true}));return true})()`);
+    const achou = await waitFor(`document.querySelector('[data-lista="busca-professores"] [data-professor]')?.dataset.professor ?? null`);
+    check("grade: a busca acha o professor pelo nome", achou === "helton-maia-peixoto", String(achou));
+    const larg = await ev("document.documentElement.scrollWidth");
+    check("grade: turmas com professor sem rolagem horizontal", larg <= VW, `scrollWidth=${larg}`);
+    await ev(`document.querySelector("[data-professores]")?.scrollIntoView({block:"center"})`); await sleep(300);
+    await shot("grade-professores");
+    check("grade: a marca fica salva no navegador", (await ev(`JSON.stringify(JSON.parse(localStorage.getItem("caderno:grade:v1")).professores)`)) === JSON.stringify([alvo]));
+    await tap(`(b)=>b.closest("[data-lista]")?.dataset.lista==="preferidos"`, "[data-professores] [data-professor] button");
+    await sleep(200);
+    check("grade: tocar de novo tira a marca", (await ev(`JSON.stringify(JSON.parse(localStorage.getItem("caderno:grade:v1")).professores)`)) === "[]");
   }
 
   // marcar: Paguei nas 7 do 1º semestre; Quero em Inteligência Artificial (optativa com pré-requisito de optativa)
@@ -1598,6 +1628,12 @@ if (only("party")) {
   check("party: depois da última proposta, as três abas vão para as semanas", fim3.every(Boolean));
   await sleep(1200);
   await A.shot("party-semana");
+  {
+    const X = await import(`${ROOT}/src/content/grade/docentes.ts`);
+    const ruins = await A.ev(`JSON.stringify([...document.querySelectorAll("[data-escolha]")].map(li=>[li.dataset.escolha, li.querySelector("[data-professores-turma]")?.innerText ?? ""]))`);
+    const erradas = JSON.parse(ruins ?? "[]").filter(([k, t]) => (X.docentesDaTurma[k] ?? []).some((id) => !t.includes(X.docentes[id].nome)));
+    check("party: a semana mostra o professor de cada turma", ruins && ruins !== "[]" && erradas.length === 0, JSON.stringify(erradas));
+  }
   await semRolagem(A, "semana");
   const minhaSemana = await B.ev(`[...document.querySelectorAll("[data-escolha] .font-semibold")].map(x=>x.innerText)`);
   check("party: a semana da Bia abre com ela e não tem a matéria em que passou", Array.isArray(minhaSemana) && minhaSemana.length > 0 && !minhaSemana.includes(passou) && /Sua semana/.test(await B.ev(`document.querySelector('[data-tela="semana"]').innerText`)), JSON.stringify(minhaSemana));

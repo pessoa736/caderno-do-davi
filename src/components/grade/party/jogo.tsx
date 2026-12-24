@@ -4,6 +4,7 @@ import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { lerGradeSalva, useGrade } from "@/lib/grade-store";
 import { lerParty, setParty, useParty } from "@/lib/party-store";
 import { componentes, estruturas } from "@/content/grade/dados";
+import { docentes, docentesConsulta, docentesDaTurma } from "@/content/grade/docentes";
 import { turmas, turmasConsulta } from "@/content/grade/turmas";
 import { limitesDoSemestre, turmasPorCodigo } from "@/lib/horario";
 import { montarContexto, type PerfilParty } from "@/lib/party";
@@ -79,7 +80,7 @@ function jogoCtx(): JogoCtx {
   if (!ctxCache) {
     const por = turmasPorCodigo(turmas);
     ctxCache = {
-      motor: montarContexto(estruturas, componentes, por),
+      motor: montarContexto(estruturas, componentes, por, { docentes, porTurma: docentesDaTurma, media: docentesConsulta.media }),
       lim: limitesDoSemestre([...por.values()].flat()),
       semestre: turmasConsulta.semestre,
       nomeEstrutura: (id) => estruturas[id as keyof typeof estruturas]?.nome ?? id,
@@ -93,7 +94,7 @@ function meuPerfil(): { perfil: PerfilParty; avatar: AvatarT } {
   const p = lerParty();
   const g = lerGradeSalva();
   return {
-    perfil: { apelido: limparApelido(p.apelido) || "Eu", estrutura: g.estrutura, marcas: g.marcas, bloqueios: p.bloqueios, chMax: p.chMax, contarCursando: g.contarCursando },
+    perfil: { apelido: limparApelido(p.apelido) || "Eu", estrutura: g.estrutura, marcas: g.marcas, bloqueios: p.bloqueios, chMax: p.chMax, contarCursando: g.contarCursando, professores: g.professores },
     avatar: p.avatar,
   };
 }
@@ -271,6 +272,7 @@ export function PartyJogo() {
     pagas: marcadas.filter((m) => m === "feita").length,
     pagando: marcadas.filter((m) => m === "cursando").length,
     quero: marcadas.filter((m) => m === "quero").length,
+    professores: grade.professores?.length ?? 0,
   };
   const perfilVisivel = { apelido: party.apelido, avatar: party.avatar };
   const mudarPerfil = (p: { apelido?: string; avatar?: AvatarT }) => setParty(p);

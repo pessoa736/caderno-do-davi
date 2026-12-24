@@ -1440,7 +1440,7 @@ let nEx = 0;
   const lim = { inicio: "2027-02-22", fim: "2027-07-10" };
   if (H.situacaoDoSemestre(lim, "2026-12-16") !== "futuro" || H.situacaoDoSemestre(lim, "2027-03-01") !== "andamento" || H.situacaoDoSemestre(lim, "2027-07-11") !== "passado") he("situação do semestre");
 
-  // os dados raspados: todo horário lido, código e turma únicos, nenhum docente, semestre coerente
+  // os dados raspados: todo horário lido, código e turma únicos, semestre coerente
   if (!/^\d{4}\.[1-6]$/.test(T.turmasConsulta.semestre) || !/^\d{4}-\d\d-\d\d$/.test(T.turmasConsulta.data)) he(`consulta: ${JSON.stringify(T.turmasConsulta)}`);
   if (T.turmas.length < 50) he(`só ${T.turmas.length} turmas: a raspagem veio incompleta?`);
   const vistos = new Set<string>();
@@ -1449,7 +1449,6 @@ let nEx = 0;
     if (vistos.has(k)) he(`turma repetida: ${k}`);
     vistos.add(k);
     if (!/^[A-Z]{3}\d{4}(\.\d)?$/.test(t.code) || !/^\d\d[A-Z]?$/.test(t.turma) || !Number.isInteger(t.vagas) || t.vagas < 0) he(`turma estranha: ${JSON.stringify(t)}`);
-    if ("docente" in t) he(`${k}: o site não cita professores, e a turma trouxe o docente`);
     try {
       const ps = H.lerHorario(t.horario);
       const ano = T.turmasConsulta.semestre.slice(0, 4);
@@ -1470,6 +1469,73 @@ let nEx = 0;
   if (porCod.has("DCA3301.0") && (!sd.length || sd.some((t) => !t.parte) || !sd.some((t) => t.parte === "teoria") || !sd.some((t) => t.parte === "prática"))) he(`DCA3301 em partes: ${JSON.stringify(sd.map((t) => [t.code, t.turma, t.parte]))}`);
   if (H.turmasDoComponente(porCod, "ECT3302").some((t) => t.parte)) he("componente inteiro não tem parte");
   console.log(`turmas ${T.turmasConsulta.semestre}=${T.turmas.length} componentes=${porCod.size}`);
+}
+
+// professores das turmas (src/content/grade/docentes.ts, src/lib/docentes.ts) e o peso deles na party
+{
+  const N = await import("../src/lib/docentes.ts");
+  const X = await import("../src/content/grade/docentes.ts");
+  const T = await import("../src/content/grade/turmas.ts");
+  const H = await import("../src/lib/horario.ts");
+  const P = await import("../src/lib/party.ts");
+  const L = await import("../src/lib/party-link.ts");
+  const F = await import("../src/lib/progress-file.ts");
+  const de = (m: string) => err(`professores: ${m}`);
+  const real = { docentes: X.docentes, porTurma: X.docentesDaTurma, media: X.docentesConsulta.media };
+
+  // os dados: mesmo semestre das turmas, toda referência existe, nota na faixa e só com avaliações suficientes
+  if (X.docentesConsulta.semestre !== T.turmasConsulta.semestre || X.docentesConsulta.data !== T.turmasConsulta.data) de("docentes.ts é de outra consulta: rode gerar-docentes.py depois de raspar-turmas.py");
+  const chaves = new Set(T.turmas.map((t) => `${t.code}/${t.turma}`));
+  for (const [k, ids] of Object.entries(X.docentesDaTurma)) {
+    if (!chaves.has(k)) de(`turma que não existe: ${k}`);
+    if (!ids.length || new Set(ids).size !== ids.length || ids.some((id) => !X.docentes[id])) de(`${k}: ${ids}`);
+  }
+  const usados = new Set(Object.values(X.docentesDaTurma).flat());
+  for (const [id, d] of Object.entries(X.docentes)) {
+    if (!N.ID_DOCENTE.test(id) || !usados.has(id) || !d.nome.trim()) de(`docente estranho: ${id}`);
+    if ((d.nota === undefined) !== (d.n === undefined)) de(`${id}: nota sem número de avaliações`);
+    if (d.nota !== undefined && (d.nota < 0 || d.nota > 10 || d.n! < X.docentesConsulta.minimo)) de(`${id}: nota ${d.nota} com ${d.n} avaliações`);
+  }
+  if (Object.keys(X.docentesDaTurma).length < T.turmas.length * 0.7) de("turmas demais sem professor: a raspagem veio incompleta?");
+
+  // pontos: mais nota vale mais, sem nota é neutro, poucas avaliações pesam menos, preferido passa na frente
+  const base = { docentes: { boa: { nome: "Boa", nota: 9.5, n: 500 }, media: { nome: "Média", nota: 9, n: 500 }, baixa: { nome: "Baixa", nota: 8.2, n: 500 }, pouca: { nome: "Pouca", nota: 9.5, n: 20 }, nova: { nome: "Nova" } }, porTurma: { "AAA0001/01": ["baixa"], "AAA0001/02": ["boa"], "AAA0001/03": ["nova"], "BBB0001.0/01": ["boa"], "BBB0001.1/02": ["baixa", "boa"] } as Record<string, string[]>, media: 9 };
+  const pts = (id: string) => N.pontosAvaliacao((base.docentes as Record<string, { nome: string; nota?: number; n?: number }>)[id], 9);
+  if (!(pts("boa") > pts("pouca") && pts("pouca") > pts("media") && pts("media") > pts("baixa"))) de("ordem dos pontos");
+  if (Math.abs(pts("nova") - pts("media")) > 1e-9) de("professor sem nota tem de valer a mediana");
+  if (pts("boa") > N.PESO_DOCENTE.avaliacao || pts("baixa") < 0) de("pontos fora de 0 a 5");
+  if (N.docentesDe(base, "BBB0001", "01+02").join() !== "boa,baixa") de(`matéria em partes: ${N.docentesDe(base, "BBB0001", "01+02")}`);
+  const tres = ["01", "02", "03"].map((turma) => ({ code: "AAA0001", turma }));
+  const sug = (g: string[]) => JSON.stringify([...N.turmasSugeridas(base, tres, new Set(g))]);
+  if (sug([]) !== '[["AAA0001/02","avaliacao"]]') de(`sugestão pela nota: ${sug([])}`);
+  if (sug(["baixa"]) !== '[["AAA0001/01","preferido"]]') de(`sugestão pelo preferido: ${sug(["baixa"])}`);
+  if (N.turmasSugeridas(base, tres.slice(0, 1), new Set(["baixa"])).size) de("com uma turma só não há o que sugerir");
+
+  // na party: a nota escolhe a turma, o preferido vence a nota, choque e bloqueio continuam valendo
+  const sem = "(22/02/2027 - 10/07/2027)";
+  const comps = { AAA0001: { code: "AAA0001", name: "Alfa", ch: 60, pre: null, co: null, equiv: null } };
+  const est = { id: "generalista", nome: "teste", turno: "", matriz: "", codigo: "", vigor: "", chTotal: 60, chOptMin: 0, chCompl: 0, chEletMax: 0, chMaxPeriodo: 480, prazoMin: 1, prazoPadrao: 1, prazoMax: 2, obrigatorias: [{ code: "AAA0001", nivel: 1 }], optativas: [] };
+  const lidas = H.turmasPorCodigo(["24M12", "35M12", "24T12"].map((h, i) => ({ code: "AAA0001", nome: "ALFA", turma: `0${i + 1}`, vagas: 1, horario: `${h} ${sem}` })));
+  const ctx = P.montarContexto({ generalista: est } as never, comps as never, lidas, base);
+  const qual = (extra: object) => P.montarParty(ctx, [{ apelido: "Ana", estrutura: "generalista", marcas: {}, bloqueios: [], chMax: 480, ...extra }]).pessoas[0].opcoes[0]?.escolhas[0]?.turma;
+  if (qual({}) !== "02") de(`party sem preferido devia ir na maior nota: ${qual({})}`);
+  if (qual({ professores: ["baixa"] }) !== "01") de(`party devia ir no preferido: ${qual({ professores: ["baixa"] })}`);
+  if (qual({ professores: ["baixa"], bloqueios: H.lerCodigo("2M1") }) !== "02") de("preferido em horário bloqueado não pode entrar");
+
+  // o link e o arquivo de progresso levam os preferidos; lixo cai fora
+  const algum = Object.keys(real.docentes).slice(0, 3);
+  const pf = { apelido: "Ana", estrutura: "generalista" as const, marcas: {}, bloqueios: [], chMax: 300 };
+  const volta = await L.decodificarPerfil(await L.codificarPerfil({ ...pf, professores: algum }));
+  if (!volta.ok || volta.perfil.professores?.join() !== algum.join()) de("o código de perfil perdeu os preferidos");
+  const semProf = await L.decodificarPerfil(await L.codificarPerfil({ ...pf, professores: ["<script>", "X"] }));
+  if (!semProf.ok || semProf.perfil.professores !== undefined) de("id estranho passou no código de perfil");
+  const vazio = { cards: {}, solved: {}, quizBest: {}, visited: {} };
+  const grade = { estrutura: "generalista", marcas: {}, meta: 4, chMax: 0, periodos: 0, pManual: false, contarAtual: false, contarCursando: true, perfil: "adequado", linhas: [] } as const;
+  const arq = F.lerArquivo(JSON.stringify(F.montarArquivo(vazio, {}, { ...grade, linhas: [], professores: [...algum, algum[0]] })));
+  if (!arq.ok || arq.arquivo.grade?.professores?.join() !== algum.join()) de("o arquivo de progresso perdeu os preferidos");
+  const junta = F.juntarGrade({ ...grade, linhas: [], professores: [algum[0]] }, { ...grade, linhas: [], professores: [algum[1]] });
+  if (junta?.professores?.join() !== `${algum[0]},${algum[1]}`) de("juntar duas grades tem de somar os preferidos");
+  console.log(`professores=${Object.keys(X.docentes).length} turmas com professor=${Object.keys(X.docentesDaTurma).length}`);
 }
 
 // party da grade (src/lib/party.ts): sem choque, sem bloqueio, dentro do teto, requisito cumprido, juntos de verdade
@@ -1527,7 +1593,8 @@ let nEx = 0;
   // grupos sorteados com os dados reais: nada viola o perfil, o resultado não depende da ordem e "juntos" é verdade
   const D = await import("../src/content/grade/dados.ts");
   const T = await import("../src/content/grade/turmas.ts");
-  const ctx = P.montarContexto(D.estruturas, D.componentes, H.turmasPorCodigo(T.turmas));
+  const X = await import("../src/content/grade/docentes.ts");
+  const ctx = P.montarContexto(D.estruturas, D.componentes, H.turmasPorCodigo(T.turmas), { docentes: X.docentes, porTurma: X.docentesDaTurma, media: X.docentesConsulta.media });
   let semente = 23;
   const rnd = () => (semente = (semente * 1103515245 + 12345) % 2147483648) / 2147483648;
   const ids = Object.keys(D.estruturas) as (keyof typeof D.estruturas)[];
@@ -1605,6 +1672,7 @@ let nEx = 0;
 {
   const D = await import("../src/content/grade/dados.ts");
   const T = await import("../src/content/grade/turmas.ts");
+  const X = await import("../src/content/grade/docentes.ts");
   const H = await import("../src/lib/horario.ts");
   const P = await import("../src/lib/party.ts");
   const J = await import("../src/lib/party-jogo.ts");
@@ -1613,7 +1681,7 @@ let nEx = 0;
   const je = (m: string) => err(`jogo da party: ${m}`);
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
   const por = H.turmasPorCodigo(T.turmas);
-  const ctx = P.montarContexto(D.estruturas, D.componentes, por);
+  const ctx = P.montarContexto(D.estruturas, D.componentes, por, { docentes: X.docentes, porTurma: X.docentesDaTurma, media: X.docentesConsulta.media });
   const lim = H.limitesDoSemestre([...por.values()].flat());
   const ate = (est: keyof typeof D.estruturas, n: number) => Object.fromEntries(D.estruturas[est].obrigatorias.filter((o) => o.nivel <= n).map((o) => [o.code, "feita" as const]));
   const perf = (apelido: string, extra: Partial<Parameters<typeof P.montarParty>[1][number]> = {}) => ({ apelido, estrutura: "generalista" as const, marcas: ate("generalista", 2), bloqueios: [] as string[], chMax: 360, ...extra });

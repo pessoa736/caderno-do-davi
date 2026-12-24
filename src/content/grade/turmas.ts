@@ -1,13 +1,13 @@
 // GERADO por scripts/grade/raspar-turmas.py a partir do SIGAA público. Não edite à mão: rode o script de novo.
-// Sem o nome do docente, de propósito: o site não cita professores.
+// O nome do docente fica em docentes.ts (scripts/grade/gerar-docentes.py).
 import type { Turma } from "./tipos.ts";
 
-export const turmasConsulta = { data: "2026-12-16", semestre: "2027.1", fonte: "https://sigaa.ufrn.br/sigaa/public/curso/turmas.jsf?lc=pt_BR&id=10320810" };
+export const turmasConsulta = { data: "2026-12-24", semestre: "2027.1", fonte: "https://sigaa.ufrn.br/sigaa/public/curso/turmas.jsf?lc=pt_BR&id=10320810" };
 
 export const turmas: Turma[] = [
   {"code": "CAC1103", "nome": "METEOROLOGIA E CLIMATOLOGIA", "turma": "01", "vagas": 20, "horario": "35T12 (22/02/2027 - 03/07/2027)"},
   {"code": "CAC1103", "nome": "METEOROLOGIA E CLIMATOLOGIA", "turma": "02", "vagas": 20, "horario": "35T12 (22/02/2027 - 10/07/2027)"},
-  {"code": "CIV0062", "nome": "INTRODUÇÃO À ENGENHARIA AMBIENTAL", "turma": "01", "vagas": 20, "horario": "2T34 (22/02/2027 - 10/07/2027)"},
+  {"code": "CIV0062", "nome": "INTRODUÇÃO À ENGENHARIA AMBIENTAL", "turma": "01", "vagas": 1, "horario": "2T34 (22/02/2027 - 10/07/2027)"},
   {"code": "CIV0063", "nome": "GEOMÁTICA", "turma": "01", "vagas": 15, "horario": "35T34 (22/02/2027 - 10/07/2027)"},
   {"code": "CIV0063", "nome": "GEOMÁTICA", "turma": "02", "vagas": 10, "horario": "5M3456 (22/02/2027 - 10/07/2027)"},
   {"code": "CIV0064", "nome": "GEOMÁTICA APLICADA", "turma": "01", "vagas": 20, "horario": "24M456 (22/02/2027 - 10/07/2027)"},
@@ -18,6 +18,9 @@ export const turmas: Turma[] = [
   {"code": "CIV1105", "nome": "ECOLOGIA APLICADA À ENGENHARIA AMBIENTAL", "turma": "01", "vagas": 20, "horario": "24T34 (22/02/2027 - 10/07/2027)"},
   {"code": "CIV1202", "nome": "GESTÃO AMBIENTAL", "turma": "01", "vagas": 20, "horario": "24T56 (22/02/2027 - 10/07/2027)"},
   {"code": "DBF0060", "nome": "BIOFÍSICA", "turma": "01A", "vagas": 20, "horario": "35N34 (22/02/2027 - 10/07/2027)"},
+  {"code": "DCA0114", "nome": "COMPUTACAO GRAFICA", "turma": "01", "vagas": 10, "horario": "35M12 (22/02/2027 - 10/07/2027)"},
+  {"code": "DCA0402", "nome": "SEGURANCA DE REDES DE COMPUTADORES", "turma": "01", "vagas": 5, "horario": "6M1234 (22/02/2027 - 10/07/2027)"},
+  {"code": "DCA0440", "nome": "SISTEMAS ROBOTICOS AUTONOMOS", "turma": "01", "vagas": 10, "horario": "35M34 (22/02/2027 - 10/07/2027)"},
   {"code": "DCA3206", "nome": "MATEMÁTICA DISCRETA", "turma": "01", "vagas": 20, "horario": "35T34 (22/02/2027 - 03/07/2027)"},
   {"code": "DCA3301.0", "nome": "SISTEMAS DIGITAIS - TEORIA", "turma": "01", "vagas": 20, "horario": "246T34 (22/02/2027 - 10/04/2027), 2T34 (12/04/2027 - 03/07/2027)"},
   {"code": "DCA3301.1", "nome": "SISTEMAS DIGITAIS - PRÁTICA", "turma": "02", "vagas": 10, "horario": "6T34 (12/04/2027 - 03/07/2027)"},
@@ -27,6 +30,26 @@ export const turmas: Turma[] = [
   {"code": "DCA3402", "nome": "MODELAGEM E ANÁLISE LINEAR DE SISTEMAS", "turma": "02", "vagas": 20, "horario": "35T34 (22/02/2027 - 03/07/2027)"},
   {"code": "DCA3404", "nome": "ARQUITETURA DE COMPUTADORES", "turma": "01", "vagas": 20, "horario": "24M12 (22/02/2027 - 03/07/2027)"},
   {"code": "DCA3501", "nome": "CIÊNCIA DE DADOS", "turma": "01", "vagas": 20, "horario": "35M56 (22/02/2027 - 03/07/2027)"},
+  {"code": "DCA3502", "nome": "SINAIS E SISTEMAS", "turma": "01", "vagas": 30, "horario": "24M34 (22/02/2027 - 03/07/2027)"},
+  {"code": "DCA3502", "nome": "SINAIS E SISTEMAS", "turma": "02", "vagas": 20, "horario": "35T56 (22/02/2027 - 03/07/2027)"},
+  {"code": "DCA3503", "nome": "ALGORITMOS E ESTRUTURAS DE DADOS I", "turma": "01", "vagas": 20, "horario": "35T12 (22/02/2027 - 03/07/2027)"},
+  {"code": "DCA3504", "nome": "OTIMIZAÇÃO DE SISTEMAS", "turma": "01", "vagas": 20, "horario": "24T12 (22/02/2027 - 03/07/2027)"},
+  {"code": "DCA3504", "nome": "OTIMIZAÇÃO DE SISTEMAS", "turma": "02", "vagas": 15, "horario": "2N1234 (22/02/2027 - 03/07/2027)"},
+  {"code": "DCA3505", "nome": "SISTEMAS OPERACIONAIS", "turma": "01", "vagas": 20, "horario": "35M34 (22/02/2027 - 03/07/2027)"},
+  {"code": "DCA3505", "nome": "SISTEMAS OPERACIONAIS", "turma": "02", "vagas": 20, "horario": "356M34 (22/02/2027 - 16/05/2027)"},
+  {"code": "DCA3506.0", "nome": "ELETRÔNICA - TEORIA", "turma": "01", "vagas": 20, "horario": "24T34 (01/03/2027 - 26/06/2027)"},
+  {"code": "DCA3506.1", "nome": "ELETRÔNICA - LABORATÓRIO", "turma": "01", "vagas": 10, "horario": "3T34 (29/03/2027 - 26/06/2027)"},
+  {"code": "DCA3506.1", "nome": "ELETRÔNICA - LABORATÓRIO", "turma": "02", "vagas": 10, "horario": "5T34 (29/03/2027 - 26/06/2027)"},
+  {"code": "DCA3507", "nome": "INTRODUCAO À ROBOTICA", "turma": "01", "vagas": 15, "horario": "35M56 (22/02/2027 - 03/07/2027)"},
+  {"code": "DCA3601", "nome": "ANÁLISE DE SISTEMAS DE CONTROLE", "turma": "01", "vagas": 20, "horario": "35M12 (22/02/2027 - 03/07/2027)"},
+  {"code": "DCA3601", "nome": "ANÁLISE DE SISTEMAS DE CONTROLE", "turma": "02", "vagas": 20, "horario": "24T56 (22/02/2027 - 10/07/2027)"},
+  {"code": "DCA3602", "nome": "PROCESSAMENTO DIGITAL DE SINAIS", "turma": "01", "vagas": 20, "horario": "35M56 (22/02/2027 - 03/07/2027)"},
+  {"code": "DCA3603", "nome": "ENGENHARIA DE SOFTWARE", "turma": "01", "vagas": 10, "horario": "4M234 (22/02/2027 - 03/07/2027)"},
+  {"code": "DCA3604", "nome": "BANCO DE DADOS", "turma": "01", "vagas": 10, "horario": "6M234 (22/02/2027 - 03/07/2027)"},
+  {"code": "DCA3605", "nome": "REDES DE COMPUTADORES", "turma": "01", "vagas": 10, "horario": "35M34 (22/02/2027 - 03/07/2027)"},
+  {"code": "DCA3606", "nome": "INTELIGÊNCIA ARTIFICIAL", "turma": "01", "vagas": 10, "horario": "24M56 (22/02/2027 - 03/07/2027)"},
+  {"code": "DCA3607", "nome": "AUTOMAÇÃO INDUSTRIAL", "turma": "01", "vagas": 7, "horario": "35T12 (22/02/2027 - 10/07/2027)"},
+  {"code": "DCA3609", "nome": "FUNDAMENTOS DE COMUNICAÇÃO DE DADOS", "turma": "01", "vagas": 20, "horario": "24M56 (22/02/2027 - 10/07/2027)"},
   {"code": "DCO1006", "nome": "ANTENAS E PROPAGAÇÃO", "turma": "01", "vagas": 25, "horario": "246N12 (22/02/2027 - 10/07/2027)"},
   {"code": "DCO3001", "nome": "SINAIS E SISTEMAS LINEARES", "turma": "01", "vagas": 25, "horario": "246N12 (22/02/2027 - 10/07/2027)"},
   {"code": "DCO3002", "nome": "REDES DE COMPUTADORES I", "turma": "01", "vagas": 25, "horario": "35N34 (22/02/2027 - 10/07/2027)"},
@@ -351,6 +374,7 @@ export const turmas: Turma[] = [
   {"code": "MTR5062", "nome": "CIÊNCIA DOS MATERIAIS CERÂMICOS", "turma": "01", "vagas": 20, "horario": "24N34 (22/02/2027 - 10/07/2027)"},
   {"code": "MTR5063", "nome": "TÉCNICAS DE CARACTERIZAÇÃO MICROESTRUTURAL", "turma": "01", "vagas": 20, "horario": "6N1234 (22/02/2027 - 10/07/2027)"},
   {"code": "MTR5064", "nome": "QUÍMICA INORGÂNICA APLICADA A MATERIAIS DE ENGENHARIA", "turma": "01", "vagas": 20, "horario": "24T34 (22/02/2027 - 10/07/2027)"},
+  {"code": "MTR5065", "nome": "COMPORTAMENTO MECÂNICO DOS MATERIAIS", "turma": "01", "vagas": 20, "horario": "24M45 (22/02/2027 - 10/07/2027)"},
   {"code": "MTR5066", "nome": "MATERIAIS METÁLICOS", "turma": "01", "vagas": 20, "horario": "24N12 (22/02/2027 - 10/07/2027)"},
   {"code": "MTR5152", "nome": "PROPRIEDADES FÍSICAS DOS MATERIAIS DE ENGENHARIA", "turma": "01", "vagas": 20, "horario": "35T56 (22/02/2027 - 10/07/2027)"},
   {"code": "PTR0111", "nome": "FUNDAMENTOS DA ENGENHARIA DE PETRÓLEO", "turma": "01", "vagas": 15, "horario": "24T34 (22/02/2027 - 10/07/2027)"},

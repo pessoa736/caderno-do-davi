@@ -8,10 +8,12 @@
 //   optativa Quero  8
 //   junto           +6 por amigo que pegou a mesma turma da mesma matéria
 //   dia livre       +3 por dia de segunda a sexta sem aula
+//   professor       0 a 5 pela nota que os alunos dão no SIGAA, e +6 se a pessoa marcou que gosta (docentes.ts)
 //   pacto           +1000 e só a turma combinada (a pessoa topou na votação do jogo); veto tira a matéria
 // Cada pessoa é otimizada com as escolhas das outras fixas, uma de cada vez, em rodadas, até ninguém mudar (no máximo
 // 8 rodadas). A ordem em que os perfis chegam não muda o resultado: eles são ordenados pelo apelido antes.
 import type { EstruturaId } from "../content/grade/tipos.ts";
+import { docentesDe, pontosTurma, type BaseDocentes } from "./docentes.ts";
 import { exprTexto, montarGrade, oQueFalta, precisa, satisfaz, type Grade } from "./grade.ts";
 import { choque, DIAS, ordemBloco, turmasDoComponente, type Bloco, type Periodo, type TurmaLida } from "./horario.ts";
 
@@ -25,6 +27,7 @@ export interface PerfilParty {
   chMax: number; // teto de horas no semestre
   contarCursando?: boolean; // o que está pagando agora conta como pago no próximo semestre (padrão: sim)
   fixas?: Record<string, string>; // pactos fechados no jogo: code → turma que a pessoa topou pagar
+  professores?: string[]; // ids dos professores de que a pessoa gosta
   vetos?: string[]; // matérias que a pessoa preferiu não pagar agora (votou Passo)
 }
 
@@ -75,6 +78,7 @@ const MAX_NOS = 60_000; // por busca; passou disso, fica a melhor achada até al
 interface OpcaoTurma {
   turma: string;
   periodos: Periodo[];
+  bonus?: number; // pontos do professor, para esta pessoa
 }
 
 interface Candidata {
@@ -137,12 +141,13 @@ function alturas(g: Grade, feitas: Set<string>, quero: string[]): Map<string, nu
 export interface Contexto {
   grades: Map<EstruturaId, Grade>;
   turmas: Map<string, TurmaLida[]>;
+  docentes?: BaseDocentes; // sem ela, o professor não pesa
 }
 
-export function montarContexto(estruturas: Record<string, Parameters<typeof montarGrade>[0]>, comps: Parameters<typeof montarGrade>[1], turmas: Map<string, TurmaLida[]>): Contexto {
+export function montarContexto(estruturas: Record<string, Parameters<typeof montarGrade>[0]>, comps: Parameters<typeof montarGrade>[1], turmas: Map<string, TurmaLida[]>, docentes?: BaseDocentes): Contexto {
   const grades = new Map<EstruturaId, Grade>();
   for (const e of Object.values(estruturas)) grades.set(e.id, montarGrade(e, comps));
-  return { grades, turmas };
+  return { grades, turmas, ...(docentes ? { docentes } : {}) };
 }
 
 /** Por que a pessoa não pode pagar `code` no próximo semestre, ou null se pode (e tem turma). */
@@ -173,6 +178,7 @@ export function candidatas(ctx: Contexto, p: PerfilParty): { lista: Candidata[];
   const lista: Candidata[] = [];
   const avisos: string[] = [];
   const vetos = new Set(p.vetos ?? []);
+  const preferidos = new Set(p.professores ?? []);
   for (const it of g.itens.values()) {
     if (vetos.has(it.code) || porQueNao(ctx, p, it.code) !== null) continue;
     let opcoes = opcoesDeTurma(ctx.turmas, it.code).filter((o) => choque(o.periodos, bloq).length === 0);
@@ -184,6 +190,8 @@ export function candidatas(ctx: Contexto, p: PerfilParty): { lista: Candidata[];
       avisos.push(`${it.name}: toda turma choca com um horário em que ${p.apelido} não pode`);
       continue;
     }
+    const b = ctx.docentes;
+    if (b) opcoes = opcoes.map((o) => ({ ...o, bonus: pontosTurma(b, docentesDe(b, it.code, o.turma), preferidos) }));
     const co = [...(precisa(it.co, (c) => feitas.has(c), (c) => g.itens.has(c)) ?? [])];
     const motivo = it.obrigatoria ? "obrigatoria" : "quero";
     const base = (motivo === "obrigatoria" ? PESO.obrigatoria + PESO.altura * (alt.get(it.code) ?? 1) : PESO.quero) + (daFixa.length ? PESO.pacto : 0);
@@ -206,7 +214,7 @@ function melhores(p: PerfilParty, cands: Candidata[], outras: Outras, quantas = 
   // saem iguais a menos de uma subturma
   const k = 40;
   const junto = (c: Candidata, o: OpcaoTurma) => outras.get(c.code)?.get(o.turma) ?? [];
-  const valor = (c: Candidata, o: OpcaoTurma) => c.base + PESO.junto * junto(c, o).length;
+  const valor = (c: Candidata, o: OpcaoTurma) => c.base + (o.bonus ?? 0) + PESO.junto * junto(c, o).length;
   const maxValor = cands.map((c) => Math.max(...c.opcoes.map((o) => valor(c, o))));
   // o que ainda dá para somar a partir do índice i (para podar)
   const resto = maxValor.map((_, i) => maxValor.slice(i).reduce((a, b) => a + b, 0));

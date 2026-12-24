@@ -3,6 +3,7 @@
 import type { Card, State } from "./progress";
 import type { GradeState } from "./grade-store";
 import { ehEstrutura } from "../content/grade/tipos.ts";
+import { limparPreferidos } from "./docentes.ts";
 
 export const APP = "estudos-ect";
 export const VERSAO = 1;
@@ -93,6 +94,7 @@ function lerGrade(v: unknown, descartados: { n: number }): GradeState | undefine
         linhas.push({ id: l.id, code: l.code, nome: l.nome, ch: l.ch as number, nota: l.nota, situacao: l.situacao as GradeState["linhas"][number]["situacao"], ...(typeof l.periodo === "string" ? { periodo: l.periodo } : {}) });
       else descartados.n++;
     }
+  const professores = limparPreferidos(v.professores);
   return {
     estrutura: ehEstrutura(v.estrutura) ? v.estrutura : "generalista",
     marcas,
@@ -106,13 +108,14 @@ function lerGrade(v: unknown, descartados: { n: number }): GradeState | undefine
     // arquivo de antes dos perfis: personalizado, para manter a meta e o teto escolhidos
     perfil: (PERFIS_IDS as readonly string[]).includes(v.perfil as string) ? (v.perfil as GradeState["perfil"]) : "personalizado",
     linhas,
+    ...(professores.length ? { professores } : {}),
   };
 }
 
-const gradeVaziaDe = (g?: GradeState) => !g || (Object.keys(g.marcas).length === 0 && g.linhas.length === 0);
+const gradeVaziaDe = (g?: GradeState) => !g || (Object.keys(g.marcas).length === 0 && g.linhas.length === 0 && !g.professores?.length);
 
 /**
- * Junta duas grades: as marcas somam, e vale a mais adiantada: paguei > cursando > quero.
+ * Junta duas grades: as marcas somam, e vale a mais adiantada: paguei > cursando > quero. Os professores também somam.
  * Estrutura, meta, teto, períodos e as linhas dos índices ficam as deste navegador, a não ser que ele não tenha nada.
  */
 export function juntarGrade(a: GradeState | undefined, b: GradeState | undefined): GradeState | undefined {
@@ -121,7 +124,8 @@ export function juntarGrade(a: GradeState | undefined, b: GradeState | undefined
   const ordem = { quero: 0, cursando: 1, feita: 2 } as const;
   const marcas = { ...b!.marcas };
   for (const [k, m] of Object.entries(a!.marcas)) if (!marcas[k] || ordem[m] >= ordem[marcas[k]]) marcas[k] = m;
-  return { ...a!, marcas, linhas: a!.linhas.length ? a!.linhas : b!.linhas };
+  const professores = limparPreferidos([...(a!.professores ?? []), ...(b!.professores ?? [])]);
+  return { ...a!, marcas, linhas: a!.linhas.length ? a!.linhas : b!.linhas, ...(professores.length ? { professores } : {}) };
 }
 
 /**

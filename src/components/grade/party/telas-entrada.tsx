@@ -13,6 +13,7 @@ export interface ResumoGrade {
   pagas: number;
   pagando: number;
   quero: number;
+  professores: number;
 }
 
 const AVISO_P2P =
@@ -150,7 +151,8 @@ export function CartaoPerfil({
       </AnimatePresence>
       <p className="mt-3 text-sm text-[#cbbfa8]" data-perfil-resumo>
         {resumo.estrutura} · {resumo.pagas} pagas{resumo.pagando ? ` · ${resumo.pagando} pagando` : ""}
-        {resumo.quero ? ` · ${resumo.quero} optativas que quero` : ""} ·{" "}
+        {resumo.quero ? ` · ${resumo.quero} optativas que quero` : ""}
+        {resumo.professores ? ` · ${resumo.professores} ${resumo.professores === 1 ? "professor preferido" : "professores preferidos"}` : ""} ·{" "}
         <Link href="/grade" className="text-[#e6a93f] underline underline-offset-2">
           marcar na Grade
         </Link>

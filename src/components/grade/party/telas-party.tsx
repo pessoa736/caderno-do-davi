@@ -1,6 +1,9 @@
 "use client";
 import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { docentes, docentesDaTurma } from "@/content/grade/docentes";
+import { docentesDe, notaTexto } from "@/lib/docentes";
+import { useGrade } from "@/lib/grade-store";
 import { cn } from "@/lib/utils";
 import { LIMITE_JOGADORES, TODAS_AULAS, type Avatar as AvatarT, type EstadoPub, type JogadorPub, type PessoaSemana } from "@/lib/party-jogo";
 import { Avatar, Botao, Confete, corDe, CORES, Hud, mola, molaMole, sigla, Tela, Titulo } from "./ui";
@@ -15,6 +18,23 @@ const DIAS = [
 ];
 const AULAS = [...[1, 2, 3, 4, 5, 6].map((a) => `M${a}`), ...[1, 2, 3, 4, 5, 6].map((a) => `T${a}`), ...[1, 2, 3, 4].map((a) => `N${a}`)];
 const CINZA: AvatarT = { e: "👤", c: 0 };
+
+const BASE_DOCENTES = { docentes, porTurma: docentesDaTurma, media: 0 };
+
+/** Quem dá a turma, com a nota dos alunos; ♥ nos que esta pessoa marcou (os dos outros não aparecem). */
+function Professores({ code, turma }: { code: string; turma: string }) {
+  const gosto = useGrade().professores ?? [];
+  const ids = docentesDe(BASE_DOCENTES, code, turma);
+  if (!ids.length) return <span className="block text-xs text-[#a99c84]">professor a definir</span>;
+  return (
+    <span className="block text-xs text-[#cbbfa8]" data-professores-turma={`${code}/${turma}`}>
+      {ids.map((id) => {
+        const d = docentes[id];
+        return `${gosto.includes(id) ? "♥ " : ""}${d.nome}${d.nota !== undefined ? ` (${notaTexto(d.nota)})` : ""}`;
+      }).join(" · ")}
+    </span>
+  );
+}
 
 function avatarDe(estado: EstadoPub, apelido: string): AvatarT | null {
   return estado.jogadores.find((j) => j.apelido === apelido)?.avatar ?? null;
@@ -484,6 +504,7 @@ export function TelaVotacao({
               <p className="mt-1 text-sm text-[#cbbfa8]">
                 Turma {p.turma} · {p.horario}
               </p>
+              <Professores code={p.code} turma={p.turma} />
               <div className="mt-4">
                 <MiniSemana blocos={p.blocos} cor={corCard} />
               </div>
@@ -658,6 +679,7 @@ function SemanaDe({ pessoa, estado }: { pessoa: PessoaSemana; estado: EstadoPub 
               <span className="block text-xs text-[#a99c84]">
                 Turma {e.turma} · {e.horario} · {e.ch} h
               </span>
+              <Professores code={e.code} turma={e.turma} />
               {e.juntos.length > 0 && (
                 <span className="mt-1.5 flex items-center gap-1.5 text-xs text-[#cbbfa8]">
                   <span className="flex -space-x-1.5">
@@ -794,6 +816,7 @@ export function TelaSemana({ estado, meuId, souHost, aoSair }: { estado: EstadoP
                   </span>
                 </span>
                 <span className="mt-1 block text-xs text-[#a99c84]">{t.horario}</span>
+                <Professores code={t.code} turma={t.turma} />
                 {t.fora.length > 0 && (
                   <span className="mt-1 block text-xs text-[#a99c84]">
                     De fora: {t.fora.map((f) => `${f.apelido} (${f.porque})`).join("; ")}
@@ -804,7 +827,7 @@ export function TelaSemana({ estado, meuId, souHost, aoSair }: { estado: EstadoP
           </ul>
         </div>
       )}
-      <p className="text-xs text-[#8d816c]">Turma aberta não é vaga garantida: a matrícula é no SIGAA. Turmas de {estado.semestre}, do SIGAA público.</p>
+      <p className="text-xs text-[#8d816c]">Turma aberta não é vaga garantida: a matrícula é no SIGAA. Turmas de {estado.semestre}, do SIGAA público. O número ao lado do professor é a nota, de 0 a 10, que os alunos dão a ele no SIGAA (dados abertos da UFRN); entre turmas que cabem, ela e os professores que você marcou na Grade pesam na escolha.</p>
       <Botao variante="secundario" onClick={aoSair} data-sair>
         {souHost ? "Fechar a party" : "Sair da party"}
       </Botao>

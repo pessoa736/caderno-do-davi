@@ -45,7 +45,7 @@ A home mostra a revisão do dia e um cartão por matéria, com progresso e a uni
 
 Os quatro últimos de Química (Unidade 3) seguem os livros de Brown e de Atkins & Jones. As equações balanceadas, os E°, ΔG°, Nernst, as massas de Faraday e a série de atividade são recalculados por motores puros em `src/lib/` (`equilibrio`, `acidobase`, `redox`, `eletroquimica`) e conferidos no `npm test`.
 
-**Fontes.** O site não usa slides, listas, provas nem notas de aula dos professores, e não cita o nome deles: só livros, normas, RFCs e textos publicados, listados no fim de cada matéria. Exemplos e exercícios têm dados próprios ou de tabela. `scripts/check-sobreposicao.py` compara o texto com os PDFs do vault antes de publicar.
+**Fontes.** O site não usa slides, listas, provas nem notas de aula dos professores, e as páginas de matéria não citam o nome deles (só a Grade e a Party mostram quem dá cada turma, com a nota dos dados abertos da UFRN): só livros, normas, RFCs e textos publicados, listados no fim de cada matéria. Exemplos e exercícios têm dados próprios ou de tabela. `scripts/check-sobreposicao.py` compara o texto com os PDFs do vault antes de publicar.
 
 - **Cálculo II** (6 tópicos): Unidade 2, derivadas parciais e regra da cadeia · gradiente, derivada direcional e plano tangente · extremos, sela e Lagrange; Unidade 3, sequências · séries e testes de convergência · séries de potência e Taylor. 12 simulações com gráfico (duas por tópico) e 90 questões, do nível 1 ao 5.
 - **Redes II** (2 tópicos): roteamento interior (RIP, OSPF, IS-IS) · roteamento exterior (BGP).

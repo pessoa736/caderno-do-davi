@@ -53,6 +53,13 @@ export interface Estrutura {
   optativas: string[];
 }
 
+/** Quem dá uma turma, com a avaliação dos alunos no SIGAA (scripts/grade/gerar-docentes.py). */
+export interface Docente {
+  nome: string;
+  nota?: number; // 0 a 10; ausente = poucas avaliações ou nenhuma
+  n?: number; // quantas avaliações entraram na nota
+}
+
 /** Uma turma do semestre, como o portal público do curso no SIGAA mostra (scripts/grade/raspar-turmas.py). */
 export interface Turma {
   code: string;
