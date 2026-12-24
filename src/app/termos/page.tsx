@@ -72,6 +72,10 @@ export default function Termos() {
             e eu retiro.
           </li>
           <li>
+            A chance que a Party mostra de cada um pagar uma matéria é uma estimativa. Ela usa só números somados de matrículas de alunos do
+            C&amp;T, dos mesmos dados abertos: não há dado de nenhum aluno no site.
+          </li>
+          <li>
             Se você é autor de alguma obra citada e quer que algo seja corrigido ou retirado,{" "}
             <a href={avisarErro} className="underline underline-offset-2" rel="noopener noreferrer">
               abra uma issue no GitHub
@@ -153,7 +157,7 @@ export default function Termos() {
           </li>
           <li>
             O que vai para a party: apelido, avatar, estrutura, os horários livres e o teto de horas. As marcas da Grade (paga, pagando,
-            quero), os professores de que você gosta, os seus limites e as respostas às perguntas vão só para quem criou a party, que roda a conta; os outros veem quantas matérias você pagou e, no fim, a grade que saiu e por que você ficou de fora de uma turma (por exemplo, "preferiu outra turma" ou o seu limite por dia).
+            quero), os professores de que você gosta, os seus limites e as respostas às perguntas vão só para quem criou a party, que roda a conta; os outros veem quantas matérias você pagou, a chance estimada de você pagar cada matéria e, no fim, a grade que saiu e por que você ficou de fora de uma turma (por exemplo, "preferiu outra turma" ou o seu limite por dia).
             Uma party aberta aparece no lobby, com o nome e quantas pessoas tem, para quem estiver no lobby naquela hora. O convite leva o
             código da sala depois do <code>#</code>, que não vai para servidor nenhum; a senha, quando há, não vai no convite.
           </li>

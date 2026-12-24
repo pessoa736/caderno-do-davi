@@ -1598,7 +1598,27 @@ if (only("party")) {
   await sleep(200);
   await B.shot("party-limites");
   await semRolagem(B, "limites");
-  // passo 3: perguntas. Aceita a primeira, pede outro professor na seguinte, desfaz e segue até acabar
+  // passo 3: onde a galera deve estar, com quem dá cada matéria e quando
+  await B.tap(`(b)=>b.offsetParent`, "[data-proximo]");
+  await B.waitFor(`document.querySelectorAll("[data-galera-materia]").length > 2 || null`);
+  await sleep(300);
+  const gal = () => B.ev(`(()=>{const ms=[...document.querySelectorAll("[data-galera-materia]")];const a=ms.find(m=>m.querySelector("[aria-expanded=true]"));return {n:ms.length,aberta:a?.dataset.galeraMateria??null,abertas:ms.filter(m=>m.querySelector("[aria-expanded=true]")).length,quem:[...new Set([...document.querySelectorAll("[data-chance-de]")].map(x=>x.dataset.chanceDe))].sort().join(","),ps:[...document.querySelectorAll("[data-chance-de]")].map(x=>Number(x.dataset.p)),profs:a?a.querySelectorAll("[data-galera-professor] [data-gosto]").length:0,naTurma:document.querySelectorAll("[data-na-turma]").length,turmas:a?[...a.querySelectorAll("[data-galera-turma]")].map(x=>x.innerText.replace(/\\s+/g," ")):[]}})()`);
+  const g1 = await gal();
+  await B.shot("party-galera");
+  check("party: a lista da galera mostra só os outros, com a chance de 5 em 5", g1.quem === "Ana,Caio" && g1.ps.every((x) => x >= 5 && x <= 95 && x % 5 === 0), JSON.stringify(g1).slice(0, 300));
+  check("party: a primeira matéria já abre com professor, estrela e horário", g1.abertas === 1 && g1.profs > 0 && g1.naTurma > 0 && g1.turmas.length > 0 && g1.turmas.every((x) => /(manhã|tarde|noite|horário)/.test(x) && /T\d\d/.test(x)), JSON.stringify(g1.turmas).slice(0, 300));
+  await semRolagem(B, "galera");
+  await B.tap(`(b)=>b.offsetParent&&b.getAttribute("aria-expanded")==="false"`, "[data-galera-materia] > button");
+  await sleep(200);
+  const g2 = await gal();
+  check("party: abrir outra matéria fecha a anterior", g2.abertas === 1 && g2.aberta !== g1.aberta, `${g1.aberta} → ${g2.aberta}`);
+  await B.tap(`(b)=>b.offsetParent`, '[data-info="De onde sai a chance"]');
+  await sleep(250);
+  check("party: o botão de info diz de onde sai a chance", /alunos do C&T/.test((await B.ev(`document.querySelector("[data-info-aberto]")?.innerText`)) ?? ""));
+  await B.shot("party-galera-info");
+  await B.tap(`(b)=>b.getAttribute("aria-label")==="Fechar"`, "[data-info-aberto] button");
+  await sleep(200);
+  // passo 4: perguntas. Aceita a primeira, pede outro professor na seguinte, desfaz e segue até acabar
   await B.tap(`(b)=>b.offsetParent`, "[data-proximo]");
   const perg = () => B.waitFor(`document.querySelector("[data-pergunta]")?.dataset.pergunta ?? null`);
   const q1 = await perg();
@@ -1641,6 +1661,8 @@ if (only("party")) {
   const salvo = JSON.parse(await B.ev(`localStorage.getItem("caderno:party:v1")`));
   check("party: os horários e o teto ficam guardados no navegador", salvo.chMax === 240 && !salvo.bloqueios.includes("2N1") && salvo.bloqueios.includes("3M1") === (antes === "true"), JSON.stringify(salvo));
   await B.tap(`(b)=>b.offsetParent`, "[data-pronto]");
+  check("party: depois de pronta, a lista da galera continua na tela de espera", !!(await B.waitFor(`document.querySelector("[data-estou-pronto]") && document.querySelectorAll("[data-galera-materia]").length > 2 || null`)));
+  await sleep(300); await B.shot("party-pronta");
   for (const P of [C, A]) await P.tap(`(b)=>b.offsetParent`, "[data-pular-tudo]"); // quem não quer responder fica pronto direto
   check("party: o host vê os três prontos", !!(await A.waitFor(`document.querySelectorAll("[data-pronto-de][data-ok]").length===3 || null`)));
   await A.shot("party-horarios-prontos");

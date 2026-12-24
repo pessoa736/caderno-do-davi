@@ -36,11 +36,11 @@ const TETO = 9.6;
 const LASTRO = 30;
 const naFaixa = (nota: number) => (PESO_DOCENTE.avaliacao * (Math.min(TETO, Math.max(PISO, nota)) - PISO)) / (TETO - PISO);
 
-/** Pontos da avaliação dos alunos, de 0 a 5. Sem nota, os da mediana: professor novo não perde nem ganha. */
-export function pontosAvaliacao(d: Docente | undefined, media: number): number {
-  if (!d || d.nota === undefined || !d.n) return naFaixa(media);
-  return naFaixa((d.nota * d.n + media * LASTRO) / (d.n + LASTRO));
-}
+/** A nota do professor já puxada para a mediana. Sem nota, a mediana: professor novo não perde nem ganha. */
+export const notaPuxada = (d: Docente | undefined, media: number): number => (!d || d.nota === undefined || !d.n ? media : (d.nota * d.n + media * LASTRO) / (d.n + LASTRO));
+
+/** Pontos da avaliação dos alunos, de 0 a 5. */
+export const pontosAvaliacao = (d: Docente | undefined, media: number): number => naFaixa(notaPuxada(d, media));
 
 /** Pontos dos professores de uma turma: a média das avaliações, mais 6 se a pessoa gosta de algum deles. */
 export function pontosTurma(b: BaseDocentes, ids: string[], preferidos: ReadonlySet<string>): number {

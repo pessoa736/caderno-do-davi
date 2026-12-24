@@ -9,8 +9,9 @@ import type { Ajustes } from "@/lib/party-ajustes";
 import { cn } from "@/lib/utils";
 import { Info } from "@/components/ui/info";
 import { PassoLimites, PassoPerguntas } from "./agenda";
-import { LIMITE_JOGADORES, TODAS_AULAS, type Avatar as AvatarT, type EstadoPub, type JogadorPub, type PessoaSemana } from "@/lib/party-jogo";
-import { Avatar, Botao, Confete, corDe, CORES, Hud, mola, molaMole, sigla, Tela, Titulo } from "./ui";
+import { LIMITE_JOGADORES, TODAS_AULAS, type EstadoPub, type JogadorPub, type PessoaSemana } from "@/lib/party-jogo";
+import { DevemEstar, ListaGalera, PassoGalera } from "./galera";
+import { Avatar, AvatarDe, Botao, Confete, corDe, CORES, Hud, mola, molaMole, sigla, Tela, Titulo } from "./ui";
 
 const DIAS = [
   { d: "2", curto: "Seg" },
@@ -21,7 +22,6 @@ const DIAS = [
   { d: "7", curto: "Sáb" },
 ];
 const AULAS = [...[1, 2, 3, 4, 5, 6].map((a) => `M${a}`), ...[1, 2, 3, 4, 5, 6].map((a) => `T${a}`), ...[1, 2, 3, 4].map((a) => `N${a}`)];
-const CINZA: AvatarT = { e: "👤", c: 0 };
 
 const BASE_DOCENTES = { docentes, porTurma: docentesDaTurma, media: 0 };
 
@@ -38,15 +38,6 @@ function Professores({ code, turma }: { code: string; turma: string }) {
       }).join(" · ")}
     </span>
   );
-}
-
-function avatarDe(estado: EstadoPub, apelido: string): AvatarT | null {
-  return estado.jogadores.find((j) => j.apelido === apelido)?.avatar ?? null;
-}
-
-function AvatarDe({ estado, apelido, tam = 32 }: { estado: EstadoPub; apelido: string; tam?: number }) {
-  const a = avatarDe(estado, apelido);
-  return a ? <Avatar avatar={a} tam={tam} titulo={apelido} /> : <Avatar avatar={CINZA} tam={tam} titulo={`${apelido} (saiu)`} className="opacity-50 grayscale" />;
 }
 
 function Cabecalho({ estado, hud }: { estado: EstadoPub; hud: string }) {
@@ -275,9 +266,9 @@ function Linha({ a, livres, cor }: { a: string; livres: Set<string>; cor: string
   );
 }
 
-const PASSOS = ["horários", "limites", "perguntas"];
+type Passo = "horários" | "limites" | "galera" | "perguntas";
 
-/** Fase 1, em três passos: quando estou livre, quanto aguento e as perguntas sobre as turmas sugeridas. */
+/** Fase 1: quando estou livre, quanto aguento, onde a galera deve estar e as perguntas sobre as turmas sugeridas. */
 export function TelaHorarios({
   estado,
   meuId,
@@ -303,7 +294,7 @@ export function TelaHorarios({
   aoRodar: () => void;
   aoSair: () => void;
 }) {
-  const [passo, setPasso] = useState(0);
+  const [escolhido, setPasso] = useState<Passo>("horários");
   const [semPerguntas, setSemPerguntas] = useState(false);
   const { bloqueios, chMax } = perfil;
   const ajustes = perfil.ajustes ?? {};
@@ -315,20 +306,27 @@ export function TelaHorarios({
   const cor = corDe(eu?.avatar.c ?? 0);
   const prontos = estado.jogadores.filter((j) => j.pronto).length;
   const mudarLivres = (n: Set<string>) => aoMudar({ bloqueios: TODAS_AULAS.filter((b) => !n.has(b)) });
-  const ir = (n: number) => {
-    setPasso(n);
+  // sozinho não há galera para procurar; e um host com o site antigo aberto não manda as chances
+  const comGalera = estado.jogadores.length > 1 && estado.chances !== undefined;
+  const passos: Passo[] = comGalera ? ["horários", "limites", "galera", "perguntas"] : ["horários", "limites", "perguntas"];
+  const n = passos.includes(escolhido) ? passos.indexOf(escolhido) : passos.length - 1;
+  const passo = passos[n];
+  const ultimo = n === passos.length - 1;
+  const ir = (p: Passo) => {
+    setPasso(p);
     window.scrollTo({ top: 0 });
   };
+  const daGalera = { estado, meuApelido: eu?.apelido ?? "", motor, lim, perfil };
   return (
     <Tela id="horarios">
-      <Cabecalho estado={estado} hud={`fase 1 · ${PASSOS[passo]}`} />
+      <Cabecalho estado={estado} hud={`fase 1 · ${pronto ? "pronto" : passo}`} />
       {!pronto && (
-        <ol className="grid grid-cols-3 gap-2" aria-label="Passos" data-passo={passo}>
-          {PASSOS.map((t, n) => (
+        <ol className={cn("grid gap-2", comGalera ? "grid-cols-4" : "grid-cols-3")} aria-label="Passos" data-passo={passo}>
+          {passos.map((t, i) => (
             <li key={t}>
-              <button type="button" aria-current={n === passo ? "step" : undefined} disabled={livres.size === 0} onClick={() => ir(n)} className="w-full space-y-1 py-1 text-left disabled:opacity-50" data-ir-passo={n}>
-                <span className={cn("block h-1.5 rounded-full", n <= passo ? "bg-[#e6a93f]" : "bg-[#3a342a]")} />
-                <span className={cn("block font-mono text-[11px]", n === passo ? "text-[#f1e6d0]" : "text-[#a99c84]")}>{t}</span>
+              <button type="button" aria-current={i === n ? "step" : undefined} disabled={livres.size === 0} onClick={() => ir(t)} className="w-full space-y-1 py-1 text-left disabled:opacity-50" data-ir-passo={t}>
+                <span className={cn("block h-1.5 rounded-full", i <= n ? "bg-[#e6a93f]" : "bg-[#3a342a]")} />
+                <span className={cn("block font-mono text-[11px]", i === n ? "text-[#f1e6d0]" : "text-[#a99c84]")}>{t}</span>
               </button>
             </li>
           ))}
@@ -340,7 +338,7 @@ export function TelaHorarios({
           <Titulo>Tudo pronto!</Titulo>
           <p className="mt-1 text-sm text-[#cbbfa8]">{souHost ? "Rode quando a galera estiver pronta." : "Esperando o host rodar a party…"}</p>
         </div>
-      ) : passo === 0 ? (
+      ) : passo === "horários" ? (
         <>
           <div>
             <Titulo>Quando você está livre?</Titulo>
@@ -379,23 +377,25 @@ export function TelaHorarios({
             {livres.size} aulas livres por semana
           </p>
         </>
-      ) : passo === 1 ? (
+      ) : passo === "limites" ? (
         <PassoLimites chMax={chMax} vibe={vibe(chMax)} ajustes={ajustes} travada={false} aoMudar={aoMudar} />
+      ) : passo === "galera" ? (
+        <PassoGalera {...daGalera} />
       ) : (
-        <PassoPerguntas motor={motor} lim={lim} perfil={perfil} aoMudar={(a) => aoMudar({ ajustes: a })} aoAcabar={setSemPerguntas} />
+        <PassoPerguntas motor={motor} lim={lim} perfil={perfil} aoMudar={(a) => aoMudar({ ajustes: a })} aoAcabar={setSemPerguntas} galera={(q) => <DevemEstar estado={estado} meuApelido={daGalera.meuApelido} code={q.code} turma={q.turma} />} />
       )}
 
-      {!pronto && passo < 2 && (
-        <Botao onClick={() => ir(passo + 1)} disabled={livres.size === 0} data-proximo>
+      {!pronto && !ultimo && (
+        <Botao onClick={() => ir(passos[n + 1])} disabled={livres.size === 0} data-proximo>
           Próximo ▸
         </Botao>
       )}
-      {(pronto || passo === 2) && (
+      {(pronto || ultimo) && (
         <Botao variante={pronto ? "secundario" : semPerguntas ? "primario" : "fantasma"} onClick={() => aoPronto(!pronto)} data-pronto>
           {pronto ? "Editar de novo" : semPerguntas ? "Pronto!" : "Pular o resto e ficar pronto"}
         </Botao>
       )}
-      {!pronto && passo < 2 && (
+      {!pronto && !ultimo && (
         <Botao variante="fantasma" onClick={() => aoPronto(true)} disabled={livres.size === 0} data-pular-tudo>
           Pular e ficar pronto
         </Botao>
@@ -416,6 +416,12 @@ export function TelaHorarios({
         <Botao onClick={aoRodar} data-rodar>
           {prontos === estado.jogadores.length ? "Rodar a party ▸" : `Rodar mesmo assim (${prontos}/${estado.jogadores.length})`}
         </Botao>
+      )}
+      {pronto && comGalera && (
+        <div className="space-y-2">
+          <Hud>onde a galera deve estar</Hud>
+          <ListaGalera {...daGalera} />
+        </div>
       )}
       <Botao variante="fantasma" onClick={aoSair} data-sair>
         {souHost ? "Fechar a party" : "Sair da party"}

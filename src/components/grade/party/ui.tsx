@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/utils";
-import type { Avatar as AvatarT } from "@/lib/party-jogo";
+import type { Avatar as AvatarT, EstadoPub } from "@/lib/party-jogo";
 import type { Reacao } from "@/lib/party-sessao";
 
 // Peças do jogo da party: o palco escuro (é um jogo, então tem cara de tela de jogo nos dois temas do site),
@@ -59,6 +59,12 @@ export function Hud({ children, className }: { children: ReactNode; className?: 
 
 export function Titulo({ children, className }: { children: ReactNode; className?: string }) {
   return <h2 className={cn("text-3xl font-bold leading-tight tracking-tight sm:text-4xl", className)}>{children}</h2>;
+}
+
+/** O avatar de alguém da party pelo apelido; cinza se a pessoa já saiu. */
+export function AvatarDe({ estado, apelido, tam = 32 }: { estado: EstadoPub; apelido: string; tam?: number }) {
+  const a = estado.jogadores.find((j) => j.apelido === apelido)?.avatar;
+  return a ? <Avatar avatar={a} tam={tam} titulo={apelido} /> : <Avatar avatar={{ e: "👤", c: 0 }} tam={tam} titulo={`${apelido} (saiu)`} className="opacity-50 grayscale" />;
 }
 
 export function Avatar({ avatar, tam = 44, className, titulo }: { avatar: AvatarT; tam?: number; className?: string; titulo?: string }) {

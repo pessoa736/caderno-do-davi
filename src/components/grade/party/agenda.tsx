@@ -135,7 +135,7 @@ function ResumoAgenda({ previa }: { previa: Opcao }) {
   );
 }
 
-function Docente({ id, gosto }: { id: string; gosto: boolean }) {
+export function Docente({ id, gosto }: { id: string; gosto: boolean }) {
   const d = docentes[id];
   if (!d) return null;
   return (
@@ -159,7 +159,7 @@ interface Vez {
 }
 const ENTRADA_MS = 220; // o cartão leva isso para entrar
 
-export function PassoPerguntas({ motor, lim, perfil, aoMudar, aoAcabar }: { motor: Contexto; lim: { inicio: string; fim: string } | null; perfil: PerfilParty; aoMudar: (a: Ajustes) => void; aoAcabar: (acabou: boolean) => void }) {
+export function PassoPerguntas({ motor, lim, perfil, aoMudar, aoAcabar, galera }: { motor: Contexto; lim: { inicio: string; fim: string } | null; perfil: PerfilParty; aoMudar: (a: Ajustes) => void; aoAcabar: (acabou: boolean) => void; galera?: (q: Pergunta) => ReactNode }) {
   const [vez, setVez] = useState<Vez | null>(null);
   const naTela = useRef<{ id: string; desde: number } | null>(null); // o cartão que a pessoa está vendo
   const [antes, setAntes] = useState<Ajustes[]>([]); // para desfazer
@@ -244,7 +244,7 @@ export function PassoPerguntas({ motor, lim, perfil, aoMudar, aoAcabar }: { moto
         <Info jogo titulo="Como funcionam as perguntas">
           <p>O jogo monta sua agenda e pergunta sobre cada turma que entrou nela. Se você trocar uma, ele remonta tudo antes da próxima pergunta.</p>
           <p>A nota, de 0 a 10, é a que os alunos dão ao professor no SIGAA, publicada nos dados abertos da UFRN.</p>
-          <p>As respostas vão para quem criou a party, que monta as grades. No fim, os outros podem ver que você preferiu outra turma ou que ela passava do seu limite, mas não por causa de qual professor.</p>
+          <p>As respostas vão para quem criou a party, que monta as grades. Os outros veem a chance de você estar em cada turma e, no fim, que você preferiu outra ou que ela passava do seu limite, mas não por causa de qual professor.</p>
         </Info>
       </div>
       <AnimatePresence mode="wait">
@@ -267,6 +267,7 @@ export function PassoPerguntas({ motor, lim, perfil, aoMudar, aoAcabar }: { moto
               Turma {q.turma} · {descreverHorario(q.periodos, lim ?? undefined)}
             </p>
           </div>
+          {galera?.(q)}
           <Previa previa={previa} foco={q.code} />
         </motion.article>
       </AnimatePresence>

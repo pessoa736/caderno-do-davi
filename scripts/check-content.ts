@@ -1605,6 +1605,106 @@ let nEx = 0;
   console.log(`agenda da party: ${feitas} perguntas simuladas`);
 }
 
+// onde a galera deve estar (src/lib/party-chances.ts): a chance de cada um pagar cada matéria e em qual turma
+{
+  const H = await import("../src/lib/horario.ts");
+  const P = await import("../src/lib/party.ts");
+  const C = await import("../src/lib/party-chances.ts");
+  const J = await import("../src/lib/party-jogo.ts");
+  const D = await import("../src/content/grade/dados.ts");
+  const T = await import("../src/content/grade/turmas.ts");
+  const X = await import("../src/content/grade/docentes.ts");
+  const { chances: M, chancesFonte: F } = await import("../src/content/grade/chances.ts");
+  const ce = (m: string) => err(`chances da party: ${m}`);
+  type Perfil = Parameters<typeof C.chancesDe>[2];
+  const base = { docentes: X.docentes, porTurma: X.docentesDaTurma, media: X.docentesConsulta.media };
+  const ctx = P.montarContexto(D.estruturas, D.componentes, H.turmasPorCodigo(T.turmas), base);
+  const nivel = (n: number, m: "feita" | "cursando") => Object.fromEntries(D.estruturas.generalista.obrigatorias.filter((o) => o.nivel === n).map((o) => [o.code, m]));
+  const perf = (extra: Partial<Perfil> = {}): Perfil => ({ apelido: "Ana", estrutura: "generalista", marcas: { ...nivel(1, "feita"), ...nivel(2, "feita") }, bloqueios: [], chMax: 360, ...extra });
+  const de = (p: Perfil) => new Map(C.chancesDe(ctx, M, p).map((x) => [x[0], x]));
+  const chance = (p: Perfil, c: string) => de(p).get(c)?.[1] ?? 0;
+  if (F.auc < 0.65 || F.decisoes < 5000) ce(`ajuste fraco: ${JSON.stringify(F)}`);
+  if (!(M.folga > 0 && M.recente > 0 && M.nota > 0 && M.feito < 0 && M.frente2 < M.frente1 && M.frente1 < 0)) ce(`sinais do ajuste trocados: ${JSON.stringify(M)}`);
+
+  // perfis variados: porcentagem coerente, só turma que cabe, e o mesmo perfil dá sempre o mesmo número
+  const noite = J.TODAS_AULAS.filter((b) => b[1] !== "N");
+  const perfis: Perfil[] = [
+    perf(),
+    perf({ marcas: {} }),
+    perf({ bloqueios: noite, chMax: 240, estrutura: "generalista-noturno", marcas: nivel(1, "feita") }),
+    perf({ marcas: { ...nivel(1, "feita"), ...nivel(2, "cursando"), ECT3402: "quero", ECT3414: "quero" }, bloqueios: H.lerCodigo("24M123456"), professores: ["maxwell-santana-liborio"] }),
+    perf({ ajustes: { diaN: 2, diaH: 4 } }),
+    ...D.estruturas ? Object.values(D.estruturas).map((e) => perf({ estrutura: e.id, marcas: Object.fromEntries(e.obrigatorias.filter((o) => o.nivel <= 2).map((o) => [o.code, "feita" as const])), chMax: 300 })) : [],
+  ];
+  let linhas = 0;
+  for (const p of perfis) {
+    const r = C.chancesDe(ctx, M, p);
+    if (JSON.stringify(r) !== JSON.stringify(C.chancesDe(ctx, M, p))) ce(`${p.estrutura}: o mesmo perfil deu dois resultados`);
+    if (!r.length) ce(`${p.estrutura}: nenhuma chance`);
+    const horas = r.reduce((a, [c, q]) => a + (q / 100) * D.componentes[c].ch, 0);
+    if (horas > p.chMax) ce(`${p.estrutura}: espera ${Math.round(horas)} h com teto de ${p.chMax}`);
+    const bloq = [{ blocos: p.bloqueios, inicio: "0000-00-00", fim: "9999-99-99" }];
+    for (const [c, q, ts] of r) {
+      linhas++;
+      if (!Number.isInteger(q) || q < C.CHANCE_MINIMA || q > 100) ce(`${c}: ${q}%`);
+      if (P.porQueNao(ctx, p, c)) ce(`${p.estrutura}: ${c} não podia (${P.porQueNao(ctx, p, c)})`);
+      const soma = ts.reduce((a, x) => a + x[1], 0);
+      if (soma > q + ts.length) ce(`${c}: as turmas somam ${soma}% e a matéria tem ${q}%`);
+      for (const [t] of ts) {
+        const o = P.opcoesDeTurma(ctx.turmas, c).find((x) => x.turma === t);
+        if (!o) ce(`${c}/${t} não existe`);
+        else if (H.choque(bloq, o.periodos).length) ce(`${c}/${t} cai num horário bloqueado`);
+      }
+    }
+  }
+  // cada coisa que a pessoa diz puxa a chance para o lado certo
+  const livre = perf();
+  if (chance(livre, "ECT3302") < 40 || chance(livre, "ECT3207")) ce(`Cálculo II ${chance(livre, "ECT3302")}%, e Cálculo I já pago ${chance(livre, "ECT3207")}%`);
+  const aceitou = de(perf({ ajustes: { aceitas: { ECT3302: "04" } } })).get("ECT3302");
+  if (!aceitou || aceitou[1] < 88 || aceitou[2].length !== 1 || aceitou[2][0][0] !== "04") ce(`turma aceita: ${JSON.stringify(aceitou)}`);
+  if (chance(perf({ ajustes: { puladas: ["ECT3302"] } }), "ECT3302")) ce("matéria deixada para depois continua na lista");
+  const recente = chance(perf({ marcas: { ...nivel(1, "feita"), ...nivel(2, "feita"), ECT3207: "cursando" } }), "ECT3302");
+  if (recente < chance(livre, "ECT3302") + 5) ce(`acabar de liberar devia subir a chance: ${recente}% contra ${chance(livre, "ECT3302")}%`);
+  if (chance(perf({ chMax: 120 }), "ECT3302") >= chance(livre, "ECT3302")) ce("teto menor devia baixar a chance");
+  if (chance(perf({ marcas: { ...livre.marcas, ECT3414: "quero" } }), "ECT3414") < 60 || chance(livre, "ECT3414")) ce("Quero devia pôr a optativa na lista, e só ele");
+  // teto e choque mandam mais do que a vontade: oito Quero não cabem em 180 h, e duas aceitas no mesmo horário se excluem
+  const muitas = [...new Set(T.turmas.map((x) => x.code))].filter((c) => /^ECT3[46]\d\d$/.test(c) && P.porQueNao(ctx, { ...livre, marcas: { ...livre.marcas, [c]: "quero" } }, c) === null).slice(0, 8);
+  const cheio = C.chancesDe(ctx, M, perf({ marcas: { ...livre.marcas, ...Object.fromEntries(muitas.map((c) => [c, "quero" as const])) }, chMax: 180 }));
+  const esperadas = cheio.reduce((x, [c, q]) => x + (q / 100) * D.componentes[c].ch, 0);
+  if (muitas.length < 8 || esperadas > 180 || esperadas < 120) ce(`teto de 180 h com ${muitas.length} Quero: espera ${Math.round(esperadas)} h`);
+  const mesmaHora = de(perf({ ajustes: { aceitas: { ECT3302: "01", ECT3306: "02" } } }));
+  const [m1, m2] = [mesmaHora.get("ECT3302")?.[1] ?? 0, mesmaHora.get("ECT3306")?.[1] ?? 0];
+  if (!H.choque(ctx.turmas.get("ECT3302")!.find((x) => x.turma === "01")!.periodos, ctx.turmas.get("ECT3306")!.find((x) => x.turma === "02")!.periodos).length) ce("o teste de choque precisa de duas turmas no mesmo horário");
+  if (m1 + m2 > 100) ce(`duas aceitas no mesmo horário: ${m1}% e ${m2}%`);
+  const duasNaSemana = C.chancesDe(ctx, M, perf({ ajustes: { semN: 2 } })).reduce((x, m) => x + m[1], 0);
+  if (duasNaSemana > 205 || duasNaSemana < 120) ce(`limite de 2 matérias por semana: as chances somam ${duasNaSemana}%`);
+  const calouro = de(perf({ marcas: {} }));
+  if ([...calouro.keys()].some((c) => !D.estruturas.generalista.obrigatorias.some((o) => o.code === c && o.nivel === 1)) || calouro.size !== 7) ce(`calouro: ${[...calouro.keys()]}`);
+  const naTurma = (p: Perfil, t: string) => de(p).get("ECT3302")?.[2].find((x) => x[0] === t)?.[1] ?? 0;
+  const prof = X.docentesDaTurma["ECT3302/02"][0];
+  if (naTurma(perf({ professores: [prof] }), "02") < 2 * naTurma(livre, "02")) ce("a estrela devia puxar para a turma do professor");
+  const [boa, ruim] = ["04", "03"].map((t) => X.docentes[X.docentesDaTurma[`ECT3302/${t}`][0]].nota ?? 0);
+  if (boa - ruim > 0.5 && naTurma(livre, "04") <= naTurma(livre, "03")) ce("a nota maior devia puxar a turma");
+
+  // a lista de quem está olhando
+  const todos = [
+    { a: "Ana", m: C.chancesDe(ctx, M, livre) },
+    { a: "Bia", m: C.chancesDe(ctx, M, perf({ ajustes: { aceitas: { ECT3302: "04" } } })) },
+    { a: "Caio", m: C.chancesDe(ctx, M, perf({ marcas: {} })) },
+  ];
+  const lista = C.galera(ctx, perf({ bloqueios: H.lerCodigo("24N34") }), "Ana", todos);
+  if (lista[0]?.code !== "ECT3302" || lista[0].quem[0].apelido !== "Bia" || lista[0].professores[0].turmas[0].turma !== "04" || lista[0].professores[0].turmas[0].cabe) ce(`a primeira da lista: ${JSON.stringify(lista[0]).slice(0, 300)}`);
+  if (lista.some((m) => m.quem.some((q) => q.apelido === "Ana"))) ce("a própria pessoa apareceu na lista dela");
+  if (lista.some((m) => Math.max(...m.quem.map((q) => q.p)) < C.CHANCE_ALTA)) ce("matéria sem ninguém com chance alta");
+  if (lista.findIndex((m) => m.porque) < lista.findLastIndex((m) => !m.porque)) ce("as que ela não pode pagar deviam vir no fim");
+  if (lista.find((m) => m.code === "ECT3104")?.porque !== "já pagou") ce("faltou dizer que ela já pagou Lógica");
+  for (const m of lista) if (m.professores.flatMap((g) => g.turmas).length !== P.opcoesDeTurma(ctx.turmas, m.code).length) ce(`${m.code}: faltou turma na lista`);
+  // optativa de outra estrutura: sem o requisito, não é "marque Quero"
+  const op = C.galera(ctx, perf({ marcas: nivel(1, "feita") }), "Ana", [{ a: "Bia", m: [["ECT3402", 90, [["01", 90]]], ["ECT3414", 90, [["01", 90]]]] }]);
+  if (op.find((m) => m.code === "ECT3402")?.quero || !/^falta /.test(op.find((m) => m.code === "ECT3402")?.porque ?? "")) ce(`Cálculo III sem Cálculo II: ${JSON.stringify(op.map((m) => [m.code, m.porque, m.quero]))}`);
+  console.log(`chances da party: ${perfis.length} perfis, ${linhas} chances conferidas`);
+}
+
 // party da grade (src/lib/party.ts): sem choque, sem bloqueio, dentro do teto, requisito cumprido, juntos de verdade
 {
   const H = await import("../src/lib/horario.ts");
@@ -1834,7 +1934,8 @@ let nEx = 0;
   if (sala.length !== 22 || !R.ehIdSala(sala) || R.novoId() === sala) je(`id de sala: ${sala}`);
 
   // uma party inteira na rede local
-  const jogo = { motor: ctx, lim, semestre: T.turmasConsulta.semestre, nomeEstrutura: (id: string) => D.estruturas[id as keyof typeof D.estruturas].nome };
+  const { chances } = await import("../src/content/grade/chances.ts");
+  const jogo = { motor: ctx, lim, semestre: T.turmasConsulta.semestre, nomeEstrutura: (id: string) => D.estruturas[id as keyof typeof D.estruturas].nome, chances };
   const vit = await S.abrirVitrine("local");
   const host = await S.criarParty({ rede: "local", nome: "Teste", emoji: "🎉", publica: true, senha: "segredo", eu: { perfil: perf("Ana"), avatar: { e: "🦊", c: 0 } }, jogo, pausaResultadoMs: 20, pausaMotorMs: 5 });
   await sleep(250);
@@ -1871,6 +1972,19 @@ let nEx = 0;
   host.livre([], 360, true);
   await sleep(80);
   if (!host.get().estado!.jogadores.every((j) => j.pronto)) je("os três deviam estar prontos");
+  // as chances chegam a quem não é o host, de todo mundo, sem as marcas de ninguém, e acompanham as respostas
+  const daAna = () => bia.get().estado?.chances?.find((c) => c.a === "Ana")?.m.find((m) => m[0] === "ECT3302");
+  for (let i = 0; i < 60 && (bia.get().estado?.chances?.length ?? 0) < 3; i++) await sleep(50);
+  if (bia.get().estado?.chances?.map((c) => c.a).join() !== "Ana,Bia,Ana 2" || !daAna()) je(`chances na tela da Bia: ${JSON.stringify(bia.get().estado?.chances)?.slice(0, 200)}`);
+  if (/marcas|feita|cursando|bloqueios/.test(JSON.stringify(bia.get().estado))) je("o estado com as chances vazou o perfil de alguém");
+  const antes = daAna()![1];
+  host.livre([], 360, true, { aceitas: { ECT3302: "04" } });
+  for (let i = 0; i < 60 && daAna()?.[1] === antes; i++) await sleep(50);
+  if ((daAna()?.[1] ?? 0) <= antes || daAna()?.[2].map((t) => t[0]).join() !== "04") je(`a Ana aceitou a turma 04 e a Bia vê ${JSON.stringify(daAna())}`);
+  const est = bia.get().estado!;
+  if (!J.lerMsgHost({ t: "estado", s: est })) je("estado com chances recusado");
+  for (const ruim of [[{ a: "x", m: [["ECT3302", 101, []]] }], [{ a: "x", m: [["ECT3302", 50, [["01", "9"]]]] }], [{ a: 3, m: [] }], "x", [{ a: "x", m: [["ECT3302"]] }]])
+    if (J.lerMsgHost({ t: "estado", s: { ...est, chances: ruim } })) je(`chances forjadas passaram: ${JSON.stringify(ruim)}`);
   const tarde = await entra("Gil", "segredo", {}, 3000);
   host.rodar!();
   await sleep(300);
@@ -1893,6 +2007,7 @@ let nEx = 0;
   }
   await sleep(100);
   const fim = bia.get().estado!;
+  if (fim.chances) je("as chances continuam no estado depois da fase 1");
   if (fim.fase !== "semana" || !fim.semana) je(`a party não chegou nas semanas: ${fim.fase}`);
   else {
     if (vistos.length < 2 || vistos.length > J.MAX_PROPOSTAS) je(`propostas: ${vistos.length}`);

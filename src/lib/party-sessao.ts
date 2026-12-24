@@ -3,12 +3,14 @@
 // com a rede local, no node.
 //
 // Host: guarda os perfis completos (marcas, horários) de quem entrou, roda o motor e manda para todos só o estado
-// público (apelido, avatar, quantas pagas, votos, a semana final). As marcas de cada um não saem do host.
+// público (apelido, avatar, quantas pagas, a chance de pagar cada matéria, votos, a semana final). As marcas de cada um
+// não saem do host.
 // Convidado: manda o próprio perfil para o host, e só aceita estado, recusa e fim vindos do id do host que veio
 // no convite (no p2p esse id é a chave da conexão, verificada pela Trystero: ninguém se passa pelo host).
 // Host fechou ou caiu = a party acabou para todos; não há troca de host.
 import { blocosParaCodigo, type Contexto, type PerfilParty, type ResultadoParty } from "./party.ts";
 import type { Ajustes } from "./party-ajustes.ts";
+import { chancesDe, type ChanceMateria, type ModeloChances } from "./party-chances.ts";
 import { codificarPerfil, decodificarPerfil } from "./party-link.ts";
 import { lerCodigo } from "./horario.ts";
 import {
@@ -68,6 +70,7 @@ export interface JogoCtx {
   lim: { inicio: string; fim: string } | null;
   semestre: string;
   nomeEstrutura: (id: string) => string;
+  chances?: ModeloChances; // sem ele, a fase 1 não mostra onde a galera deve estar
 }
 
 export interface Sessao {
@@ -163,6 +166,8 @@ export class SessaoHost extends Base implements Sessao {
   private proposta: PropostaPub | null = null;
   private semana: SemanaPub | null = null;
   private pensando = false;
+  private chances = new Map<string, { chave: string; m: ChanceMateria[] }>(); // id do jogador → de que perfil saiu, e as chances
+  private calculo?: ReturnType<typeof setTimeout>;
   private ver = 0;
   private seq = 0;
   private agendado = false;
@@ -256,7 +261,29 @@ export class SessaoHost extends Base implements Sessao {
       pactos: listarPactos(this.pactos, this.nomesTurma),
       passes: this.passes,
       semana: this.semana,
+      ...(this.fase === "horarios" && this.o.jogo.chances ? { chances: [...this.jogadores.values()].flatMap((j) => (this.chances.has(j.id) ? [{ a: j.apelido, m: this.chances.get(j.id)!.m }] : [])) } : {}),
     };
+  }
+
+  /** Refaz as chances de quem mudou de perfil, uma pessoa por vez para a tela do host não travar, e manda no fim. */
+  private estimar(espera = 400) {
+    const modelo = this.o.jogo.chances;
+    if (!modelo) return;
+    clearTimeout(this.calculo);
+    let mudou = false;
+    const proximo = () => {
+      if (this.fechada || this.fase !== "horarios" || this.jogadores.size < 2) return; // sozinho, não há quem procurar
+      for (const j of this.jogadores.values()) {
+        const chave = JSON.stringify(j.perfil);
+        if (this.chances.get(j.id)?.chave === chave) continue;
+        this.chances.set(j.id, { chave, m: chancesDe(this.o.jogo.motor, modelo, j.perfil) });
+        mudou = true;
+        this.calculo = setTimeout(proximo, 0);
+        return;
+      }
+      if (mudou) this.transmitir();
+    };
+    this.calculo = setTimeout(proximo, espera);
   }
 
   private receber(m: unknown, de: string) {
@@ -277,6 +304,7 @@ export class SessaoHost extends Base implements Sessao {
       j.perfil = { ...j.perfil, bloqueios: msg.b.split(" ").filter(Boolean).flatMap(lerCodigo), chMax: msg.h, ...(msg.j ? { ajustes: msg.j } : {}), ...(msg.p ? { professores: msg.p } : {}) };
       j.pronto = msg.pronto;
       this.transmitir();
+      this.estimar();
     } else if (msg.t === "voto") this.registrarVoto(j.apelido, msg.n, msg.sim);
   }
 
@@ -300,6 +328,7 @@ export class SessaoHost extends Base implements Sessao {
     this.jogadores.set(id, { id, apelido, avatar, perfil: { ...lido.perfil, apelido }, pronto: false });
     this.conhecidos.add(apelido);
     this.transmitir();
+    this.estimar();
     this.anunciar();
   }
 
@@ -307,6 +336,7 @@ export class SessaoHost extends Base implements Sessao {
     const j = this.jogadores.get(id);
     if (!j || id === this.meuId) return;
     this.jogadores.delete(id);
+    this.chances.delete(id);
     // os pactos e vetos ficam guardados pelo apelido: se a pessoa voltar, continua de onde parou
     if (this.proposta && !this.proposta.fim && this.proposta.quem.includes(j.apelido)) {
       this.proposta = { ...this.proposta, quem: this.proposta.quem.filter((a) => a !== j.apelido) };
@@ -327,6 +357,7 @@ export class SessaoHost extends Base implements Sessao {
     eu.perfil = { ...eu.perfil, bloqueios: [...new Set(bloqueios)], chMax, ...(ajustes ? { ajustes } : {}), ...(professores ? { professores } : {}) };
     eu.pronto = pronto;
     this.transmitir();
+    this.estimar();
   }
 
   votar(n: number, sim: boolean) {
@@ -343,6 +374,7 @@ export class SessaoHost extends Base implements Sessao {
     if (this.fase !== "sala") return;
     this.fase = "horarios";
     this.transmitir();
+    this.estimar(0);
     this.anunciar();
   }
 
@@ -437,6 +469,7 @@ export class SessaoHost extends Base implements Sessao {
     this.paraTodos({ t: "fim", motivo: "O host fechou a party." });
     this.fechada = true;
     for (const t of this.timers) clearTimeout(t);
+    clearTimeout(this.calculo);
     clearInterval(this.pulso);
     if (this.anuncio) clearInterval(this.anuncio);
     this.lobby?.enviar({ t: "retirar", sala: this.salaId });

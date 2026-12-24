@@ -3,7 +3,8 @@
 // Fases, todas comandadas pelo host (o navegador de quem criou a party):
 //   sala      quem tem o convite entra; cada um aparece com apelido e avatar
 //   horarios  cada um pinta quando está livre, põe os limites dele e responde às perguntas sobre as turmas sugeridas
-//             (party-perguntas.ts, no navegador de cada um); marca Pronto
+//             (party-perguntas.ts, no navegador de cada um); marca Pronto. Enquanto isso o host estima onde cada um
+//             deve estar (party-chances.ts) e todos veem a lista
 //   votacao   o motor monta a grade de todos e propõe, uma de cada vez, uma turma que dá para pagar junto.
 //             Quem está nela vota Bora (pacto: essa turma entra na grade dela) ou Passo (não paga essa matéria agora).
 //             A cada voto fechado o motor roda de novo com os pactos e os vetos, e vem a próxima proposta.
@@ -13,6 +14,7 @@ import type { Bloco, Periodo } from "./horario.ts";
 import { descreverHorario, lerCodigo, ordemBloco } from "./horario.ts";
 import { limparPreferidos } from "./docentes.ts";
 import { limparAjustes, type Ajustes } from "./party-ajustes.ts";
+import type { ChancesDe } from "./party-chances.ts";
 import { montarParty, type Contexto, type PerfilParty, type ResultadoParty, type TurmaJunta } from "./party.ts";
 
 export const PROTO = 1;
@@ -105,6 +107,7 @@ export interface EstadoPub {
   pactos: PactoPub[];
   passes: { apelido: string; name: string }[];
   semana: SemanaPub | null;
+  chances?: ChancesDe[]; // só na fase 1; quem ainda está sendo calculado não aparece. Ausente = host de uma versão antiga
 }
 
 export interface Anuncio {
@@ -167,6 +170,12 @@ export function lerReacao(x: unknown): MsgReacao | null {
 const strs = (x: unknown, n: number, max: number): x is string[] => Array.isArray(x) && x.length <= n && x.every((s) => str(s, max));
 const blocosOk = (x: unknown): x is string[] => Array.isArray(x) && x.length <= 120 && x.every((b) => typeof b === "string" && /^[2-7][MTN][1-6]$/.test(b));
 
+const pct = (x: unknown) => int(x, 0, 100);
+const chancesOk = (x: unknown): x is ChancesDe[] =>
+  Array.isArray(x) &&
+  x.length <= LIMITE_JOGADORES + 1 &&
+  x.every((c) => obj(c) && str(c.a, 32) && Array.isArray(c.m) && c.m.length <= 60 && c.m.every((m) => Array.isArray(m) && m.length === 3 && str(m[0], 12) && pct(m[1]) && Array.isArray(m[2]) && m[2].length <= 60 && m[2].every((t) => Array.isArray(t) && t.length === 2 && str(t[0], 20) && pct(t[1]))));
+
 function estadoOk(s: unknown): s is EstadoPub {
   if (!obj(s) || s.v !== PROTO || !int(s.ver, 0, 1e9) || !str(s.nome, NOME_MAX) || !str(s.emoji, 8) || !str(s.semestre, 12) || !FASES.includes(s.fase as Fase)) return false;
   if (typeof s.publica !== "boolean" || typeof s.comSenha !== "boolean" || typeof s.pensando !== "boolean" || !str(s.hostId, 128) || !str(s.sala, 64)) return false;
@@ -184,6 +193,7 @@ function estadoOk(s: unknown): s is EstadoPub {
   }
   if (!Array.isArray(s.pactos) || s.pactos.length > 200 || !s.pactos.every((x) => obj(x) && str(x.code, 12) && str(x.name, 200) && str(x.turma, 20) && str(x.horario, 300) && strs(x.quem, 40, 32))) return false;
   if (!Array.isArray(s.passes) || s.passes.length > 400 || !s.passes.every((x) => obj(x) && str(x.apelido, 32) && str(x.name, 200))) return false;
+  if (s.chances !== undefined && !chancesOk(s.chances)) return false;
   const w = s.semana;
   if (w !== null) {
     if (!obj(w) || !Array.isArray(w.pessoas) || w.pessoas.length > LIMITE_JOGADORES + 1 || !Array.isArray(w.juntas) || w.juntas.length > 200) return false;

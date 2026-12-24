@@ -4,6 +4,7 @@ import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { lerGradeSalva, useGrade } from "@/lib/grade-store";
 import { semRespostas } from "@/lib/party-perguntas";
 import { lerParty, setParty, useParty, type PartyState } from "@/lib/party-store";
+import { chances } from "@/content/grade/chances";
 import { componentes, estruturas } from "@/content/grade/dados";
 import { docentes, docentesConsulta, docentesDaTurma } from "@/content/grade/docentes";
 import { turmas, turmasConsulta } from "@/content/grade/turmas";
@@ -85,6 +86,7 @@ function jogoCtx(): JogoCtx {
       lim: limitesDoSemestre([...por.values()].flat()),
       semestre: turmasConsulta.semestre,
       nomeEstrutura: (id) => estruturas[id as keyof typeof estruturas]?.nome ?? id,
+      chances,
     };
   }
   return ctxCache;
