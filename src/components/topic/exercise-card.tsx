@@ -4,20 +4,33 @@ import type { Exercise } from "@/content/exercises";
 import { NOME_NIVEL } from "@/content/types";
 import { Md } from "@/lib/md";
 import { close, parseNum } from "@/lib/compare";
+import { recordAnswer } from "@/lib/progress";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CheckCircle2, XCircle } from "lucide-react";
 
-export function ExerciseCard({ ex, n }: { ex: Exercise; n: number }) {
+/**
+ * Um exercício de papel e lápis. Só a primeira resposta conta para a fila da Revisão, e conta como erro se
+ * a pessoa abriu a resolução antes de tentar. Na Revisão, `onAnswer` avisa a sessão e `onNext` passa adiante.
+ */
+export function ExerciseCard({ ex, n, onAnswer, onNext, nextLabel = "Continuar" }: { ex: Exercise; n: number; onAnswer?: (ok: boolean) => void; onNext?: () => void; nextLabel?: string }) {
   const [val, setVal] = useState("");
   const [state, setState] = useState<"idle" | "ok" | "bad">("idle");
   const [tries, setTries] = useState(0);
   const [hint, setHint] = useState(false);
   const [sol, setSol] = useState(0);
+  const [contou, setContou] = useState(false);
+  const contar = (ok: boolean) => {
+    if (contou) return;
+    setContou(true);
+    recordAnswer(ex.id, ok);
+    onAnswer?.(ok);
+  };
   const check = () => {
     const x = parseNum(val);
     if (Number.isNaN(x)) return;
     const ok = close(x, ex.answer, ex.tolerance);
+    contar(ok && sol === 0);
     setState(ok ? "ok" : "bad");
     setTries(tries + 1);
     if (ok) setSol(ex.solution.length);
@@ -61,9 +74,26 @@ export function ExerciseCard({ ex, n }: { ex: Exercise; n: number }) {
             Dica
           </Button>
         )}
-        {sol < ex.solution.length && (tries > 0 || hint) && (
+        {sol < ex.solution.length && (tries > 0 || hint || sol > 0) && (
           <Button size="sm" variant="ghost" onClick={() => setSol(sol + 1)}>
             {sol === 0 ? "Ver 1º passo da resolução" : `Próximo passo (${sol + 1}/${ex.solution.length})`}
+          </Button>
+        )}
+        {onNext && !contou && (
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              contar(false);
+              setSol(Math.max(sol, 1));
+            }}
+          >
+            Não sei fazer
+          </Button>
+        )}
+        {onNext && contou && (
+          <Button size="sm" className="ml-auto" onClick={onNext}>
+            {nextLabel}
           </Button>
         )}
       </div>

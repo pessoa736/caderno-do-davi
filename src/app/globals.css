@@ -202,6 +202,11 @@ body:has([data-leitor]) [data-rascunho-botao] {
   display: none;
 }
 
+/* No Lua Lab ele cobria o "Conferir" e a "Dica": o botão mora na barra de lá. */
+body:has([data-barra-lua]) [data-rascunho-botao] {
+  display: none;
+}
+
 /* No jogo da party o botão ficaria em cima da barra de reações. */
 body:has([data-palco]) [data-rascunho-botao] {
   display: none;

@@ -37,10 +37,15 @@ export function TopicTabs({ tabs, children }: { tabs: TabDef[]; children: React.
     <Ctx.Provider value={{ tabs, go }}>
       <Tabs value={tab} onValueChange={go} className="gap-4">
         <div className="sticky top-12 z-30 -mx-3 border-b bg-background/95 px-3 py-2 backdrop-blur sm:-mx-4 sm:px-4">
-          <div className="overflow-x-auto [scrollbar-width:none]">
-            <TabsList className="h-11 w-max">
+          {/* celular: uma coluna por aba, ícone em cima do nome, e todas cabem na tela; de `sm` em diante, em linha */}
+          <div className="sm:overflow-x-auto sm:[scrollbar-width:none]">
+            <TabsList className="grid h-13 w-full sm:inline-flex sm:h-11 sm:w-max" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
               {tabs.map((t) => (
-                <TabsTrigger key={t.id} value={t.id} className="h-9 gap-1.5 px-3 text-[13px]">
+                <TabsTrigger
+                  key={t.id}
+                  value={t.id}
+                  className="h-11.5 flex-col gap-0.5 px-0 text-[10px] leading-none tracking-tight sm:h-9 sm:flex-row sm:gap-1.5 sm:px-3 sm:text-[13px] sm:tracking-normal"
+                >
                   {leitura && !leitura.liberado && TRAVADAS.includes(t.id) ? <Lock className="size-4" aria-label="travada até a leitura" data-travada /> : t.icon}
                   {t.label}
                 </TabsTrigger>

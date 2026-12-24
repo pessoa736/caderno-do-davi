@@ -1,7 +1,10 @@
 import type { Json } from "@/content/types";
 
+const vazio = (x: unknown) => typeof x === "object" && x !== null && Object.keys(x).length === 0;
+
 /** Igualdade estrutural com tolerância relativa para números (mínimo absoluto = tol). */
 export function close(a: Json | undefined, b: Json, tol: number): boolean {
+  if (vazio(a) && vazio(b)) return true; // o Lua não distingue lista vazia de tabela sem campos
   if (typeof a === "number" && typeof b === "number") {
     if (!Number.isFinite(a) || !Number.isFinite(b)) return a === b;
     return Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));

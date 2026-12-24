@@ -2,12 +2,17 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { Question } from "@/content/types";
+import type { Exercise } from "@/content/exercises";
 import { dueIds, recordAnswer, resetAll, today, useProgress } from "@/lib/progress";
 import { QuestionCard } from "@/components/topic/question-card";
+import { ExerciseCard } from "@/components/topic/exercise-card";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Chip, alternar } from "@/components/ui/chip";
 
-export type ReviewItem = { q: Question; from: string; href: string; subject: string; unit: number };
+type De = { from: string; href: string; subject: string; unit: number };
+/** Agrupado por tópico para não repetir o endereço em cada questão: a página cai de tamanho. */
+export type TopicoDaRevisao = De & { questoes: Question[]; exercicios: string[] };
+export type ReviewItem = De & { id: string } & ({ tipo: "questao"; q: Question } | { tipo: "exercicio" });
 export type ReviewSubject = { id: string; short: string; color: string; units: { n: number; title: string }[] };
 
 function shuffle<T>(a: T[], seed: number): T[] {
@@ -21,25 +26,23 @@ function shuffle<T>(a: T[], seed: number): T[] {
   return r;
 }
 
-/** Botão de filtro que liga e desliga. */
-function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={on}
-      className={cn("min-h-9 rounded-full border px-3 py-1 text-left text-sm transition-colors", on ? "border-foreground bg-foreground text-background" : "hover:bg-accent")}
-    >
-      {children}
-    </button>
-  );
-}
+type Tipo = "questao" | "exercicio";
+const NOMES: Record<Tipo, [string, string]> = { questao: ["questão", "questões"], exercicio: ["exercício", "exercícios"] };
+/** Quantos de cada entram numa sessão: exercício pede papel e tempo, então vêm poucos. */
+const LOTES = {
+  geral: { so: { questao: 20, exercicio: 5 }, juntos: { questao: 15, exercicio: 3 } },
+  vencem: { so: { questao: 20, exercicio: 5 }, juntos: { questao: 20, exercicio: 5 } },
+  novas: { so: { questao: 10, exercicio: 3 }, juntos: { questao: 8, exercicio: 2 } },
+} as const;
 
-const toggle = <T,>(set: Set<T>, v: T) => {
-  const n = new Set(set);
-  if (n.has(v)) n.delete(v);
-  else n.add(v);
-  return n;
+/** "15 questões e 3 exercícios", sem o que for zero. */
+function contagem(n: Record<Tipo, number>): string {
+  const partes = (["questao", "exercicio"] as const).filter((t) => n[t]).map((t) => `${n[t]} ${NOMES[t][n[t] === 1 ? 0 : 1]}`);
+  return partes.join(" e ") || "nada";
+}
+const porTipo = (itens: ReviewItem[]): Record<Tipo, number> => {
+  const q = itens.filter((x) => x.tipo === "questao").length;
+  return { questao: q, exercicio: itens.length - q };
 };
 
 /**
@@ -47,13 +50,17 @@ const toggle = <T,>(set: Set<T>, v: T) => {
  * - todas as matérias + todas as unidades: revisão geral
  * - uma matéria + algumas unidades: revisão dentro da matéria
  * - todas as matérias + a unidade N: a unidade N de todas as matérias
+ * E o que entra: questões (o padrão), exercícios de papel, ou os dois.
  * O recorte não é salvo (ROADMAP F.2): vale até recarregar. Links como
- * /revisao?materia=calculo-2&unidade=3 abrem a página com o recorte pronto.
+ * /revisao?materia=calculo-2&unidade=3&tipo=exercicios abrem a página com o recorte pronto.
  */
-export function ReviewSession({ pool, subjects }: { pool: ReviewItem[]; subjects: ReviewSubject[] }) {
+export function ReviewSession({ topicos, subjects }: { topicos: TopicoDaRevisao[]; subjects: ReviewSubject[] }) {
   const st = useProgress();
   const [mat, setMat] = useState<Set<string>>(new Set());
   const [uni, setUni] = useState<Set<number>>(new Set());
+  const [tipos, setTipos] = useState<Set<Tipo>>(new Set(["questao"]));
+  const [banco, setBanco] = useState<Map<string, Exercise> | null>(null); // texto dos exercícios, baixado quando precisa
+  const [baixando, setBaixando] = useState<"" | "sim" | "falhou">("");
   const [session, setSession] = useState<ReviewItem[] | null>(null);
   const [i, setI] = useState(0);
   const [wrong, setWrong] = useState<ReviewItem[]>([]);
@@ -65,6 +72,9 @@ export function ReviewSession({ pool, subjects }: { pool: ReviewItem[]; subjects
     const u = (p.get("unidade") ?? "").split(",").map(Number).filter((n) => Number.isInteger(n) && n > 0);
     if (m.length) setMat(new Set(m));
     if (u.length) setUni(new Set(u));
+    const t = p.get("tipo");
+    if (t === "exercicios") setTipos(new Set(["exercicio"]));
+    if (t === "tudo") setTipos(new Set(["questao", "exercicio"]));
   }, [subjects]);
 
   // unidades oferecidas: as das matérias escolhidas (ou de todas)
@@ -73,11 +83,17 @@ export function ReviewSession({ pool, subjects }: { pool: ReviewItem[]; subjects
   const unica = mat.size === 1 ? visiveis[0] : null;
   const uniValidas = new Set([...uni].filter((n) => unidades.includes(n)));
 
-  const scope = pool.filter((p) => (!mat.size || mat.has(p.subject)) && (!uniValidas.size || uniValidas.has(p.unit)));
+  const doTopico = topicos.filter((p) => (!mat.size || mat.has(p.subject)) && (!uniValidas.size || uniValidas.has(p.unit)));
   const due = useMemo(() => new Set(dueIds(st)), [st]);
-  const dueItems = scope.filter((p) => due.has(p.q.id));
-  const unseen = scope.filter((p) => !st.cards[p.q.id]);
-  const seen = scope.map((p) => st.cards[p.q.id]).filter(Boolean);
+  const doRecorte: Record<Tipo, ReviewItem[]> = {
+    questao: doTopico.flatMap(({ questoes, exercicios: _, ...de }) => questoes.map((q) => ({ tipo: "questao" as const, id: q.id, q, ...de }))),
+    exercicio: doTopico.flatMap(({ questoes: _, exercicios, ...de }) => exercicios.map((id) => ({ tipo: "exercicio" as const, id, ...de }))),
+  };
+  const vencemDe = (t: Tipo) => doRecorte[t].filter((p) => due.has(p.id)).length;
+  const scope = [...(tipos.has("questao") ? doRecorte.questao : []), ...(tipos.has("exercicio") ? doRecorte.exercicio : [])];
+  const dueItems = scope.filter((p) => due.has(p.id));
+  const unseen = scope.filter((p) => !st.cards[p.id]);
+  const seen = scope.map((p) => st.cards[p.id]).filter(Boolean);
   const nSeen = seen.reduce((a, c) => a + c.seen, 0);
   const acerto = nSeen ? Math.round((100 * seen.reduce((a, c) => a + c.right, 0)) / nSeen) : null;
 
@@ -86,7 +102,31 @@ export function ReviewSession({ pool, subjects }: { pool: ReviewItem[]; subjects
     (mat.size ? visiveis.map((s) => s.short).join(", ") : "Todas as matérias") +
     (uniValidas.size ? `, ${uniValidas.size > 1 ? "unidades" : "unidade"} ${lista([...uniValidas].sort((a, b) => a - b))}` : "");
 
-  const start = (items: ReviewItem[]) => {
+  /** Sorteia o lote de uma sessão e diz quantos de cada tipo entram. */
+  const lote = (qual: keyof typeof LOTES, itens: ReviewItem[]) => {
+    const max = LOTES[qual][tipos.size > 1 ? "juntos" : "so"];
+    const n = porTipo(itens);
+    const cabe = { questao: Math.min(max.questao, n.questao), exercicio: Math.min(max.exercicio, n.exercicio) };
+    const sorteia = (seed: number) =>
+      shuffle(
+        (["questao", "exercicio"] as const).flatMap((t) => shuffle(itens.filter((x) => x.tipo === t), seed).slice(0, cabe[t])),
+        seed + 1,
+      );
+    return { rotulo: contagem(cabe), vazio: !itens.length, sorteia };
+  };
+
+  const start = async (items: ReviewItem[]) => {
+    if (!banco && items.some((x) => x.tipo === "exercicio")) {
+      setBaixando("sim");
+      try {
+        const m = await import("@/content/exercises");
+        setBanco(new Map(Object.values(m.exercises).flat().map((e) => [e.id, e])));
+        setBaixando("");
+      } catch {
+        setBaixando("falhou"); // sem internet: fica no recorte e avisa
+        return;
+      }
+    }
     setSession(items);
     setI(0);
     setWrong([]);
@@ -94,6 +134,11 @@ export function ReviewSession({ pool, subjects }: { pool: ReviewItem[]; subjects
   };
 
   if (!session) {
+    const geral = lote("geral", scope), vencem = lote("vencem", dueItems), novas = lote("novas", unseen);
+    const trocaTipo = (t: Tipo) => {
+      const n = alternar(tipos, t);
+      if (n.size) setTipos(n); // sem nenhum dos dois não há o que revisar
+    };
     return (
       <div className="space-y-4">
         <section className="space-y-4 rounded-xl border p-4" aria-label="O que revisar">
@@ -104,7 +149,7 @@ export function ReviewSession({ pool, subjects }: { pool: ReviewItem[]; subjects
                 Todas
               </Chip>
               {subjects.map((s) => (
-                <Chip key={s.id} on={mat.has(s.id)} onClick={() => setMat(toggle(mat, s.id))}>
+                <Chip key={s.id} on={mat.has(s.id)} onClick={() => setMat(alternar(mat, s.id))}>
                   <span className={mat.has(s.id) ? "" : s.color}>{s.short}</span>
                 </Chip>
               ))}
@@ -119,7 +164,7 @@ export function ReviewSession({ pool, subjects }: { pool: ReviewItem[]; subjects
               {unidades.map((n) => {
                 const t = unica?.units.find((u) => u.n === n)?.title;
                 return (
-                  <Chip key={n} on={uniValidas.has(n)} onClick={() => setUni(toggle(uniValidas, n))}>
+                  <Chip key={n} on={uniValidas.has(n)} onClick={() => setUni(alternar(uniValidas, n))}>
                     Unidade {n}
                     {t ? `: ${t}` : ""}
                   </Chip>
@@ -127,25 +172,41 @@ export function ReviewSession({ pool, subjects }: { pool: ReviewItem[]; subjects
               })}
             </div>
           </div>
+          <div className="space-y-2">
+            <h2 className="text-sm font-semibold">O que entra</h2>
+            <div className="flex flex-wrap gap-2">
+              {(["questao", "exercicio"] as const).map((t) => (
+                <Chip key={t} on={tipos.has(t)} onClick={() => trocaTipo(t)}>
+                  {t === "questao" ? "Questões do quiz" : "Exercícios de papel"}
+                  {!tipos.has(t) && vencemDe(t) > 0 && ` (${vencemDe(t)} ${vencemDe(t) === 1 ? "vence" : "vencem"} hoje)`}
+                </Chip>
+              ))}
+            </div>
+          </div>
           <p className="border-t pt-3 text-sm" aria-live="polite">
-            <span className="text-muted-foreground">{rotulo}:</span> <strong>{scope.length}</strong> questões, <strong>{dueItems.length}</strong>{" "}
-            {dueItems.length === 1 ? "vence" : "vencem"} hoje, {unseen.length} nunca vistas
-            {acerto !== null && <>, {acerto}% de acerto no que já respondeu</>}.
+            <span className="text-muted-foreground">{rotulo}:</span> <strong>{contagem(porTipo(scope))}</strong>. Hoje{" "}
+            {dueItems.length === 1 ? "vence" : "vencem"} <strong>{dueItems.length}</strong>, e {unseen.length} você nunca fez
+            {acerto !== null && <>. Acerto no que já respondeu: {acerto}%</>}.
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button disabled={!scope.length} onClick={() => start(shuffle(scope, Date.now()).slice(0, 20))}>
-              Revisão geral: {Math.min(20, scope.length)} questões
+            <Button disabled={geral.vazio || baixando === "sim"} onClick={() => start(geral.sorteia(Date.now()))}>
+              Revisão geral: {geral.rotulo}
             </Button>
-            <Button variant="secondary" disabled={!dueItems.length} onClick={() => start(shuffle(dueItems, today()).slice(0, 20))}>
-              Só as que vencem hoje{dueItems.length ? ` (${Math.min(20, dueItems.length)})` : ""}
+            <Button variant="secondary" disabled={vencem.vazio || baixando === "sim"} onClick={() => start(vencem.sorteia(today()))}>
+              {vencem.vazio ? "Nada vence hoje" : `O que vence hoje: ${vencem.rotulo}`}
             </Button>
-            <Button variant="secondary" disabled={!unseen.length} onClick={() => start(shuffle(unseen, Date.now()).slice(0, 10))}>
-              Só novas{unseen.length ? ` (${Math.min(10, unseen.length)})` : ""}
+            <Button variant="secondary" disabled={novas.vazio || baixando === "sim"} onClick={() => start(novas.sorteia(Date.now()))}>
+              {novas.vazio ? "Nada novo" : `Só o que é novo: ${novas.rotulo}`}
             </Button>
           </div>
+          {baixando && (
+            <p role="status" className="text-sm text-muted-foreground">
+              {baixando === "sim" ? "Baixando os exercícios…" : "Não deu para baixar os exercícios. Confira a internet e tente de novo."}
+            </p>
+          )}
           <p className="text-xs text-muted-foreground">
-            A revisão geral sorteia do recorte inteiro, vistas ou não, com as matérias misturadas. Toda resposta conta para a fila: errou, a
-            questão volta hoje; acertou, ela demora mais para voltar.
+            A revisão geral sorteia do recorte inteiro, com as matérias misturadas. Toda resposta conta para a fila: errou, volta hoje;
+            acertou, demora mais para voltar. {tipos.has("exercicio") && "Exercício pede papel e tempo, então vêm poucos por vez."}
           </p>
         </section>
         <p className="flex flex-wrap gap-x-4 text-xs text-muted-foreground">
@@ -208,15 +269,28 @@ export function ReviewSession({ pool, subjects }: { pool: ReviewItem[]; subjects
           </button>
         </span>
       </div>
-      <QuestionCard
-        key={it.q.id + i}
-        q={it.q}
-        onAnswer={(ok) => {
-          recordAnswer(it.q.id, ok);
-          if (!ok) setWrong((w) => [...w, it]);
-        }}
-        onNext={() => setI(i + 1)}
-      />
+      {it.tipo === "questao" ? (
+        <QuestionCard
+          key={it.id + i}
+          q={it.q}
+          onAnswer={(ok) => {
+            recordAnswer(it.id, ok);
+            if (!ok) setWrong((w) => [...w, it]);
+          }}
+          onNext={() => setI(i + 1)}
+        />
+      ) : (
+        // o exercício grava a própria resposta na fila, aqui e na página do tópico
+        <ExerciseCard
+          key={it.id + i}
+          ex={banco!.get(it.id)!}
+          n={session.slice(0, i + 1).filter((x) => x.tipo === "exercicio").length}
+          onAnswer={(ok) => {
+            if (!ok) setWrong((w) => [...w, it]);
+          }}
+          onNext={() => setI(i + 1)}
+        />
+      )}
     </div>
   );
 }

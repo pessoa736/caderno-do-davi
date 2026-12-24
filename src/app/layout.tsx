@@ -55,7 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/grade" className="rounded-md px-1.5 py-1.5 hover:bg-accent sm:px-2">
               Grade
             </Link>
-            <Link href="/playground" className="rounded-md px-1.5 py-1.5 hover:bg-accent sm:px-2">
+            <Link href="/lua" className="rounded-md px-1.5 py-1.5 hover:bg-accent sm:px-2">
               Lua
             </Link>
             <Link href="/sobre" className="rounded-md px-1.5 py-1.5 hover:bg-accent sm:px-2">

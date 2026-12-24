@@ -167,7 +167,7 @@ export const estaticaProblems: Problem[] = [
     difficulty: 1,
     statement: `Um olhal recebe várias forças no plano xy. Cada força é dada por seu módulo **F** (N) e pelo ângulo **thetaDeg** (graus), medido a partir do eixo +x no sentido anti-horário (pode vir negativo ou maior que 360).
 
-Escreva **resultante(forcas)**, onde forcas é um array de objetos { F, thetaDeg }, que retorna o objeto:
+Escreva **resultante(forcas)**, onde forcas é uma lista de tabelas { F, thetaDeg }, que retorna a tabela:
 
 $$ \\{\\ \\texttt{Fr},\\ \\texttt{thetaDeg}\\ \\}
 
@@ -179,15 +179,6 @@ Convenções obrigatórias (para evitar ruído numérico):
 - Depois de somar, trate como zero qualquer componente Rx ou Ry com valor absoluto menor que 1e-9.
 - Se Fr < 1e-9 (inclusive lista vazia), retorne { Fr: 0, thetaDeg: 0 }.`,
     functionName: "resultante",
-    starter: `/**
- * Resultante de forças coplanares.
- * @param {{F: number, thetaDeg: number}[]} forcas  módulo em N, ângulo em graus a partir de +x (anti-horário)
- * @returns {{Fr: number, thetaDeg: number}}  módulo em N e ângulo em [0, 360)
- */
-function resultante(forcas) {
-  // TODO
-}
-`,
     examples: [
       { args: [[{ F: 200, thetaDeg: 30 }, { F: 150, thetaDeg: 135 }]], note: "exemplo resolvido: ≈ 216,7 N a 71,95°" },
       { args: [[{ F: 30, thetaDeg: 0 }, { F: 40, thetaDeg: 90 }]], note: "perpendiculares: 50 N" },
@@ -240,20 +231,9 @@ $$ \\{\\ \\texttt{vetor}: [F_x, F_y, F_z],\\ \\texttt{angulos}: [\\alpha, \\beta
 
 - **vetor**: componentes da força em N, F·r_AB/|r_AB|.
 - **angulos**: ângulos diretores em graus (entre 0 e 180), com cos α = Fx/F etc.
-- Se A e B coincidirem (|r_AB| < 1e-12), retorne **null**.
+- Se A e B coincidirem (|r_AB| < 1e-12), retorne **nil**.
 - Ao calcular arccos, limite o argumento ao intervalo [−1, 1] para evitar NaN por arredondamento.`,
     functionName: "forcaNoCabo",
-    starter: `/**
- * Força de um cabo que vai de A para B.
- * @param {number} F  tração em N (F > 0)
- * @param {number[]} A  [x, y, z] em m
- * @param {number[]} B  [x, y, z] em m
- * @returns {{vetor: number[], angulos: number[]} | null}
- */
-function forcaNoCabo(F, A, B) {
-  // TODO
-}
-`,
     examples: [
       { args: [500, [0, 0, 6], [3, 2, 0]], note: "exemplo resolvido: |r| = 7 m" },
       { args: [130, [0, 0, 0], [3, 4, 12]], note: "|r| = 13 m" },
@@ -298,17 +278,6 @@ Garantias de entrada: 0 ≤ θ₁ ≤ 90, 0 ≤ θ₂ ≤ 90 e 0 < θ₁ + θ₂
 
 Monte o DCL do nó e use ΣFx = 0 e ΣFy = 0.`,
     functionName: "tracoes",
-    starter: `/**
- * Trações em dois cabos que sustentam um peso.
- * @param {number} W  peso em N
- * @param {number} theta1Deg  ângulo do cabo 1 (esquerda) com a horizontal, em graus
- * @param {number} theta2Deg  ângulo do cabo 2 (direita) com a horizontal, em graus
- * @returns {number[]} [T1, T2] em N
- */
-function tracoes(W, theta1Deg, theta2Deg) {
-  // TODO
-}
-`,
     examples: [
       { args: [981, 30, 60], note: "exemplo resolvido: [490,5; 849,6]" },
       { args: [200, 45, 45], note: "simétrico" },
@@ -350,20 +319,10 @@ $$ a_{21}\\,x + a_{22}\\,y = b_2
 Escreva **resolver2x2(A, b)**, com A = [[a11, a12], [a21, a22]] e b = [b1, b2], que retorna **[x, y]** pela regra de Cramer.
 
 - det = a11·a22 − a12·a21.
-- Se |det| < 1e-12, o sistema é singular (por exemplo, dois cabos colineares): retorne **null**.
+- Se |det| < 1e-12, o sistema é singular (por exemplo, dois cabos colineares): retorne **nil**.
 
 Essa função servirá depois para qualquer par de equações de equilíbrio.`,
     functionName: "resolver2x2",
-    starter: `/**
- * Resolve A·[x, y] = b por Cramer.
- * @param {number[][]} A  [[a11, a12], [a21, a22]]
- * @param {number[]} b  [b1, b2]
- * @returns {number[] | null}  [x, y] ou null se singular
- */
-function resolver2x2(A, b) {
-  // TODO
-}
-`,
     examples: [
       { args: [[[2, 1], [1, 3]], [5, 10]], note: "x = 1, y = 3" },
       { args: [[[-0.866, 0.5], [0.5, 0.866]], [0, 981]], note: "trações com cabos a 30° e 60°" },
@@ -405,16 +364,6 @@ Escreva **momento2D(O, forcas)** que retorna o momento resultante (um número, e
 - Para cada força, r = p − O e Mz = rx·Fy − ry·Fx.
 - Lista vazia: retorne 0.`,
     functionName: "momento2D",
-    starter: `/**
- * Momento resultante em relação a O (anti-horário +).
- * @param {number[]} O  [x, y] em m
- * @param {{p: number[], F: number[]}[]} forcas  ponto em m, força em N
- * @returns {number}  momento em N·m
- */
-function momento2D(O, forcas) {
-  // TODO
-}
-`,
     examples: [
       { args: [[0, 0], [{ p: [2, 1.5], F: [300, -400] }]], note: "exemplo resolvido: −1250 N·m" },
       { args: [[0, 0], [{ p: [3, 2], F: [-100, 50] }]], note: "+350 N·m" },
@@ -458,17 +407,6 @@ $$ M_x = r_yF_z - r_zF_y \\qquad M_y = r_zF_x - r_xF_z \\qquad M_z = r_xF_y - r_
 
 A ordem importa: r × F = −F × r.`,
     functionName: "momento3D",
-    starter: `/**
- * Momento de F aplicada em A, em relação a O.
- * @param {number[]} O  [x, y, z] em m
- * @param {number[]} A  [x, y, z] em m
- * @param {number[]} F  [Fx, Fy, Fz] em N
- * @returns {number[]} [Mx, My, Mz] em N·m
- */
-function momento3D(O, A, F) {
-  // TODO
-}
-`,
     examples: [
       { args: [[0, 0, 0], [2, 0, 1], [100, -200, 300]], note: "exemplo resolvido: [200, −500, −400]" },
       { args: [[0, 0, 0], [1, 0, 0], [0, 10, 0]], note: "i × j = k" },
@@ -512,17 +450,6 @@ Escreva **reacoesViga(L, cargas, w)** que retorna **{ RA, RB }**: as reações v
 
 Use ΣM_A = 0 para RB e ΣFy = 0 para RA.`,
     functionName: "reacoesViga",
-    starter: `/**
- * Reações verticais de uma viga biapoiada.
- * @param {number} L  vão em m
- * @param {{P: number, a: number}[]} cargas  P em N (para baixo +), a em m
- * @param {number} w  carga distribuída uniforme em N/m
- * @returns {{RA: number, RB: number}}  em N, para cima +
- */
-function reacoesViga(L, cargas, w) {
-  // TODO
-}
-`,
     examples: [
       { args: [6, [{ P: 10000, a: 2 }, { P: 5000, a: 4.5 }], 0], note: "exemplo resolvido" },
       { args: [8, [], 3000], note: "só distribuída: wL/2 em cada apoio" },
@@ -572,17 +499,6 @@ Onde procurar o máximo:
 - nos pontos de aplicação das cargas pontuais;
 - onde o esforço cortante V(x) = RA − w·x − Σ P (a < x) muda de sinal dentro de um trecho, o que só acontece se w > 0.`,
     functionName: "momentoFletorMax",
-    starter: `/**
- * Momento fletor máximo de uma viga biapoiada.
- * @param {number} L  vão em m
- * @param {{P: number, a: number}[]} cargas  P em N (para baixo +), a em m
- * @param {number} w  carga distribuída uniforme em N/m
- * @returns {number}  M máximo em N·m
- */
-function momentoFletorMax(L, cargas, w) {
-  // TODO
-}
-`,
     examples: [
       { args: [6, [{ P: 10000, a: 2 }, { P: 5000, a: 4.5 }], 0], note: "exemplo resolvido: ≈ 15 833 N·m" },
       { args: [8, [], 3000], note: "wL²/8 = 24 000 N·m" },
@@ -637,25 +553,16 @@ function momentoFletorMax(L, cargas, w) {
     difficulty: 1,
     statement: `Uma figura plana foi dividida em partes simples. Cada parte é { A, x, y }: a **área** (cm², **negativa se a parte for um furo**) e as coordenadas do **centroide da parte** (cm), todas no mesmo par de eixos.
 
-Escreva **centroideComposto(partes)**, que retorna o objeto:
+Escreva **centroideComposto(partes)**, que retorna a tabela:
 
 $$ \\{\\ \\texttt{A},\\ \\texttt{x},\\ \\texttt{y}\\ \\}
 
 - **A**: área total da figura, em cm².
 - **x** e **y**: coordenadas do centroide da figura composta, em cm.
-- Se a área total for ≤ 1e-12 (lista vazia, ou furo que cancela tudo), retorne **null**.
+- Se a área total for ≤ 1e-12 (lista vazia, ou furo que cancela tudo), retorne **nil**.
 
 É o método da tabela: x = Σ(A_i·x_i) / ΣA_i e y = Σ(A_i·y_i) / ΣA_i.`,
     functionName: "centroideComposto",
-    starter: `/**
- * Centroide de uma figura composta (método da tabela).
- * @param {{A: number, x: number, y: number}[]} partes  área (cm², negativa = furo) e centroide da parte (cm)
- * @returns {{A: number, x: number, y: number} | null}  área total e centroide, ou null se A <= 1e-12
- */
-function centroideComposto(partes) {
-  // TODO
-}
-`,
     examples: [
       { args: [[{ A: 20, x: 5, y: 1 }, { A: 16, x: 1, y: 6 }]], note: "exemplo resolvido: perfil em L, (3,22; 3,22) cm" },
       { args: [[{ A: 1200, x: 20, y: 15 }, { A: -Math.PI * 25, x: 30, y: 15 }]], note: "exemplo resolvido: placa com furo, x ≈ 19,30 cm" },
@@ -696,26 +603,16 @@ function centroideComposto(partes) {
     difficulty: 2,
     statement: `A borda superior de uma chapa fina foi medida em pontos **xs[i]** (m, em ordem crescente) com ordenadas **ys[i]** (m); a borda inferior é o eixo x (y = 0). A chapa é cortada em **faixas** entre pontos consecutivos. Cada faixa é aproximada por um **retângulo de altura igual à média das duas ordenadas**; o centroide da faixa fica a meia largura e a meia altura.
 
-Escreva **formaIrregular(xs, ys)**, que retorna o objeto:
+Escreva **formaIrregular(xs, ys)**, que retorna a tabela:
 
 $$ \\{\\ \\texttt{A},\\ \\texttt{x},\\ \\texttt{y}\\ \\}
 
 - **A**: área da chapa, em m² (soma das faixas).
 - **x** e **y**: centroide da chapa, em m, pela soma das faixas.
-- Se a área for ≤ 1e-12 (inclui menos de 2 pontos), retorne **null**.
+- Se a área for ≤ 1e-12 (inclui menos de 2 pontos), retorne **nil**.
 
 As faixas podem ter larguras diferentes.`,
     functionName: "formaIrregular",
-    starter: `/**
- * Área e centroide de uma chapa irregular por faixas (altura média entre pontos consecutivos).
- * @param {number[]} xs  abscissas em m, crescentes
- * @param {number[]} ys  ordenadas em m (mesmo tamanho de xs)
- * @returns {{A: number, x: number, y: number} | null}
- */
-function formaIrregular(xs, ys) {
-  // TODO
-}
-`,
     examples: [
       { args: [[0, 1, 2, 3, 4, 5, 6], [0, 2, 3, 3.5, 3, 2, 0]], note: "A = 13,5 m²; x = 3 m; y ≈ 1,319 m" },
       { args: [[0, 1, 2, 3, 4, 5, 6], [0, 1.5, 2.598, 3, 2.598, 1.5, 0]], note: "ordenadas de 3·sen(πx/6): soma 11,196 (o exato seria 11,459)" },
@@ -759,24 +656,15 @@ function formaIrregular(xs, ys) {
     difficulty: 2,
     statement: `Uma seção é formada por **retângulos de lados paralelos aos eixos**. Cada retângulo é { b, h, y, furo }: largura **b** (paralela ao eixo x), altura **h**, **y** = altura do **centro** do retângulo medida a partir de uma base comum (tudo em cm) e **furo** = true quando for um vazio (se omitido, é material).
 
-Escreva **inerciaComposta(partes)**, que retorna o objeto:
+Escreva **inerciaComposta(partes)**, que retorna a tabela:
 
 $$ \\{\\ \\texttt{A},\\ \\texttt{yC},\\ \\texttt{Ix}\\ \\}
 
 - **A**: área da seção, em cm² (os furos subtraem).
 - **yC**: altura do centroide da seção a partir da base, em cm.
 - **Ix**: momento de inércia, em cm⁴, em relação ao **eixo horizontal que passa pelo centroide** da seção.
-- Se a área for ≤ 1e-12 (inclui lista vazia), retorne **null**.`,
+- Se a área for ≤ 1e-12 (inclui lista vazia), retorne **nil**.`,
     functionName: "inerciaComposta",
-    starter: `/**
- * Centroide e momento de inércia (eixo horizontal centroidal) de uma seção de retângulos.
- * @param {{b: number, h: number, y: number, furo?: boolean}[]} partes  cm; y = altura do centro do retângulo
- * @returns {{A: number, yC: number, Ix: number} | null}
- */
-function inerciaComposta(partes) {
-  // TODO
-}
-`,
     examples: [
       { args: [[{ b: 2, h: 10, y: 5 }, { b: 12, h: 2, y: 11 }]], note: "seção T: yC = 8,27 cm; Ix ≈ 567,4 cm⁴" },
       { args: [[{ b: 10, h: 1, y: 0.5 }, { b: 1, h: 8, y: 5 }, { b: 10, h: 1, y: 9.5 }]], note: "perfil I (duas abas + alma): Ix ≈ 449,3 cm⁴" },
@@ -819,7 +707,7 @@ function inerciaComposta(partes) {
     topic: "produto-inercia",
     title: "Eixos principais de inércia",
     difficulty: 2,
-    statement: `Dados os momentos de inércia **Ix** e **Iy** e o produto de inércia **Ixy** de uma área (mesma unidade, por exemplo cm⁴) em relação a eixos x, y que passam pelo centroide, escreva **eixosPrincipais(Ix, Iy, Ixy)**, que retorna o objeto:
+    statement: `Dados os momentos de inércia **Ix** e **Iy** e o produto de inércia **Ixy** de uma área (mesma unidade, por exemplo cm⁴) em relação a eixos x, y que passam pelo centroide, escreva **eixosPrincipais(Ix, Iy, Ixy)**, que retorna a tabela:
 
 $$ \\{\\ \\texttt{I1},\\ \\texttt{I2},\\ \\texttt{thetaDeg}\\ \\}
 
@@ -834,17 +722,6 @@ $$ 2\\theta = \\operatorname{atan2}(-2\\,I_{xy},\\ I_x - I_y)
 
 Nos testes, quando Ixy = 0 só aparece Ix ≥ Iy.`,
     functionName: "eixosPrincipais",
-    starter: `/**
- * Momentos principais de inércia e a direção do eixo de maior I.
- * @param {number} Ix
- * @param {number} Iy
- * @param {number} Ixy  produto de inércia (com sinal)
- * @returns {{I1: number, I2: number, thetaDeg: number}}
- */
-function eixosPrincipais(Ix, Iy, Ixy) {
-  // TODO
-}
-`,
     examples: [
       { args: [80, 20, 30], note: "exemplo resolvido: 92,43; 7,57; θ = −22,5°" },
       { args: [314.22, 314.22, -177.78], note: "cantoneira de abas iguais: eixo de I máximo a 45°" },

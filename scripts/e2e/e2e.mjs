@@ -61,11 +61,11 @@ const topicsU12 = ["quimica/estrutura-atomica", "quimica/ligacoes-quimicas", "qu
 const topicsNovos = process.env.TOPICOS_NOVOS
   ? process.env.TOPICOS_NOVOS.split(",").filter(Boolean)
   : Object.keys(JSON.parse(fs.readFileSync(".next/prerender-manifest.json", "utf8")).routes)
-      .filter((r) => /^\/[a-z0-9-]+\/[a-z0-9-]+$/.test(r) && !/^\/(playground|quimica|estatica|grade)\//.test(r))
+      .filter((r) => /^\/[a-z0-9-]+\/[a-z0-9-]+$/.test(r) && !/^\/(lua|quimica|estatica|grade)\//.test(r))
       .map((r) => r.slice(1))
       .sort();
 const topics = [...topicsU12, ...topicsNovos];
-if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set(topicsNovos.map((x) => x.split("/")[0]))].map((s) => "/" + s), "/playground", "/revisao", "/metodologia", "/sobre", "/livro", "/progresso", "/termos", "/grade", "/grade/party", ...topics.map((x) => "/" + x)]) {
+if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set(topicsNovos.map((x) => x.split("/")[0]))].map((s) => "/" + s), "/lua", "/revisao", "/metodologia", "/sobre", "/livro", "/progresso", "/termos", "/grade", "/grade/party", ...topics.map((x) => "/" + x)]) {
   const e0 = errCount();
   await go(t);
   const sw = await ev("document.documentElement.scrollWidth");
@@ -93,7 +93,7 @@ if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set
 if (only("rotas")) {
 await go("/"); await shot("home");
 await go("/quimica"); await shot("subject");
-await go("/playground"); await shot("playground-index");
+await go("/lua"); await shot("playground-index");
 await go("/estatica/equilibrio-corpo-rigido"); await shot("t-ler");
 await tapText("Simular"); await sleep(1500); await shot("t-simular");
 await tapText("Quiz"); await sleep(500); await shot("t-quiz");
@@ -131,6 +131,40 @@ await shot("home-unidades");
   const slugU3 = new Set(subs.flatMap((s) => s.units.filter((u) => u.n === 3).flatMap((u) => u.topics.map((sl) => `/${s.id}/${sl}`))));
   check("revisão geral: abre uma questão da unidade 3 de alguma matéria", q && q.pos && slugU3.has(String(q.href).replace(/^\/(estudos-ect|caderno-do-davi)/, "")), JSON.stringify(q));
   await shot("revisao-sessao");
+  // exercícios de papel na mesma fila: só entram quando a pessoa pede, e o texto deles é baixado na hora
+  const { exercises } = await import(`${ROOT}/src/content/exercises.ts`);
+  const est = subs.find((x) => x.id === "estatica");
+  const exU1 = est.units.find((u) => u.n === 1).topics.reduce((a, sl) => a + exercises[`estatica/${sl}`].length, 0);
+  await ev(`localStorage.removeItem("estudos-ect:v1")`);
+  await go("/revisao?materia=estatica&unidade=1&tipo=exercicios");
+  const r3 = await resumo();
+  check(`revisão: tipo=exercicios conta os ${exU1} exercícios da unidade, sem questões`, r3.includes(`: ${exU1} exercícios.`) && !/quest/.test(r3), r3);
+  await tapText("Revisão geral");
+  const cartao = await waitFor(`(()=>{const t=document.querySelector("main").innerText;return /Exercício 1/.test(t)&&/1\\/5/.test(t)?t.slice(0,160):null})()`, 8000);
+  check("revisão: a sessão de exercícios abre com o primeiro de 5", !!cartao, String(cartao));
+  await shot("revisao-exercicio");
+  await tapText("Não sei fazer"); await sleep(300);
+  const fila = await ev(`(()=>{const c=JSON.parse(localStorage.getItem("estudos-ect:v1")||"{}").cards||{};return {n:Object.keys(c).length,ex:Object.keys(c).every(k=>k.startsWith("ex-")),erro:Object.values(c).every(x=>x.right===0&&x.seen===1),passo:/1\\.\\n/.test(document.querySelector("main").innerText)||!!document.querySelector("main ol li")}})()`);
+  check("revisão: 'Não sei fazer' abre o 1º passo e conta como erro na fila", fila && fila.n === 1 && fila.ex && fila.erro && fila.passo, JSON.stringify(fila));
+  await tapText("Continuar"); await sleep(300);
+  check("revisão: 'Continuar' leva ao segundo exercício", /2\/5/.test(await ev(`document.querySelector("main").innerText`)));
+  await go("/");
+  const inicio = await ev(`(()=>{const a=[...document.querySelectorAll("main a")].find(a=>a.innerText.trim()==="Revisar");return {t:document.querySelector("main").innerText.match(/[^\\n]*vence[^\\n]*/)?.[0],h:a&&a.getAttribute("href")}})()`);
+  check("home: diz que 1 exercício vence hoje, e o botão abre a revisão de exercícios", inicio && /^1 exercício vence hoje/.test(inicio.t || "") && /tipo=exercicios$/.test(inicio.h || ""), JSON.stringify(inicio));
+  await ev(`localStorage.removeItem("estudos-ect:v1")`);
+  // recorte por unidade na página da matéria: vale para o mapa, para a lista e para o atalho da revisão
+  await go("/estatica");
+  const estado = () => ev(`({secoes:[...document.querySelectorAll('section[id^="unidade-"]')].filter(x=>x.offsetParent).map(x=>x.id).join(),mapa:document.querySelector("[data-mapa-materia] svg").textContent,revisar:document.querySelector("[data-revisar]").getAttribute("href")})`);
+  const u0 = await estado();
+  await tapText("Unidade 2:"); await sleep(300);
+  const u2 = await estado();
+  check("matéria: escolher a unidade 2 filtra a lista, o mapa e o atalho da revisão", u0.secoes === "unidade-1,unidade-2" && u2.secoes === "unidade-2" && /Unidade 1/.test(u0.mapa) && !/Unidade 1/.test(u2.mapa) && /Unidade 2/.test(u2.mapa) && /unidade=2$/.test(u2.revisar) && !/unidade/.test(u0.revisar), JSON.stringify([u0, u2]).slice(0, 400));
+  await shot("materia-recorte");
+  await tapText("Tudo"); await sleep(300);
+  check("matéria: 'Tudo' desfaz o recorte", (await estado()).secoes === u0.secoes);
+  // o Lua Lab mudou de /playground para /lua: o endereço antigo cai no 404 e segue para o novo
+  { const antes = errors.length; await go("/playground/quimica-nernst", 2500);
+    check("rota antiga: /playground/… leva a /lua/…", /\/lua\/quimica-nernst$/.test(await ev("location.pathname")), await ev("location.pathname")); errors.length = antes; }
   await go("/calculo-2");
   const links = await ev(`[...document.querySelectorAll("a")].map(a=>a.getAttribute("href")).filter(h=>h&&h.includes("/revisao?"))`);
   check("matéria: atalhos para revisar a matéria e cada unidade com tópicos", Array.isArray(links) && links.some((h) => h.endsWith("materia=calculo-2")) && links.filter((h) => /unidade=\d/.test(h)).length === calc.units.filter((u) => u.topics.length).length, JSON.stringify(links));
@@ -410,7 +444,7 @@ await shot("home-unidades");
       await ev(`document.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true})); true`);
       await sleep(550);
     }
-    check("livro: seta para a direita vira a página e atualiza o link", (await pag()) === "estatica/momento-inercia/mapa" && (await ev("location.hash")) === "#estatica/momento-inercia/mapa", await pag());
+    check("livro: seta para a direita vira a página e atualiza o link", (await pag()) === "estatica/momento-inercia/historia" && (await ev("location.hash")) === "#estatica/momento-inercia/historia", await pag());
     await go("/livro#estatica/momento-inercia/sim1");
     await tap(`(b)=>b.dataset.livroToggle!==undefined`); await sleep(2000);
     check("livro → site: a simulação do livro abre a aba Simular do tópico", (await ev("location.pathname+location.hash")).endsWith("/estatica/momento-inercia#simular"), await ev("location.pathname+location.hash"));
@@ -572,6 +606,8 @@ const ex = await ev(`(async()=>{const panel=[...document.querySelectorAll("[role
 check("exercício certo (3 kN) abre a resolução", typeof ex === "string" && /R_B = 15\/5 = 3 kN/.test(ex), typeof ex === "string" ? ex.slice(0, 200) : JSON.stringify(ex));
 check("exercício errado (10) dá feedback sem entregar resposta", typeof ex === "string" && /Ainda não/.test(ex) && !/12 kN·m/.test(ex.split("Exercício 2")[0]));
 await shot("t-exercicios");
+const exFila = await ev(`(()=>{const c=JSON.parse(localStorage.getItem("estudos-ect:v1")||"{}").cards||{};return Object.entries(c).filter(([k])=>k.startsWith("ex-")).map(([k,x])=>x.right+"/"+x.seen).sort().join()})()`);
+check("a primeira resposta de cada exercício vai para a fila da revisão: um certo, um errado", exFila === "0/1,1/1", exFila);
 }
 
 // ---------- 3) Lua Lab, todos os problemas, por toque ----------
@@ -582,8 +618,8 @@ const verdictText = () => ev(`[...document.querySelectorAll("div")].find(d=>/^Te
 const luaOut = {};
 if (only("lua")) for (const [pid, spec] of Object.entries(luaSpecs)) {
   const e0 = errCount();
-  await go(`/playground/${pid}`, 1500);
-  await ev(`localStorage.clear()`); await go(`/playground/${pid}`, 1500);
+  await go(`/lua/${pid}`, 1500);
+  await ev(`localStorage.clear()`); await go(`/lua/${pid}`, 1500);
   let missing = 0;
   for (const b of spec.blocks) { if (!(await poolTap(b))) missing++; await sleep(60); }
   await tapText("Testar");
@@ -606,7 +642,7 @@ if (only("lua")) for (const [pid, spec] of Object.entries(luaSpecs)) {
 // armadilha: blocos certos + 1 distrator no fim não pode passar
 if (only("lua")) {
   const pid = "quimica-massa-molar"; const spec = luaSpecs[pid];
-  await go(`/playground/${pid}`, 1500); await ev(`localStorage.clear()`); await go(`/playground/${pid}`, 1500);
+  await go(`/lua/${pid}`, 1500); await ev(`localStorage.clear()`); await go(`/lua/${pid}`, 1500);
   for (const b of [...spec.blocks, spec.distractors[0]]) { await poolTap(b); await sleep(60); }
   await tapText("Conferir");
   await waitFor(`[...document.querySelectorAll("div")].find(d=>/^Testes:/.test(d.innerText||""))?.innerText || document.querySelector("[data-fatal]")?.innerText`, 8000);
@@ -618,7 +654,7 @@ if (only("lua")) {
 // editor: laço infinito morre sozinho; erro de sintaxe é legível; código certo passa
 if (only("lua")) {
   const pid = "quimica-massa-molar";
-  await go(`/playground/${pid}`, 1500); await ev(`localStorage.clear()`); await go(`/playground/${pid}`, 1500);
+  await go(`/lua/${pid}`, 1500); await ev(`localStorage.clear()`); await go(`/lua/${pid}`, 1500);
   const setCode = (src) => ev(`(()=>{const t=document.querySelector("textarea");const set=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set;set.call(t,${JSON.stringify(src)});t.dispatchEvent(new Event("input",{bubbles:true}));return true})()`);
   await tapText("Editor"); await sleep(300);
   await setCode("function massaMolar(f)\n  while true do end\nend"); await sleep(150);

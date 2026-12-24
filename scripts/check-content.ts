@@ -44,18 +44,7 @@ problems.push(...(await import("../src/content/problems/estatica-lua.ts")).estat
 }
 const problemIds = new Set(problems.map((p) => p.id));
 
-function close(a: Json, b: Json, tol: number): boolean {
-  if (typeof a === "number" && typeof b === "number") {
-    if (!Number.isFinite(a) || !Number.isFinite(b)) return a === b;
-    return Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
-  }
-  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((x, i) => close(x, b[i], tol));
-  if (a && b && typeof a === "object" && typeof b === "object" && !Array.isArray(a) && !Array.isArray(b)) {
-    const ka = Object.keys(a).sort(), kb = Object.keys(b).sort();
-    return ka.join() === kb.join() && ka.every((k) => close((a as any)[k], (b as any)[k], tol));
-  }
-  return a === b;
-}
+const { close } = await import("../src/lib/compare.ts"); // o mesmo que corrige no navegador
 
 // quem dá a matéria e de onde veio o material: aparece na página da matéria
 const { cursadas } = await import("../src/content/cursadas.ts");
@@ -132,6 +121,20 @@ for (const s of subjects) {
   }
 }
 
+// Mapa mental: no celular (área de 362 px) cada rótulo cabe no nó em até 3 linhas, e nenhuma linha precisa ser muito apertada
+{
+  const { larguraTexto, quebrar } = await import("../src/lib/largura-texto.ts");
+  const andar = (n: { label: string; children?: any[] }, onde: string) => {
+    const cabe = 112 - 14 - (n.children?.length ? 14 : 0); // igual ao de src/components/topic/mind-map.tsx
+    const linhas = quebrar(n.label, cabe, 12);
+    if (linhas.join(" ") !== n.label.trim().replace(/ +/g, " ")) err(`${onde}: a quebra perdeu texto em "${n.label}"`);
+    if (linhas.length > 3) err(`${onde}: rótulo de mapa com ${linhas.length} linhas no celular: "${n.label}"`);
+    for (const l of linhas) if (larguraTexto(l, 12) > 1.25 * cabe) err(`${onde}: palavra comprida demais para o nó do mapa: "${l}"`);
+    n.children?.forEach((c) => andar(c, onde));
+  };
+  for (const s of subjects) for (const t of s.topics) andar(t.mindmap, `${s.id}/${t.slug}`);
+}
+
 // Unidades: todo tópico em exatamente uma unidade, na mesma ordem de `topics`
 for (const s of subjects) {
   if (!s.units?.length) { err(`${s.id}: sem unidades`); continue; }
@@ -168,11 +171,14 @@ let nEx = 0;
 {
   const { exercises } = await import("../src/content/exercises.ts");
   const topicKeys = new Set(subjects.flatMap((s) => s.topics.map((t) => `${s.id}/${t.slug}`)));
+  const { ehExercicio } = await import("../src/lib/progress.ts");
+  for (const s of subjects) for (const t of s.topics) for (const q of t.quiz) if (ehExercicio(q.id)) err(`${q.id}: "ex-" é prefixo de exercício, não de questão`);
   const exIds = new Set<string>();
   for (const [key, list] of Object.entries(exercises)) {
     if (!topicKeys.has(key)) err(`exercícios: tópico inexistente ${key}`);
     for (const ex of list) {
       if (exIds.has(ex.id)) err(`exercício com id repetido ${ex.id}`);
+      if (!ehExercicio(ex.id)) err(`${ex.id}: id de exercício tem de começar com "ex-": é por ele que a Revisão separa exercício de questão`);
       exIds.add(ex.id);
       if (!Number.isFinite(ex.answer)) err(`${ex.id}: answer não é finito`);
       if (!(ex.tolerance > 0)) err(`${ex.id}: tolerance deve ser > 0`);

@@ -173,7 +173,7 @@ Note que i·i = j·j = k·k = 1 e i·j = j·k = k·i = 0, porque os eixos são o
         note: "Vetor unitário dá a direção; módulo dá a intensidade.",
         children: [
           { label: "u = r/|r|", note: "Força em cabo: F = F·u de A para B." },
-          { label: "cos²α+cos²β+cos²γ=1", note: "Os três ângulos diretores não são independentes." },
+          { label: "cos²α + cos²β + cos²γ = 1", note: "Os três ângulos diretores não são independentes." },
         ],
       },
       {

@@ -127,6 +127,9 @@ export function replaceAll(next: State) {
   save({ ...empty, ...next });
 }
 
+/** Questões e exercícios dividem a mesma fila; o id diz qual é qual (o `npm test` cobra o prefixo). */
+export const ehExercicio = (id: string) => id.startsWith("ex-");
+
 export function dueIds(s: State): string[] {
   const t = today();
   return Object.entries(s.cards)

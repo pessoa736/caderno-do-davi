@@ -21,7 +21,6 @@ export interface PublicProblem {
   difficulty: 1 | 2 | 3;
   statement: string;
   functionName: string;
-  starter: string;
   tolerance: number;
   hints: string[];
   examples: { args: Json[]; expected: Json; note?: string }[];
@@ -37,7 +36,6 @@ export function toPublic(p: Problem): PublicProblem {
     difficulty: p.difficulty,
     statement: p.statement,
     functionName: p.functionName,
-    starter: p.starter ?? "",
     tolerance: p.tolerance,
     hints: p.hints,
     examples: p.examples.map((t) => ({ args: t.args, expected: p.reference(...structuredClone(t.args)), note: t.note })),

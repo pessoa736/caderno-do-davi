@@ -200,7 +200,6 @@ export interface Problem {
   difficulty: 1 | 2 | 3;
   statement: Md; // contexto de engenharia + o que a função deve retornar + unidades
   functionName: string;
-  starter?: string; // JS com assinatura e JSDoc (problemas antigos); os só-Lua não têm
   examples: ProblemTest[]; // públicos (o esperado é mostrado)
   hidden: ProblemTest[]; // conferidos no navegador junto com os exemplos, sem o esperado à vista
   tolerance: number; // relativa para números

@@ -28,7 +28,7 @@ export default function PlaygroundIndex() {
               <div key={t.slug} className="space-y-1.5">
                 <h3 className="text-sm text-muted-foreground">{t.title}</h3>
                 {ps.map((p) => (
-                  <Link key={p.id} href={`/playground/${p.id}`} className="flex items-center gap-2 rounded-lg border p-3 text-sm hover:bg-accent/50">
+                  <Link key={p.id} href={`/lua/${p.id}`} className="flex items-center gap-2 rounded-lg border p-3 text-sm hover:bg-accent/50">
                     <SolvedMark id={p.id} />
                     <span className="mr-auto font-medium">{p.title}</span>
                     <Badge variant="outline">{"●".repeat(p.difficulty) + "○".repeat(3 - p.difficulty)}</Badge>

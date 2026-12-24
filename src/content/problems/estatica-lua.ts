@@ -1,6 +1,6 @@
 import type { Problem } from "../types.ts";
 
-// Problemas de Estática feitos para o Lua Lab: sem starter nem solução em JS. A solução que o aluno
+// Problemas de Estática feitos para o Lua Lab: sem solução em JS. A solução que o aluno
 // vê são os blocos de lua-estatica.ts, e o `npm test` monta esses blocos e confere com o `reference`.
 
 const RAD = Math.PI / 180;

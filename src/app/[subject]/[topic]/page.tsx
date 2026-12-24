@@ -185,7 +185,7 @@ export default async function TopicPage({ params }: P) {
 
         {exs.length > 0 && (
           <TabsContent value="exercicios" forceMount className={keep}>
-            <p className="text-xs text-muted-foreground">Resolva no caderno, digite o resultado e confira. A resolução abre passo a passo.</p>
+            <p className="text-xs text-muted-foreground">Resolva no caderno, digite o resultado e confira. A resolução abre passo a passo. Conta a primeira resposta: errou, o exercício volta hoje na Revisão; acertou, volta em alguns dias.</p>
             <Trava>
               {exs.map((ex, i) => (
                 <ExerciseCard key={ex.id} ex={ex} n={i + 1} />
@@ -226,7 +226,7 @@ export default async function TopicPage({ params }: P) {
           <TabsContent value="lua" className="space-y-2">
             <p className="text-xs text-muted-foreground">Extra: transforme a conta em algoritmo. Monte com blocos (toque), veja a ideia em pseudocódigo ou escreva no editor.</p>
             {luaProbs.map((p) => (
-              <Link key={p.id} href={`/playground/${p.id}`} className="flex min-h-12 items-center gap-3 rounded-xl border p-3 hover:bg-accent/50">
+              <Link key={p.id} href={`/lua/${p.id}`} className="flex min-h-12 items-center gap-3 rounded-xl border p-3 hover:bg-accent/50">
                 <SolvedMark id={p.id} />
                 <span className="mr-auto text-sm font-medium">{p.title}</span>
                 <Badge variant="outline">{"●".repeat(p.difficulty)}</Badge>

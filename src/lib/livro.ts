@@ -32,7 +32,7 @@ const paginaDaAba: Record<string, string> = { simular: "sim1", quiz: "quiz", exe
 /** Página do livro equivalente a uma página do site (pathname sem o basePath, hash sem o #). */
 export function paginaDoSite(pathname: string, hash: string): string {
   const [a, b] = pathname.split("/").filter(Boolean);
-  if (!a || !/^[a-z0-9-]+$/.test(a) || ["livro", "revisao", "playground", "sobre", "termos", "progresso", "metodologia"].includes(a)) return "capa";
+  if (!a || !/^[a-z0-9-]+$/.test(a) || ["livro", "revisao", "lua", "sobre", "termos", "progresso", "metodologia"].includes(a)) return "capa";
   if (!b) return a;
   const p = paginaDaAba[hash];
   return p ? `${a}/${b}/${p}` : `${a}/${b}`;

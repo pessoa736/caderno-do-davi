@@ -1,5 +1,5 @@
 // Exercícios "de papel e lápis": resolve no caderno, digita o número, confere com a resolução.
-// Mais longos que o quiz; não entram na revisão espaçada (são prática deliberada).
+// Mais longos que o quiz. Entram na fila da Revisão pela primeira resposta; lá, só aparecem se a pessoa pedir.
 import type { Md, Nivel } from "./types.ts";
 import { exercisesU3 } from "./exercises-u3.ts";
 import { exercicios as exCalculo2 } from "./calculo-2/exercicios.ts";

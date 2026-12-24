@@ -1,13 +1,22 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { MindNode } from "@/content/types";
+import { larguraTexto, quebrar } from "@/lib/largura-texto";
 
 // Mapa mental em SVG, layout de árvore da esquerda para a direita.
-// Mobile: rola na horizontal; nós colapsáveis para não virar parede de texto.
-const W = 132; // largura do nó
-const GX = 40; // espaço horizontal entre níveis
+// As três primeiras colunas cabem na largura da tela, no celular também: o nó encolhe em vez de sair cortado.
+// Quem abre mais níveis rola na horizontal; nós colapsáveis para não virar parede de texto.
+const LETRA = 12;
 const LH = 14; // altura de linha
 const PAD = 6;
+const MARGEM = 8; // do texto até a borda esquerda do nó
+const BOTAO = 14; // o que o ± toma do texto, à direita
+
+/** Largura do nó e espaço entre colunas para uma área de `area` px. */
+export function geometria(area: number) {
+  const vao = area >= 480 ? 40 : 12;
+  return { W: Math.max(92, Math.min(132, Math.floor((area - 2 * vao - 2) / 3))), GX: vao };
+}
 
 interface Laid {
   node: MindNode;
@@ -19,20 +28,7 @@ interface Laid {
   depth: number;
   parent?: Laid;
   hasKids: boolean;
-}
-
-function wrap(label: string, max = 17): string[] {
-  const words = label.split(" ");
-  const lines: string[] = [];
-  let cur = "";
-  for (const w of words) {
-    if ((cur + " " + w).trim().length > max && cur) {
-      lines.push(cur);
-      cur = w;
-    } else cur = (cur + " " + w).trim();
-  }
-  if (cur) lines.push(cur);
-  return lines.slice(0, 3);
+  cabe: number; // largura que o texto pode ocupar
 }
 
 function initialOpen(root: MindNode, depth: number): Set<string> {
@@ -48,15 +44,29 @@ function initialOpen(root: MindNode, depth: number): Set<string> {
 export function MindMap({ root, initialDepth = 2 }: { root: MindNode; initialDepth?: number }) {
   const [open, setOpen] = useState(() => initialOpen(root, initialDepth));
   const [sel, setSel] = useState<string | null>(null);
+  // começa pela área de um celular comum (412 px de tela) e se ajusta à de verdade
+  const [area, setArea] = useState(362);
+  const caixa = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = caixa.current;
+    if (!el) return;
+    const medir = () => el.clientWidth && setArea(el.clientWidth - 8);
+    medir();
+    const o = new ResizeObserver(medir);
+    o.observe(el);
+    return () => o.disconnect();
+  }, []);
+  const { W, GX } = geometria(area);
 
   const { nodes, width, height } = useMemo(() => {
     const out: Laid[] = [];
     let cursor = 0;
     const place = (n: MindNode, path: string, depth: number, parent?: Laid): Laid => {
-      const lines = wrap(n.label);
+      const cabe = W - MARGEM - 6 - (n.children?.length ? BOTAO : 0);
+      const lines = quebrar(n.label, cabe, LETRA);
       const h = lines.length * LH + PAD * 2;
       const kids = open.has(path) ? n.children ?? [] : [];
-      const me: Laid = { node: n, path, x: depth * (W + GX), y: 0, h, lines, depth, parent, hasKids: !!n.children?.length };
+      const me: Laid = { node: n, path, x: depth * (W + GX), y: 0, h, lines, depth, parent, hasKids: !!n.children?.length, cabe };
       out.push(me);
       if (kids.length) {
         const placed = kids.map((c, i) => place(c, `${path}.${i}`, depth + 1, me));
@@ -69,14 +79,14 @@ export function MindMap({ root, initialDepth = 2 }: { root: MindNode; initialDep
     };
     place(root, "0", 0);
     const maxD = Math.max(...out.map((n) => n.depth));
-    return { nodes: out, width: (maxD + 1) * (W + GX) - GX + 4, height: cursor };
-  }, [root, open]);
+    return { nodes: out, width: (maxD + 1) * (W + GX) - GX + 2, height: cursor };
+  }, [root, open, W, GX]);
 
   const selected = nodes.find((n) => n.path === sel);
 
   return (
     <div className="rounded-xl border">
-      <div className="overflow-x-auto p-2">
+      <div ref={caixa} data-mapa className="overflow-x-auto p-1">
         <svg width={width} height={height} className="block font-sans" role="img" aria-label={`Mapa mental: ${root.label}`}>
           {nodes.map(
             (n) =>
@@ -110,13 +120,13 @@ export function MindMap({ root, initialDepth = 2 }: { root: MindNode; initialDep
                   }
                 />
                 <text
-                  x={8}
+                  x={MARGEM}
                   y={PAD + LH - 3}
                   onClick={() => setSel(active ? null : n.path)}
                   className={n.depth === 0 ? "fill-primary-foreground text-[12px] font-semibold" : "fill-foreground text-[12px]"}
                 >
                   {n.lines.map((l, i) => (
-                    <tspan key={i} x={8} dy={i ? LH : 0}>
+                    <tspan key={i} x={MARGEM} dy={i ? LH : 0} {...(larguraTexto(l, LETRA) > n.cabe && { textLength: n.cabe, lengthAdjust: "spacingAndGlyphs" as const })}>
                       {l}
                     </tspan>
                   ))}

@@ -1,16 +1,22 @@
 import type { Metadata } from "next";
 import { subjects, subjectColor } from "@/content/registry";
-import { ReviewSession, type ReviewItem, type ReviewSubject } from "@/components/review-session";
+import { exercises } from "@/content/exercises";
+import { ReviewSession, type ReviewSubject, type TopicoDaRevisao } from "@/components/review-session";
 
 export const metadata: Metadata = { title: "Revisão" };
 
 export default function ReviewPage() {
   // Todas as questões, com matéria e unidade: o cliente filtra pelo recorte e pelas que vencem hoje.
-  const pool: ReviewItem[] = subjects.flatMap((s) =>
-    s.topics.flatMap((t) => {
-      const unit = s.units.find((u) => u.topics.includes(t.slug))!.n;
-      return t.quiz.map((q) => ({ q, from: `${s.short} · ${t.title}`, href: `/${s.id}/${t.slug}`, subject: s.id, unit }));
-    }),
+  // Dos exercícios vai só o id: o texto deles é baixado quando a pessoa começa uma sessão com exercícios.
+  const topicos: TopicoDaRevisao[] = subjects.flatMap((s) =>
+    s.topics.map((t) => ({
+      from: `${s.short} · ${t.title}`,
+      href: `/${s.id}/${t.slug}`,
+      subject: s.id,
+      unit: s.units.find((u) => u.topics.includes(t.slug))!.n,
+      questoes: t.quiz,
+      exercicios: (exercises[`${s.id}/${t.slug}`] ?? []).map((ex) => ex.id),
+    })),
   );
   const meta: ReviewSubject[] = subjects.map((s) => ({
     id: s.id,
@@ -23,12 +29,12 @@ export default function ReviewPage() {
       <div>
         <h1 className="text-2xl font-bold">Revisão</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Escolha o que revisar: tudo, uma matéria, algumas unidades dela, ou a mesma unidade em todas as matérias. As questões vêm misturadas
-          de propósito, porque intercalar obriga você a escolher o método, não só a executá-lo. Quem acerta volta em 1, 3, 7, 16 e 35 dias;
+          Escolha o que revisar: tudo, uma matéria, algumas unidades dela, ou a mesma unidade em todas as matérias. Vem tudo misturado de
+          propósito, porque intercalar obriga você a escolher o método, não só a executá-lo. Quem acerta volta em 1, 3, 7, 16 e 35 dias;
           quem erra volta hoje.
         </p>
       </div>
-      <ReviewSession pool={pool} subjects={meta} />
+      <ReviewSession topicos={topicos} subjects={meta} />
     </div>
   );
 }

@@ -83,7 +83,7 @@ function reagenteLimitante(
   }
   const xi = molsReagentes[lim] / coefReagentes[lim];
   return {
-    limitante: lim,
+    limitante: lim + 1, // posição contada a partir de 1, como em Lua
     extensao: xi,
     sobra: molsReagentes.map((m, i) => m - coefReagentes[i] * xi),
     produtos: coefProdutos.map((c) => c * xi),
@@ -227,20 +227,10 @@ $$ \\dfrac{1}{\\lambda} = R_H \\left| \\dfrac{1}{n_{\\text{final}}^2} - \\dfrac{
 
 com R_H = 1,09678 × 10⁷ m⁻¹.
 
-Escreva \`comprimentoOndaH(nInicial, nFinal)\` que retorna λ em **nanômetros** (1 m = 10⁹ nm) como número. Use o módulo, de modo que absorção (nInicial < nFinal) também retorne um λ positivo. Se nInicial === nFinal, não há transição: retorne \`null\`.
+Escreva \`comprimentoOndaH(nInicial, nFinal)\` que retorna λ em **nanômetros** (1 m = 10⁹ nm) como número. Use o módulo, de modo que absorção (nInicial < nFinal) também retorne um λ positivo. Se nInicial for igual a nFinal, não há transição: retorne \`nil\`.
 
 Exemplo: 3 → 2 (linha Hα, vermelha) ≈ 656,47 nm.`,
     functionName: "comprimentoOndaH",
-    starter: `/**
- * Comprimento de onda de uma transição no átomo de H (fórmula de Rydberg).
- * @param {number} nInicial nível inicial (inteiro ≥ 1)
- * @param {number} nFinal   nível final (inteiro ≥ 1)
- * @returns {number|null} λ em nm, ou null se nInicial === nFinal
- */
-function comprimentoOndaH(nInicial, nFinal) {
-  const RH = 1.09678e7; // m^-1
-  // TODO
-}`,
     examples: [
       { args: [3, 2], note: "Hα (Balmer)" },
       { args: [2, 1], note: "Lyman α (ultravioleta)" },
@@ -283,16 +273,6 @@ Formato exato: subníveis na ordem de preenchimento, cada um como <n><letra><el�
 - Z = 11 → "1s2 2s2 2p6 3s1"
 - Z = 26 → "1s2 2s2 2p6 3s2 3p6 4s2 3d6"`,
     functionName: "configEletronica",
-    starter: `/**
- * Configuração eletrônica pela regra de Madelung (sem exceções).
- * @param {number} Z número atômico, 1 a 118
- * @returns {string} ex.: "1s2 2s2 2p6 3s1"
- */
-function configEletronica(Z) {
-  // Dica: gere todos os subníveis (n de 1 a 7, l de 0 a min(n-1, 3))
-  // e ordene por (n + l, n).
-  // TODO
-}`,
     examples: [
       { args: [1], note: "H" },
       { args: [11], note: "Na" },
@@ -337,27 +317,17 @@ function configEletronica(Z) {
     topic: "ligacoes-quimicas",
     title: "Classificar ligação por diferença de eletronegatividade",
     difficulty: 1,
-    statement: `Escreva \`classificarLigacao(a, b)\` que recebe dois símbolos de elementos (strings, ex.: "Na", "Cl") e retorna um objeto:
+    statement: `Escreva \`classificarLigacao(a, b)\` que recebe dois símbolos de elementos (strings, ex.: "Na", "Cl") e retorna uma tabela com dois campos:
 
-- deltaEN: |χa − χb| na escala de Pauling, **arredondado a 2 casas** (Math.round(x * 100) / 100);
+- deltaEN: |χa − χb| na escala de Pauling, **arredondado a 2 casas**;
 - tipo: "covalente apolar" se deltaEN < 0,4; "covalente polar" se 0,4 ≤ deltaEN ≤ 1,7; "iônica" se deltaEN > 1,7 (compare usando o valor já arredondado).
 
-Se algum símbolo não estiver na tabela, retorne null.
+Se algum símbolo não estiver na lista abaixo, retorne \`nil\`.
 
-Tabela (Pauling), já incluída no starter: H 2,20; Li 0,98; Be 1,57; B 2,04; C 2,55; N 3,04; O 3,44; F 3,98; Na 0,93; Mg 1,31; Al 1,61; Si 1,90; P 2,19; S 2,58; Cl 3,16; K 0,82; Ca 1,00; Fe 1,83; Cu 1,90; Zn 1,65; Br 2,96; Ag 1,93; I 2,66; Cs 0,79.
+Eletronegatividades (Pauling): H 2,20; Li 0,98; Be 1,57; B 2,04; C 2,55; N 3,04; O 3,44; F 3,98; Na 0,93; Mg 1,31; Al 1,61; Si 1,90; P 2,19; S 2,58; Cl 3,16; K 0,82; Ca 1,00; Fe 1,83; Cu 1,90; Zn 1,65; Br 2,96; Ag 1,93; I 2,66; Cs 0,79.
 
 Lembre: os cortes são uma convenção. HF (Δχ = 1,78) sai "iônica" por esse critério, mas é uma substância molecular.`,
     functionName: "classificarLigacao",
-    starter: `/**
- * Classifica a ligação A–B pela diferença de eletronegatividade (Pauling).
- * @param {string} a símbolo do elemento A
- * @param {string} b símbolo do elemento B
- * @returns {{deltaEN: number, tipo: string} | null}
- */
-function classificarLigacao(a, b) {
-${TABELA_EN_JS}
-  // TODO
-}`,
     examples: [
       { args: ["Na", "Cl"] },
       { args: ["H", "Cl"] },
@@ -405,15 +375,6 @@ Qualquer outra combinação (menos de 2 ligantes, mais de 6 domínios, combinaç
 
 Exemplos: CH₄ (4,0), NH₃ (3,1), H₂O (2,2), XeF₂ (2,3), SF₄ (4,1), XeF₄ (4,2). Note que no VSEPR uma ligação dupla ou tripla conta como **um** ligante.`,
     functionName: "geometriaVSEPR",
-    starter: `/**
- * Geometria molecular pelo modelo VSEPR.
- * @param {number} ligantes átomos ligados ao central
- * @param {number} paresLivres pares não ligantes no central
- * @returns {string} nome da geometria, ou "inválido"
- */
-function geometriaVSEPR(ligantes, paresLivres) {
-  // TODO
-}`,
     examples: [
       { args: [4, 0], note: "CH₄" },
       { args: [3, 1], note: "NH₃" },
@@ -460,30 +421,21 @@ function geometriaVSEPR(ligantes, paresLivres) {
 - molsReagentes: mols disponíveis de cada reagente, na mesma ordem (mol);
 - coefProdutos: coeficientes dos produtos (ex.: [2]).
 
-Retorne um objeto:
+Retorne uma tabela com quatro campos:
 
-- limitante: **índice** do reagente limitante (o de menor nᵢ/νᵢ; em empate, o de menor índice);
+- limitante: **posição** do reagente limitante na lista, contando a partir de 1 (o de menor nᵢ/νᵢ; em empate, o que vem primeiro);
 - extensao: ξ = menor nᵢ/νᵢ (mol);
-- sobra: array com os mols que restam de cada reagente, nᵢ − νᵢ·ξ (o limitante fica com 0);
-- produtos: array com os mols formados de cada produto, νⱼ·ξ.
+- sobra: lista com os mols que restam de cada reagente, nᵢ − νᵢ·ξ (o limitante fica com 0);
+- produtos: lista com os mols formados de cada produto, νⱼ·ξ.
 
 Suponha reação completa e coeficientes positivos.`,
     functionName: "reagenteLimitante",
-    starter: `/**
- * @param {number[]} coefReagentes coeficientes dos reagentes
- * @param {number[]} molsReagentes mols disponíveis de cada reagente
- * @param {number[]} coefProdutos coeficientes dos produtos
- * @returns {{limitante: number, extensao: number, sobra: number[], produtos: number[]}}
- */
-function reagenteLimitante(coefReagentes, molsReagentes, coefProdutos) {
-  // TODO
-}`,
     examples: [
       { args: [[1, 3], [2, 3], [2]], note: "N₂ + 3 H₂ → 2 NH₃: H₂ limita" },
       { args: [[2, 1], [3, 2], [2]], note: "2 H₂ + O₂ → 2 H₂O" },
     ],
     hidden: [
-      { args: [[1, 2], [1.5, 3], [1, 2]], note: "CH₄ + 2 O₂: proporção exata, empate → índice 0" },
+      { args: [[1, 2], [1.5, 3], [1, 2]], note: "CH₄ + 2 O₂: proporção exata, empate → fica o primeiro" },
       { args: [[1, 2], [2, 1], [1, 2]], note: "CH₄ com pouco O₂" },
       { args: [[2], [1], [2, 3]], note: "2 NaN₃ → 2 Na + 3 N₂: um só reagente" },
       { args: [[1, 3], [0, 5], [2]], note: "um reagente ausente" },
@@ -504,7 +456,7 @@ function reagenteLimitante(coefReagentes, molsReagentes, coefProdutos) {
   }
   const xi = molsReagentes[lim] / coefReagentes[lim];
   return {
-    limitante: lim,
+    limitante: lim + 1, // posição contada a partir de 1, como em Lua
     extensao: xi,
     sobra: molsReagentes.map((m, i) => m - coefReagentes[i] * xi),
     produtos: coefProdutos.map((c) => c * xi),
@@ -517,7 +469,7 @@ function reagenteLimitante(coefReagentes, molsReagentes, coefProdutos) {
     topic: "estequiometria",
     title: "Parser de fórmula química",
     difficulty: 3,
-    statement: `Todo cálculo de massa molar começa contando átomos. Escreva \`parseFormula(formula)\` que recebe uma fórmula como string e retorna um objeto { elemento: quantidade } com o total de átomos de cada elemento.
+    statement: `Todo cálculo de massa molar começa contando átomos. Escreva \`parseFormula(formula)\` que recebe uma fórmula como string e retorna uma tabela em que a chave é o símbolo do elemento e o valor é o total de átomos dele.
 
 Regras da notação:
 
@@ -526,20 +478,10 @@ Regras da notação:
 - grupos entre parênteses ( ) ou colchetes [ ] podem ser aninhados e multiplicados: Ca(OH)2, K4[Fe(CN)6];
 - o mesmo elemento pode aparecer mais de uma vez e deve ser somado: CH3COOH → C2H4O2.
 
-Exemplos: "H2SO4" → {"H":2,"S":1,"O":4}; "Ca(OH)2" → {"Ca":1,"O":2,"H":2}. A ordem das chaves não importa. Não é preciso tratar hidratos (·) nem cargas.
+Exemplos: "H2SO4" → \`{ H = 2, S = 1, O = 4 }\`; "Ca(OH)2" → \`{ Ca = 1, O = 2, H = 2 }\`. A ordem das chaves não importa. Não é preciso tratar hidratos (·) nem cargas.
 
 Com o resultado e uma tabela de massas (H 1,008; C 12,011; N 14,007; O 15,999; S 32,06 g/mol...), a massa molar sai somando quantidade × massa atômica.`,
     functionName: "parseFormula",
-    starter: `/**
- * Conta os átomos de cada elemento em uma fórmula química.
- * @param {string} formula ex.: "Al2(SO4)3"
- * @returns {Object<string, number>} ex.: {"Al": 2, "S": 3, "O": 12}
- */
-function parseFormula(formula) {
-  // Sugestão: percorra a string com um índice i e use uma pilha de objetos
-  // (um por nível de parênteses).
-  // TODO
-}`,
     examples: [
       { args: ["H2SO4"] },
       { args: ["Ca(OH)2"] },
@@ -608,21 +550,10 @@ $$ P = \\dfrac{nRT}{V}
 
 com R = 0,082057 L·atm/(mol·K) e T(K) = tCelsius + 273,15.
 
-Retorne null para entradas fisicamente impossíveis: vLitros ≤ 0, n < 0 ou T(K) < 0.
+Retorne nil para entradas fisicamente impossíveis: vLitros ≤ 0, n < 0 ou T(K) < 0.
 
 Exemplo: 1 mol a 0 °C em 22,414 L → ≈ 1,000 atm.`,
     functionName: "pressaoGasIdeal",
-    starter: `/**
- * Pressão de um gás ideal.
- * @param {number} n quantidade de matéria (mol)
- * @param {number} tCelsius temperatura (°C)
- * @param {number} vLitros volume (L)
- * @returns {number|null} pressão em atm, ou null se a entrada for impossível
- */
-function pressaoGasIdeal(n, tCelsius, vLitros) {
-  const R = 0.082057; // L·atm/(mol·K)
-  // TODO
-}`,
     examples: [
       { args: [1, 0, 22.414], note: "CNTP: ≈ 1 atm" },
       { args: [2, 27, 10], note: "≈ 4,93 atm" },
@@ -656,25 +587,14 @@ function pressaoGasIdeal(n, tCelsius, vLitros) {
     difficulty: 2,
     statement: `Cilindros de mergulho e de gases industriais contêm misturas. Escreva \`misturaDalton(mols, T, V)\`:
 
-- mols: objeto { nomeDoGás: mols }, ex.: {"N2": 0.78, "O2": 0.21, "Ar": 0.01};
+- mols: tabela em que a chave é o nome do gás e o valor é a quantidade em mol, ex.: \`{ N2 = 0.78, O2 = 0.21, Ar = 0.01 }\`;
 - T: temperatura em **kelvin**;
 - V: volume em **litros**.
 
 Retorne { total, parciais }, em que parciais tem as mesmas chaves de mols e cada valor é a pressão parcial Pᵢ = nᵢRT/V em **atm** (R = 0,082057 L·atm/(mol·K)); total é a soma das parciais.
 
-Se mols for um objeto vazio, retorne { total: 0, parciais: {} }. Suponha T > 0 e V > 0.`,
+Se mols for uma tabela vazia, o total é 0 e parciais também é vazia. Suponha T > 0 e V > 0.`,
     functionName: "misturaDalton",
-    starter: `/**
- * Pressões parciais e total de uma mistura de gases ideais.
- * @param {Object<string, number>} mols mols de cada gás
- * @param {number} T temperatura (K)
- * @param {number} V volume (L)
- * @returns {{total: number, parciais: Object<string, number>}} pressões em atm
- */
-function misturaDalton(mols, T, V) {
-  const R = 0.082057; // L·atm/(mol·K)
-  // TODO
-}`,
     examples: [
       { args: [{ N2: 0.2, O2: 0.05 }, 298.15, 5], note: "total ≈ 1,223 atm" },
       { args: [{ He: 1 }, 273.15, 22.414], note: "gás único" },
@@ -716,7 +636,6 @@ Use exatamente estas massas atômicas (g/mol): H 1,008 · C 12,011 · N 14,007 �
 - Elemento fora da tabela → retorne \`nil\` (não dá pra calcular).
 - Fórmula vazia → 0.`,
     functionName: "massaMolar",
-    starter: "function massaMolar(formula) {\n  // TODO\n}",
     examples: [{ args: [{ H: 2, O: 1 }], note: "água" }, { args: [{ C: 1, O: 2 }], note: "CO₂" }],
     hidden: [
       { args: [{ C: 6, H: 12, O: 6 }], note: "glicose" },
@@ -766,21 +685,11 @@ $$ (K_c - 4)\\,x^2 - K_c\\,(c_1 + c_2)\\,x + K_c\\,c_1c_2 = 0
 
 Escreva a = Kc − 4, b = −Kc·(c1 + c2), c = Kc·c1·c2 e d = √(b² − 4ac). As duas raízes são 2c / (−b ∓ d). Só a menor, **2c / (d − b)**, é fisicamente possível (a outra deixa um reagente negativo), e essa forma ainda funciona quando Kc = 4 (a = 0).
 
-- Kc ≤ 0, c1 < 0 ou c2 < 0 → retorne null.
+- Kc ≤ 0, c1 < 0 ou c2 < 0 → retorne nil.
 - Se c1 + c2 = 0, nada reage: retorne { A: 0, B: 0, C: 0 }.
 
 Exemplo: Kc = 50,5, c1 = 1,00 e c2 = 2,00 → A ≈ 0,065; B ≈ 1,065; C ≈ 1,870.`,
     functionName: "equilibrioIce",
-    starter: `/**
- * Concentrações de equilíbrio de A + B ⇌ 2C a partir de [A]₀ = c1, [B]₀ = c2, [C]₀ = 0.
- * @param {number} Kc constante de equilíbrio
- * @param {number} c1 [A]₀ (mol/L)
- * @param {number} c2 [B]₀ (mol/L)
- * @returns {{A: number, B: number, C: number}|null} concentrações em mol/L, ou null se a entrada for inválida
- */
-function equilibrioIce(Kc, c1, c2) {
-  // TODO
-}`,
     examples: [
       { args: [50.5, 1, 2], note: "H₂ + I₂ ⇌ 2 HI a 448 °C: x ≈ 0,935" },
       { args: [4, 1, 1], note: "Kc = 4: a equação vira linear" },
@@ -823,19 +732,10 @@ function equilibrioIce(Kc, c1, c2) {
 
 $$ x^2 + K_a\\,x - K_a\\,c_0 = 0 \\;\\to\\; x = \\dfrac{-K_a + \\sqrt{K_a^2 + 4K_a\\,c_0}}{2}
 
-Ignore a autoionização da água; pH = −log₁₀(x). Retorne null se c0 ≤ 0 ou ka ≤ 0.
+Ignore a autoionização da água; pH = −log₁₀(x). Retorne nil se c0 ≤ 0 ou ka ≤ 0.
 
 Exemplo: c0 = 0,10 e Ka = 1,8e-5 → pH ≈ 2,875 e ionização ≈ 1,33 %.`,
     functionName: "phAcidoFraco",
-    starter: `/**
- * pH e % de ionização de um ácido fraco, resolvendo a equação de 2º grau completa.
- * @param {number} c0 concentração inicial (mol/L)
- * @param {number} ka constante de acidez
- * @returns {{pH: number, ionizacao: number}|null} pH e ionização em %, ou null se a entrada for inválida
- */
-function phAcidoFraco(c0, ka) {
-  // TODO
-}`,
     examples: [
       { args: [0.1, 1.8e-5], note: "ácido acético 0,10 mol/L" },
       { args: [0.001, 1.8e-5], note: "mesmo ácido, 100× mais diluído: a aproximação já falha" },
@@ -873,19 +773,10 @@ function phAcidoFraco(c0, ka) {
 $$ \\texttt{eletrons} = \\operatorname{mmc}(\\texttt{eOx}, \\texttt{eRed})
 $$ \\texttt{ox} = \\texttt{eletrons} / \\texttt{eOx} \\qquad \\texttt{red} = \\texttt{eletrons} / \\texttt{eRed}
 
-Escreva \`multiplicadores(eOx, eRed)\` que retorna { ox, red, eletrons }. Retorne null se alguma entrada for ≤ 0.
+Escreva \`multiplicadores(eOx, eRed)\` que retorna { ox, red, eletrons }. Retorne nil se alguma entrada for ≤ 0.
 
 Exemplo: eOx = 2 e eRed = 5 (H₂SO₃ e MnO₄⁻) → { ox: 5, red: 2, eletrons: 10 }. Cuidado com eOx = 4 e eRed = 6: o mmc é 12, e não 24.`,
     functionName: "multiplicadores",
-    starter: `/**
- * Multiplicadores que igualam os elétrons de duas semirreações.
- * @param {number} eOx elétrons perdidos na oxidação (inteiro > 0)
- * @param {number} eRed elétrons ganhos na redução (inteiro > 0)
- * @returns {{ox: number, red: number, eletrons: number}|null}
- */
-function multiplicadores(eOx, eRed) {
-  // TODO
-}`,
     examples: [
       { args: [2, 5], note: "H₂SO₃ e MnO₄⁻: coprimos, o mmc é o produto" },
       { args: [4, 6], note: "não são coprimos: o mmc é 12, não 24" },
@@ -926,20 +817,10 @@ function multiplicadores(eOx, eRed) {
 
 $$ E = E^\\circ - \\dfrac{R\\,T}{n\\,F} \\ln Q
 
-Escreva \`nernst(E0, n, Q)\` que retorna E (em V) a 25 °C (T = 298,15 K), com R = 8,314 J/(mol·K) e F = 96 500 C/mol. Retorne null se n ≤ 0 ou Q ≤ 0.
+Escreva \`nernst(E0, n, Q)\` que retorna E (em V) a 25 °C (T = 298,15 K), com R = 8,314 J/(mol·K) e F = 96 500 C/mol. Retorne nil se n ≤ 0 ou Q ≤ 0.
 
 Exemplo: pilha de Daniell (E° = 1,10 V, n = 2) com Q = 100 ([Zn²⁺] cem vezes maior que [Cu²⁺]) → E ≈ 1,041 V.`,
     functionName: "nernst",
-    starter: `/**
- * fem de uma pilha pela equação de Nernst, a 25 °C.
- * @param {number} E0 potencial padrão da pilha (V)
- * @param {number} n elétrons transferidos na equação balanceada
- * @param {number} Q quociente de reação
- * @returns {number|null} fem em volts, ou null se a entrada for inválida
- */
-function nernst(E0, n, Q) {
-  // TODO
-}`,
     examples: [
       { args: [1.1, 2, 100], note: "pilha de Daniell com [Zn²⁺] = 100 × [Cu²⁺]" },
       { args: [1.38, 6, 4e4], note: "2 Al + 3 Ni²⁺ com Q = 4 × 10⁴ (Q grande: E cai)" },
@@ -978,19 +859,10 @@ function nernst(E0, n, Q) {
 $$ \\text{com mistura s-p } (\\ce{Li2} \\text{ a } \\ce{N2}):\\quad \\sigma_{2s},\\ \\sigma^*_{2s},\\ \\pi_{2p},\\ \\sigma_{2p},\\ \\pi^*_{2p},\\ \\sigma^*_{2p}
 $$ \\text{sem mistura } (\\ce{O2} \\text{ a } \\ce{Ne2}):\\quad \\sigma_{2s},\\ \\sigma^*_{2s},\\ \\sigma_{2p},\\ \\pi_{2p},\\ \\pi^*_{2p},\\ \\sigma^*_{2p}
 
-Escreva \`diatomica(n, mistura)\` que retorna { ordem, desemparelhados }. A ordem é (ligantes − antiligantes)/2. Nos desemparelhados vale Hund: num par π com e elétrons, sobram min(e, 4 − e) desemparelhados; num σ, e mod 2. Retorne null se n < 0 ou n > 16.
+Escreva \`diatomica(n, mistura)\` que retorna { ordem, desemparelhados }. A ordem é (ligantes − antiligantes)/2. Nos desemparelhados vale Hund: num par π com e elétrons, sobram min(e, 4 − e) desemparelhados; num σ, e mod 2. Retorne nil se n < 0 ou n > 16.
 
 Exemplo: O₂ (n = 12, sem mistura) → { ordem: 2, desemparelhados: 2 }.`,
     functionName: "diatomica",
-    starter: `/**
- * Ordem de ligação e elétrons desemparelhados de uma diatômica do 2º período.
- * @param {number} n elétrons de valência (0 a 16)
- * @param {boolean} mistura true para a ordem de níveis com mistura s-p (Li₂ a N₂)
- * @returns {{ordem: number, desemparelhados: number}|null}
- */
-function diatomica(n, mistura) {
-  // TODO
-}`,
     examples: [
       { args: [12, false], note: "O₂: ordem 2 e paramagnético" },
       { args: [6, true], note: "B₂: paramagnético só com mistura s-p" },
@@ -1046,20 +918,10 @@ com Z átomos por célula e a aresta a obtida do raio atômico r pela relação 
 - \`"bcc"\` (corpo centrado): Z = 2 e a = 4r/√3
 - \`"fcc"\` (face centrada): Z = 4 e a = 2√2·r
 
-Escreva \`densidadeCubica(rede, r, M)\` com r em pm e M em g/mol, que retorna ρ em g/cm³ (1 pm = 10⁻¹⁰ cm; N_A = 6,022 × 10²³). Retorne null se a rede for outra ou se r ou M não forem positivos.
+Escreva \`densidadeCubica(rede, r, M)\` com r em pm e M em g/mol, que retorna ρ em g/cm³ (1 pm = 10⁻¹⁰ cm; N_A = 6,022 × 10²³). Retorne nil se a rede for outra ou se r ou M não forem positivos.
 
 Exemplo: cobre, "fcc", r = 128 pm, M = 63,546 → ρ ≈ 8,895 g/cm³.`,
     functionName: "densidadeCubica",
-    starter: `/**
- * Densidade de um metal de rede cúbica.
- * @param {string} rede "sc", "bcc" ou "fcc"
- * @param {number} r raio atômico (pm)
- * @param {number} M massa molar (g/mol)
- * @returns {number|null} densidade em g/cm³, ou null se a entrada for inválida
- */
-function densidadeCubica(rede, r, M) {
-  // TODO
-}`,
     examples: [
       { args: ["fcc", 128, 63.546], note: "cobre" },
       { args: ["bcc", 124, 55.845], note: "ferro α" },

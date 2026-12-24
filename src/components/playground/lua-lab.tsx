@@ -12,7 +12,7 @@ import { LuaEditor } from "@/components/playground/lua-editor";
 import { gerarAnotacoes } from "@/lib/lua-editor";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { ArrowUp, CheckCircle2, Eraser, ListChecks, ListOrdered, Play, Puzzle, SquarePen, XCircle } from "lucide-react";
+import { ArrowUp, CheckCircle2, Eraser, ListChecks, ListOrdered, NotebookPen, Play, Puzzle, SquarePen, XCircle } from "lucide-react";
 
 type Mode = "blocos" | "pseudo" | "editor";
 
@@ -31,6 +31,22 @@ function shuffled<T>(arr: T[], seedStr: string): T[] {
     [r[i], r[j]] = [r[j], r[i]];
   }
   return r;
+}
+
+/**
+ * Código de um bloco. Linha comprida continua embaixo, com recuo, em vez de sumir à direita: no celular,
+ * a diferença entre o bloco certo e a armadilha costuma estar justamente no fim da linha.
+ */
+function Codigo({ texto }: { texto: string }) {
+  const linhas = texto.split("\n");
+  return linhas.map((l, i) => {
+    const recuo = l.length - l.trimStart().length + 4;
+    return (
+      <span key={i} className="block whitespace-pre-wrap [overflow-wrap:anywhere]" style={{ paddingLeft: `${recuo}ch`, textIndent: `-${recuo}ch` }}>
+        {l + (i < linhas.length - 1 ? "\n" : "")}
+      </span>
+    );
+  });
 }
 
 export function LuaLab({ p, spec }: { p: PublicProblem; spec: LuaSpec }) {
@@ -160,10 +176,10 @@ export function LuaLab({ p, spec }: { p: PublicProblem; spec: LuaSpec }) {
               <div key={pi} className="flex items-stretch gap-1 animate-in fade-in slide-in-from-bottom-1">
                 <button
                   onClick={() => setPlaced(placed.filter((x) => x !== pi))}
-                  className="min-h-11 flex-1 overflow-x-auto rounded-lg border border-stat/40 bg-background px-2 py-2 text-left whitespace-pre active:scale-[0.98]"
+                  className="min-h-11 min-w-0 flex-1 rounded-lg border border-stat/40 bg-background px-2 py-2 text-left active:scale-[0.98]"
                   aria-label="remover bloco"
                 >
-                  {pool[pi]}
+                  <Codigo texto={pool[pi]} />
                 </button>
                 {k > 0 && (
                   <button
@@ -196,9 +212,9 @@ export function LuaLab({ p, spec }: { p: PublicProblem; spec: LuaSpec }) {
                 <button
                   key={i}
                   onClick={() => setPlaced([...placed, i])}
-                  className="block min-h-11 w-full overflow-x-auto rounded-lg border bg-card px-2 py-2 text-left whitespace-pre shadow-sm active:scale-[0.98] active:bg-accent"
+                  className="block min-h-11 w-full rounded-lg border bg-card px-2 py-2 text-left shadow-sm active:scale-[0.98] active:bg-accent"
                 >
-                  {b}
+                  <Codigo texto={b} />
                 </button>
               ),
             )}
@@ -210,7 +226,7 @@ export function LuaLab({ p, spec }: { p: PublicProblem; spec: LuaSpec }) {
       {mode === "editor" && <LuaEditor value={code} onChange={setCode} campos={campos} defs={defs} />}
 
       {mode !== "pseudo" && (
-        <div className="sticky bottom-2 z-20 flex gap-2 rounded-xl border bg-background/95 p-2 shadow-lg backdrop-blur">
+        <div data-barra-lua className="sticky bottom-2 z-20 flex gap-2 rounded-xl border bg-background/95 p-2 shadow-lg backdrop-blur">
           <Button onClick={runExamples} disabled={busy} variant="secondary" className="h-11 flex-1">
             <Play /> Testar
           </Button>
@@ -222,6 +238,10 @@ export function LuaLab({ p, spec }: { p: PublicProblem; spec: LuaSpec }) {
               Dica
             </Button>
           )}
+          {/* flutuando, o Rascunho cobria o Conferir e a Dica: aqui ele mora na barra (globals.css esconde o outro) */}
+          <Button onClick={() => window.dispatchEvent(new Event("rascunho:abrir"))} variant="ghost" className="h-11 w-11 px-0" aria-label="Abrir rascunho" title="Rascunho">
+            <NotebookPen />
+          </Button>
         </div>
       )}
 

@@ -6,14 +6,14 @@ Prioridade do projeto: **metodologia > velocidade > aparência**. Cada decisão 
 |---|---|---|
 | **Prática de recuperação** (testing effect) | Tentar lembrar fortalece a memória mais do que reler (Roediger & Karpicke, 2006; Dunlosky et al., 2013 — utilidade "alta"). | Quiz no fim de cada tópico; página Revisão. |
 | **Repetição espaçada** | Distribuir revisões no tempo supera estudar tudo de uma vez (Cepeda et al., 2006; Dunlosky — utilidade "alta"). | Caixas de Leitner em `src/lib/progress.ts`: intervalos 1, 3, 7, 16, 35 dias; erro volta para hoje. |
-| **Prática intercalada** | Misturar tipos de problema ensina a *escolher* o método (Rohrer & Taylor, 2007). | Revisão mistura Química e Estática; "10 novas misturadas". |
+| **Prática intercalada** | Misturar tipos de problema ensina a *escolher* o método (Rohrer & Taylor, 2007). | A Revisão mistura as matérias e unidades do recorte. |
 | **Exemplos resolvidos** (worked examples) | Para iniciantes, estudar soluções passo a passo reduz carga cognitiva e acelera a aquisição (Sweller, teoria da carga cognitiva). | "Exemplos resolvidos": um passo por vez, com convite a prever o próximo. |
 | **Geração / pré-teste** | Tentar responder antes de aprender, mesmo errando, melhora a retenção do que vem depois (Richland, Kornell & Kao, 2009). | Bloco "Antes de estudar: preveja" — o botão só libera depois do palpite. |
 | **Prever–Observar–Explicar** | Confrontar uma previsão com o resultado gera conflito cognitivo e mudança conceitual (White & Gunstone). | Cada simulação começa com uma pergunta de previsão. |
 | **Codificação dupla** | Palavras + representação visual formam duas rotas de memória (Paivio; Mayer, multimídia). | Mapas mentais e simulações com diagramas lado a lado com números. |
 | **Organizador prévio** | Mostrar a estrutura antes dos detalhes dá "ganchos" para o novo conteúdo (Ausubel). | Mapa mental vem **antes** da teoria. |
 | **Feedback imediato e explicativo** | Feedback que explica o porquê (não só certo/errado) corrige concepções erradas. | Toda questão mostra a explicação, inclusive do erro típico por trás de cada distrator. |
-| **Prática deliberada com conferência** | Resolver sozinho e só depois conferir mantém a geração ativa; a resolução aberta um passo por vez evita ficar travado sem entregar tudo (Sweller, exemplos resolvidos; Dunlosky et al., 2013, prática de recuperação). | Aba Exercícios: 3 por tópico, resposta numérica com tolerância relativa; a resolução abre passo a passo. Não entram na revisão espaçada. |
+| **Prática deliberada com conferência** | Resolver sozinho e só depois conferir mantém a geração ativa; a resolução aberta um passo por vez evita ficar travado sem entregar tudo (Sweller, exemplos resolvidos; Dunlosky et al., 2013, prática de recuperação). | Aba Exercícios: 10 a 15 por tópico, resposta numérica com tolerância relativa; a resolução abre passo a passo. A primeira resposta entra na fila da Revisão, onde os exercícios só aparecem se a pessoa pedir. |
 | **Problemas de Parsons** (montar o código a partir de blocos embaralhados) | Para iniciantes, montar blocos costuma ser mais eficiente do que escrever o código equivalente — exceto quando a solução é incomum (Haynes & Ericson, 2021; comparação com consertar e escrever código em Ericson, Margulieux & Rick, 2017). Menos digitação também ajuda no celular. | Lua Lab (sub-categoria opcional, aba Lua de cada tópico): **Blocos** (com armadilhas que ensinam erros comuns), **Ideia** (pseudocódigo em português) e **Editor** livre; testes ocultos corrigidos pela API. |
 
 ## O que foi deliberadamente evitado
@@ -29,7 +29,7 @@ O tópico é uma página com abas, na mesma ordem em todas as matérias:
 1. **Ler** — preveja (pergunta-gatilho) → mapa mental → teoria curta → exemplos resolvidos + erros comuns.
 2. **Simular** — simulação no formato prever–observar–explicar.
 3. **Quiz** — com feedback explicativo; alimenta a revisão espaçada.
-4. **Exercícios** — papel e lápis, resolução aberta por etapas.
+4. **Exercícios** — papel e lápis, resolução aberta por etapas; a primeira resposta também vai para a revisão espaçada.
 5. **Curiosidades** — aplicações reais e curiosidades.
 6. **Lua** (opcional, só nos tópicos que têm) — programar a conta; é uma sub-categoria, não o modelo do site.
 

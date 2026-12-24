@@ -29,7 +29,7 @@ function gravarLua(lua: LuaSalvo, substituir: boolean) {
 
 function Resumo({ r }: { r: ReturnType<typeof resumo> }) {
   const itens = [
-    [r.questoes, "questões na fila de revisão"],
+    [r.questoes, "questões e exercícios na fila de revisão"],
     [r.quizzes, "quizzes com nota"],
     [r.topicos, "tópicos abertos"],
     [r.problemas, "problemas Lua resolvidos"],

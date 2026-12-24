@@ -98,14 +98,14 @@ O banco tem 55 problemas; 50 têm versão Lua e aparecem na interface (10 de Qu�
 
 ## 6. UX/UI — pendências (adiadas de propósito, conteúdo vem antes)
 
-- [ ] Barra de abas do tópico: 6 abas passam dos 412 px e a última (Lua) some no scroll horizontal. Testar só ícone nas inativas, grade 3×2 ou degradê nas bordas.
+- [x] **Barra de abas do tópico (24/12):** no celular cada aba é uma coluna, com o ícone em cima do nome, e as 6 cabem em 412 px sem rolar. De 640 px em diante continua em linha.
 - [x] Home: o texto da trilha citava "programar" como etapa; agora diz que programar em Lua é opcional, no fim (04/12).
 - [x] **Layout para PC, pensado no Full HD (04/12).** A casca do site vai até 1440 px (`max-w-shell` no `globals.css`); texto corrido continua em `max-w-3xl`. Home e página da matéria viram grade de cartões. No tópico, do notebook largo para cima (`xl`, 1280 px) entra a lista de tópicos da matéria à esquerda; em tela muito larga (`2xl`, 1536 px, o Full HD) entra à direita o índice da aba Ler, que volta para Ler se outra aba estiver aberta. O texto do tópico nunca passa de 48rem. Abaixo de `lg` nada muda, a não ser a home da F.1.
 - [ ] Conferir o layout de PC em 1366×768, o notebook mais comum, e com zoom do navegador em 125%.
-- [ ] Mapa mental no primeiro viewport do celular corta nós à direita: ajustar zoom/ajuste à largura.
-- [ ] Lua Lab: avaliar se a barra fixa (Testar/Enviar/Dica) atrapalha a leitura dos blocos em telas pequenas (ela sobrepõe o conteúdo enquanto rola).
-- [ ] Rota `/playground` e item "Lua" do menu: renomear a rota para `/lua`.
-- [ ] Favicon (hoje `/favicon.ico` dá 404).
+- [x] **Mapa mental sem corte (24/12):** o nó encolhe para as três primeiras colunas caberem na largura da tela, e o rótulo quebra pela largura real das letras da fonte (`src/lib/largura-texto.ts`), sem perder pedaço. O `npm test` cobra que todo rótulo caiba em até 3 linhas no celular.
+- [x] **Lua Lab no celular (24/12):** o problema da barra fixa era o botão Rascunho, que ficava em cima do Conferir e escondia a Dica; agora ele mora dentro da barra. Linha comprida de bloco continua embaixo, com recuo, em vez de sumir à direita, onde costuma estar a diferença entre o bloco certo e a armadilha.
+- [x] Rota `/playground` renomeada para `/lua` (24/12), a mesma palavra do menu. Endereço antigo cai na página 404, que leva ao novo.
+- [x] Ícone do site (24/12): `src/app/icon.svg` e `apple-icon.png`, um caderno com espiral na paleta do site.
 - [ ] Passar a skill `ui-ux-pro-max` (arquivada no Hermes, aguardando o Davi decidir reativar) em todas as telas.
 
 ## 7. Próximas etapas
@@ -132,7 +132,7 @@ Plano detalhado, tópico a tópico e na ordem do cronograma do SIGAA, na **seç�
 - [x] Expressão Gráfica — lote 1: vistas ortográficas; cortes e seções (com escalas, linhas e cotagem).
 
 ### Etapa C — Lua Lab
-- [ ] Versão Lua dos 9 problemas que ficaram só em JavaScript, ou aposentá-los e limpar `starter`/banco. Os 4 de Estática ganharam versão Lua em 17/12 (seção 20); faltam os 5 de Química.
+- [x] **Versão Lua dos 9 problemas que ficaram só em JavaScript.** Os 4 de Estática em 17/12 (seção 20) e os 5 de Química em 24/12: configuração eletrônica, tipo de ligação, reagente limitante, parser de fórmula e lei de Dalton. Os 55 problemas estão no Lua Lab. O campo `starter`, em JavaScript, saiu do banco e da página, e os enunciados falam a língua do Lua (`nil`, tabela, lista que começa em 1).
 - [ ] Problemas "debug": código com bug plantado para corrigir.
 - [ ] Blocos com indentação a montar (Parsons com indentação) e versão adaptativa que oferece menos blocos após erros.
 - Decisão de 02/12: programação só em Lua, pseudocódigo ou blocos, com foco em toque. Python/Pyodide e CodeMirror saem do escopo.
@@ -140,7 +140,7 @@ Plano detalhado, tópico a tópico e na ordem do cronograma do SIGAA, na **seç�
 ### Etapa D — metodologia, refinamentos
 - [ ] Exemplos com passos apagados progressivamente (faded examples).
 - [ ] "Explique com suas palavras" (autoexplicação) após cada exemplo.
-- [ ] Exportar/importar progresso (JSON) para trocar de aparelho.
+- [x] Exportar/importar progresso (JSON) para trocar de aparelho: página `/progresso`.
 - [ ] PWA offline (estudar no ônibus sem internet).
 
 ### Etapa E — página de apoio
@@ -238,8 +238,8 @@ Ordem prevista: navegação primeiro, porque com 7 matérias a home já ficou lo
 - [x] **Revisão com recorte (04/12):** na página Revisão, filtro de matérias × unidades. Todas com todas é a revisão geral; uma matéria com algumas unidades revisa dentro dela; todas as matérias com a Unidade 3 junta a unidade 3 de cada uma. Três modos: revisão geral, que sorteia 20 do recorte, vistas ou não; só as que vencem hoje; só novas. No fim, a lista dos tópicos das questões erradas. A página da matéria tem atalhos "Revisar a matéria toda" e "Revisar a unidade", que abrem `/revisao?materia=…&unidade=…`.
 - [x] A escolha não é salva: vale até recarregar a página. O link só é lido na abertura.
 - [x] E2E cobrindo a seleção: contagem de Cálculo II U3 pelo link, U3 de todas as matérias, a questão sorteada vem da U3 e os atalhos da matéria.
-- [ ] Exercícios na revisão: hoje só entra o quiz, porque os exercícios não estão na fila espaçada.
-- [ ] Filtrar também a lista de tópicos e o mapa da matéria pela escolha.
+- [x] **Exercícios na revisão (24/12):** a primeira resposta de cada exercício, no tópico ou na Revisão, entra na mesma fila das questões; abrir a resolução antes de tentar conta como erro. Na Revisão, o filtro "O que entra" liga questões, exercícios de papel ou os dois; o padrão são só as questões, e o botão mostra quantos exercícios vencem hoje. Vêm poucos por sessão (até 5, ou 3 misturados a 15 questões), porque pedem papel e tempo. O texto deles só é baixado ao começar uma sessão com exercícios. Link: `/revisao?tipo=exercicios` ou `tipo=tudo`.
+- [x] **Recorte na página da matéria (24/12):** as unidades escolhidas valem para o mapa mental, para a lista de tópicos e para o atalho da Revisão (`src/components/materia-por-unidade.tsx`). Não é salvo, e sem JavaScript a página mostra tudo.
 
 #### F.3 Material dos semestres anteriores
 - [ ] Juntar no vault, antes de tudo, as ementas, os slides e as listas do 1º e do 2º semestre (provavelmente 2025.2 e 2026.1; conferir no histórico do SIGAA). Hoje o vault só tem `ufrn/semestre 3/`, e ele continua sendo a fonte.
@@ -451,9 +451,9 @@ Ferramenta, não conteúdo de estudo: não muda o escopo do site (as matérias c
 - [x] **Terceiro vídeo, Estática em duas partes (17/12/2026):** propriedades geométricas e equilíbrio de corpos rígidos, 12 min 4 s, 18 capítulos, roteiro em `roteiro_estatica_geral.py`. Os exemplos são dos tópicos e exercícios do site e completam o vídeo da unidade 2: parábola por integração, perfil I, cantoneira até os eixos principais, e seis problemas de reações (biapoiada, carga triangular, engaste, balanço com reação negativa, cabo, escada). Os diagramas e as contas aparecem junto da fala (`data-p` no slide), a 24 quadros por segundo. A medida do slide agora espera as fontes do KaTeX. A narração deste não passou pelo `conferir.py`.
 - [ ] Os vídeos não entram no modo livro.
 - [ ] A voz sintética erra a pronúncia de algumas siglas e fórmulas; a legenda tem o texto certo.
-- [ ] **Árvore com física (grafo de forças):** a árvore em colunas ficou apertada. Cada matéria vira um corpo: as ligações (pré e correquisito) puxam como mola e todos os corpos se repelem quando chegam perto, então a árvore se espalha sozinha. Uma força fraca puxa cada matéria para a coluna da sua cadeia de pré-requisitos e uma restrição mantém todo pré-requisito à esquerda de quem depende dele, para a leitura continuar "das matérias iniciais para a frente". Matéria com mais requisitos fica um pouco maior. Dá para arrastar uma matéria (a física reage) e dar zoom; com `prefers-reduced-motion` a simulação roda antes e aparece parada. Motor puro em `src/lib/forca.ts`, testado no `npm test`: sem caixa sobreposta depois de assentar, pré-requisito sempre à esquerda, resultado igual com a mesma semente.
-- [ ] **Marca "Estou cursando"**, além de "Paguei" e "Quero". No plano, o que está sendo cursado conta como pago a partir do próximo semestre (com opção de não contar); na árvore tem cor própria; nos índices não entra (ainda não tem nota). Entra no arquivo de `/progresso`, e ao juntar vale paguei > cursando > quero.
-- [ ] **Índices pelo PDF do histórico do SIGAA:** escolher o PDF do histórico e o site lê no próprio navegador (o arquivo não sai do aparelho). Leitor de PDF próprio, sem biblioteca: o histórico do SIGAA é gerado pelo JasperReports/OpenPDF com Helvetica padrão (WinAnsi), sem fonte embutida e com texto posicionado, então basta descomprimir os fluxos (`DecompressionStream`) e juntar o texto por linha. Do histórico saem período, código, carga horária, média e situação de cada matéria (APR/APRN = aprovada; REP, REPF, REPN, REPMF, REPNF = reprovada; TRANC; CANC; MATR = cursando; DISP, aproveitamentos e ENADE ficam de fora) e o número de períodos já cursados. As linhas vão para a calculadora, que continua editável, e um botão marca na grade o que foi pago e o que está sendo cursado. O MC/IEA que o próprio histórico traz no cabeçalho aparece ao lado do calculado, para conferir. Teste no `npm test` com um PDF sintético montado no próprio teste (mesmo formato); conferência contra um histórico real só local, sem nada dele no repositório.
+- [x] **Árvore com física (grafo de forças):** feita e desfeita a pedido do autor em 08/12; ver 11.1. Pedido original: a árvore em colunas ficou apertada. Cada matéria vira um corpo: as ligações (pré e correquisito) puxam como mola e todos os corpos se repelem quando chegam perto, então a árvore se espalha sozinha. Uma força fraca puxa cada matéria para a coluna da sua cadeia de pré-requisitos e uma restrição mantém todo pré-requisito à esquerda de quem depende dele, para a leitura continuar "das matérias iniciais para a frente". Matéria com mais requisitos fica um pouco maior. Dá para arrastar uma matéria (a física reage) e dar zoom; com `prefers-reduced-motion` a simulação roda antes e aparece parada. Motor puro em `src/lib/forca.ts`, testado no `npm test`: sem caixa sobreposta depois de assentar, pré-requisito sempre à esquerda, resultado igual com a mesma semente.
+- [x] **Marca "Estou cursando"** (feita em 08/12, com o nome "Pagando"; ver 11.1), além de "Paguei" e "Quero". No plano, o que está sendo cursado conta como pago a partir do próximo semestre (com opção de não contar); na árvore tem cor própria; nos índices não entra (ainda não tem nota). Entra no arquivo de `/progresso`, e ao juntar vale paguei > cursando > quero.
+- [x] **Índices pelo PDF do histórico do SIGAA** (feito em 08/12; ver 11.1): escolher o PDF do histórico e o site lê no próprio navegador (o arquivo não sai do aparelho). Leitor de PDF próprio, sem biblioteca: o histórico do SIGAA é gerado pelo JasperReports/OpenPDF com Helvetica padrão (WinAnsi), sem fonte embutida e com texto posicionado, então basta descomprimir os fluxos (`DecompressionStream`) e juntar o texto por linha. Do histórico saem período, código, carga horária, média e situação de cada matéria (APR/APRN = aprovada; REP, REPF, REPN, REPMF, REPNF = reprovada; TRANC; CANC; MATR = cursando; DISP, aproveitamentos e ENADE ficam de fora) e o número de períodos já cursados. As linhas vão para a calculadora, que continua editável, e um botão marca na grade o que foi pago e o que está sendo cursado. O MC/IEA que o próprio histórico traz no cabeçalho aparece ao lado do calculado, para conferir. Teste no `npm test` com um PDF sintético montado no próprio teste (mesmo formato); conferência contra um histórico real só local, sem nada dele no repositório.
 
 ## 15. Árvore sem falhas com muitas matérias e todas as ênfases (pedido de 15/12/2026)
 
