@@ -232,6 +232,7 @@ Ka grande implica Kb pequeno, e vice-versa. O íon acetato (CH₃COO⁻), base c
     {
       id: "equilibrio-acido-base-q1",
       kind: "mcq",
+      nivel: 1,
       prompt: "O BF₃ reage com a amônia formando F₃B–NH₃, sem transferência de H⁺. Segundo qual definição o BF₃ é um ácido?",
       options: ["Arrhenius", "Brønsted–Lowry", "Lewis", "Nenhuma: não é uma reação ácido-base"],
       correct: 2,
@@ -241,6 +242,7 @@ Ka grande implica Kb pequeno, e vice-versa. O íon acetato (CH₃COO⁻), base c
     {
       id: "equilibrio-acido-base-q2",
       kind: "mcq",
+      nivel: 1,
       prompt: "Qual é a base conjugada do íon amônio, NH₄⁺?",
       options: ["NH₄OH", "NH₃", "NH₂⁻", "NH₅²⁺"],
       correct: 1,
@@ -250,6 +252,7 @@ Ka grande implica Kb pequeno, e vice-versa. O íon acetato (CH₃COO⁻), base c
     {
       id: "equilibrio-acido-base-q3",
       kind: "mcq",
+      nivel: 2,
       prompt: "HF tem Ka = 6,8 × 10⁻⁴ e HCN tem Ka = 4,9 × 10⁻¹⁰. Qual das bases conjugadas, F⁻ ou CN⁻, é a mais forte?",
       options: ["F⁻, porque o HF é o ácido mais forte", "CN⁻, porque o HCN é o ácido mais fraco", "As duas são igualmente fortes", "Nenhuma das duas se comporta como base"],
       correct: 1,
@@ -259,6 +262,7 @@ Ka grande implica Kb pequeno, e vice-versa. O íon acetato (CH₃COO⁻), base c
     {
       id: "equilibrio-acido-base-q4",
       kind: "num",
+      nivel: 2,
       prompt: "Qual é o pH de uma solução de Ca(OH)₂ 0,0050 mol/L a 25 °C? (base forte; considere a dissociação completa)",
       answer: 12,
       tolerance: 0.01,
@@ -268,6 +272,7 @@ Ka grande implica Kb pequeno, e vice-versa. O íon acetato (CH₃COO⁻), base c
     {
       id: "equilibrio-acido-base-q5",
       kind: "num",
+      nivel: 2,
       prompt: "Uma amostra tem pH = 8,40. Qual é [H⁺], em unidades de 10⁻⁹ mol/L?",
       answer: 3.981,
       tolerance: 0.02,
@@ -275,17 +280,9 @@ Ka grande implica Kb pequeno, e vice-versa. O íon acetato (CH₃COO⁻), base c
         "[H⁺] = 10^(−8,40) = 3,98 × 10⁻⁹ mol/L, ou seja, 3,98 em unidades de 10⁻⁹. Se você obteve 2,5 × 10⁸ ou 8,40 × 10⁻⁹, trocou o sinal do expoente ou copiou o valor do pH em vez de elevar 10 a ele.",
     },
     {
-      id: "equilibrio-acido-base-q6",
-      kind: "num",
-      prompt: "Calcule o pH de uma solução 0,10 mol/L de um ácido fraco HA com Ka = 1,0 × 10⁻⁶.",
-      answer: 3.5,
-      tolerance: 0.01,
-      explanation:
-        "x = √(Ka · C₀) = √(1,0 × 10⁻⁶ × 0,10) = √(1,0 × 10⁻⁷) = 3,2 × 10⁻⁴ mol/L; x / C₀ = 0,32 % < 5 %, então a aproximação vale. pH = −log(3,2 × 10⁻⁴) = 3,50. Quem usa [H⁺] = C₀ (como se fosse forte) obtém pH 1,00.",
-    },
-    {
       id: "equilibrio-acido-base-q7",
       kind: "mcq",
+      nivel: 2,
       prompt: "Ao diluir uma solução de ácido fraco, o que acontece com a porcentagem de ionização?",
       options: ["Aumenta", "Diminui", "Fica igual, porque Ka não muda", "Fica igual, porque depende só do ácido"],
       correct: 0,
@@ -293,8 +290,29 @@ Ka grande implica Kb pequeno, e vice-versa. O íon acetato (CH₃COO⁻), base c
         "Ka é constante, mas a diluição reduz Q abaixo de Ka e o equilíbrio HA ⇌ H⁺ + A⁻ se desloca para o lado com mais partículas: a fração ionizada **cresce** (x/C₀ ≈ √(Ka/C₀)). A [H⁺] total ainda cai. 'Fica igual' confunde constância de Ka com constância da fração ionizada.",
     },
     {
+      id: "equilibrio-acido-base-q9",
+      kind: "num",
+      nivel: 2,
+      prompt: "Qual é o Kb do íon CN⁻ (base conjugada do HCN, Ka = 4,9 × 10⁻¹⁰), em unidades de 10⁻⁵?",
+      answer: 2.041,
+      tolerance: 0.02,
+      explanation:
+        "Para um par conjugado, Ka · Kb = Kw. Kb = 1,0 × 10⁻¹⁴ / 4,9 × 10⁻¹⁰ = 2,04 × 10⁻⁵. Quem divide Ka por Kw obtém 4,9 × 10⁴, valor absurdo para uma base fraca.",
+    },
+    {
+      id: "equilibrio-acido-base-q6",
+      kind: "num",
+      nivel: 3,
+      prompt: "Calcule o pH de uma solução 0,10 mol/L de um ácido fraco HA com Ka = 1,0 × 10⁻⁶.",
+      answer: 3.5,
+      tolerance: 0.01,
+      explanation:
+        "x = √(Ka · C₀) = √(1,0 × 10⁻⁶ × 0,10) = √(1,0 × 10⁻⁷) = 3,2 × 10⁻⁴ mol/L; x / C₀ = 0,32 % < 5 %, então a aproximação vale. pH = −log(3,2 × 10⁻⁴) = 3,50. Quem usa [H⁺] = C₀ (como se fosse forte) obtém pH 1,00.",
+    },
+    {
       id: "equilibrio-acido-base-q8",
       kind: "mcq",
+      nivel: 3,
       prompt: "Qual é o pH de uma solução de HCl 1,0 × 10⁻⁸ mol/L a 25 °C?",
       options: ["8,00", "Aproximadamente 6,98", "Exatamente 7,00", "6,00"],
       correct: 1,
@@ -302,13 +320,63 @@ Ka grande implica Kb pequeno, e vice-versa. O íon acetato (CH₃COO⁻), base c
         "A água já fornece 1,0 × 10⁻⁷ mol/L de H⁺, bem mais que o HCl. Resolvendo [H⁺] = C + Kw/[H⁺], resulta [H⁺] = 1,05 × 10⁻⁷ mol/L e pH = 6,98: ligeiramente ácida. 8,00 sai de −log(10⁻⁸) direto, o que daria uma solução básica por adição de ácido. 6,00 vem de confundir pH + pOH = 14 com subtração.",
     },
     {
-      id: "equilibrio-acido-base-q9",
-      kind: "num",
-      prompt: "Qual é o Kb do íon CN⁻ (base conjugada do HCN, Ka = 4,9 × 10⁻¹⁰), em unidades de 10⁻⁵?",
-      answer: 2.041,
-      tolerance: 0.02,
+      id: "equilibrio-acido-base-q10",
+      kind: "mcq",
+      nivel: 3,
+      prompt: "A 60 °C a água pura tem pH de cerca de 6,5. Nessa temperatura ela está:",
+      options: [
+        "neutra, porque [H⁺] = [OH⁻]; só o Kw é maior",
+        "ligeiramente ácida, porque o pH é menor que 7",
+        "ligeiramente básica, porque o aquecimento expulsa H⁺",
+        "com mais H⁺ que OH⁻, porque a autoionização é endotérmica",
+      ],
+      correct: 0,
       explanation:
-        "Para um par conjugado, Ka · Kb = Kw. Kb = 1,0 × 10⁻¹⁴ / 4,9 × 10⁻¹⁰ = 2,04 × 10⁻⁵. Quem divide Ka por Kw obtém 4,9 × 10⁴, valor absurdo para uma base fraca.",
+        "Neutro quer dizer [H⁺] = [OH⁻], e na água pura eles sempre se formam aos pares. O 7 só vale a 25 °C, quando Kw = 10⁻¹⁴. A 60 °C o Kw é cerca de 10 vezes maior, e o pH neutro cai para ½·pKw ≈ 6,5.",
+    },
+    {
+      id: "equilibrio-acido-base-q11",
+      kind: "num",
+      nivel: 4,
+      prompt: "Misturam-se 50,0 mL de HCl 0,100 mol/L e 30,0 mL de NaOH 0,150 mol/L. Qual é o pH da mistura?",
+      answer: 2.2,
+      unit: "(pH)",
+      tolerance: 0.01,
+      explanation:
+        "H⁺: 5,00 mmol; OH⁻: 4,50 mmol. Sobram 0,50 mmol de H⁺ em 80,0 mL: 6,25 × 10⁻³ mol/L, e pH = 2,20. Quem esquece de somar os volumes acha 2,00. E repare: 90 % do ácido foi neutralizado, e o pH só foi de 1,0 a 2,2.",
+    },
+    {
+      id: "equilibrio-acido-base-q12",
+      kind: "num",
+      nivel: 4,
+      prompt: "Qual é o pH de uma solução de NaCN 0,10 mol/L a 25 °C? (Ka do HCN = 4,9 × 10⁻¹⁰)",
+      answer: 11.15,
+      unit: "(pH)",
+      tolerance: 0.003,
+      explanation:
+        "O Na⁺ não reage; o CN⁻ é a base conjugada de um ácido fraco, com Kb = 10⁻¹⁴/4,9 × 10⁻¹⁰ = 2,04 × 10⁻⁵. [OH⁻] ≈ √(2,04 × 10⁻⁵ × 0,10) = 1,43 × 10⁻³, pOH = 2,85 e pH = 11,15. Sal não é sinônimo de solução neutra: depende de quem são os pais dos íons.",
+    },
+    {
+      id: "equilibrio-acido-base-q13",
+      kind: "num",
+      nivel: 5,
+      prompt: "Misturam-se 100 mL de CH₃COOH 0,20 mol/L (Ka = 1,8 × 10⁻⁵) e 50 mL de NaOH 0,20 mol/L. Qual é o pH?",
+      answer: 4.74,
+      unit: "(pH)",
+      tolerance: 0.005,
+      explanation:
+        "O NaOH (10 mmol) neutraliza metade do ácido (20 mmol): sobram 10 mmol de CH₃COOH e 10 mmol de CH₃COO⁻. Com as duas concentrações iguais, Ka = [H⁺]·[A⁻]/[HA] = [H⁺], e pH = pKa = 4,74. O volume se cancela. É assim que se lê o Ka numa curva de titulação: no meio do caminho até a neutralização.",
+    },
+    {
+      id: "equilibrio-acido-base-q14",
+      kind: "num",
+      nivel: 5,
+      prompt: "O H₂SO₄ é forte na 1ª ionização, e na 2ª tem Ka₂ = 1,2 × 10⁻². Qual é o pH de uma solução de H₂SO₄ 0,010 mol/L?",
+      answer: 1.84,
+      unit: "(pH)",
+      tolerance: 0.005,
+      explanation:
+        "A 1ª dá 0,010 de H⁺ e 0,010 de HSO₄⁻. Na 2ª, (0,010 + x)·x/(0,010 − x) = 0,012, e x = 0,0045. [H⁺] = 0,0145 e pH = 1,84. Só a 1ª daria 2,00; supor as duas completas, 1,70. O H⁺ da primeira segura a segunda, que não chega à metade.",
     },
   ],
   problemIds: ["quimica-ph-acido-fraco"],

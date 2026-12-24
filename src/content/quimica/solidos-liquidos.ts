@@ -245,6 +245,7 @@ O modelo mais completo é o de **bandas**: os orbitais de muitos átomos formam 
     {
       id: "solidos-liquidos-q1",
       kind: "mcq",
+      nivel: 1,
       prompt: "Qual destas substâncias tem o maior ponto de ebulição?",
       options: ["CH₄", "H₂S", "H₂O", "Ne"],
       correct: 2,
@@ -254,6 +255,7 @@ O modelo mais completo é o de **bandas**: os orbitais de muitos átomos formam 
     {
       id: "solidos-liquidos-q2",
       kind: "mcq",
+      nivel: 1,
       prompt: "O quartzo (SiO₂) é duro e funde acima de 1 600 °C. Que tipo de sólido ele é?",
       options: ["Molecular", "Iônico", "Covalente de rede", "Metálico"],
       correct: 2,
@@ -261,8 +263,29 @@ O modelo mais completo é o de **bandas**: os orbitais de muitos átomos formam 
         "Cada Si se liga covalentemente a 4 O e cada O a 2 Si, numa rede contínua: não há moléculas de SiO₂ isoladas. Dureza e fusão altíssima são típicas de sólido covalente de rede. 'Molecular' é a confusão com o CO₂, cuja fórmula parece a mesma mas forma moléculas.",
     },
     {
+      id: "solidos-liquidos-q5",
+      kind: "mcq",
+      nivel: 1,
+      prompt: "O que acontece com a viscosidade de um óleo quando ele é aquecido?",
+      options: ["Aumenta, porque as moléculas se agitam mais", "Diminui, porque a agitação térmica vence mais facilmente as forças intermoleculares", "Não muda: viscosidade é constante", "Primeiro aumenta e depois diminui"],
+      correct: 1,
+      explanation:
+        "Com mais energia cinética as moléculas deslizam umas sobre as outras com mais facilidade: a viscosidade cai (por isso o óleo de cozinha escorre melhor quente). 'Aumenta' confunde agitação com atrito; a viscosidade depende da temperatura.",
+    },
+    {
+      id: "solidos-liquidos-q9",
+      kind: "mcq",
+      nivel: 1,
+      prompt: "No aço, átomos de carbono ocupam os vãos entre os átomos de ferro. Que tipo de liga é essa?",
+      options: ["Substitucional", "Intersticial", "Composto iônico", "Sólido molecular"],
+      correct: 1,
+      explanation:
+        "Átomos pequenos nos interstícios da rede do metal formam uma liga intersticial. Na substitucional, átomos de tamanho parecido trocam de lugar (latão: Cu e Zn).",
+    },
+    {
       id: "solidos-liquidos-q3",
       kind: "num",
+      nivel: 2,
       prompt: "Quantos átomos pertencem a uma célula unitária cúbica de face centrada?",
       answer: 4,
       tolerance: 0.01,
@@ -273,6 +296,7 @@ O modelo mais completo é o de **bandas**: os orbitais de muitos átomos formam 
     {
       id: "solidos-liquidos-q4",
       kind: "num",
+      nivel: 2,
       prompt: "Qual é a eficiência de empacotamento da rede cúbica de corpo centrado, em %?",
       answer: 68,
       tolerance: 0.01,
@@ -281,17 +305,9 @@ O modelo mais completo é o de **bandas**: os orbitais de muitos átomos formam 
         "Z = 2 e a√3 = 4r: 2 · (4/3)πr³ / (4r/√3)³ = π√3/8 = 0,680, ou 68 %. A CS tem 52 % e a CFC 74 %.",
     },
     {
-      id: "solidos-liquidos-q5",
-      kind: "mcq",
-      prompt: "O que acontece com a viscosidade de um óleo quando ele é aquecido?",
-      options: ["Aumenta, porque as moléculas se agitam mais", "Diminui, porque a agitação térmica vence mais facilmente as forças intermoleculares", "Não muda: viscosidade é constante", "Primeiro aumenta e depois diminui"],
-      correct: 1,
-      explanation:
-        "Com mais energia cinética as moléculas deslizam umas sobre as outras com mais facilidade: a viscosidade cai (por isso o óleo de cozinha escorre melhor quente). 'Aumenta' confunde agitação com atrito; a viscosidade depende da temperatura.",
-    },
-    {
       id: "solidos-liquidos-q6",
       kind: "mcq",
+      nivel: 2,
       prompt: "Por que os metais conduzem eletricidade no estado sólido e o NaCl não?",
       options: [
         "Porque os metais têm íons livres",
@@ -306,6 +322,7 @@ O modelo mais completo é o de **bandas**: os orbitais de muitos átomos formam 
     {
       id: "solidos-liquidos-q7",
       kind: "num",
+      nivel: 2,
       prompt: "Qual é o número de coordenação (vizinhos mais próximos) de um átomo numa rede cúbica de corpo centrado?",
       answer: 8,
       tolerance: 0.01,
@@ -315,6 +332,7 @@ O modelo mais completo é o de **bandas**: os orbitais de muitos átomos formam 
     {
       id: "solidos-liquidos-q8",
       kind: "mcq",
+      nivel: 2,
       prompt: "Por que a comida cozinha mais rápido numa panela de pressão?",
       options: [
         "Porque a pressão quebra as moléculas dos alimentos",
@@ -327,13 +345,78 @@ O modelo mais completo é o de **bandas**: os orbitais de muitos átomos formam 
         "A água ferve quando a pressão de vapor iguala a externa. Com cerca de 1 atm a mais, isso só ocorre perto de 120 °C, e a água líquida mais quente cozinha mais rápido. 'Ferve mais cedo' é o que acontece no alto de uma montanha, com pressão menor.",
     },
     {
-      id: "solidos-liquidos-q9",
+      id: "solidos-liquidos-q10",
       kind: "mcq",
-      prompt: "No aço, átomos de carbono ocupam os vãos entre os átomos de ferro. Que tipo de liga é essa?",
-      options: ["Substitucional", "Intersticial", "Composto iônico", "Sólido molecular"],
-      correct: 1,
+      nivel: 3,
+      prompt: "O pentano e o neopentano têm a mesma fórmula, C₅H₁₂, mas fervem a 36 °C e a 9,5 °C. O que explica a diferença?",
+      options: [
+        "O pentano é comprido e encosta mais nas vizinhas; o neopentano é quase uma bola e tem menos área de contato",
+        "O pentano é polar, e o neopentano é apolar",
+        "O pentano forma ligações de hidrogênio",
+        "O neopentano tem ligações C–C mais fracas, que se quebram antes",
+      ],
+      correct: 0,
       explanation:
-        "Átomos pequenos nos interstícios da rede do metal formam uma liga intersticial. Na substitucional, átomos de tamanho parecido trocam de lugar (latão: Cu e Zn).",
+        "As duas são apolares, com o mesmo número de elétrons, e só têm forças de London, que crescem com a área de contato. C–H não faz ligação de hidrogênio. E ferver não quebra ligação C–C: só separa as moléculas umas das outras.",
+    },
+    {
+      id: "solidos-liquidos-q11",
+      kind: "num",
+      nivel: 3,
+      prompt: "O NaCl tem 4 pares Na⁺/Cl⁻ por célula cúbica, com aresta de 564,0 pm. Qual é a densidade, em g/cm³? (M = 58,44 g/mol; N_A = 6,022 × 10²³ mol⁻¹)",
+      answer: 2.164,
+      unit: "g/cm³",
+      tolerance: 0.005,
+      explanation:
+        "a³ = (5,640 × 10⁻⁸ cm)³ = 1,794 × 10⁻²² cm³. ρ = 4 × 58,44 / (6,022 × 10²³ × 1,794 × 10⁻²²) ≈ 2,16 g/cm³, igual ao valor medido. Usar 8 no lugar de 4 conta os íons em vez dos pares e dobra o resultado.",
+    },
+    {
+      id: "solidos-liquidos-q12",
+      kind: "mcq",
+      nivel: 4,
+      prompt: "Um frasco fechado tem água líquida em equilíbrio com o vapor. Dobra-se o volume do frasco, a temperatura constante, e ainda sobra líquido. Depois de um tempo, a pressão do vapor é:",
+      options: [
+        "a mesma de antes",
+        "metade da de antes, pela lei de Boyle",
+        "o dobro, porque evaporou mais água",
+        "um valor entre a metade e a de antes",
+      ],
+      correct: 0,
+      explanation:
+        "Enquanto houver líquido, evapora água até a pressão voltar ao valor de equilíbrio, que só depende da temperatura. Boyle vale para uma quantidade fixa de gás, e aqui a quantidade de vapor dobra. Só quando o líquido acaba a pressão começa a cair com o volume.",
+    },
+    {
+      id: "solidos-liquidos-q13",
+      kind: "num",
+      nivel: 4,
+      prompt: "Uma sala fechada de 30 m³ está a 25 °C com umidade relativa de 40 %. Quantos gramas de água evaporam até o ar ficar saturado? (pressão de vapor da água a 25 °C: 3,17 kPa; R = 8,314 J/(mol·K); M = 18,02 g/mol)",
+      answer: 414.8,
+      unit: "g",
+      tolerance: 0.01,
+      explanation:
+        "Faltam 60 % da pressão de vapor: 0,60 × 3170 = 1902 Pa. n = PV/RT = 1902 × 30/(8,314 × 298,15) ≈ 23,0 mol, ou 415 g. Um balde com 1 kg de água não seca nessa sala. Usar 3170 Pa inteiros ignora o vapor que já estava no ar.",
+    },
+    {
+      id: "solidos-liquidos-q14",
+      kind: "num",
+      nivel: 5,
+      prompt: "A 912 °C o ferro passa de CCC para CFC. Se o raio dos átomos não mudasse, quanto o volume diminuiria, em %?",
+      answer: 8.14,
+      unit: "%",
+      tolerance: 0.01,
+      explanation:
+        "Volume por átomo. CCC: a = 4r/√3, e a³/2 = 6,158 r³. CFC: a = 2√2·r, e a³/4 = 5,657 r³. Variação: 5,657/6,158 − 1 = −8,1 %. Pelos empacotamentos dá no mesmo: 1 − 0,680/0,740. A contração real é menor, porque o raio cresce um pouco quando a coordenação vai de 8 para 12.",
+    },
+    {
+      id: "solidos-liquidos-q15",
+      kind: "num",
+      nivel: 5,
+      prompt: "No ferro CFC (raio atômico de 127 pm), o maior vão entre os átomos fica no centro da célula, cercado por 6 átomos. Qual é o raio, em pm, da maior esfera que cabe ali sem empurrar os vizinhos?",
+      answer: 52.6,
+      unit: "pm",
+      tolerance: 0.01,
+      explanation:
+        "Na aresta da célula cabem dois raios de ferro e o diâmetro do vão: a = 2R + 2r. Como a = 2√2·R, r = (√2 − 1)·R = 0,414 × 127 ≈ 52,6 pm. O carbono tem raio de cerca de 77 pm: ele entra, mas deforma a rede, e é essa deformação que endurece o aço.",
     },
   ],
   problemIds: ["quimica-densidade-cristal"],

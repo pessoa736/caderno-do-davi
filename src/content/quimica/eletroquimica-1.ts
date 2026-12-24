@@ -287,6 +287,7 @@ Os íons espectadores (Na⁺, K⁺) entram na massa molar do composto, mas não 
     {
       id: "eletroquimica-1-q1",
       kind: "mcq",
+      nivel: 1,
       prompt: "Na reação 2 Mg + O₂ → 2 MgO, qual espécie é o agente redutor?",
       options: ["O₂, porque é reduzido", "Mg, porque é oxidado", "MgO, porque é o produto", "Nenhuma: não há transferência de elétrons"],
       correct: 1,
@@ -294,8 +295,19 @@ Os íons espectadores (Na⁺, K⁺) entram na massa molar do composto, mas não 
         "O Mg vai de 0 a +2: perde elétrons e oxida. Por isso é o agente **redutor** (ele reduz o O₂). O O₂ vai de 0 a −2: é reduzido e é o agente oxidante. Marcar O₂ confunde 'o que é reduzido' com 'o agente redutor'. O MgO é produto: nem oxidante nem redutor. E há transferência de 4 e⁻ por O₂.",
     },
     {
+      id: "eletroquimica-1-q3",
+      kind: "mcq",
+      nivel: 1,
+      prompt: "Em qual destas espécies o oxigênio tem Nox −1?",
+      options: ["H₂O", "H₂O₂", "CO₂", "Fe₂O₃"],
+      correct: 1,
+      explanation:
+        "No peróxido de hidrogênio, H₂O₂: 2(+1) + 2x = 0, então x = −1 (a ligação O–O não conta como transferência). Em H₂O, CO₂ e Fe₂O₃ o oxigênio é −2, o valor usual.",
+    },
+    {
       id: "eletroquimica-1-q2",
       kind: "num",
+      nivel: 2,
       prompt: "Qual é o Nox médio do enxofre no íon tiossulfato, S₂O₃²⁻?",
       answer: 2,
       tolerance: 0.01,
@@ -304,17 +316,9 @@ Os íons espectadores (Na⁺, K⁺) entram na massa molar do composto, mas não 
         "A soma dos Nox é a carga do íon: 2x + 3(−2) = −2, então 2x = 4 e x = +2. É um valor médio entre os dois enxofres. Quem esquece de multiplicar por 2 (são dois átomos de S) obtém +4; quem usa a carga 2+ no lugar de 2− também chega a +4.",
     },
     {
-      id: "eletroquimica-1-q3",
-      kind: "mcq",
-      prompt: "Em qual destas espécies o oxigênio tem Nox −1?",
-      options: ["H₂O", "H₂O₂", "CO₂", "Fe₂O₃"],
-      correct: 1,
-      explanation:
-        "No peróxido de hidrogênio, H₂O₂: 2(+1) + 2x = 0, então x = −1 (a ligação O–O não conta como transferência). Em H₂O, CO₂ e Fe₂O₃ o oxigênio é −2, o valor usual.",
-    },
-    {
       id: "eletroquimica-1-q4",
       kind: "mcq",
+      nivel: 2,
       prompt: "Na reação Cu(s) + 2 Ag⁺(aq) → Cu²⁺(aq) + 2 Ag(s), o que acontece com o íon Ag⁺?",
       options: ["Oxida e é o agente redutor", "Reduz e é o agente oxidante", "Oxida e é o agente oxidante", "Reduz e é o agente redutor"],
       correct: 1,
@@ -324,6 +328,7 @@ Os íons espectadores (Na⁺, K⁺) entram na massa molar do composto, mas não 
     {
       id: "eletroquimica-1-q5",
       kind: "num",
+      nivel: 2,
       prompt: "Quantos elétrons cada íon MnO₄⁻ recebe ao virar Mn²⁺ em meio ácido?",
       answer: 5,
       tolerance: 0.01,
@@ -334,6 +339,7 @@ Os íons espectadores (Na⁺, K⁺) entram na massa molar do composto, mas não 
     {
       id: "eletroquimica-1-q6",
       kind: "mcq",
+      nivel: 2,
       prompt: "No roteiro de meio ácido, o que se faz logo depois de balancear os átomos que não são O nem H?",
       options: ["Balancear o H com H⁺", "Balancear o O com H₂O", "Balancear a carga com e⁻", "Igualar os elétrons das duas semirreações"],
       correct: 1,
@@ -341,8 +347,19 @@ Os íons espectadores (Na⁺, K⁺) entram na massa molar do composto, mas não 
         "Primeiro o O, com H₂O; só depois o H, com H⁺; a carga com e⁻ vem por último, e só então se igualam os elétrons. A ordem importa porque as H₂O do passo do O trazem hidrogênios que precisam ser contados no passo do H.",
     },
     {
+      id: "eletroquimica-1-q8",
+      kind: "mcq",
+      nivel: 2,
+      prompt: "Pela série de atividade, qual destas reações ocorre?",
+      options: ["Cu + ZnSO₄ → CuSO₄ + Zn", "Zn + CuSO₄ → ZnSO₄ + Cu", "Ag + CuSO₄ → Ag₂SO₄ + Cu", "Au + HCl → AuCl₃ + H₂"],
+      correct: 1,
+      explanation:
+        "O Zn está **acima** do Cu na série: é mais redutor, e desloca o Cu²⁺. As outras três vão no sentido contrário: Cu está abaixo do Zn, Ag está abaixo do Cu, e Au está abaixo do H₂, então não reage com ácido.",
+    },
+    {
       id: "eletroquimica-1-q7",
       kind: "mcq",
+      nivel: 3,
       prompt: "Uma equação balanceada em meio ácido tem 6 H⁺ do lado esquerdo. Como convertê-la para meio básico?",
       options: [
         "Somar 6 OH⁻ aos dois lados e juntar H⁺ + OH⁻ em 6 H₂O do lado em que está o H⁺",
@@ -355,23 +372,74 @@ Os íons espectadores (Na⁺, K⁺) entram na massa molar do composto, mas não 
         "Somar o mesmo número de OH⁻ aos dois lados preserva o balanço; no lado do H⁺, os 6 H⁺ + 6 OH⁻ viram 6 H₂O, e depois se simplifica a água. Trocar H⁺ por OH⁻ muda a carga; somar OH⁻ só de um lado desbalanceia a carga e os átomos; dividir por 6 não elimina o H⁺.",
     },
     {
-      id: "eletroquimica-1-q8",
-      kind: "mcq",
-      prompt: "Pela série de atividade, qual destas reações ocorre?",
-      options: ["Cu + ZnSO₄ → CuSO₄ + Zn", "Zn + CuSO₄ → ZnSO₄ + Cu", "Ag + CuSO₄ → Ag₂SO₄ + Cu", "Au + HCl → AuCl₃ + H₂"],
-      correct: 1,
-      explanation:
-        "O Zn está **acima** do Cu na série: é mais redutor, e desloca o Cu²⁺. As outras três vão no sentido contrário: Cu está abaixo do Zn, Ag está abaixo do Cu, e Au está abaixo do H₂, então não reage com ácido.",
-    },
-    {
       id: "eletroquimica-1-q9",
       kind: "num",
+      nivel: 3,
       prompt: "Em meio ácido, a reação Zn + NO₃⁻ → Zn²⁺ + NH₄⁺ balanceada consome quantos mols de H⁺ para 4 mol de Zn?",
       answer: 10,
       tolerance: 0.01,
       unit: "mol de H⁺",
       explanation:
         "Oxidação: Zn → Zn²⁺ + 2 e⁻ (× 4). Redução: o N vai de +5 a −3 e ganha 8 e⁻: NO₃⁻ + 10 H⁺ + 8 e⁻ → NH₄⁺ + 3 H₂O. Somando: 4 Zn + NO₃⁻ + 10 H⁺ → 4 Zn²⁺ + NH₄⁺ + 3 H₂O. Dos 10 H⁺, 6 viram água e 4 ficam no NH₄⁺. Quem esquece os 4 H do amônio responde 6.",
+    },
+    {
+      id: "eletroquimica-1-q10",
+      kind: "num",
+      nivel: 3,
+      prompt: "Qual é o Nox médio do carbono no etanol, C₂H₅OH?",
+      answer: -2,
+      unit: "(Nox)",
+      tolerance: 0.001,
+      explanation:
+        "C₂H₆O: 2x + 6(+1) + (−2) = 0, então x = −2. Os dois carbonos não são iguais: o do CH₃ tem −3 e o do CH₂OH, −1. O Nox médio basta para contar elétrons, e é por isso que ele pode até ser fracionário.",
+    },
+    {
+      id: "eletroquimica-1-q11",
+      kind: "num",
+      nivel: 4,
+      prompt: "Balanceie em meio ácido: MnO₄⁻ + H₂O₂ → Mn²⁺ + O₂. Qual é a soma de todos os coeficientes (menores inteiros), contando H⁺ e H₂O?",
+      answer: 28,
+      unit: "(soma)",
+      tolerance: 0.001,
+      explanation:
+        "Redução: MnO₄⁻ + 8 H⁺ + 5 e⁻ → Mn²⁺ + 4 H₂O (× 2). Oxidação: H₂O₂ → O₂ + 2 H⁺ + 2 e⁻ (× 5). Soma: 2 MnO₄⁻ + 5 H₂O₂ + 6 H⁺ → 2 Mn²⁺ + 5 O₂ + 8 H₂O, e 2 + 5 + 6 + 2 + 5 + 8 = 28. Aqui a água oxigenada é o redutor: o O dela vai de −1 a 0.",
+    },
+    {
+      id: "eletroquimica-1-q12",
+      kind: "mcq",
+      nivel: 4,
+      prompt: "Ao borbulhar cloro em soda fria forma-se água sanitária: Cl₂ + 2 OH⁻ → Cl⁻ + ClO⁻ + H₂O. Quem é o oxidante e quem é o redutor?",
+      options: [
+        "O Cl₂ faz os dois papéis: um Cl vai de 0 a −1 e o outro, de 0 a +1",
+        "O Cl₂ é o oxidante e o OH⁻ é o redutor",
+        "O OH⁻ é o oxidante e o Cl₂ é o redutor",
+        "Não é redox: é uma reação ácido-base",
+      ],
+      correct: 0,
+      explanation:
+        "O Nox do O (−2) e o do H (+1) não mudam, então o OH⁻ não troca elétrons. Quem muda é só o cloro, e nos dois sentidos: isso se chama desproporcionamento. A presença de OH⁻ faz parecer ácido-base, mas o que decide é se algum Nox muda.",
+    },
+    {
+      id: "eletroquimica-1-q13",
+      kind: "num",
+      nivel: 5,
+      prompt: "Em meio básico, o alumínio reduz o nitrato: Al + NO₃⁻ → Al(OH)₄⁻ + NH₃. Na equação balanceada com menores inteiros, qual é o coeficiente do OH⁻?",
+      answer: 5,
+      unit: "OH⁻",
+      tolerance: 0.001,
+      explanation:
+        "Al → +3 perde 3 e⁻; N vai de +5 a −3 e ganha 8 e⁻: 8 Al para 3 NO₃⁻. Carga: à direita, 8 Al(OH)₄⁻ dá −8; à esquerda, 3 NO₃⁻ dá −3, e faltam 5 OH⁻. Fechando com água: 8 Al + 3 NO₃⁻ + 5 OH⁻ + 18 H₂O → 8 Al(OH)₄⁻ + 3 NH₃. Confira o O: 9 + 5 + 18 = 32 = 8 × 4.",
+    },
+    {
+      id: "eletroquimica-1-q14",
+      kind: "num",
+      nivel: 5,
+      prompt: "Dissolve-se 1,000 g de minério, e todo o ferro vira Fe²⁺. A titulação gasta 25,0 mL de KMnO₄ 0,0200 mol/L em meio ácido (Fe²⁺ → Fe³⁺, MnO₄⁻ → Mn²⁺). Qual é a porcentagem de ferro no minério? (Fe = 55,845 g/mol)",
+      answer: 13.96,
+      unit: "%",
+      tolerance: 0.005,
+      explanation:
+        "Cada MnO₄⁻ recebe 5 e⁻ e cada Fe²⁺ dá 1: a razão é 5 Fe²⁺ : 1 MnO₄⁻. n(MnO₄⁻) = 5,00 × 10⁻⁴ mol, n(Fe) = 2,50 × 10⁻³ mol = 0,1396 g, ou 13,96 %. Com a razão 1 : 1 sai 2,8 %: em titulação redox, quem manda na proporção são os elétrons.",
     },
   ],
   problemIds: ["quimica-redox-multiplicadores"],

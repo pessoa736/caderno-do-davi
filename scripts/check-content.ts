@@ -634,9 +634,9 @@ let nEx = 0;
   }
 
   // Etapa G: matérias feitas cumprem a meta por tópico; o nível, quando há, vai de 1 a 5
-  const etapaG = ["calculo-2", "cts-2", "expressao-grafica"];
+  const etapaG = ["calculo-2", "cts-2", "expressao-grafica", "quimica"];
   const semExercicios = ["cts-2"]; // CTS é argumentativa: a meta dela é quiz e simulação
-  const cincoNiveis = ["calculo-2", "cts-2", "expressao-grafica"]; // matérias já niveladas por inteiro: toda questão com nível, e os 5 níveis em cada tópico
+  const cincoNiveis = ["calculo-2", "cts-2", "expressao-grafica", "quimica"]; // matérias já niveladas por inteiro: toda questão com nível, e os 5 níveis em cada tópico
   for (const s of subjects) for (const t of s.topics) {
     const exs = exercises[`${s.id}/${t.slug}`] ?? [];
     for (const q of t.quiz) if (q.nivel !== undefined && ![1, 2, 3, 4, 5].includes(q.nivel)) err(`${q.id}: nível ${q.nivel} fora de 1 a 5`);
@@ -803,6 +803,81 @@ let nEx = 0;
   ok(!!q10 && Math.abs(q10.answer - 100 * C.acuraciaMedia(0.1, 0.01, 0.23)) <= q10.tolerance * q10.answer, "modulacao-algoritmica-q10: resposta ≠ modelo");
   ok(!!q13 && Math.abs(q13.answer - 100 * C.aprovacao(0.2, 0.4, 0.1)) <= q13.tolerance * q13.answer, "modulacao-algoritmica-q13: resposta ≠ modelo");
   ok(!!q13 && Math.abs(100 * C.substituta(0.6).b - q13.answer) < 1e-9, "modulacao-algoritmica-q13 deveria ser o mesmo caso da simulação (segregação 60 %)");
+}
+
+// Química, lote do zero ao ultra difícil: questões numéricas e exercícios novos refeitos por outro caminho
+// (bisseção no lugar da fórmula, contagem de níveis, balanço conferido átomo a átomo), para uma resposta errada não passar
+{
+  const { exercises } = await import("../src/content/exercises.ts");
+  const exs = Object.values(exercises).flat();
+  const qs = subjects.find((s) => s.id === "quimica")!.topics.flatMap((t) => t.quiz);
+  const R = 0.082057, RJ = 8.314, NA = 6.022e23, F = 96500;
+  /** raiz de f em [a, b], com f crescente ou decrescente */
+  const raiz = (f: (x: number) => number, a: number, b: number) => { const s = Math.sign(f(a)); for (let i = 0; i < 200; i++) { const m = (a + b) / 2; if (Math.sign(f(m)) === s) a = m; else b = m; } return (a + b) / 2; };
+  const pH = (h: number) => -Math.log10(h);
+  // número de linhas de emissão a partir de n: conta os pares de níveis
+  const linhas = (n: number) => { let k = 0; for (let i = 1; i <= n; i++) for (let j = i + 1; j <= n; j++) k++; return k; };
+  const nivelH = Math.round(Math.sqrt(13.6 / (13.6 - 12.75)));
+  const slater = (Z: number, mesmo: number, abaixo: number, dentro: number) => Z - 0.35 * mesmo - 0.85 * abaixo - dentro;
+  const eHe = 2 * -13.6 * (2 - 0.3) ** 2, eHeMais = -13.6 * 4;
+  // volume por átomo com raio 1, montando a célula: aresta pelo contato, átomos por célula
+  const ccc = (4 / Math.sqrt(3)) ** 3 / 2, cfc = (4 / Math.SQRT2) ** 3 / 4;
+  const vao = 127 * (4 / Math.SQRT2 / 2 - 1);
+  const nh3 = Math.min(28 / 28.014, 3 / 2.016 / 3) * 2 * 17.031 * 0.4;
+  const mistura = raiz((m) => m - (m / 168.012) * 105.988 - 0.73, 0, 5); // a queda de massa é o NaHCO3 menos o Na2CO3 que ele deixa
+  const comb = (() => { const c = 0.2998 / 44.009, h = (2 * 0.0819) / 18.015, o = (0.2 - c * 12.011 - h * 1.008) / 15.999; for (let k = 1; k < 9; k++) if ([c, h, o].every((v) => Math.abs((k * v) / c - Math.round((k * v) / c)) < 0.03)) return Math.round((k * h) / c); return NaN; })();
+  const bulbos = raiz((P) => P / 600 + P / 300 - 2 / 300, 0, 5);
+  const boyle = raiz((T) => 0.03913 - 1.39 / (R * T), 50, 5000);
+  const alfa = raiz((a) => (((2 * a) / (1 + a)) ** 2 / ((1 - a) / (1 + a))) - 0.113, 0, 0.999);
+  const h2s = raiz((x) => (0.5 + x) * x - 0.108, 0, 1);
+  const cn = raiz((x) => (x * x) / (0.1 - x) - 1e-14 / 4.9e-10, 0, 0.0999);
+  const so4 = raiz((x) => ((0.01 + x) * x) / (0.01 - x) - 1.2e-2, 0, 0.00999);
+  const tampao = raiz((h) => (h * (0.01 / 0.15 + h)) / (0.01 / 0.15 - h) - 1.8e-5, 0, 0.01); // exato, com o H⁺ na conta
+  const nh4 = raiz((x) => (x * x) / (0.1 - x) - 1e-14 / 1.8e-5, 0, 0.0999);
+  const xHI = raiz((x) => (0.5 - 2 * x) ** 2 / x ** 2 - 50.5, 1e-6, 0.2499);
+  const yHI = raiz((y) => (0.5 - 2 * xHI + 2 * y) ** 2 / ((xHI + 0.1 - y) * (xHI - y)) - 50.5, 0, xHI - 1e-9);
+  // equações redox: conta átomos e carga dos dois lados e soma os coeficientes
+  type Esp = [number, Record<string, number>, number];
+  const fecha = (id: string, esq: Esp[], dir: Esp[]) => {
+    const soma = (l: Esp[], k: string) => l.reduce((t, [c, at]) => t + c * (at[k] ?? 0), 0), carga = (l: Esp[]) => l.reduce((t, [c, , q]) => t + c * q, 0);
+    const els = new Set([...esq, ...dir].flatMap(([, at]) => Object.keys(at)));
+    for (const e of els) if (soma(esq, e) !== soma(dir, e)) err(`${id}: ${e} não fecha`);
+    if (carga(esq) !== carga(dir)) err(`${id}: carga não fecha`);
+    return [...esq, ...dir].reduce((t, [c]) => t + c, 0);
+  };
+  const agua: Record<string, number> = { H: 2, O: 1 };
+  const contas: Record<string, number> = {
+    "estrutura-atomica-q9": linhas(nivelH), "estrutura-atomica-q11": slater(19, 0, 8, 10), "estrutura-atomica-q13": eHeMais - eHe,
+    "ex-atom-9": slater(17, 6, 8, 2), "ex-atom-10": 2 * 7, "ex-atom-11": Array.from({ length: 20 }, (_, i) => i + 5).find((n) => Math.abs(4 * (1 / 16 - 1 / n ** 2) - 5 / 36) < 1e-9)!,
+    "ligacoes-quimicas-q8": 6 - 2 - 3, "ligacoes-quimicas-q10": 945 + 3 * 436 - 6 * 391, "ligacoes-quimicas-q14": 107 + 496 + 121 - 349 + 411,
+    "ex-lig-8": 4 / 3, "ex-lig-9": (100 * 0.112 * 3.336e-30) / (1.602e-19 * 112.8e-12), "ex-lig-10": 602 + 148 + 738 + 1451 + 249 + 603,
+    "orbital-molecular-q9": (8 - 3) / 2, "orbital-molecular-q12": (8 - 2) / 2, "ex-om-9": 1, "ex-om-10": (6.626e-34 * 2.998e8 * NA * 1e9) / 432000,
+    "solidos-liquidos-q11": (4 * 58.44) / (NA * 5.64e-8 ** 3), "solidos-liquidos-q13": ((0.6 * 3170 * 30) / (RJ * 298.15)) * 18.02, "solidos-liquidos-q14": 100 * (1 - cfc / ccc), "solidos-liquidos-q15": vao,
+    "ex-sl-10": 168.36 / (NA * ((2 * 355e-10) / Math.sqrt(3)) ** 3), "ex-sl-11": 100 * (1 - (2.697 * NA * 4.0495e-8 ** 3) / (4 * 26.982)),
+    "estequiometria-q8": Math.round(1.8 / 18.015 / (3.2 / 159.61)), "estequiometria-q10": (25 * 0.1) / 20, "estequiometria-q11": nh3, "estequiometria-q12": 700 * ((2 * 55.845) / (2 * 55.845 + 3 * 15.999)) * 0.9,
+    "estequiometria-q13": (100 * mistura) / 5, "estequiometria-q14": comb,
+    "ex-esteq-10": ((25 - 9) / 2) * 0.10009 * 100, "ex-esteq-11": 50 * raiz((m) => m / 24.305 + (1.5 * (2 - m)) / 26.982 - 0.1, 0, 2),
+    "gases-ideais-q8": ((1000 * (750 - 23.8)) / 760) * 0.245 / (R * 298.15), "gases-ideais-q10": raiz((M) => Math.sqrt(32 / M) - 0.707, 10, 500), "gases-ideais-q11": 75000 / ((28.96 - 4.003) * (101325 / (RJ * 298.15))),
+    "gases-ideais-q12": bulbos, "gases-ideais-q13": boyle, "ex-gas-9": 3 / 9, "ex-gas-10": 100 * raiz((a) => 92.01 / (1 + a) - 2.2 * R * 333.15, 0, 1),
+    "equilibrio-quimico-q9": (4e-31 * 2e12) / 1e-19, "equilibrio-quimico-q10": 100 * alfa, "equilibrio-quimico-q12": 0.5 + 2 * h2s, "ex-eq-11": (200 * xHI) / 0.5, "ex-eq-12": 0.5 - 2 * xHI + 2 * yHI,
+    "equilibrio-acido-base-q11": pH((50 * 0.1 - 30 * 0.15) / 80), "equilibrio-acido-base-q12": 14 - pH(cn), "equilibrio-acido-base-q13": pH(tampao), "equilibrio-acido-base-q14": pH(0.01 + so4),
+    "ex-ab-12": pH(nh4), "ex-ab-13": pH((1.8e-5 * 0.12) / 0.08),
+    "eletroquimica-1-q10": (2 - 6) / 2,
+    "eletroquimica-1-q11": fecha("eletroquimica-1-q11", [[2, { Mn: 1, O: 4 }, -1], [5, { H: 2, O: 2 }, 0], [6, { H: 1 }, 1]], [[2, { Mn: 1 }, 2], [5, { O: 2 }, 0], [8, agua, 0]]),
+    "eletroquimica-1-q13": fecha("eletroquimica-1-q13", [[8, { Al: 1 }, 0], [3, { N: 1, O: 3 }, -1], [5, { O: 1, H: 1 }, -1], [18, agua, 0]], [[8, { Al: 1, O: 4, H: 4 }, -1], [3, { N: 1, H: 3 }, 0]]) - 40,
+    "eletroquimica-1-q14": 100 * 0.025 * 0.02 * 5 * 55.845,
+    "ex-e1-11": fecha("ex-e1-11", [[3, { C: 2, H: 6, O: 1 }, 0], [2, { Cr: 2, O: 7 }, -2], [16, { H: 1 }, 1]], [[3, { C: 2, H: 4, O: 2 }, 0], [4, { Cr: 1 }, 3], [11, agua, 0]]),
+    "ex-e1-12": ((0.0179 * 0.02 * 2.5) / 0.01) * 10 * 0.5 * 22.41,
+    "eletroquimica-2-q11": (2.16 / 107.87 / 2) * 63.55, "eletroquimica-2-q12": -(0.0592 / 2) * Math.log10(0.01), "eletroquimica-2-q14": (-F * 0.77 + 2 * F * 0.44) / (-3 * F), "eletroquimica-2-q15": (0.8 - 0.22) / 0.0592,
+    "ex-e2-14": raiz((x) => 0.34 - (0.0592 / 2) * Math.log10((10 ** -x) ** 2) - 0.518, 0, 14),
+  };
+  for (const [id, v] of Object.entries(contas)) {
+    const q = qs.find((x) => x.id === id), e = exs.find((x) => x.id === id);
+    const alvo = q?.kind === "num" ? q : e;
+    if (!alvo) err(`química: ${id} não existe`);
+    else if (!(Math.abs(alvo.answer - v) <= 0.6 * alvo.tolerance * Math.max(1, Math.abs(v)))) err(`${id}: resposta ${alvo.answer} ≠ conta ${v}`);
+  }
+  for (const q of qs) if (q.kind === "num" && (q.nivel ?? 0) >= 4 && !(q.id in contas)) err(`${q.id}: questão difícil sem conta refeita`);
 }
 
 // EG, Redes II e Deep Learning: respostas recalculadas por conta direta (Dijkstra e backprop incluídos)

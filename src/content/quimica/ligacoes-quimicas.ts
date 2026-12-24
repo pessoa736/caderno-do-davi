@@ -203,6 +203,7 @@ Exemplos: no etano (C₂H₆) os C são sp³; no eteno (C₂H₄), sp², molécu
     {
       id: "ligacoes-quimicas-q1",
       kind: "mcq",
+      nivel: 1,
       prompt: "Qual é a geometria molecular da água, H₂O?",
       options: ["Linear", "Angular", "Tetraédrica", "Trigonal plana"],
       correct: 1,
@@ -212,6 +213,7 @@ Exemplos: no etano (C₂H₆) os C são sp³; no eteno (C₂H₄), sp², molécu
     {
       id: "ligacoes-quimicas-q2",
       kind: "num",
+      nivel: 1,
       prompt: "Calcule a diferença de eletronegatividade (Pauling) da ligação C–O. Dados: χ(C) = 2,55; χ(O) = 3,44.",
       answer: 0.89,
       tolerance: 0.01,
@@ -221,6 +223,7 @@ Exemplos: no etano (C₂H₆) os C são sp³; no eteno (C₂H₄), sp², molécu
     {
       id: "ligacoes-quimicas-q3",
       kind: "mcq",
+      nivel: 2,
       prompt: "Qual molécula tem ligações polares, mas é **apolar**?",
       options: ["CHCl₃", "NH₃", "CCl₄", "H₂O"],
       correct: 2,
@@ -230,6 +233,7 @@ Exemplos: no etano (C₂H₆) os C são sp³; no eteno (C₂H₄), sp², molécu
     {
       id: "ligacoes-quimicas-q4",
       kind: "num",
+      nivel: 2,
       prompt: "Qual é a carga formal do átomo de nitrogênio no íon amônio, NH₄⁺?",
       answer: 1,
       tolerance: 0.001,
@@ -239,6 +243,7 @@ Exemplos: no etano (C₂H₆) os C são sp³; no eteno (C₂H₄), sp², molécu
     {
       id: "ligacoes-quimicas-q5",
       kind: "mcq",
+      nivel: 2,
       prompt: "Qual é a hibridização do carbono no CO₂?",
       options: ["sp³", "sp²", "sp", "sp³d"],
       correct: 2,
@@ -246,17 +251,9 @@ Exemplos: no etano (C₂H₆) os C são sp³; no eteno (C₂H₄), sp², molécu
         "O C do CO₂ tem 2 domínios (duas ligações duplas, cada uma conta 1) e nenhum par livre → linear, 180°, sp. Os dois orbitais p restantes formam as duas ligações π. 'sp²' vem de pensar nas ligações duplas (como no eteno) sem contar domínios. 'sp³' vem de contar os 4 pares ligantes como 4 domínios.",
     },
     {
-      id: "ligacoes-quimicas-q6",
-      kind: "num",
-      prompt: "Quantas ligações π há na molécula de vinilacetileno, HC≡C–CH=CH₂?",
-      answer: 3,
-      tolerance: 0.001,
-      explanation:
-        "A tripla C≡C tem 1σ + 2π e a dupla C=C tem 1σ + 1π: total de 3 π. As ligações simples (C–H e C–C) são só σ. Quem responde 2 esquece que a tripla tem duas π. Quem responde 5 conta as ligações múltiplas inteiras (3 + 2) como π.",
-    },
-    {
       id: "ligacoes-quimicas-q7",
       kind: "mcq",
+      nivel: 2,
       prompt: "Por que a água (18 g/mol) ferve a 100 °C e o H₂S (34 g/mol) a cerca de −60 °C?",
       options: [
         "A ligação covalente O–H é mais forte que a S–H",
@@ -267,6 +264,99 @@ Exemplos: no etano (C₂H₆) os C são sp³; no eteno (C₂H₄), sp², molécu
       correct: 1,
       explanation:
         "As ligações de hidrogênio O–H···O exigem muito mais energia para separar as moléculas. A primeira alternativa é falsa como explicação: na ebulição, as ligações O–H não se rompem. A terceira inverte a relação: massa maior aumenta as forças de London (por isso, se não fosse a ligação de H, a água ferveria abaixo do H₂S). A água é molecular, não iônica.",
+    },
+    {
+      id: "ligacoes-quimicas-q6",
+      kind: "num",
+      nivel: 3,
+      prompt: "Quantas ligações π há na molécula de vinilacetileno, HC≡C–CH=CH₂?",
+      answer: 3,
+      tolerance: 0.001,
+      explanation:
+        "A tripla C≡C tem 1σ + 2π e a dupla C=C tem 1σ + 1π: total de 3 π. As ligações simples (C–H e C–C) são só σ. Quem responde 2 esquece que a tripla tem duas π. Quem responde 5 conta as ligações múltiplas inteiras (3 + 2) como π.",
+    },
+    {
+      id: "ligacoes-quimicas-q8",
+      kind: "num",
+      nivel: 3,
+      prompt: "No ozônio, O=O–O, o átomo central tem uma ligação dupla, uma simples e um par livre. Qual é a carga formal dele?",
+      answer: 1,
+      unit: "(carga)",
+      tolerance: 0.001,
+      explanation:
+        "CF = V − L − B/2 = 6 − 2 − 6/2 = +1. O oxigênio da ligação simples fica com −1, e a soma dá zero. Como as duas estruturas de ressonância são iguais, as ligações do O₃ têm o mesmo comprimento, entre a simples e a dupla.",
+    },
+    {
+      id: "ligacoes-quimicas-q9",
+      kind: "mcq",
+      nivel: 3,
+      prompt: "CO₂ e SO₂ têm a fórmula AO₂ e ligações polares, mas o CO₂ é apolar e o SO₂ é polar. Por quê?",
+      options: [
+        "O S tem um par livre: a molécula é angular, e os dipolos das ligações não se cancelam",
+        "A ligação S–O é mais polar que a C–O",
+        "O SO₂ tem massa molar maior",
+        "O C faz ligações duplas, e ligação dupla não tem dipolo",
+      ],
+      correct: 0,
+      explanation:
+        "Ligação polar não basta: conta a soma vetorial. No CO₂, linear, os dois dipolos são opostos e somam zero. No SO₂, com 3 domínios e 1 par livre, eles formam um ângulo de cerca de 119° e sobra uma resultante. Ligação dupla entre átomos diferentes tem dipolo, sim.",
+    },
+    {
+      id: "ligacoes-quimicas-q10",
+      kind: "num",
+      nivel: 4,
+      prompt: "Estime o ΔH de N₂ + 3 H₂ → 2 NH₃ pelas energias de ligação: N≡N 945, H–H 436 e N–H 391 kJ/mol.",
+      answer: -93,
+      unit: "kJ",
+      tolerance: 0.01,
+      explanation:
+        "Quebram-se 1 N≡N e 3 H–H: 945 + 1308 = 2253 kJ. Formam-se 6 N–H: 6 × 391 = 2346 kJ. ΔH ≈ 2253 − 2346 = −93 kJ. Quebrar custa, formar devolve. Quem conta só 3 ligações N–H esquece que são duas moléculas de NH₃.",
+    },
+    {
+      id: "ligacoes-quimicas-q11",
+      kind: "mcq",
+      nivel: 4,
+      prompt: "Qual é a ordem crescente do comprimento da ligação C–O em CO, CO₂, CO₃²⁻ e CH₃OH?",
+      options: ["CO < CO₂ < CO₃²⁻ < CH₃OH", "CH₃OH < CO₃²⁻ < CO₂ < CO", "CO < CO₂ < CH₃OH < CO₃²⁻", "CO₂ < CO < CO₃²⁻ < CH₃OH"],
+      correct: 0,
+      explanation:
+        "Quanto maior a ordem de ligação, mais curta. CO: 3; CO₂: 2; CO₃²⁻: 4/3, porque 4 pares se dividem por 3 ligações iguais na ressonância; CH₃OH: 1. O erro comum é tratar o carbonato como se tivesse só ligações simples e colocá-lo depois do álcool.",
+    },
+    {
+      id: "ligacoes-quimicas-q12",
+      kind: "mcq",
+      nivel: 4,
+      prompt: "O ClF₃ tem 3 ligações e 2 pares livres no cloro. Qual é a geometria molecular?",
+      options: ["Em T", "Trigonal plana", "Piramidal trigonal", "Bipirâmide trigonal"],
+      correct: 0,
+      explanation:
+        "São 5 domínios, e a geometria eletrônica é a bipirâmide trigonal. Os pares livres ocupam mais espaço e ficam no equador, a 120° um do outro. Sobram 1 posição equatorial e 2 axiais para os F: um T. Trigonal plana seria a resposta se os pares livres não contassem.",
+    },
+    {
+      id: "ligacoes-quimicas-q13",
+      kind: "mcq",
+      nivel: 5,
+      prompt: "NH₃ tem momento de dipolo de 1,47 D, e NF₃, só 0,23 D. As duas são piramidais, e a diferença de eletronegatividade é parecida nas ligações N–H (0,84) e N–F (0,94). O que explica?",
+      options: [
+        "No NH₃ os dipolos das ligações somam com o do par livre; no NF₃ eles apontam para o outro lado e quase o cancelam",
+        "O NF₃ é quase plano, e os dipolos se cancelam por simetria",
+        "A ligação N–F é quase apolar, e a N–H é muito polar",
+        "O par livre do NF₃ participa de uma ligação π com os F",
+      ],
+      correct: 0,
+      explanation:
+        "Em N–H o lado negativo é o N, então os dipolos apontam para o mesmo lado que o par livre. Em N–F o negativo é o F, e eles apontam contra o par livre. O tamanho dos dipolos é parecido; o que muda é o sentido. É um caso em que o par livre não pode ficar fora da soma vetorial.",
+    },
+    {
+      id: "ligacoes-quimicas-q14",
+      kind: "num",
+      nivel: 5,
+      prompt: "Calcule a energia reticular do NaCl (valor positivo) pelo ciclo de Born–Haber. Em kJ/mol: sublimação do Na, 107; ionização do Na, 496; ½ Cl₂ → Cl, 121; Cl + e⁻ → Cl⁻, −349; Na(s) + ½ Cl₂ → NaCl(s), −411.",
+      answer: 786,
+      unit: "kJ/mol",
+      tolerance: 0.005,
+      explanation:
+        "O caminho direto (−411) tem de ser igual ao longo: 107 + 496 + 121 − 349 − U = −411. Então U = 411 + 375 = 786 kJ/mol. Sem a energia reticular, formar os íons custaria 375 kJ/mol: quem paga a conta da ligação iônica é o cristal, e não a transferência do elétron.",
     },
   ],
   problemIds: ["quimica-classificar-ligacao", "quimica-geometria-vsepr"],

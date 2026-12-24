@@ -245,73 +245,9 @@ A mesma relação reaparece em Eletroquímica 2, onde ΔG° = −nFE°: por isso
   ],
   quiz: [
     {
-      id: "equilibrio-quimico-q1",
-      kind: "mcq",
-      prompt: "Qual é a expressão de Kc para Fe₃O₄(s) + 4 H₂(g) ⇌ 3 Fe(s) + 4 H₂O(g)?",
-      options: ["Kc = [H₂O]⁴ / [H₂]⁴", "Kc = [Fe]³[H₂O]⁴ / ([Fe₃O₄][H₂]⁴)", "Kc = [H₂]⁴ / [H₂O]⁴", "Kc = [H₂O] / [H₂]"],
-      correct: 0,
-      explanation:
-        "Fe₃O₄ e Fe são sólidos puros (atividade 1) e ficam fora; produtos no numerador, reagentes no denominador, cada um elevado ao coeficiente. A segunda opção inclui os sólidos. A terceira inverte produtos e reagentes. A quarta esquece os expoentes.",
-    },
-    {
-      id: "equilibrio-quimico-q2",
-      kind: "num",
-      prompt: "A 1000 K, a reação 2 SO₃(g) ⇌ 2 SO₂(g) + O₂(g) tem Kc = 0,0200. Calcule Kp. (R = 0,082057 L·atm/(mol·K))",
-      answer: 1.641,
-      tolerance: 0.01,
-      explanation:
-        "Δn = (2 + 1) − 2 = +1, então Kp = Kc · RT = 0,0200 × 0,082057 × 1000 = 1,64. Quem iguala Kp a Kc ignora o Δn e responde 0,0200. Quem usa T em °C (727) obtém 1,19.",
-    },
-    {
-      id: "equilibrio-quimico-q3",
-      kind: "mcq",
-      prompt:
-        "N₂ + 3 H₂ ⇌ 2 NH₃ tem Kc = 0,50 numa certa temperatura. Uma mistura tem [N₂] = [H₂] = [NH₃] = 0,50 mol/L. Para onde a reação evolui?",
-      options: ["Para a direita (forma mais NH₃)", "Para a esquerda (forma mais N₂ e H₂)", "Está em equilíbrio", "Não dá para saber sem a pressão"],
-      correct: 1,
-      explanation:
-        "Q = [NH₃]² / ([N₂][H₂]³) = 0,50² / (0,50 × 0,50³) = 0,25 / 0,0625 = 4,0. Como Q > K (0,50), há produto demais e a reação anda para a esquerda. Quem escolhe a direita compara só as concentrações iguais e conclui que 'falta' amônia; quem diz 'em equilíbrio' supõe que concentrações iguais significam equilíbrio. Q e K são suficientes: a pressão não é necessária.",
-    },
-    {
-      id: "equilibrio-quimico-q4",
-      kind: "num",
-      prompt: "Dado N₂O₄(g) ⇌ 2 NO₂(g) com Kc = 4,6 × 10⁻³ a 25 °C, qual é o Kc de NO₂(g) ⇌ ½ N₂O₄(g)?",
-      answer: 14.74,
-      tolerance: 0.01,
-      explanation:
-        "Inverter a equação dá 1/(4,6 × 10⁻³) = 217,4; dividir todos os coeficientes por 2 tira a raiz: √217,4 = 14,7. Quem só inverte responde 217; quem só tira a raiz sem inverter responde 0,068; quem divide K por 2 obtém 2,3 × 10⁻³.",
-    },
-    {
-      id: "equilibrio-quimico-q5",
-      kind: "mcq",
-      prompt: "2 NO(g) + O₂(g) ⇌ 2 NO₂(g) está em equilíbrio num cilindro com êmbolo. Comprimindo o gás (V menor, T constante), o equilíbrio…",
-      options: [
-        "desloca para NO e O₂ e K aumenta",
-        "desloca para NO₂ (menos mols de gás) e K não muda",
-        "não desloca, porque pressão não afeta equilíbrio",
-        "desloca para NO e O₂ e K não muda",
-      ],
-      correct: 1,
-      explanation:
-        "Δn = 2 − 3 = −1: o lado dos reagentes tem 3 mols de gás e o dos produtos tem 2. Ao dividir V por 2, Q fica multiplicado por 2⁻¹ = ½ e passa a ser menor que K, então a reação anda para a direita, para o lado com menos mols. K só muda com a temperatura. A terceira opção vale apenas quando Δn = 0.",
-    },
-    {
-      id: "equilibrio-quimico-q6",
-      kind: "mcq",
-      prompt: "N₂ + 3 H₂ ⇌ 2 NH₃ é exotérmica (ΔH < 0). Aumentando a temperatura de um sistema em equilíbrio:",
-      options: [
-        "desloca para NH₃ e K aumenta",
-        "desloca para N₂ e H₂ e K diminui",
-        "desloca para N₂ e H₂, mas K não muda",
-        "não desloca: a temperatura só afeta a velocidade",
-      ],
-      correct: 1,
-      explanation:
-        "Aquecer favorece o sentido que absorve calor, o inverso (endotérmico), então a mistura vai para N₂ e H₂ e o valor de K diminui. A temperatura é justamente a perturbação que muda K, o que descarta a terceira e a quarta opções. A primeira confunde aquecer com favorecer a reação direta.",
-    },
-    {
       id: "equilibrio-quimico-q7",
       kind: "mcq",
+      nivel: 1,
       prompt: "Adiciona-se um catalisador a um sistema em equilíbrio. O que acontece com K e com as concentrações de equilíbrio?",
       options: [
         "K aumenta e o sistema se desloca para os produtos",
@@ -326,11 +262,146 @@ A mesma relação reaparece em Eletroquímica 2, onde ΔG° = −nFE°: por isso
     {
       id: "equilibrio-quimico-q8",
       kind: "mcq",
+      nivel: 1,
       prompt: "Qual das mudanças abaixo altera o valor da constante de equilíbrio K de uma reação?",
       options: ["adicionar reagente", "diminuir o volume do recipiente", "adicionar um catalisador", "mudar a temperatura"],
       correct: 3,
       explanation:
         "K depende só da reação (como escrita) e da temperatura. Adicionar reagente e mudar o volume alteram Q e deslocam o equilíbrio, mas K continua o mesmo. O catalisador não muda nem K nem a posição do equilíbrio.",
+    },
+    {
+      id: "equilibrio-quimico-q1",
+      kind: "mcq",
+      nivel: 2,
+      prompt: "Qual é a expressão de Kc para Fe₃O₄(s) + 4 H₂(g) ⇌ 3 Fe(s) + 4 H₂O(g)?",
+      options: ["Kc = [H₂O]⁴ / [H₂]⁴", "Kc = [Fe]³[H₂O]⁴ / ([Fe₃O₄][H₂]⁴)", "Kc = [H₂]⁴ / [H₂O]⁴", "Kc = [H₂O] / [H₂]"],
+      correct: 0,
+      explanation:
+        "Fe₃O₄ e Fe são sólidos puros (atividade 1) e ficam fora; produtos no numerador, reagentes no denominador, cada um elevado ao coeficiente. A segunda opção inclui os sólidos. A terceira inverte produtos e reagentes. A quarta esquece os expoentes.",
+    },
+    {
+      id: "equilibrio-quimico-q3",
+      kind: "mcq",
+      nivel: 2,
+      prompt:
+        "N₂ + 3 H₂ ⇌ 2 NH₃ tem Kc = 0,50 numa certa temperatura. Uma mistura tem [N₂] = [H₂] = [NH₃] = 0,50 mol/L. Para onde a reação evolui?",
+      options: ["Para a direita (forma mais NH₃)", "Para a esquerda (forma mais N₂ e H₂)", "Está em equilíbrio", "Não dá para saber sem a pressão"],
+      correct: 1,
+      explanation:
+        "Q = [NH₃]² / ([N₂][H₂]³) = 0,50² / (0,50 × 0,50³) = 0,25 / 0,0625 = 4,0. Como Q > K (0,50), há produto demais e a reação anda para a esquerda. Quem escolhe a direita compara só as concentrações iguais e conclui que 'falta' amônia; quem diz 'em equilíbrio' supõe que concentrações iguais significam equilíbrio. Q e K são suficientes: a pressão não é necessária.",
+    },
+    {
+      id: "equilibrio-quimico-q5",
+      kind: "mcq",
+      nivel: 2,
+      prompt: "2 NO(g) + O₂(g) ⇌ 2 NO₂(g) está em equilíbrio num cilindro com êmbolo. Comprimindo o gás (V menor, T constante), o equilíbrio…",
+      options: [
+        "desloca para NO e O₂ e K aumenta",
+        "desloca para NO₂ (menos mols de gás) e K não muda",
+        "não desloca, porque pressão não afeta equilíbrio",
+        "desloca para NO e O₂ e K não muda",
+      ],
+      correct: 1,
+      explanation:
+        "Δn = 2 − 3 = −1: o lado dos reagentes tem 3 mols de gás e o dos produtos tem 2. Ao dividir V por 2, Q fica multiplicado por 2⁻¹ = ½ e passa a ser menor que K, então a reação anda para a direita, para o lado com menos mols. K só muda com a temperatura. A terceira opção vale apenas quando Δn = 0.",
+    },
+    {
+      id: "equilibrio-quimico-q6",
+      kind: "mcq",
+      nivel: 2,
+      prompt: "N₂ + 3 H₂ ⇌ 2 NH₃ é exotérmica (ΔH < 0). Aumentando a temperatura de um sistema em equilíbrio:",
+      options: [
+        "desloca para NH₃ e K aumenta",
+        "desloca para N₂ e H₂ e K diminui",
+        "desloca para N₂ e H₂, mas K não muda",
+        "não desloca: a temperatura só afeta a velocidade",
+      ],
+      correct: 1,
+      explanation:
+        "Aquecer favorece o sentido que absorve calor, o inverso (endotérmico), então a mistura vai para N₂ e H₂ e o valor de K diminui. A temperatura é justamente a perturbação que muda K, o que descarta a terceira e a quarta opções. A primeira confunde aquecer com favorecer a reação direta.",
+    },
+    {
+      id: "equilibrio-quimico-q2",
+      kind: "num",
+      nivel: 3,
+      prompt: "A 1000 K, a reação 2 SO₃(g) ⇌ 2 SO₂(g) + O₂(g) tem Kc = 0,0200. Calcule Kp. (R = 0,082057 L·atm/(mol·K))",
+      answer: 1.641,
+      tolerance: 0.01,
+      explanation:
+        "Δn = (2 + 1) − 2 = +1, então Kp = Kc · RT = 0,0200 × 0,082057 × 1000 = 1,64. Quem iguala Kp a Kc ignora o Δn e responde 0,0200. Quem usa T em °C (727) obtém 1,19.",
+    },
+    {
+      id: "equilibrio-quimico-q4",
+      kind: "num",
+      nivel: 3,
+      prompt: "Dado N₂O₄(g) ⇌ 2 NO₂(g) com Kc = 4,6 × 10⁻³ a 25 °C, qual é o Kc de NO₂(g) ⇌ ½ N₂O₄(g)?",
+      answer: 14.74,
+      tolerance: 0.01,
+      explanation:
+        "Inverter a equação dá 1/(4,6 × 10⁻³) = 217,4; dividir todos os coeficientes por 2 tira a raiz: √217,4 = 14,7. Quem só inverte responde 217; quem só tira a raiz sem inverter responde 0,068; quem divide K por 2 obtém 2,3 × 10⁻³.",
+    },
+    {
+      id: "equilibrio-quimico-q9",
+      kind: "num",
+      nivel: 3,
+      prompt: "Numa certa temperatura, N₂ + O₂ ⇌ 2 NO tem K₁ = 4,0 × 10⁻³¹ e 2 NO + O₂ ⇌ 2 NO₂ tem K₂ = 2,0 × 10¹². Qual é o K de N₂ + 2 O₂ ⇌ 2 NO₂, em unidades de 10⁻¹⁹?",
+      answer: 8,
+      unit: "× 10⁻¹⁹",
+      tolerance: 0.005,
+      explanation:
+        "A equação pedida é a soma das duas, e ao somar equações os K se multiplicam: 4,0 × 10⁻³¹ × 2,0 × 10¹² = 8,0 × 10⁻¹⁹. Somar os K daria 2,0 × 10¹², como se a primeira etapa, quase impossível, não contasse.",
+    },
+    {
+      id: "equilibrio-quimico-q10",
+      kind: "num",
+      nivel: 4,
+      prompt: "N₂O₄(g) ⇌ 2 NO₂(g) tem Kp = 0,113 a 25 °C. Que porcentagem do N₂O₄ está dissociada se a pressão total é 1,00 atm?",
+      answer: 16.6,
+      unit: "%",
+      tolerance: 0.01,
+      explanation:
+        "Com 1 mol inicial e fração α: 1 − α de N₂O₄ e 2α de NO₂, total 1 + α. Kp = [2α/(1 + α)]²·P / [(1 − α)/(1 + α)] = 4α²P/(1 − α²). Então α = √(0,113/4,113) = 0,166. A pressão total entra na conta: a 10 atm, α cai para 5,3 %.",
+    },
+    {
+      id: "equilibrio-quimico-q11",
+      kind: "mcq",
+      nivel: 4,
+      prompt: "N₂O₄(g) ⇌ 2 NO₂(g) está em equilíbrio num cilindro com êmbolo solto. Injeta-se argônio, mantendo T e a pressão total. O equilíbrio:",
+      options: [
+        "desloca para o NO₂",
+        "não se desloca, porque o argônio não reage",
+        "desloca para o N₂O₄, porque entrou mais gás",
+        "desloca para o NO₂, e K aumenta",
+      ],
+      correct: 0,
+      explanation:
+        "Para manter a pressão total, o êmbolo sobe: o volume cresce e as pressões parciais dos dois gases caem, como numa expansão. Q fica menor que K, e o sistema vai para o lado com mais mols de gás. Em recipiente rígido a resposta seria “não se desloca”: ali as pressões parciais não mudam. K só muda com T.",
+    },
+    {
+      id: "equilibrio-quimico-q12",
+      kind: "num",
+      nivel: 5,
+      prompt: "NH₄HS(s) ⇌ NH₃(g) + H₂S(g) tem Kp = 0,108 a 25 °C. Num frasco que já tem NH₃ a 0,500 atm põe-se NH₄HS em excesso. Qual é a pressão total no equilíbrio, em atm?",
+      answer: 0.826,
+      unit: "atm",
+      tolerance: 0.005,
+      explanation:
+        "O sólido não entra em Kp. Se x é a pressão de H₂S, (0,500 + x)·x = 0,108, e x = 0,163 atm. Total: 0,500 + 2 × 0,163 = 0,826 atm. No frasco vazio, x seria √0,108 = 0,329: o NH₃ que já estava lá segura a decomposição pela metade. Somar x uma vez só, esquecendo o NH₃ novo, dá 0,663.",
+    },
+    {
+      id: "equilibrio-quimico-q13",
+      kind: "mcq",
+      nivel: 5,
+      prompt: "N₂ + 3 H₂ ⇌ 2 NH₃ está em equilíbrio num cilindro com êmbolo solto, a T e P constantes, e mais da metade dos mols é N₂. Injeta-se um pouco mais de N₂. O que acontece?",
+      options: [
+        "Desloca para os reagentes: o volume cresce, dilui H₂ e NH₃, e Q passa de K",
+        "Desloca para o NH₃, como sempre que se acrescenta reagente",
+        "Nada muda, porque T e P são constantes",
+        "K diminui, e por isso forma menos NH₃",
+      ],
+      correct: 0,
+      explanation:
+        "Em mols, Q = n²(NH₃)·n²(total) / [n(N₂)·n³(H₂)·P²]. Pôr N₂ aumenta n(N₂), que baixa Q, e n(total), que sobe Q ao quadrado. Quando o N₂ já é mais da metade, o segundo efeito ganha e Q > K. A frase “acrescentar reagente desloca para produtos” vale a volume constante. Quem compara Q com K não erra nenhum dos dois casos.",
     },
   ],
   problemIds: ["quimica-equilibrio-ice"],

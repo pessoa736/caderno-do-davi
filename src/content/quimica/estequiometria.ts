@@ -190,6 +190,7 @@ Em processos em várias etapas, os rendimentos se multiplicam: três etapas de 9
     {
       id: "estequiometria-q1",
       kind: "num",
+      nivel: 1,
       prompt: "Calcule a massa molar do ácido sulfúrico, H₂SO₄. (H = 1,008; S = 32,06; O = 15,999 g/mol)",
       answer: 98.072,
       tolerance: 0.005,
@@ -200,6 +201,7 @@ Em processos em várias etapas, os rendimentos se multiplicam: três etapas de 9
     {
       id: "estequiometria-q2",
       kind: "num",
+      nivel: 1,
       prompt: "Quantos mols de água há em 9,0 g de H₂O? (M = 18,015 g/mol)",
       answer: 0.5,
       tolerance: 0.01,
@@ -208,8 +210,30 @@ Em processos em várias etapas, os rendimentos se multiplicam: três etapas de 9
         "n = m/M = 9,0 g ÷ 18,015 g/mol = 0,50 mol. Quem multiplica (9,0 × 18 = 162) erra a análise dimensional: g × g/mol não dá mol.",
     },
     {
+      id: "estequiometria-q6",
+      kind: "num",
+      nivel: 1,
+      prompt: "O rendimento teórico de uma síntese é 50,0 g e foram obtidos 42,5 g de produto. Qual é o rendimento percentual?",
+      answer: 85,
+      tolerance: 0.005,
+      unit: "%",
+      explanation:
+        "Rendimento = 42,5 ÷ 50,0 × 100 = 85,0 %. Inverter a razão (50,0/42,5 = 117,6 %) dá um valor acima de 100 %, impossível para uma conta correta (exceto com produto impuro ou úmido).",
+    },
+    {
+      id: "estequiometria-q7",
+      kind: "mcq",
+      nivel: 1,
+      prompt: "Quais são os menores coeficientes inteiros para C₃H₈ + O₂ → CO₂ + H₂O (na ordem)?",
+      options: ["1, 3, 3, 4", "1, 5, 3, 4", "1, 10, 3, 4", "1, 5, 3, 8"],
+      correct: 1,
+      explanation:
+        "C: 3 CO₂; H: 8 H → 4 H₂O; O à direita: 3·2 + 4 = 10 átomos → 5 O₂. Logo 1, 5, 3, 4. '1, 10, 3, 4' conta átomos de O como se fossem moléculas de O₂. '1, 3, 3, 4' balanceia o O só pelo CO₂ e esquece a água. '1, 5, 3, 8' iguala o número de moléculas de H₂O ao número de átomos de H, esquecendo que cada H₂O tem 2 H.",
+    },
+    {
       id: "estequiometria-q3",
       kind: "mcq",
+      nivel: 2,
       prompt: "Na reação 2 H₂ + O₂ → 2 H₂O, misturam-se 3 mol de H₂ e 2 mol de O₂. Qual é o reagente limitante?",
       options: [
         "O₂, porque há menos mols dele",
@@ -224,6 +248,7 @@ Em processos em várias etapas, os rendimentos se multiplicam: três etapas de 9
     {
       id: "estequiometria-q4",
       kind: "num",
+      nivel: 2,
       prompt: "Na situação da questão anterior (3 mol de H₂ e 2 mol de O₂), quantos mols de O₂ sobram ao final?",
       answer: 0.5,
       tolerance: 0.01,
@@ -234,6 +259,7 @@ Em processos em várias etapas, os rendimentos se multiplicam: três etapas de 9
     {
       id: "estequiometria-q5",
       kind: "num",
+      nivel: 2,
       prompt:
         "Queimam-se completamente 16,0 g de metano em excesso de O₂: CH₄ + 2 O₂ → CO₂ + 2 H₂O. Qual massa de CO₂ se forma? (C = 12,011; H = 1,008; O = 15,999 g/mol)",
       answer: 43.89,
@@ -243,23 +269,78 @@ Em processos em várias etapas, os rendimentos se multiplicam: três etapas de 9
         "n(CH₄) = 16,0 ÷ 16,043 = 0,9973 mol; pela razão 1 : 1, n(CO₂) = 0,9973 mol; m = 0,9973 × 44,009 = 43,9 g. Quem aplica o coeficiente 2 do O₂ ao CO₂ chega a ≈ 87,8 g. Quem iguala as massas responde 16,0 g, mas a massa se conserva no total, não por substância.",
     },
     {
-      id: "estequiometria-q6",
+      id: "estequiometria-q8",
       kind: "num",
-      prompt: "O rendimento teórico de uma síntese é 50,0 g e foram obtidos 42,5 g de produto. Qual é o rendimento percentual?",
-      answer: 85,
-      tolerance: 0.005,
-      unit: "%",
+      nivel: 3,
+      prompt: "Aquecem-se 5,00 g de sulfato de cobre hidratado, CuSO₄·xH₂O, até sobrarem 3,20 g de CuSO₄. Quanto vale x? (M(CuSO₄) = 159,61; M(H₂O) = 18,015 g/mol)",
+      answer: 5,
+      tolerance: 0.01,
       explanation:
-        "Rendimento = 42,5 ÷ 50,0 × 100 = 85,0 %. Inverter a razão (50,0/42,5 = 117,6 %) dá um valor acima de 100 %, impossível para uma conta correta (exceto com produto impuro ou úmido).",
+        "Água perdida: 1,80/18,015 = 0,0999 mol. Sal seco: 3,20/159,61 = 0,0200 mol. A razão é 4,98 ≈ 5. A conta é sempre a mesma: passar cada massa para mols e procurar a razão de números inteiros.",
     },
     {
-      id: "estequiometria-q7",
+      id: "estequiometria-q9",
       kind: "mcq",
-      prompt: "Quais são os menores coeficientes inteiros para C₃H₈ + O₂ → CO₂ + H₂O (na ordem)?",
-      options: ["1, 3, 3, 4", "1, 5, 3, 4", "1, 10, 3, 4", "1, 5, 3, 8"],
-      correct: 1,
+      nivel: 3,
+      prompt: "Numa síntese, A é o limitante e B sobra. Repete-se a reação com a mesma massa de A e o dobro de B. O rendimento teórico:",
+      options: ["não muda", "dobra", "aumenta, mas menos que o dobro", "cai, porque sobra mais B"],
+      correct: 0,
       explanation:
-        "C: 3 CO₂; H: 8 H → 4 H₂O; O à direita: 3·2 + 4 = 10 átomos → 5 O₂. Logo 1, 5, 3, 4. '1, 10, 3, 4' conta átomos de O como se fossem moléculas de O₂. '1, 3, 3, 4' balanceia o O só pelo CO₂ e esquece a água. '1, 5, 3, 8' iguala o número de moléculas de H₂O ao número de átomos de H, esquecendo que cada H₂O tem 2 H.",
+        "O rendimento teórico é o que se forma quando o limitante acaba, e A é o mesmo. O excesso de B pode aumentar o rendimento real, porque ajuda a reação a chegar ao fim, mas não o teórico.",
+    },
+    {
+      id: "estequiometria-q10",
+      kind: "num",
+      nivel: 3,
+      prompt: "25,0 mL de HCl 0,100 mol/L neutralizam 20,0 mL de uma solução de NaOH. Qual é a concentração do NaOH?",
+      answer: 0.125,
+      unit: "mol/L",
+      tolerance: 0.002,
+      explanation:
+        "n(HCl) = 0,0250 × 0,100 = 2,50 × 10⁻³ mol, e a proporção é 1 : 1. c = 2,50 × 10⁻³/0,0200 = 0,125 mol/L. O NaOH gastou menos volume, então está mais concentrado: quem achar 0,080 inverteu a razão.",
+    },
+    {
+      id: "estequiometria-q11",
+      kind: "num",
+      nivel: 4,
+      prompt: "Misturam-se 28,0 g de N₂ e 3,00 g de H₂: N₂ + 3 H₂ → 2 NH₃. Com rendimento de 40,0 %, qual massa de NH₃ se obtém? (H = 1,008; N = 14,007 g/mol)",
+      answer: 6.76,
+      unit: "g",
+      tolerance: 0.01,
+      explanation:
+        "H₂: 3,00/2,016 = 1,488 mol. Para 1 mol de N₂ seriam precisos 3 mol, então o H₂ limita, mesmo sendo o mais leve. NH₃ teórico: 1,488 × 2/3 = 0,992 mol = 16,9 g. Com 40 %: 6,76 g. Partir do N₂ dá 13,6 g, o dobro.",
+    },
+    {
+      id: "estequiometria-q12",
+      kind: "num",
+      nivel: 4,
+      prompt: "Um alto-forno recebe 1,00 t de minério com 70,0 % de Fe₂O₃: Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂. Com rendimento de 90,0 %, quantos kg de ferro saem? (Fe = 55,845; O = 15,999 g/mol)",
+      answer: 440.6,
+      unit: "kg",
+      tolerance: 0.005,
+      explanation:
+        "Fe₂O₃: 700 kg. A fração de ferro nele é 2 × 55,845/159,687 = 0,6994, o que dá 489,6 kg. Com 90 %: 440,6 kg. São três fatores em série: pureza, estequiometria e rendimento. Esquecer o 2 do Fe₂O₃ dá metade.",
+    },
+    {
+      id: "estequiometria-q13",
+      kind: "num",
+      nivel: 5,
+      prompt: "5,00 g de uma mistura de NaHCO₃ e Na₂CO₃ são aquecidos. Só o NaHCO₃ se decompõe: 2 NaHCO₃ → Na₂CO₃ + H₂O + CO₂. A massa cai 0,730 g. Qual é a porcentagem de NaHCO₃ na mistura? (M: NaHCO₃ 84,006; H₂O 18,015; CO₂ 44,009 g/mol)",
+      answer: 39.5,
+      unit: "%",
+      tolerance: 0.01,
+      explanation:
+        "O que some é H₂O + CO₂: 62,024 g a cada 2 mol (168,01 g) de NaHCO₃. Então m = 0,730 × 168,01/62,024 = 1,977 g, e 1,977/5,00 = 39,5 %. Tomar 0,730 g como a massa do próprio NaHCO₃ dá 14,6 % e esquece que parte dele fica como Na₂CO₃.",
+    },
+    {
+      id: "estequiometria-q14",
+      kind: "num",
+      nivel: 5,
+      prompt: "A queima completa de 0,2000 g de um composto de C, H e O dá 0,2998 g de CO₂ e 0,0819 g de H₂O. Quantos átomos de H tem a fórmula empírica? (C = 12,011; H = 1,008; O = 15,999 g/mol)",
+      answer: 4,
+      tolerance: 0.001,
+      explanation:
+        "C: 0,2998/44,009 = 6,812 mmol (81,8 mg). H: 2 × 0,0819/18,015 = 9,092 mmol (9,17 mg). O sai por diferença: 200,0 − 81,8 − 9,17 = 109,0 mg = 6,814 mmol. Razão 1 : 1,335 : 1; multiplicando por 3, C₃H₄O₃, a fórmula empírica da vitamina C. Arredondar 1,335 para 1 é o erro que estraga a conta.",
     },
   ],
   problemIds: ["quimica-massa-molar", "quimica-reagente-limitante", "quimica-parser-formula"],

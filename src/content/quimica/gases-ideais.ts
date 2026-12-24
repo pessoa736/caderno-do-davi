@@ -206,6 +206,7 @@ O parâmetro *a* mede as atrações (grande para gases polares ou com muitos el�
     {
       id: "gases-ideais-q1",
       kind: "num",
+      nivel: 1,
       prompt: "Qual é o volume ocupado por 0,500 mol de um gás ideal a 25 °C e 1,00 atm? (R = 0,082057 L·atm/(mol·K))",
       answer: 12.23,
       tolerance: 0.01,
@@ -214,17 +215,9 @@ O parâmetro *a* mede as atrações (grande para gases polares ou com muitos el�
         "V = nRT/P = 0,500 × 0,082057 × 298,15 ÷ 1,00 = 12,2 L. Usar 25 em vez de 298,15 dá 1,03 L, porque a temperatura em °C entrou na conta. Usar o volume molar a 0 °C (22,41 L/mol) dá 11,2 L, pois ignora a temperatura do enunciado.",
     },
     {
-      id: "gases-ideais-q2",
-      kind: "mcq",
-      prompt: "Um gás em recipiente rígido é aquecido de 20 °C para 40 °C. A pressão:",
-      options: ["dobra", "aumenta cerca de 7 %", "não muda, pois o volume é fixo", "cai pela metade"],
-      correct: 1,
-      explanation:
-        "P ∝ T absoluta: 313,15/293,15 = 1,068, ou seja, +6,8 %. 'Dobra' é o erro de usar a razão em Celsius (40/20). 'Não muda' confunde volume fixo com pressão fixa. 'Cai pela metade' inverte a proporcionalidade, como se valesse P ∝ 1/T.",
-    },
-    {
       id: "gases-ideais-q3",
       kind: "num",
+      nivel: 1,
       prompt: "Uma mistura de He e Ne está a 2,00 atm, e a fração molar de He é 0,25. Qual é a pressão parcial do He?",
       answer: 0.5,
       tolerance: 0.01,
@@ -233,18 +226,9 @@ O parâmetro *a* mede as atrações (grande para gases polares ou com muitos el�
         "P(He) = x(He) · P_total = 0,25 × 2,00 = 0,50 atm. Quem divide a pressão igualmente entre os dois gases (1,00 atm) supõe que cada gás contribui igual, independentemente da quantidade.",
     },
     {
-      id: "gases-ideais-q4",
-      kind: "num",
-      prompt:
-        "À mesma temperatura, quantas vezes a velocidade quadrática média do H₂ (2,016 g/mol) é maior que a do O₂ (31,998 g/mol)?",
-      answer: 3.984,
-      tolerance: 0.01,
-      explanation:
-        "u_rms ∝ 1/√M: u(H₂)/u(O₂) = √(31,998/2,016) = √15,87 = 3,98. Quem responde ≈ 15,9 usou a razão das massas sem a raiz, como se a energia cinética média não fosse a mesma. Quem responde 1 confundiu igualdade de energia cinética com igualdade de velocidade.",
-    },
-    {
       id: "gases-ideais-q5",
       kind: "mcq",
+      nivel: 1,
       prompt: "Em que condições um gás real se aproxima mais do comportamento ideal?",
       options: [
         "Alta temperatura e baixa pressão",
@@ -257,8 +241,30 @@ O parâmetro *a* mede as atrações (grande para gases polares ou com muitos el�
         "Com P baixa, as moléculas ficam distantes (volume próprio desprezível). Com T alta, a energia cinética supera as atrações. Baixa T com alta P é a condição oposta, perto da liquefação. Alta P sempre torna o volume próprio relevante. Baixa T aumenta o peso das atrações, mesmo com P baixa.",
     },
     {
+      id: "gases-ideais-q2",
+      kind: "mcq",
+      nivel: 2,
+      prompt: "Um gás em recipiente rígido é aquecido de 20 °C para 40 °C. A pressão:",
+      options: ["dobra", "aumenta cerca de 7 %", "não muda, pois o volume é fixo", "cai pela metade"],
+      correct: 1,
+      explanation:
+        "P ∝ T absoluta: 313,15/293,15 = 1,068, ou seja, +6,8 %. 'Dobra' é o erro de usar a razão em Celsius (40/20). 'Não muda' confunde volume fixo com pressão fixa. 'Cai pela metade' inverte a proporcionalidade, como se valesse P ∝ 1/T.",
+    },
+    {
+      id: "gases-ideais-q4",
+      kind: "num",
+      nivel: 2,
+      prompt:
+        "À mesma temperatura, quantas vezes a velocidade quadrática média do H₂ (2,016 g/mol) é maior que a do O₂ (31,998 g/mol)?",
+      answer: 3.984,
+      tolerance: 0.01,
+      explanation:
+        "u_rms ∝ 1/√M: u(H₂)/u(O₂) = √(31,998/2,016) = √15,87 = 3,98. Quem responde ≈ 15,9 usou a razão das massas sem a raiz, como se a energia cinética média não fosse a mesma. Quem responde 1 confundiu igualdade de energia cinética com igualdade de velocidade.",
+    },
+    {
       id: "gases-ideais-q6",
       kind: "num",
+      nivel: 2,
       prompt:
         "Um gás tem densidade de 1,25 g/L a 0 °C e 1,00 atm. Qual é a massa molar? (R = 0,082057 L·atm/(mol·K))",
       answer: 28.02,
@@ -270,6 +276,7 @@ O parâmetro *a* mede as atrações (grande para gases polares ou com muitos el�
     {
       id: "gases-ideais-q7",
       kind: "mcq",
+      nivel: 2,
       prompt: "Na equação de van der Waals, (P + an²/V²)(V − nb) = nRT, o termo **b** corrige:",
       options: [
         "as atrações entre as moléculas",
@@ -280,6 +287,76 @@ O parâmetro *a* mede as atrações (grande para gases polares ou com muitos el�
       correct: 1,
       explanation:
         "nb é o volume excluído: o espaço realmente disponível ao movimento é V − nb. As atrações estão no termo a (an²/V²), que se soma à pressão medida porque as atrações reduzem a força dos impactos. Massa molar não varia com T, e o modelo mantém as colisões elásticas.",
+    },
+    {
+      id: "gases-ideais-q8",
+      kind: "num",
+      nivel: 3,
+      prompt: "Coletam-se 245 mL de H₂ sobre água, a 25 °C e pressão total de 750 mmHg. A pressão de vapor da água nessa temperatura é 23,8 mmHg. Quantos milimols de H₂ foram coletados? (R = 0,082057 L·atm/(mol·K))",
+      answer: 9.57,
+      unit: "mmol",
+      tolerance: 0.01,
+      explanation:
+        "O H₂ responde por 750 − 23,8 = 726,2 mmHg = 0,9555 atm. n = PV/RT = 0,9555 × 0,245/(0,082057 × 298,15) = 9,57 × 10⁻³ mol. Com os 750 mmHg inteiros sai 9,88 mmol, que inclui a água como se fosse H₂.",
+    },
+    {
+      id: "gases-ideais-q9",
+      kind: "mcq",
+      nivel: 3,
+      prompt: "Dois balões iguais, na mesma temperatura e pressão, têm um He e o outro Ar. O que é igual nos dois?",
+      options: [
+        "O número de moléculas e a energia cinética média",
+        "A massa de gás e a velocidade média",
+        "A velocidade média e a densidade",
+        "Só o volume: o Ar tem mais moléculas, porque é mais pesado",
+      ],
+      correct: 0,
+      explanation:
+        "Mesmos P, V e T dão o mesmo n (Avogadro), e a energia cinética média só depende de T. Como o He é 10 vezes mais leve, para ter a mesma energia ele anda cerca de 3 vezes mais rápido. Massa e densidade são maiores no de Ar.",
+    },
+    {
+      id: "gases-ideais-q10",
+      kind: "num",
+      nivel: 4,
+      prompt: "Um gás X escapa por um furo minúsculo com 0,707 da taxa do O₂, nas mesmas condições. Qual é a massa molar de X? (M(O₂) = 32,00 g/mol)",
+      answer: 64,
+      unit: "g/mol",
+      tolerance: 0.01,
+      explanation:
+        "Lei de Graham: taxa(X)/taxa(O₂) = √(32,00/M). Elevando ao quadrado: 0,500 = 32,00/M, e M = 64,0 g/mol, a do SO₂. Quem não eleva ao quadrado acha 45,3.",
+    },
+    {
+      id: "gases-ideais-q11",
+      kind: "num",
+      nivel: 4,
+      prompt: "Que volume de hélio, a 25 °C e 1 atm, sustenta no ar 75 kg de carga (pessoa, cesto e lona)? Use M(ar) = 28,96 e M(He) = 4,003 g/mol; R = 8,314 J/(mol·K); 1 atm = 101 325 Pa.",
+      answer: 73.5,
+      unit: "m³",
+      tolerance: 0.01,
+      explanation:
+        "Cada m³ tem P/RT = 101 325/(8,314 × 298,15) = 40,88 mol. O empuxo é o ar deslocado menos o hélio: (28,96 − 4,00) × 40,88 = 1020 g por m³. V = 75/1,020 ≈ 73,5 m³, um cubo de 4,2 m de lado. Com H₂ o ganho seria só de 8 %: o que sustenta é o ar que sai, e não a leveza do gás.",
+    },
+    {
+      id: "gases-ideais-q12",
+      kind: "num",
+      nivel: 5,
+      prompt: "Dois balões de vidro iguais, ligados por um tubo fino, têm ar a 1,00 atm e 300 K. Um deles é aquecido a 600 K e o outro fica a 300 K. Qual é a nova pressão, em atm?",
+      answer: 1.333,
+      unit: "atm",
+      tolerance: 0.005,
+      explanation:
+        "A pressão é a mesma nos dois, mas o ar migra para o balão frio. O total de mols não muda: 2·P₀V/(R·300) = PV/(R·600) + PV/(R·300). Logo P = (2/300)/(1/600 + 1/300) = 4/3 ≈ 1,33 atm. Usar a temperatura média, 450 K, dá 1,50 e supõe que cada balão ficou com metade do ar.",
+    },
+    {
+      id: "gases-ideais-q13",
+      kind: "num",
+      nivel: 5,
+      prompt: "Pela equação de van der Waals, em baixa pressão Z ≈ 1 + (b − a/RT)·P/(RT). Em que temperatura as atrações e o volume próprio do N₂ se compensam? (a = 1,390 L²·atm/mol²; b = 0,03913 L/mol; R = 0,082057 L·atm/(mol·K))",
+      answer: 433,
+      unit: "K",
+      tolerance: 0.01,
+      explanation:
+        "Z = 1 quando b = a/(RT), ou T = a/(R·b) = 1,390/(0,082057 × 0,03913) ≈ 433 K. É a temperatura de Boyle. Abaixo dela as atrações ganham e Z < 1; acima, ganha o volume próprio e Z > 1. O valor medido para o N₂ é menor, 327 K: van der Waals acerta a ideia, mas não o número.",
     },
   ],
   problemIds: ["quimica-pressao-gas-ideal", "quimica-mistura-dalton"],

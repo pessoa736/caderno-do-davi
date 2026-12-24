@@ -99,6 +99,54 @@ const exercisesBase: Record<string, Exercise[]> = {
       tolerance: 0.01,
       solution: ["Ionizar é levar o elétron a n = ∞, onde E = 0", "E₂ = −13,6/4 = −3,40 eV", "Energia necessária = 0 − (−3,40) = **3,40 eV**", "Do estado fundamental seriam 13,6 eV: o átomo excitado perde o elétron com um quarto da energia."],
     },
+    {
+      id: "ex-atom-9",
+      level: 3,
+      statement:
+        "Pelas regras de Slater, quanto vale o Z_ef sobre um elétron 3p do cloro (Z = 17, 1s² 2s² 2p⁶ 3s² 3p⁵)?",
+      answer: 6.1,
+      unit: "(Z_ef)",
+      tolerance: 0.005,
+      hint: "Mesmo grupo (3s, 3p): 0,35 cada. Camada 2: 0,85 cada. Camada 1: 1,00 cada.",
+      solution: [
+        "Mesmo grupo: 6 outros elétrons × 0,35 = 2,10",
+        "Camada n − 1: 8 × 0,85 = 6,80; camada 1: 2 × 1,00 = 2,00",
+        "S = 10,9 e Z_ef = 17 − 10,9 = **6,1**",
+        "No sódio, primeiro do mesmo período, dá 2,2: é essa subida que encolhe os átomos para a direita.",
+      ],
+    },
+    {
+      id: "ex-atom-10",
+      level: 4,
+      statement:
+        "Quantos elétrons do zinco (Z = 30), no estado fundamental, têm número quântico mₗ = 0?",
+      answer: 14,
+      unit: "elétrons",
+      tolerance: 0.001,
+      hint: "Todo subnível tem exatamente um orbital com mₗ = 0, seja s, p ou d.",
+      solution: [
+        "Zn: 1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰, com todos os subníveis cheios",
+        "São 7 subníveis ocupados: 1s, 2s, 2p, 3s, 3p, 4s, 3d",
+        "Cada um tem um orbital com mₗ = 0, com 2 elétrons",
+        "7 × 2 = **14**",
+      ],
+    },
+    {
+      id: "ex-atom-11",
+      level: 5,
+      statement:
+        "O íon He⁺ tem um só elétron, com Eₙ = −13,6·Z²/n² eV. Uma das linhas dele praticamente coincide com a linha de 656,3 nm do hidrogênio (3 → 2). Ela sai de que nível n do He⁺, se termina em n = 4?",
+      answer: 6,
+      unit: "(n)",
+      tolerance: 0.001,
+      hint: "Iguale as energias dos fótons: Z²·(1/n₁² − 1/n₂²) tem de ser igual nos dois.",
+      solution: [
+        "Hidrogênio: 1/2² − 1/3² = 5/36",
+        "He⁺ com Z = 2: 4·(1/4² − 1/n²) = 5/36, então 1/16 − 1/n² = 5/144",
+        "1/n² = 9/144 − 5/144 = 4/144 = 1/36, logo **n = 6**",
+        "Com Z = 2, dobrar os dois números quânticos devolve a mesma energia: 6 → 4 no He⁺ é igual a 3 → 2 no H.",
+      ],
+    },
   ],
   "quimica/ligacoes-quimicas": [
     {
@@ -166,6 +214,53 @@ const exercisesBase: Record<string, Exercise[]> = {
       tolerance: 0.001,
       hint: "Os pares livres preferem as posições equatoriais, onde têm mais espaço.",
       solution: ["Duas ligações Xe–F usam 2 dos 8 elétrons", "Sobram 6 elétrons = **3 pares livres**", "5 domínios (2 ligantes + 3 livres): bipirâmide trigonal, com os 3 pares livres no plano equatorial", "Os átomos de F ficam nos eixos: a molécula é **linear**, mesmo com 5 domínios."],
+    },
+    {
+      id: "ex-lig-8",
+      level: 3,
+      statement:
+        "O íon nitrato, NO₃⁻, tem três formas de ressonância equivalentes, cada uma com 1 ligação N=O e 2 ligações N–O. Qual é a ordem de cada ligação N–O?",
+      answer: 1.3333,
+      unit: "(ordem)",
+      tolerance: 0.005,
+      hint: "Divida o total de pares ligantes pelas 3 ligações.",
+      solution: [
+        "Pares ligantes: 2 da dupla + 1 + 1 das simples = 4",
+        "As 3 ligações são iguais na média das formas de ressonância",
+        "Ordem: 4/3 ≈ **1,33**",
+      ],
+    },
+    {
+      id: "ex-lig-9",
+      level: 4,
+      statement:
+        "O CO tem comprimento de ligação 112,8 pm e momento de dipolo 0,112 D. Que carga parcial, em % da carga do elétron, explicaria esse dipolo? Use 1 D = 3,336 × 10⁻³⁰ C·m e e = 1,602 × 10⁻¹⁹ C.",
+      answer: 2.07,
+      unit: "%",
+      tolerance: 0.01,
+      hint: "δ = μ/(e·d).",
+      solution: [
+        "μ = 0,112 × 3,336 × 10⁻³⁰ = 3,736 × 10⁻³¹ C·m",
+        "e·d = 1,602 × 10⁻¹⁹ × 112,8 × 10⁻¹² = 1,807 × 10⁻²⁹ C·m",
+        "δ = 3,736 × 10⁻³¹ / 1,807 × 10⁻²⁹ ≈ 0,0207 = **2,07 %**",
+        "Δχ = 0,89 faria esperar bem mais: no CO o par livre do carbono puxa o dipolo para o outro lado.",
+      ],
+    },
+    {
+      id: "ex-lig-10",
+      level: 5,
+      statement:
+        "Estime a energia reticular do MgO (valor positivo), em kJ/mol, pelo ciclo de Born–Haber. Dados: sublimação do Mg, 148; EI₁ + EI₂ do Mg, 738 + 1451; ½ O₂ → O, 249; O + 2 e⁻ → O²⁻, +603; formação do MgO, −602.",
+      answer: 3791,
+      unit: "kJ/mol",
+      tolerance: 0.003,
+      hint: "A segunda afinidade eletrônica do oxigênio custa energia, e por isso o total para formar O²⁻ é positivo.",
+      solution: [
+        "Formar os íons gasosos: 148 + 738 + 1451 + 249 + 603 = 3189 kJ/mol",
+        "Pelo caminho direto: −602 = 3189 − U",
+        "U = 3189 + 602 = **3791 kJ/mol**, quase 5 vezes a do NaCl",
+        "As cargas 2+ e 2− multiplicam a atração por 4 e os íons são menores: por isso o MgO funde acima de 2 800 °C.",
+      ],
     },
   ],
   "quimica/estequiometria": [
@@ -254,6 +349,37 @@ const exercisesBase: Record<string, Exercise[]> = {
       tolerance: 0.01,
       solution: ["M(H₂O) = 2·1,008 + 15,999 = 18,015 g/mol", "n = 9,00 / 18,015 = 0,4996 mol", "N = 0,4996 × 6,022×10²³ ≈ **3,01×10²³ moléculas**"],
     },
+    {
+      id: "ex-esteq-10",
+      level: 4,
+      statement:
+        "Um antiácido de 1,00 g com CaCO₃ é dissolvido em 50,0 mL de HCl 0,500 mol/L, em excesso: CaCO₃ + 2 HCl → CaCl₂ + H₂O + CO₂. O HCl que sobra gasta 18,0 mL de NaOH 0,500 mol/L. Qual é a porcentagem de CaCO₃ no comprimido? (M = 100,09 g/mol)",
+      answer: 80.07,
+      unit: "%",
+      tolerance: 0.005,
+      hint: "Titulação de retorno: o que reagiu com o CaCO₃ é o HCl posto menos o que sobrou.",
+      solution: [
+        "HCl posto: 50,0 × 0,500 = 25,0 mmol; sobra: 18,0 × 0,500 = 9,00 mmol",
+        "Reagiram com o CaCO₃: 16,0 mmol de HCl, logo 8,00 mmol de CaCO₃",
+        "Massa: 8,00 × 10⁻³ × 100,09 = 0,8007 g → **80,1 %**",
+      ],
+    },
+    {
+      id: "ex-esteq-11",
+      level: 5,
+      statement:
+        "2,00 g de uma liga de Mg e Al reagem por completo com HCl e liberam 0,1000 mol de H₂: Mg + 2 HCl → MgCl₂ + H₂ e 2 Al + 6 HCl → 2 AlCl₃ + 3 H₂. Qual é a porcentagem de Mg na liga? (Mg = 24,305; Al = 26,982 g/mol)",
+      answer: 38.71,
+      unit: "%",
+      tolerance: 0.01,
+      hint: "Chame de m a massa de Mg: m/24,305 + 1,5·(2,00 − m)/26,982 = 0,1000.",
+      solution: [
+        "Mol de H₂: m/24,305 do Mg e 1,5 × (2,00 − m)/26,982 do Al",
+        "0,041144·m + 0,111185 − 0,055593·m = 0,1000",
+        "0,014449·m = 0,011185, então m = 0,774 g",
+        "0,774/2,00 = **38,7 %** de Mg. Um grama de Al solta mais H₂ que um grama de Mg: 0,0556 mol contra 0,0411.",
+      ],
+    },
   ],
   "quimica/gases-ideais": [
     {
@@ -331,6 +457,37 @@ const exercisesBase: Record<string, Exercise[]> = {
       unit: "kg",
       tolerance: 0.01,
       solution: ["T = 293,15 K", "n = PV/RT = 150 × 10,0 / (0,082057 × 293,15) = 62,36 mol", "m = 62,36 × 31,998 = 1995 g ≈ **2,00 kg**", "A 150 atm o gás já foge do ideal (van der Waals dá um pouco mais de massa); serve como estimativa."],
+    },
+    {
+      id: "ex-gas-9",
+      level: 4,
+      statement:
+        "Um balão A, de 2,00 L, tem N₂ a 3,00 atm, e um balão B, de 3,00 L, tem O₂ a 1,00 atm, os dois a 25 °C. Abre-se a torneira entre eles. Qual é a fração molar do O₂ na mistura?",
+      answer: 0.3333,
+      unit: "(fração)",
+      tolerance: 0.003,
+      hint: "A temperatura constante, n é proporcional a P·V.",
+      solution: [
+        "n(N₂) ∝ 3,00 × 2,00 = 6,00 e n(O₂) ∝ 1,00 × 3,00 = 3,00",
+        "x(O₂) = 3,00/9,00 = **0,333**",
+        "A pressão final é 9,00/5,00 = 1,80 atm, e a parcial do O₂, 0,60 atm.",
+      ],
+    },
+    {
+      id: "ex-gas-10",
+      level: 5,
+      statement:
+        "Um cilindro com êmbolo tem 1,00 mol de N₂O₄ que se dissocia em NO₂: N₂O₄ ⇌ 2 NO₂. A 1,00 atm e 60 °C a mistura tem densidade de 2,20 g/L. Que porcentagem do N₂O₄ se dissociou? (M(N₂O₄) = 92,01 g/mol; R = 0,082057 L·atm/(mol·K))",
+      answer: 53,
+      unit: "%",
+      tolerance: 0.015,
+      hint: "A massa não muda, mas o número de mols vai a 1 + α. A massa molar média sai de M = ρRT/P.",
+      solution: [
+        "M média = 2,20 × 0,082057 × 333,15/1,00 = 60,14 g/mol",
+        "92,01 g em (1 + α) mol: 92,01/(1 + α) = 60,14",
+        "1 + α = 1,530, então α = **53 %**",
+        "A densidade do gás, que é fácil de medir, diz quanto dele se partiu.",
+      ],
     },
   ],
   "estatica/vetores-forca": [

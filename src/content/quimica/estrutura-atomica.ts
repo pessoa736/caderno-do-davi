@@ -188,6 +188,7 @@ Para íons de metais de transição, remova primeiro os elétrons ns: Cu⁺ = [A
     {
       id: "estrutura-atomica-q1",
       kind: "mcq",
+      nivel: 1,
       prompt: "Qual conjunto de números quânticos (n, l, mₗ, mₛ) é **proibido**?",
       options: ["(3, 2, −2, +½)", "(2, 2, 0, +½)", "(4, 0, 0, −½)", "(2, 1, −1, −½)"],
       correct: 1,
@@ -197,6 +198,7 @@ Para íons de metais de transição, remova primeiro os elétrons ns: Cu⁺ = [A
     {
       id: "estrutura-atomica-q2",
       kind: "num",
+      nivel: 1,
       prompt: "Quantos elétrons, no máximo, cabem na camada n = 3?",
       answer: 18,
       tolerance: 0.001,
@@ -205,17 +207,9 @@ Para íons de metais de transição, remova primeiro os elétrons ns: Cu⁺ = [A
         "Capacidade da camada = 2n² = 2·9 = 18 (3s: 2, 3p: 6, 3d: 10). Quem responde 8 confunde com a 'regra do octeto' ou com o número de elétrons do 3º período (que não preenche o 3d). Quem responde 9 conta orbitais (n² = 9) e esquece que cada orbital tem 2 elétrons.",
     },
     {
-      id: "estrutura-atomica-q3",
-      kind: "mcq",
-      prompt: "Qual é a configuração eletrônica do cobre (Z = 29) no estado fundamental?",
-      options: ["[Ar] 3d⁹ 4s²", "[Ar] 3d¹⁰ 4s¹", "[Ar] 4s² 4p⁶ 3d¹", "[Ar] 3d¹⁰ 4p¹"],
-      correct: 1,
-      explanation:
-        "O Cu é uma exceção: [Ar] 3d¹⁰ 4s¹, porque o subnível d completo é estabilizado e 4s e 3d têm energias muito próximas. [Ar] 3d⁹ 4s² é o que a regra de Madelung prevê sem considerar a exceção. A terceira alternativa preenche 4p antes de 3d (ignora n + l). A quarta coloca um elétron em 4p, de energia mais alta que 4s.",
-    },
-    {
       id: "estrutura-atomica-q4",
       kind: "num",
+      nivel: 1,
       prompt: "Quantos elétrons desemparelhados o nitrogênio (Z = 7) possui no estado fundamental?",
       answer: 3,
       tolerance: 0.001,
@@ -223,8 +217,29 @@ Para íons de metais de transição, remova primeiro os elétrons ns: Cu⁺ = [A
         "N = 1s² 2s² 2p³. Pela regra de Hund, os três elétrons 2p ocupam os três orbitais p separadamente, com spins paralelos: 3 desemparelhados. Quem responde 1 emparelhou dois elétrons em um orbital p, violando Hund. Quem responde 5 conta todos os elétrons de valência (2s² 2p³), mas os 2s estão emparelhados.",
     },
     {
+      id: "estrutura-atomica-q3",
+      kind: "mcq",
+      nivel: 2,
+      prompt: "Qual é a configuração eletrônica do cobre (Z = 29) no estado fundamental?",
+      options: ["[Ar] 3d⁹ 4s²", "[Ar] 3d¹⁰ 4s¹", "[Ar] 4s² 4p⁶ 3d¹", "[Ar] 3d¹⁰ 4p¹"],
+      correct: 1,
+      explanation:
+        "O Cu é uma exceção: [Ar] 3d¹⁰ 4s¹, porque o subnível d completo é estabilizado e 4s e 3d têm energias muito próximas. [Ar] 3d⁹ 4s² é o que a regra de Madelung prevê sem considerar a exceção. A terceira alternativa preenche 4p antes de 3d (ignora n + l). A quarta coloca um elétron em 4p, de energia mais alta que 4s.",
+    },
+    {
+      id: "estrutura-atomica-q7",
+      kind: "mcq",
+      nivel: 2,
+      prompt: "Qual é a configuração do íon Fe²⁺ (Fe: Z = 26)?",
+      options: ["[Ar] 3d⁴ 4s²", "[Ar] 3d⁶", "[Ar] 3d⁵ 4s¹", "[Ar] 3d⁶ 4s²"],
+      correct: 1,
+      explanation:
+        "Fe = [Ar] 3d⁶ 4s². Em metais de transição, os elétrons de maior n (4s) saem primeiro: Fe²⁺ = [Ar] 3d⁶. A alternativa [Ar] 3d⁴ 4s² retira os elétrons na ordem inversa do Aufbau (último a entrar, primeiro a sair), que é o erro mais comum. [Ar] 3d⁵ 4s¹ mistura as duas ideias. [Ar] 3d⁶ 4s² é o átomo neutro.",
+    },
+    {
       id: "estrutura-atomica-q5",
       kind: "mcq",
+      nivel: 3,
       prompt: "Comparando a primeira energia de ionização do nitrogênio e do oxigênio:",
       options: [
         "O > N, porque o O tem Z_ef maior e a tendência no período é sempre crescente",
@@ -239,6 +254,7 @@ Para íons de metais de transição, remova primeiro os elétrons ns: Cu⁺ = [A
     {
       id: "estrutura-atomica-q6",
       kind: "num",
+      nivel: 3,
       prompt:
         "Use as regras de Slater para estimar Z_ef sobre um elétron 2p do oxigênio (Z = 8, 1s² 2s² 2p⁴). Mesmo grupo (2s, 2p): 0,35; camada 1s: 0,85.",
       answer: 4.55,
@@ -247,13 +263,81 @@ Para íons de metais de transição, remova primeiro os elétrons ns: Cu⁺ = [A
         "Outros elétrons da camada 2: 5 (não se conta o próprio elétron) × 0,35 = 1,75. Elétrons 1s: 2 × 0,85 = 1,70. S = 3,45 e Z_ef = 8 − 3,45 = 4,55. Erros comuns: contar 6 elétrons na camada 2 (incluindo o próprio), o que dá 4,20, ou usar 1,00 para os 1s (dá 4,25).",
     },
     {
-      id: "estrutura-atomica-q7",
+      id: "estrutura-atomica-q8",
       kind: "mcq",
-      prompt: "Qual é a configuração do íon Fe²⁺ (Fe: Z = 26)?",
-      options: ["[Ar] 3d⁴ 4s²", "[Ar] 3d⁶", "[Ar] 3d⁵ 4s¹", "[Ar] 3d⁶ 4s²"],
-      correct: 1,
+      nivel: 3,
+      prompt: "O²⁻, F⁻, Na⁺ e Mg²⁺ têm 10 elétrons cada. Qual é a ordem do maior para o menor raio?",
+      options: [
+        "O²⁻ > F⁻ > Na⁺ > Mg²⁺",
+        "Mg²⁺ > Na⁺ > F⁻ > O²⁻",
+        "Na⁺ > Mg²⁺ > O²⁻ > F⁻",
+        "Os quatro têm o mesmo raio, porque têm o mesmo número de elétrons",
+      ],
+      correct: 0,
       explanation:
-        "Fe = [Ar] 3d⁶ 4s². Em metais de transição, os elétrons de maior n (4s) saem primeiro: Fe²⁺ = [Ar] 3d⁶. A alternativa [Ar] 3d⁴ 4s² retira os elétrons na ordem inversa do Aufbau (último a entrar, primeiro a sair), que é o erro mais comum. [Ar] 3d⁵ 4s¹ mistura as duas ideias. [Ar] 3d⁶ 4s² é o átomo neutro.",
+        "A nuvem é a mesma, 1s² 2s² 2p⁶, mas o núcleo muda: de Z = 8 a Z = 12 ele puxa cada vez mais, e o íon encolhe. Pôr Na⁺ e Mg²⁺ na frente é pensar nos átomos neutros, que têm a camada n = 3; os íons já a perderam.",
+    },
+    {
+      id: "estrutura-atomica-q9",
+      kind: "num",
+      nivel: 4,
+      prompt: "Uma amostra de hidrogênio no estado fundamental absorve fótons de 12,75 eV. Ao voltar ao estado fundamental, por qualquer caminho, quantas linhas diferentes ela pode emitir? Use Eₙ = −13,6 eV / n².",
+      answer: 6,
+      unit: "linhas",
+      tolerance: 0.001,
+      explanation:
+        "A energia final é −13,6 + 12,75 = −0,85 eV = −13,6/16, ou seja, n = 4. Do nível 4 para baixo há 4·3/2 = 6 pares de níveis: 4→3, 4→2, 4→1, 3→2, 3→1 e 2→1. Contar só 4→1 supõe que todo átomo volta num salto só.",
+    },
+    {
+      id: "estrutura-atomica-q10",
+      kind: "mcq",
+      nivel: 4,
+      prompt: "As quatro primeiras energias de ionização de um elemento são 578, 1817, 2745 e 11 577 kJ/mol. Em que grupo da tabela ele está?",
+      options: [
+        "Grupo 13, porque o salto vem depois do 3º elétron",
+        "Grupo 14, porque foram dados quatro valores",
+        "Grupo 4, porque o 4º elétron é o mais difícil de tirar",
+        "Grupo 1, porque a primeira energia é a menor",
+      ],
+      correct: 0,
+      explanation:
+        "A energia sobe sempre, mas entre a 3ª e a 4ª ela é multiplicada por mais de 4: o 4º elétron já sai de uma camada interna. São 3 elétrons de valência, ns² np¹, grupo 13 (é o alumínio). A primeira ser a menor vale para qualquer elemento.",
+    },
+    {
+      id: "estrutura-atomica-q11",
+      kind: "num",
+      nivel: 4,
+      prompt: "Pelas regras de Slater, qual é o Z_ef sobre o elétron 4s do potássio (Z = 19, 1s² 2s² 2p⁶ 3s² 3p⁶ 4s¹)?",
+      answer: 2.2,
+      tolerance: 0.01,
+      explanation:
+        "Camada n − 1 (3s e 3p): 8 × 0,85 = 6,80. Camadas mais internas: 10 × 1,00 = 10. S = 16,8 e Z_ef = 19 − 16,8 = 2,2. O elétron sente pouco mais de 2 prótons dos 19, e por isso o potássio o perde tão fácil. Usar 0,35 para o 3s e o 3p dá Z_ef = 6,2 e erra a camada.",
+    },
+    {
+      id: "estrutura-atomica-q12",
+      kind: "mcq",
+      nivel: 5,
+      prompt: "No potássio, o último elétron vai para o 4s, e não para o 3d. No ferro, os primeiros elétrons a sair são os 4s, e não os 3d. Como as duas coisas podem ser verdade?",
+      options: [
+        "A ordem das energias depende da carga do núcleo e de quem já está no 3d: com o 3d ocupado, o 4s fica mais alto",
+        "A regra de Madelung vale para tirar elétrons, e não para colocar",
+        "O ferro é exceção ao Aufbau, como o cromo e o cobre",
+        "O 4s sempre tem energia maior que o 3d, e o potássio é que é a exceção",
+      ],
+      correct: 0,
+      explanation:
+        "No K e no Ca o 3d está vazio e o 4s, mais penetrante, fica abaixo. Do Sc em diante, a carga maior puxa o 3d para perto do núcleo, e o 4s, que é o mais externo, passa a ser o mais fácil de tirar: Fe²⁺ = [Ar] 3d⁶. O ferro segue o Aufbau; o que muda é que a ordem de encher não é a ordem de esvaziar.",
+    },
+    {
+      id: "estrutura-atomica-q13",
+      kind: "num",
+      nivel: 5,
+      prompt: "Estime a primeira energia de ionização do hélio. Cada elétron tem energia −13,6·Z_ef²/n² eV; no He, a blindagem de um 1s sobre o outro é 0,30 (Slater). Compare a energia total do He com a do He⁺.",
+      answer: 24.21,
+      unit: "eV",
+      tolerance: 0.01,
+      explanation:
+        "He: Z_ef = 2 − 0,30 = 1,70, energia total 2 × (−13,6 × 1,70²) = −78,6 eV. He⁺: um elétron só, sem blindagem, −13,6 × 2² = −54,4 eV. A diferença é 24,2 eV; o valor medido é 24,6 eV. Usar só −13,6 × 1,70² = −39,3 eV esquece que o elétron que fica desce de energia quando o outro sai.",
     },
   ],
   problemIds: ["quimica-linha-hidrogenio", "quimica-configuracao-eletronica"],

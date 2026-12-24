@@ -327,6 +327,7 @@ Na **proteção catódica** um metal **mais ativo** que o ferro (zinco, magnési
     {
       id: "eletroquimica-2-q1",
       kind: "mcq",
+      nivel: 1,
       prompt: "Numa pilha de Zn e Cu, qual afirmação está correta?",
       options: [
         "O Zn é o cátodo e ganha massa",
@@ -341,6 +342,7 @@ Na **proteção catódica** um metal **mais ativo** que o ferro (zinco, magnési
     {
       id: "eletroquimica-2-q2",
       kind: "mcq",
+      nivel: 1,
       prompt: "Qual é a função da ponte salina?",
       options: [
         "Levar os elétrons de uma meia célula à outra",
@@ -353,8 +355,19 @@ Na **proteção catódica** um metal **mais ativo** que o ferro (zinco, magnési
         "Os elétrons seguem pelo fio externo, não pela ponte. A ponte tem eletrólito: ânions migram para o ânodo (onde se formam cátions) e cátions para o cátodo (onde os cátions são consumidos), de modo que as soluções ficam neutras e a corrente continua. Ela não eleva a fem, e o ânodo se dissolve justamente porque a reação ocorre.",
     },
     {
+      id: "eletroquimica-2-q8",
+      kind: "mcq",
+      nivel: 1,
+      prompt: "Numa célula eletrolítica, qual é a polaridade do ânodo e do cátodo?",
+      options: ["Ânodo positivo e cátodo negativo", "Ânodo negativo e cátodo positivo", "Os dois positivos", "Depende do eletrólito: não há regra"],
+      correct: 0,
+      explanation:
+        "A fonte externa retira elétrons do ânodo (que fica **positivo**) e os empurra para o cátodo (que fica **negativo**). A oxidação continua sendo no ânodo, e a redução no cátodo, e os elétrons fluem do ânodo ao cátodo. É o oposto da pilha: lá o ânodo é negativo.",
+    },
+    {
       id: "eletroquimica-2-q3",
       kind: "mcq",
+      nivel: 2,
       prompt: "Qual é o diagrama de célula correto para a pilha Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s)?",
       options: [
         "Cu(s) │ Cu²⁺(aq) ║ Zn²⁺(aq) │ Zn(s)",
@@ -369,6 +382,7 @@ Na **proteção catódica** um metal **mais ativo** que o ferro (zinco, magnési
     {
       id: "eletroquimica-2-q4",
       kind: "num",
+      nivel: 2,
       prompt: "Qual é o E° da pilha Cu(s) + 2 Ag⁺(aq) → Cu²⁺(aq) + 2 Ag(s)? (E°red: Ag⁺/Ag = +0,80 V; Cu²⁺/Cu = +0,34 V)",
       answer: 0.46,
       tolerance: 0.01,
@@ -379,6 +393,7 @@ Na **proteção catódica** um metal **mais ativo** que o ferro (zinco, magnési
     {
       id: "eletroquimica-2-q5",
       kind: "mcq",
+      nivel: 2,
       prompt: "Uma pilha tem E° = +0,50 V. O que se conclui sobre ΔG° e K?",
       options: ["ΔG° > 0 e K < 1", "ΔG° < 0 e K > 1", "ΔG° = 0 e K = 1", "ΔG° < 0 e K < 1"],
       correct: 1,
@@ -386,36 +401,9 @@ Na **proteção catódica** um metal **mais ativo** que o ferro (zinco, magnési
         "ΔG° = −nFE° é negativo quando E° > 0, e ΔG° = −RT ln K então dá ln K > 0, ou seja, K > 1: os produtos são favorecidos. ΔG° > 0 com K < 1 seria o caso de E° < 0. ΔG° = 0 e K = 1 só ocorrem se E° = 0. ΔG° < 0 com K < 1 contradiz ΔG° = −RT ln K.",
     },
     {
-      id: "eletroquimica-2-q6",
-      kind: "mcq",
-      prompt: "Uma pilha em funcionamento chega ao equilíbrio. Qual é o valor da fem e de Q?",
-      options: ["E = E°, com Q = 1", "E = 0, com Q = K", "E máxima, com Q = 0", "E = 0, com Q = 1"],
-      correct: 1,
-      explanation:
-        "No equilíbrio ΔG = 0, então E = 0, e Q já cresceu até K. Com Q = 1 a fem é a padrão, E = E°; e E = 0 com Q = 1 só valeria se E° = 0.",
-    },
-    {
-      id: "eletroquimica-2-q7",
-      kind: "num",
-      prompt: "A pilha de Daniell (E° = 1,10 V, n = 2) opera com [Zn²⁺]/[Cu²⁺] = 1,0 × 10⁴. Qual é a fem a 25 °C? Use 0,0592 V.",
-      answer: 0.98,
-      tolerance: 0.01,
-      unit: "V",
-      explanation:
-        "Q = 1,0 × 10⁴, log Q = 4. E = E° − (0,0592/n) log Q = 1,10 − (0,0592/2) × 4 = 1,10 − 0,118 = **0,98 V**. Quem esquece de dividir por n obtém 0,86 V; quem inverte Q obtém 1,22 V.",
-    },
-    {
-      id: "eletroquimica-2-q8",
-      kind: "mcq",
-      prompt: "Numa célula eletrolítica, qual é a polaridade do ânodo e do cátodo?",
-      options: ["Ânodo positivo e cátodo negativo", "Ânodo negativo e cátodo positivo", "Os dois positivos", "Depende do eletrólito: não há regra"],
-      correct: 0,
-      explanation:
-        "A fonte externa retira elétrons do ânodo (que fica **positivo**) e os empurra para o cátodo (que fica **negativo**). A oxidação continua sendo no ânodo, e a redução no cátodo, e os elétrons fluem do ânodo ao cátodo. É o oposto da pilha: lá o ânodo é negativo.",
-    },
-    {
       id: "eletroquimica-2-q9",
       kind: "num",
+      nivel: 2,
       prompt: "Quantos mols de elétrons são necessários para depositar 1 mol de alumínio a partir de Al³⁺?",
       answer: 3,
       tolerance: 0.01,
@@ -426,11 +414,92 @@ Na **proteção catódica** um metal **mais ativo** que o ferro (zinco, magnési
     {
       id: "eletroquimica-2-q10",
       kind: "mcq",
+      nivel: 2,
       prompt: "Qual metal serve de ânodo de sacrifício para proteger o ferro (E°red Fe²⁺/Fe = −0,44 V)?",
       options: ["Cu (+0,34 V)", "Ag (+0,80 V)", "Zn (−0,76 V)", "Sn (−0,14 V)"],
       correct: 2,
       explanation:
         "O protetor precisa oxidar mais facilmente que o ferro, ou seja, ter E°red **menor**: o Zn (−0,76 V). Com Cu, Ag ou Sn (E°red maiores) é o ferro que passa a ser o ânodo e corrói mais depressa, como no contato do ferro com o cobre.",
+    },
+    {
+      id: "eletroquimica-2-q6",
+      kind: "mcq",
+      nivel: 3,
+      prompt: "Uma pilha em funcionamento chega ao equilíbrio. Qual é o valor da fem e de Q?",
+      options: ["E = E°, com Q = 1", "E = 0, com Q = K", "E máxima, com Q = 0", "E = 0, com Q = 1"],
+      correct: 1,
+      explanation:
+        "No equilíbrio ΔG = 0, então E = 0, e Q já cresceu até K. Com Q = 1 a fem é a padrão, E = E°; e E = 0 com Q = 1 só valeria se E° = 0.",
+    },
+    {
+      id: "eletroquimica-2-q7",
+      kind: "num",
+      nivel: 3,
+      prompt: "A pilha de Daniell (E° = 1,10 V, n = 2) opera com [Zn²⁺]/[Cu²⁺] = 1,0 × 10⁴. Qual é a fem a 25 °C? Use 0,0592 V.",
+      answer: 0.98,
+      tolerance: 0.01,
+      unit: "V",
+      explanation:
+        "Q = 1,0 × 10⁴, log Q = 4. E = E° − (0,0592/n) log Q = 1,10 − (0,0592/2) × 4 = 1,10 − 0,118 = **0,98 V**. Quem esquece de dividir por n obtém 0,86 V; quem inverte Q obtém 1,22 V.",
+    },
+    {
+      id: "eletroquimica-2-q11",
+      kind: "num",
+      nivel: 3,
+      prompt: "Duas cubas ligadas em série recebem a mesma corrente: uma tem Ag⁺ e a outra, Cu²⁺. Depositam-se 2,16 g de prata. Quantos gramas de cobre se depositam? (Ag = 107,87; Cu = 63,55 g/mol)",
+      answer: 0.636,
+      unit: "g",
+      tolerance: 0.005,
+      explanation:
+        "A carga é a mesma nas duas. Prata: 2,16/107,87 = 0,0200 mol, com 1 e⁻ cada: 0,0200 mol de elétrons. O cobre pede 2 e⁻: 0,0100 mol = 0,636 g. Igualar os mols de metal, e não os de elétrons, dá o dobro.",
+    },
+    {
+      id: "eletroquimica-2-q12",
+      kind: "num",
+      nivel: 4,
+      prompt: "Uma pilha tem cobre nos dois lados: Cu │ Cu²⁺(0,010 mol/L) ║ Cu²⁺(1,0 mol/L) │ Cu. Qual é a fem a 25 °C? (Use 0,0592 V)",
+      answer: 0.0592,
+      unit: "V",
+      tolerance: 0.0005,
+      explanation:
+        "E° = 0, porque os eletrodos são iguais, mas a pilha funciona: E = 0 − (0,0592/2)·log(0,010/1,0) = 0,0592 V. O cobre se dissolve onde a solução é diluída e se deposita onde é concentrada, até as duas ficarem iguais. A diferença de concentração, sozinha, já é uma fonte de energia.",
+    },
+    {
+      id: "eletroquimica-2-q13",
+      kind: "mcq",
+      nivel: 4,
+      prompt: "Na eletrólise de salmoura (NaCl em água), o que se forma no cátodo? (E°red: Na⁺/Na = −2,71 V; H₂O/H₂ = −0,83 V)",
+      options: [
+        "H₂, porque a água é reduzida com mais facilidade que o Na⁺",
+        "Na metálico, porque o Na⁺ é o cátion do sal",
+        "Cl₂, porque o Cl⁻ vai para o cátodo",
+        "O₂, porque a água se decompõe",
+      ],
+      correct: 0,
+      explanation:
+        "No cátodo reduz quem tem o maior E°red, e −0,83 V ganha de −2,71 V. Forma-se H₂ e sobra OH⁻: é assim que se fabrica a soda. Para obter sódio é preciso NaCl fundido, sem água. O Cl₂ sai no ânodo, onde há oxidação.",
+    },
+    {
+      id: "eletroquimica-2-q14",
+      kind: "num",
+      nivel: 5,
+      prompt: "Dados E°(Fe³⁺/Fe²⁺) = +0,77 V e E°(Fe²⁺/Fe) = −0,44 V, qual é o E° de Fe³⁺ + 3 e⁻ → Fe, em V?",
+      answer: -0.037,
+      unit: "V",
+      tolerance: 0.002,
+      explanation:
+        "Potencial não se soma; ΔG° sim. ΔG° = −F·(1 × 0,77 + 2 × (−0,44)) = +0,11·F, e isso é igual a −3·F·E°. Logo E° = −0,11/3 = −0,037 V. Somar direto dá +0,33 V, com o sinal errado. Só se subtraem potenciais numa pilha porque ali os elétrons se cancelam.",
+    },
+    {
+      id: "eletroquimica-2-q15",
+      kind: "num",
+      nivel: 5,
+      prompt: "AgCl(s) + e⁻ → Ag(s) + Cl⁻ tem E° = +0,22 V, e Ag⁺ + e⁻ → Ag tem E° = +0,80 V. Qual é o pKps (−log Kps) do AgCl a 25 °C? (Use 0,0592 V)",
+      answer: 9.8,
+      unit: "(pKps)",
+      tolerance: 0.005,
+      explanation:
+        "A primeira semirreação menos a segunda dá AgCl(s) → Ag⁺ + Cl⁻, com E° = 0,22 − 0,80 = −0,58 V e n = 1. log Kps = −0,58/0,0592 = −9,80, ou Kps ≈ 1,6 × 10⁻¹⁰. Uma medida de tensão dá uma concentração de 10⁻⁵ mol/L, pequena demais para pesar: é assim que se medem muitos Kps.",
     },
   ],
   problemIds: ["quimica-nernst"],

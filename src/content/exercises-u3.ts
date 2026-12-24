@@ -165,6 +165,39 @@ export const exercisesU3: Record<string, Exercise[]> = {
         "K > 1 ↔ ΔG° < 0: os produtos são favorecidos.",
       ],
     },
+    {
+      id: "ex-eq-11",
+      level: 4,
+      statement:
+        "Num frasco a 448 °C coloca-se só HI, 0,500 mol/L. H₂ + I₂ ⇌ 2 HI tem Kc = 50,5. Que porcentagem do HI se decompõe?",
+      answer: 21.96,
+      unit: "%",
+      tolerance: 0.005,
+      hint: "Partindo do produto, [H₂] = [I₂] = x e [HI] = 0,500 − 2x. Tire a raiz dos dois lados.",
+      solution: [
+        "50,5 = (0,500 − 2x)²/x², então 7,106 = (0,500 − 2x)/x",
+        "x = 0,500/9,106 = 0,0549 mol/L",
+        "HI decomposto: 2x = 0,1098 mol/L",
+        "0,1098/0,500 = **22,0 %**",
+      ],
+    },
+    {
+      id: "ex-eq-12",
+      level: 5,
+      statement:
+        "No equilíbrio do exercício anterior ([HI] = 0,390; [H₂] = [I₂] = 0,0549 mol/L), injeta-se H₂ até somar mais 0,100 mol/L, sem mudar o volume. Qual é a nova [HI] no equilíbrio, em mol/L? (Kc = 50,5)",
+      answer: 0.4407,
+      unit: "mol/L",
+      tolerance: 0.003,
+      hint: "[HI] = 0,390 + 2y; [H₂] = 0,1549 − y; [I₂] = 0,0549 − y. Resolva a equação do 2º grau.",
+      solution: [
+        "(0,3902 + 2y)² = 50,5·(0,1549 − y)·(0,0549 − y)",
+        "Abrindo: 46,5·y² − 12,156·y + 0,27727 ≈ 0",
+        "A raiz que não deixa [I₂] negativa: y ≈ 0,0252 mol/L",
+        "[HI] = 0,3902 + 2 × 0,0252 ≈ **0,441 mol/L**",
+        "O H₂ quase triplicou e converteu só perto da metade do I₂ que restava: Le Chatelier diz o sentido, a conta diz o quanto.",
+      ],
+    },
   ],
   "quimica/equilibrio-acido-base": [
     {
@@ -314,6 +347,37 @@ export const exercisesU3: Record<string, Exercise[]> = {
       hint: "Para um par conjugado, Ka · Kb = Kw.",
       solution: ["Ka · Kb = Kw = 1,0 × 10⁻¹⁴", "Kb = 1,0 × 10⁻¹⁴ / 1,8 × 10⁻⁵ = 5,56 × 10⁻¹⁰ → **5,56** em unidades de 10⁻¹⁰", "Base fraca: o acetato de sódio em água deixa a solução levemente básica."],
     },
+    {
+      id: "ex-ab-12",
+      level: 4,
+      statement:
+        "Calcule o pH de uma solução de NH₄Cl 0,10 mol/L a 25 °C. (Kb do NH₃ = 1,8 × 10⁻⁵)",
+      answer: 5.13,
+      unit: "(pH)",
+      tolerance: 0.003,
+      hint: "O NH₄⁺ é o ácido conjugado do NH₃: Ka = Kw/Kb.",
+      solution: [
+        "Ka(NH₄⁺) = 10⁻¹⁴/1,8 × 10⁻⁵ = 5,56 × 10⁻¹⁰",
+        "[H⁺] = √(5,56 × 10⁻¹⁰ × 0,10) = 7,45 × 10⁻⁶ mol/L",
+        "pH = **5,13**: o sal de uma base fraca com um ácido forte deixa a água ácida.",
+      ],
+    },
+    {
+      id: "ex-ab-13",
+      level: 5,
+      statement:
+        "Uma solução de 500 mL tem CH₃COOH e CH₃COO⁻, os dois a 0,20 mol/L (Ka = 1,8 × 10⁻⁵). Juntam-se 0,020 mol de HCl, sem mudar o volume. Qual é o novo pH?",
+      answer: 4.57,
+      unit: "(pH)",
+      tolerance: 0.003,
+      hint: "O H⁺ do HCl transforma CH₃COO⁻ em CH₃COOH. Conte mols antes de usar o Ka.",
+      solution: [
+        "Antes: 0,100 mol de cada. Depois do HCl: 0,120 mol de CH₃COOH e 0,080 mol de CH₃COO⁻",
+        "[H⁺] = Ka·[HA]/[A⁻] = 1,8 × 10⁻⁵ × 0,120/0,080 = 2,7 × 10⁻⁵",
+        "pH = **4,57**; antes era 4,74",
+        "O mesmo HCl em 500 mL de água pura daria pH 1,40. É isso que um tampão faz.",
+      ],
+    },
   ],
   "quimica/eletroquimica-1": [
     {
@@ -460,6 +524,37 @@ export const exercisesU3: Record<string, Exercise[]> = {
         "n(I₂) = 2,54 / 253,81 = 0,01001 mol",
         "n(Na₂S₂O₃) = 2 × 0,01001 = 0,02002 mol",
         "m = 0,02002 × 158,11 = **3,16 g**",
+      ],
+    },
+    {
+      id: "ex-e1-11",
+      level: 4,
+      statement:
+        "O bafômetro antigo usava dicromato: C₂H₅OH + Cr₂O₇²⁻ → CH₃COOH + Cr³⁺, em meio ácido. Qual é a soma de todos os coeficientes (menores inteiros), contando H⁺ e H₂O?",
+      answer: 39,
+      unit: "(soma)",
+      tolerance: 0.001,
+      hint: "No etanol, um dos carbonos passa de −1 a +3: são 4 elétrons por molécula.",
+      solution: [
+        "Oxidação: C₂H₅OH + H₂O → CH₃COOH + 4 H⁺ + 4 e⁻ (× 3)",
+        "Redução: Cr₂O₇²⁻ + 14 H⁺ + 6 e⁻ → 2 Cr³⁺ + 7 H₂O (× 2)",
+        "3 C₂H₅OH + 2 Cr₂O₇²⁻ + 16 H⁺ → 3 CH₃COOH + 4 Cr³⁺ + 11 H₂O",
+        "Soma: 3 + 2 + 16 + 3 + 4 + 11 = **39**. O laranja do dicromato vira o verde do Cr³⁺.",
+      ],
+    },
+    {
+      id: "ex-e1-12",
+      level: 5,
+      statement:
+        "Água oxigenada de farmácia é diluída 10 vezes. 10,0 mL da solução diluída gastam 17,9 mL de KMnO₄ 0,0200 mol/L em meio ácido (5 H₂O₂ para 2 MnO₄⁻). “V volumes” é o volume de O₂, a 0 °C e 1 atm, liberado por 1 volume da solução em 2 H₂O₂ → 2 H₂O + O₂. Quantos volumes tem o frasco? (22,41 L/mol)",
+      answer: 10.03,
+      unit: "volumes",
+      tolerance: 0.005,
+      hint: "Ache a concentração do frasco em mol/L. Cada mol de H₂O₂ libera meio mol de O₂.",
+      solution: [
+        "MnO₄⁻: 0,0179 × 0,0200 = 3,58 × 10⁻⁴ mol; H₂O₂: × 5/2 = 8,95 × 10⁻⁴ mol",
+        "Diluída: 8,95 × 10⁻⁴/0,0100 = 0,0895 mol/L; no frasco: 0,895 mol/L",
+        "O₂ por litro: 0,895/2 = 0,4475 mol → 0,4475 × 22,41 ≈ **10,0 volumes**",
       ],
     },
   ],
@@ -645,6 +740,21 @@ export const exercisesU3: Record<string, Exercise[]> = {
         "I = 5,794 × 10⁷ / 86 400 = **671 A**",
       ],
     },
+    {
+      id: "ex-e2-14",
+      level: 5,
+      statement:
+        "A pilha Pt │ H₂(1 atm) │ H⁺(x) ║ Cu²⁺(1,0 mol/L) │ Cu marca 0,518 V a 25 °C. Qual é o pH da solução do lado do hidrogênio? (E°red Cu²⁺/Cu = +0,34 V; use 0,0592 V)",
+      answer: 3.01,
+      unit: "(pH)",
+      tolerance: 0.005,
+      hint: "H₂ + Cu²⁺ → 2 H⁺ + Cu, com n = 2 e Q = [H⁺]².",
+      solution: [
+        "E = 0,34 − (0,0592/2)·log [H⁺]² = 0,34 + 0,0592·pH",
+        "pH = (0,518 − 0,34)/0,0592",
+        "pH ≈ **3,01**. É o princípio do medidor de pH: ele mede tensão.",
+      ],
+    },
   ],
   "quimica/orbital-molecular": [
     {
@@ -730,6 +840,36 @@ export const exercisesU3: Record<string, Exercise[]> = {
       tolerance: 0.01,
       hint: "Conte os elétrons de valência: C (4) + N (5) + 1 da carga.",
       solution: ["Elétrons de valência: 4 + 5 + 1 = 10, como no N₂", "Mesma ocupação: σ2s² σ*2s² π2p⁴ σ2p²", "Ordem = (8 − 2)/2 = **3**: ligação tripla, como no N₂ e no CO."],
+    },
+    {
+      id: "ex-om-9",
+      level: 4,
+      statement:
+        "Quantos elétrons desemparelhados tem o íon B₂⁻ (7 elétrons de valência, ordem de níveis com mistura s-p)?",
+      answer: 1,
+      unit: "e⁻",
+      tolerance: 0.001,
+      hint: "Depois de σ2s² σ*2s², os próximos 3 elétrons vão para o par π2p.",
+      solution: [
+        "σ2s² σ*2s² usam 4 elétrons; sobram 3",
+        "π2p tem dois orbitais de mesma energia: Hund põe 1 em cada, e o 3º emparelha com um deles",
+        "Sobra **1** desemparelhado. A ordem de ligação é (2 + 3 − 2)/2 = 1,5.",
+      ],
+    },
+    {
+      id: "ex-om-10",
+      level: 5,
+      statement:
+        "A energia de ligação do H₂ é 432 kJ/mol. Qual é o maior comprimento de onda de luz capaz de quebrar uma molécula de H₂, em nm? Use h = 6,626 × 10⁻³⁴ J·s, c = 2,998 × 10⁸ m/s e N_A = 6,022 × 10²³ mol⁻¹.",
+      answer: 276.9,
+      unit: "nm",
+      tolerance: 0.003,
+      hint: "Um fóton por molécula: divida a energia por N_A e use λ = hc/E.",
+      solution: [
+        "Por molécula: 432 000 / 6,022 × 10²³ = 7,174 × 10⁻¹⁹ J",
+        "λ = hc/E = 1,9865 × 10⁻²⁵ / 7,174 × 10⁻¹⁹ = 2,769 × 10⁻⁷ m",
+        "λ ≈ **277 nm**, no ultravioleta: luz visível não tem energia para isso, por mais intensa que seja.",
+      ],
     },
   ],
   "quimica/solidos-liquidos": [
@@ -830,6 +970,38 @@ export const exercisesU3: Record<string, Exercise[]> = {
         "expoente: −(40 700 / 8,314) × 4,147 × 10⁻⁴ = −2,030",
         "P₂ = 101,325 × e^(−2,030) = **13,3 kPa**",
         "O valor medido é cerca de 12,3 kPa: a equação supõe ΔHvap constante, e longe de 100 °C o erro passa de 5 %.",
+      ],
+    },
+    {
+      id: "ex-sl-10",
+      level: 4,
+      statement:
+        "O cloreto de césio tem um Cs⁺ no centro e Cl⁻ nos vértices de um cubo. Os íons se tocam na diagonal do cubo. Com raios de 174 pm (Cs⁺) e 181 pm (Cl⁻), qual é a densidade? (M = 168,36 g/mol; N_A = 6,022 × 10²³ mol⁻¹)",
+      answer: 4.06,
+      unit: "g/cm³",
+      tolerance: 0.006,
+      hint: "Diagonal do cubo: a√3 = 2·(r⁺ + r⁻). Há 1 par CsCl por célula.",
+      solution: [
+        "a = 2 × (174 + 181)/√3 = 710/1,732 ≈ 409,9 pm",
+        "a³ = (4,099 × 10⁻⁸ cm)³ ≈ 6,888 × 10⁻²³ cm³",
+        "1 par por célula: 8 × ⅛ Cl⁻ e 1 Cs⁺",
+        "ρ = 168,36/(6,022 × 10²³ × 6,888 × 10⁻²³) ≈ **4,06 g/cm³** (medido: 3,99)",
+      ],
+    },
+    {
+      id: "ex-sl-11",
+      level: 5,
+      statement:
+        "Uma amostra de alumínio (CFC, a = 404,95 pm, M = 26,982 g/mol) tem densidade medida de 2,697 g/cm³. Se a diferença para a densidade do cristal perfeito viesse só de posições vazias na rede, que fração das posições estaria vazia, em %? (N_A = 6,022 × 10²³ mol⁻¹)",
+      answer: 0.071,
+      unit: "%",
+      tolerance: 0.006,
+      hint: "Calcule a densidade do cristal perfeito com 4 algarismos ou mais. A fração vazia é 1 − ρ/ρ_perfeito.",
+      solution: [
+        "a³ = (4,0495 × 10⁻⁸)³ = 6,6406 × 10⁻²³ cm³",
+        "Cristal perfeito: 4 × 26,982/(6,022 × 10²³ × 6,6406 × 10⁻²³) = 2,6989 g/cm³",
+        "Fração vazia: 1 − 2,697/2,6989 ≈ 7 × 10⁻⁴ = **0,07 %**",
+        "É uma diferença pequena de dois números grandes: arredondar cedo destrói o resultado.",
       ],
     },
   ],

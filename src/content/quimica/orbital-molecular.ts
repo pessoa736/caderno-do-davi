@@ -204,6 +204,7 @@ Espécies com o mesmo número de elétrons de valência e a mesma ordem dos nív
     {
       id: "orbital-molecular-q1",
       kind: "mcq",
+      nivel: 1,
       prompt: "O que caracteriza um orbital molecular antiligante?",
       options: [
         "Tem energia menor que os orbitais atômicos de origem",
@@ -216,44 +217,9 @@ Espécies com o mesmo número de elétrons de valência e a mesma ordem dos nív
         "No antiligante as ondas se subtraem entre os núcleos: surge um plano nodal e a energia fica acima da dos orbitais atômicos. Elétrons ali desestabilizam a molécula. Energia menor é a do ligante; o antiligante comporta 2 elétrons como qualquer orbital; e ele existe em toda molécula (vazio ou não).",
     },
     {
-      id: "orbital-molecular-q2",
-      kind: "num",
-      prompt: "Qual é a ordem de ligação do N₂?",
-      answer: 3,
-      tolerance: 0.01,
-      explanation:
-        "10 elétrons de valência: σ2s² σ*2s² π2p⁴ σ2p². Ligantes 8, antiligantes 2: (8 − 2)/2 = 3. Quem soma os do σ*2s como ligantes chega a 5; quem esquece de dividir por 2 chega a 6.",
-    },
-    {
-      id: "orbital-molecular-q3",
-      kind: "num",
-      prompt: "Qual é a ordem de ligação do íon superóxido, O₂⁻?",
-      answer: 1.5,
-      tolerance: 0.01,
-      explanation:
-        "13 elétrons de valência: σ2s² σ*2s² σ2p² π2p⁴ π*2p³. Ligantes 8, antiligantes 5: (8 − 5)/2 = 1,5. O elétron extra entrou num π* e enfraqueceu a ligação em relação ao O₂ (ordem 2).",
-    },
-    {
-      id: "orbital-molecular-q4",
-      kind: "mcq",
-      prompt: "Qual destas moléculas é paramagnética?",
-      options: ["N₂", "F₂", "O₂", "C₂"],
-      correct: 2,
-      explanation:
-        "O O₂ tem 2 elétrons nos π*2p, um em cada orbital: 2 desemparelhados. N₂ e F₂ têm tudo emparelhado. O C₂, com a ordem de níveis correta (mistura s-p), tem π2p⁴ completo e é diamagnético.",
-    },
-    {
-      id: "orbital-molecular-q5",
-      kind: "mcq",
-      prompt: "Ordene a força da ligação O–O em O₂⁺, O₂ e O₂⁻.",
-      options: ["O₂⁻ > O₂ > O₂⁺", "O₂⁺ > O₂ > O₂⁻", "As três são iguais: é a mesma ligação dupla", "O₂ > O₂⁺ > O₂⁻"],
-      correct: 1,
-      explanation:
-        "Ordens: O₂⁺ 2½, O₂ 2, O₂⁻ 1½. Tirar um elétron do π* (antiligante) fortalece; pôr um enfraquece. Quem pensa que 'mais elétrons = mais ligação' inverte a ordem; a estrutura de Lewis não distingue as três.",
-    },
-    {
       id: "orbital-molecular-q6",
       kind: "mcq",
+      nivel: 1,
       prompt: "Por que o He₂ não existe como molécula estável?",
       options: [
         "Porque o hélio não tem elétrons de valência",
@@ -266,18 +232,39 @@ Espécies com o mesmo número de elétrons de valência e a mesma ordem dos nív
         "He₂ teria σ1s² σ*1s²: (2 − 2)/2 = 0, sem ganho de energia em relação a dois átomos separados. O hélio tem elétrons (1s²); 'gás nobre' é uma descrição, não a explicação; e núcleos se repelem.",
     },
     {
-      id: "orbital-molecular-q7",
+      id: "orbital-molecular-q2",
       kind: "num",
-      prompt: "Quantos elétrons desemparelhados tem o B₂ (com a ordem de níveis correta para ele)?",
-      answer: 2,
+      nivel: 2,
+      prompt: "Qual é a ordem de ligação do N₂?",
+      answer: 3,
       tolerance: 0.01,
-      unit: "e⁻",
       explanation:
-        "6 elétrons de valência; com mistura s-p: σ2s² σ*2s² π2p². Os dois elétrons nos π ficam um em cada orbital (Hund): 2 desemparelhados, e o B₂ é paramagnético, como se mede. Com a ordem do O₂ (σ2p abaixo de π) daria 0.",
+        "10 elétrons de valência: σ2s² σ*2s² π2p⁴ σ2p². Ligantes 8, antiligantes 2: (8 − 2)/2 = 3. Quem soma os do σ*2s como ligantes chega a 5; quem esquece de dividir por 2 chega a 6.",
+    },
+    {
+      id: "orbital-molecular-q3",
+      kind: "num",
+      nivel: 2,
+      prompt: "Qual é a ordem de ligação do íon superóxido, O₂⁻?",
+      answer: 1.5,
+      tolerance: 0.01,
+      explanation:
+        "13 elétrons de valência: σ2s² σ*2s² σ2p² π2p⁴ π*2p³. Ligantes 8, antiligantes 5: (8 − 5)/2 = 1,5. O elétron extra entrou num π* e enfraqueceu a ligação em relação ao O₂ (ordem 2).",
+    },
+    {
+      id: "orbital-molecular-q4",
+      kind: "mcq",
+      nivel: 2,
+      prompt: "Qual destas moléculas é paramagnética?",
+      options: ["N₂", "F₂", "O₂", "C₂"],
+      correct: 2,
+      explanation:
+        "O O₂ tem 2 elétrons nos π*2p, um em cada orbital: 2 desemparelhados. N₂ e F₂ têm tudo emparelhado. O C₂, com a ordem de níveis correta (mistura s-p), tem π2p⁴ completo e é diamagnético.",
     },
     {
       id: "orbital-molecular-q8",
       kind: "mcq",
+      nivel: 2,
       prompt: "Qual é a principal vantagem da TOM sobre a estrutura de Lewis no caso do O₂?",
       options: [
         "Prevê que o O₂ tem ligação tripla",
@@ -288,6 +275,94 @@ Espécies com o mesmo número de elétrons de valência e a mesma ordem dos nív
       correct: 1,
       explanation:
         "A TOM dá ordem 2 (a dupla de Lewis) e 2 elétrons desemparelhados nos π*, o que explica o O₂ líquido preso num ímã. Lewis desenha todos emparelhados. Uma diatômica é sempre linear, então não há geometria angular a prever.",
+    },
+    {
+      id: "orbital-molecular-q5",
+      kind: "mcq",
+      nivel: 3,
+      prompt: "Ordene a força da ligação O–O em O₂⁺, O₂ e O₂⁻.",
+      options: ["O₂⁻ > O₂ > O₂⁺", "O₂⁺ > O₂ > O₂⁻", "As três são iguais: é a mesma ligação dupla", "O₂ > O₂⁺ > O₂⁻"],
+      correct: 1,
+      explanation:
+        "Ordens: O₂⁺ 2½, O₂ 2, O₂⁻ 1½. Tirar um elétron do π* (antiligante) fortalece; pôr um enfraquece. Quem pensa que 'mais elétrons = mais ligação' inverte a ordem; a estrutura de Lewis não distingue as três.",
+    },
+    {
+      id: "orbital-molecular-q7",
+      kind: "num",
+      nivel: 3,
+      prompt: "Quantos elétrons desemparelhados tem o B₂ (com a ordem de níveis correta para ele)?",
+      answer: 2,
+      tolerance: 0.01,
+      unit: "e⁻",
+      explanation:
+        "6 elétrons de valência; com mistura s-p: σ2s² σ*2s² π2p². Os dois elétrons nos π ficam um em cada orbital (Hund): 2 desemparelhados, e o B₂ é paramagnético, como se mede. Com a ordem do O₂ (σ2p abaixo de π) daria 0.",
+    },
+    {
+      id: "orbital-molecular-q9",
+      kind: "num",
+      nivel: 3,
+      prompt: "O NO tem 11 elétrons de valência. Usando a ordem de níveis das diatômicas até o N₂, qual é a ordem de ligação?",
+      answer: 2.5,
+      unit: "(ordem)",
+      tolerance: 0.001,
+      explanation:
+        "São 8 elétrons ligantes (σ2s, π2p, σ2p) e 3 antiligantes (2 no σ*2s e 1 no π*2p): (8 − 3)/2 = 2,5. O elétron que sobra está num antiligante, sozinho, e por isso o NO é um radical paramagnético.",
+    },
+    {
+      id: "orbital-molecular-q10",
+      kind: "mcq",
+      nivel: 4,
+      prompt: "Tirar um elétron do NO encurta a ligação (115 → 106 pm); tirar um do N₂ alonga (110 → 112 pm). Por quê?",
+      options: [
+        "No NO sai um elétron antiligante, e no N₂, um ligante",
+        "No NO sai um elétron ligante, e no N₂, um antiligante",
+        "Todo cátion é menor que a molécula neutra; o N₂ é uma exceção experimental",
+        "O NO tem número ímpar de elétrons, e emparelhar sempre encurta a ligação",
+      ],
+      correct: 0,
+      explanation:
+        "O elétron mais alto do NO está num π*: sem ele a ordem sobe de 2,5 para 3. O mais alto do N₂ está num σ2p ligante: sem ele a ordem cai de 3 para 2,5. O que decide é o orbital de onde o elétron sai, e não a carga.",
+    },
+    {
+      id: "orbital-molecular-q12",
+      kind: "num",
+      nivel: 4,
+      prompt: "O carbeto de cálcio, CaC₂, tem o íon C₂²⁻. Qual é a ordem de ligação nesse íon?",
+      answer: 3,
+      unit: "(ordem)",
+      tolerance: 0.001,
+      explanation:
+        "C₂ tem 8 elétrons de valência; com mais 2 são 10, como no N₂: ordem 3. Os dois elétrons a mais entram no σ2p, que é ligante. É por isso que, com água, o carbeto libera acetileno, H–C≡C–H.",
+    },
+    {
+      id: "orbital-molecular-q11",
+      kind: "mcq",
+      nivel: 5,
+      prompt: "A molécula O₂ perde um elétron com 12,1 eV, menos que o átomo O (13,6 eV). A N₂ precisa de 15,6 eV, mais que o átomo N (14,5 eV). O que explica?",
+      options: [
+        "O elétron sai de um π* no O₂, acima dos 2p do átomo, e de um orbital ligante no N₂, abaixo deles",
+        "A ligação do O₂ é dupla, mais fraca que a tripla, e por isso solta elétrons mais fácil",
+        "O O₂ é paramagnético, e elétron desemparelhado não tem energia de ligação com o núcleo",
+        "O oxigênio é mais eletronegativo que o nitrogênio",
+      ],
+      correct: 0,
+      explanation:
+        "O diagrama de OM mostra a escada: antiligante fica acima dos orbitais atômicos de origem, ligante fica abaixo. Tirar do π* é mais barato que tirar do átomo; tirar do σ ou π ligante é mais caro. A força da ligação não responde: ela diz quanto custa separar os átomos, não quanto custa tirar um elétron.",
+    },
+    {
+      id: "orbital-molecular-q13",
+      kind: "mcq",
+      nivel: 5,
+      prompt: "Se não houvesse mistura s-p e o σ2p ficasse abaixo do π2p em todo o 2º período, o que a TOM preveria para B₂ e C₂?",
+      options: [
+        "B₂ diamagnética e C₂ paramagnética, o contrário do que se mede",
+        "B₂ e C₂ paramagnéticas",
+        "B₂ e C₂ com ordens de ligação trocadas",
+        "Nada mudaria: a ordem de ligação seria a mesma",
+      ],
+      correct: 0,
+      explanation:
+        "Sem mistura, o B₂ poria os 2 últimos elétrons juntos no σ2p, sem desemparelhados, e o C₂ poria σ2p² e um elétron em cada π2p, com 2 desemparelhados. O experimento mostra B₂ paramagnética e C₂ diamagnética. As ordens de ligação continuariam 1 e 2: só o magnetismo denuncia a ordem errada.",
     },
   ],
   problemIds: ["quimica-ordem-ligacao"],
