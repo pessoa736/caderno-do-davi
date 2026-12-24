@@ -1678,6 +1678,25 @@ if (only("party")) {
   await B.tap(`(b)=>b.offsetParent`, '[data-reagir="🔥"]');
   check("party: a reação da Bia sobe na tela da Ana", !!(await A.waitFor(`!!document.querySelector('[data-reacao="🔥"]') || null`, 4000)));
 
+  // Caio sai e volta à mesma party na mesma página: ela se recarrega sozinha e retoma o convite, sem guardar a senha
+  await C.ev("window.__antesDaVolta = true");
+  await C.tap(`(b)=>b.offsetParent`, "[data-sair]");
+  await naTela(C, "lobby");
+  check("party: quando o Caio sai, a sala da Ana fica com dois", !!(await A.waitFor(`document.querySelectorAll("[data-jogador]").length===2 || null`, 10000)));
+  await C.waitFor(`document.querySelector('[data-anuncio="Turma do fundão"] button')`, 15000);
+  await sleep(700);
+  await C.tap(`(b)=>b.offsetParent`, '[data-anuncio="Turma do fundão"] button');
+  await C.waitFor(`document.querySelector("[data-senha-entrar]")`);
+  await digitar(C, "[data-senha-entrar]", "bora");
+  await C.tap(`(b)=>b.offsetParent && /Entrar/.test(b.innerText)`, '[data-anuncio="Turma do fundão"] button[type=submit]');
+  const pediu = await C.waitFor(`!window.__antesDaVolta && document.querySelector('[data-tela="convite"] [data-senha-entrar]') ? "sim" : null`, 12000);
+  const guardou = await C.ev(`JSON.stringify(Object.entries(sessionStorage))`);
+  check("party: voltar à mesma party recarrega a página e retoma o convite, sem guardar a senha", pediu === "sim" && !/bora/.test(guardou), `${pediu} ${guardou}`);
+  await sleep(500);
+  await digitar(C, "[data-senha-entrar]", "bora");
+  await C.tap(`(b)=>b.offsetParent`, "[data-entrar-convite]");
+  check("party: Caio está de volta à sala, e a Ana vê os três", !!(await naTela(C, "sala", 12000)) && !!(await A.waitFor(`document.querySelectorAll("[data-jogador]").length===3 || null`, 10000)));
+
   passo("três na sala");
   // fase 1: horários
   await A.tap(`(b)=>b.offsetParent`, "[data-comecar]");
@@ -1838,6 +1857,16 @@ if (only("party")) {
   check("party: tocar na Bia mostra a semana dela no host", !!(await A.waitFor(`/Semana de Bia/.test(document.querySelector('[data-tela="semana"]').innerText) || null`)));
   await A.shot("party-semana-bia");
   await B.shot("party-semana-da-bia");
+
+  // a semana como imagem: PNG de verdade, uma pessoa ou todo mundo (o mais alto), feita no aparelho
+  const imagem = async (rotulo) => {
+    await A.ev(`(()=>{window.__img=null;navigator.canShare=undefined;if(!window.__clique){window.__clique=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download)window.__img={nome:this.download,href:this.href};else window.__clique.call(this)}}return true})()`);
+    await A.tap(`(b)=>b.offsetParent && b.innerText.trim()===${JSON.stringify(rotulo)}`, "[data-imagem] button");
+    return A.waitFor(`(async()=>{if(!window.__img)return null;const b=await(await fetch(window.__img.href)).blob();const i=await createImageBitmap(b);const d=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});return {nome:window.__img.nome,tipo:b.type,w:i.width,h:i.height,dados:d.split(",")[1]}})()`, 10000);
+  };
+  const [umaS, todasS] = [await imagem("Imagem desta semana"), await imagem("Imagem de todo mundo")];
+  for (const [i, n] of [[umaS, "party-imagem-uma"], [todasS, "party-imagem-todas"]]) if (i?.dados) fs.writeFileSync(`${OUT}/${n}.png`, Buffer.from(i.dados, "base64"));
+  check("party: a semana vira PNG, de uma pessoa e de todo mundo", umaS?.tipo === "image/png" && umaS.w === 1080 && umaS.nome === "minha-semana.png" && todasS?.w === 1080 && todasS.nome === "nossa-semana.png" && todasS.h > umaS.h * 1.8, JSON.stringify([umaS, todasS].map((i) => i && { ...i, dados: i.dados?.length })));
 
   passo("semanas conferidas");
   // fim: Caio sai, Ana fecha, Bia vê o fim

@@ -26,6 +26,25 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 type TelaLocal = { k: "titulo" } | { k: "lobby" } | { k: "criar" } | { k: "convite"; sala: string; host: string; comSenha: boolean } | { k: "entrando" } | { k: "fim"; motivo: string };
 
+type Volta = { sala: string; host: string; comSenha: boolean };
+const CHAVE_VOLTA = "caderno:party-volta";
+function guardarVolta(v: Volta) {
+  try {
+    sessionStorage.setItem(CHAVE_VOLTA, JSON.stringify({ ...v, em: Date.now() }));
+  } catch {}
+}
+/** A volta guardada antes da recarga, uma vez só e por no máximo 30 s. O formato é o mesmo do convite, e passa pela mesma leitura. */
+function pegarVolta(): Volta | null {
+  try {
+    const j = JSON.parse(sessionStorage.getItem(CHAVE_VOLTA) ?? "null") as (Volta & { em: number }) | null;
+    sessionStorage.removeItem(CHAVE_VOLTA);
+    if (!j || !(Date.now() - j.em < 30_000)) return null;
+    return lerConvite(`entrar=${j.sala}.${j.host}${j.comSenha ? ".s" : ""}`);
+  } catch {
+    return null;
+  }
+}
+
 const semSessao = (): Visao | null => null;
 const semAssinar = () => () => {};
 
@@ -180,9 +199,18 @@ export function PartyJogo() {
 
   // ------------------------------------------------ entrar e criar
 
+  // A Trystero não religa quem sai de uma sala e volta a ela na mesma página: os outros não o veem mais.
+  // Na segunda vez a página se recarrega e entra sozinha (a senha não é guardada: se houver, a pessoa digita de novo).
+  const jaEntrei = useRef(new Set<string>());
   const entrar = useCallback(
     async (sala: string, host: string, senha: string) => {
       setTela({ k: "entrando" });
+      if (jaEntrei.current.has(sala)) {
+        guardarVolta({ sala, host, comSenha: !!senha });
+        location.reload();
+        return;
+      }
+      jaEntrei.current.add(sala);
       setPronto(false);
       try {
         const s = await entrarParty({ rede, sala, host, senha, eu: meuPerfil() });
@@ -194,6 +222,15 @@ export function PartyJogo() {
     },
     [rede],
   );
+
+  // depois da recarga, termina a volta que a pessoa já tinha pedido
+  useEffect(() => {
+    if (!montado) return;
+    const v = pegarVolta();
+    if (!v) return;
+    if (v.comSenha) setTela({ k: "convite", ...v });
+    else void entrar(v.sala, v.host, "");
+  }, [montado, entrar]);
 
   const criar = useCallback(
     async (c: ConfigCriar) => {

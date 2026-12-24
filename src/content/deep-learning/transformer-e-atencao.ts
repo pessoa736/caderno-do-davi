@@ -372,5 +372,5 @@ Para **usar**, há dois caminhos. Por **API**, o texto vai para o servidor de qu
         "O contexto cresce 8 vezes e a matriz é n², então 8² = 64. Os parâmetros (W_Q, W_K, W_V, W_O) dependem de d_model, não de n: o mesmo modelo lê textos de qualquer tamanho. Paralelismo muda o tempo de relógio, não a quantidade de contas nem de memória. A codificação de posição é o que pode precisar de ajuste para posições que o treino nunca viu.",
     },
   ],
-  problemIds: [],
+  problemIds: ["dl-atencao"],
 };

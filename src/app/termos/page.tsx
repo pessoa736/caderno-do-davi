@@ -118,7 +118,8 @@ export default function Termos() {
         </p>
         <p>
           A Party da grade é um jogo entre navegadores e funciona de outro jeito: veja a seção 4. Ela não guarda nada da party depois que
-          a party fecha.
+          a party fecha. Só quando você sai e volta à mesma party o endereço dela fica anotado nesta aba enquanto a página recarrega, por
+          até 30 segundos, sem a senha.
         </p>
         <p>
           Nada disso identifica você: não há nome, e-mail, senha nem identificador de aparelho. Sem esse armazenamento o site funciona, mas

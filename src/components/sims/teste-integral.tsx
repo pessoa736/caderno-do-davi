@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { Chip, Knob, Readout, HALO } from "./controls";
 import { fmt } from "@/lib/compare";
 import { integralP, caminho } from "@/lib/calculo";
-import { IdxSvg } from "@/lib/idx";
+import { Idx, IdxSvg } from "@/lib/idx";
 
 const W = 300;
 const H = 150;
@@ -103,9 +103,11 @@ export default function TesteIntegral() {
         ]}
       />
       <p className="text-xs text-muted-foreground">
-        Cada termo 1/nᵖ é um retângulo de base 1. Por cima da curva, a área deles passa da área sob 1/xᵖ de 1 a N + 1; por baixo, sem o primeiro termo, fica abaixo da
-        área de 1 a N. A soma fica presa entre as duas integrais: se ∫₁^∞ é finita (p &gt; 1), a soma tem teto e converge; se não é (p ≤ 1), a soma vai junto para o
-        infinito. Passe p por 1 e veja a linha tracejada do teto sumir.
+        <Idx>
+          Cada termo 1/nᵖ é um retângulo de base 1. Por cima da curva, a área deles passa da área sob 1/xᵖ de 1 a N + 1; por baixo, sem o primeiro termo, fica abaixo da
+          área de 1 a N. A soma fica presa entre as duas integrais: se ∫₁^∞ é finita (p &gt; 1), a soma tem teto e converge; se não é (p ≤ 1), a soma vai junto para o
+          infinito. Passe p por 1 e veja a linha tracejada do teto sumir.
+        </Idx>
       </p>
     </div>
   );

@@ -382,5 +382,5 @@ Esse gradiente é muito ruidoso. Subtrair uma **linha de base** b(s) de Gₜ nã
         "Três passos a −0,5 já custam mais que o −1 do buraco. O agente otimiza o número que recebe, e a política ótima muda com a recompensa, mesmo com γ igual. \"Mais cuidado\" é o efeito de um custo menor, não maior. A meta continua +1; só ficou cara de alcançar. É o problema de desenhar a recompensa.",
     },
   ],
-  problemIds: [],
+  problemIds: ["dl-q-learning"],
 };

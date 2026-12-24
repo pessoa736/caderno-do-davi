@@ -3,10 +3,11 @@ import type { Json, Problem } from "../types";
 import { quimicaProblems } from "./quimica";
 import { estaticaProblems } from "./estatica";
 import { estaticaLuaProblems } from "./estatica-lua";
+import { deepLearningProblems } from "./deep-learning";
 import { comVariacoes } from "./casos";
 
 // Cada problema chega a 10 casos: os escritos à mão e variações deles (casos.ts).
-export const problems: Problem[] = [...quimicaProblems, ...estaticaProblems, ...estaticaLuaProblems].map(comVariacoes);
+export const problems: Problem[] = [...quimicaProblems, ...estaticaProblems, ...estaticaLuaProblems, ...deepLearningProblems].map(comVariacoes);
 
 export function getProblem(id: string): Problem | undefined {
   return problems.find((p) => p.id === id);

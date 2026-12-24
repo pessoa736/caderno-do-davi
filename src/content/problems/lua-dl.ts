@@ -1,0 +1,117 @@
+// Lua Lab da Unidade 3 de Deep Learning: blocos (a resposta, na ordem), armadilhas e o plano em português.
+import type { LuaSpec } from "./lua.ts";
+
+export const luaDeepLearning: Record<string, LuaSpec> = {
+  "dl-q-learning": {
+    signature: "function qLearning(Q, passos, alfa, gama)",
+    blocks: [
+      "  for _, p in ipairs(passos) do",
+      "    local futuro = 0",
+      "    if not p.fim then\n      futuro = math.max(table.unpack(Q[p.prox]))\n    end",
+      "    local alvo = p.r + gama * futuro",
+      "    local q = Q[p.s][p.a]",
+      "    Q[p.s][p.a] = q + alfa * (alvo - q)",
+      "  end",
+      "  return Q",
+    ],
+    distractors: [
+      "    if not p.fim then\n      futuro = Q[p.prox][p.a]\n    end",
+      "    local alvo = p.r + futuro",
+      "    Q[p.s][p.a] = alfa * alvo",
+    ],
+    pseudo: [
+      "para cada passo, na ordem:",
+      "  futuro = maior valor do estado seguinte, ou 0 se o episódio acabou",
+      "  alvo = r + γ · futuro",
+      "  anda uma fração α da distância entre o valor atual e o alvo",
+      "devolve a tabela",
+    ],
+    note: "Retorne a própria tabela `Q`, corrigida. Estados e ações contam a partir de **1**.",
+    hints: [
+      "`table.unpack(lista)` espalha os itens, e `math.max` aceita quantos vierem.",
+      "O futuro usa o **maior** valor do estado seguinte, não o da ação que acabou de ser tomada. É o que faz do Q-learning um método off-policy.",
+      "Corrigir não é trocar: o valor novo é o antigo mais α vezes o erro.",
+    ],
+  },
+  "dl-iou": {
+    signature: "function iou(a, b)",
+    blocks: [
+      "  local larg = math.min(a[3], b[3])\n    - math.max(a[1], b[1])",
+      "  local alt = math.min(a[4], b[4])\n    - math.max(a[2], b[2])",
+      "  if larg <= 0 or alt <= 0 then return 0 end",
+      "  local inter = larg * alt",
+      "  local areaA = (a[3] - a[1]) * (a[4] - a[2])",
+      "  local areaB = (b[3] - b[1]) * (b[4] - b[2])",
+      "  return inter / (areaA + areaB - inter)",
+    ],
+    distractors: ["  return inter / (areaA + areaB)", "  if larg <= 0 and alt <= 0 then return 0 end"],
+    pseudo: [
+      "largura em comum: menor dos lados direitos − maior dos lados esquerdos",
+      "altura em comum: a mesma conta em y",
+      "se faltar uma das duas, não há interseção → 0",
+      "união = área de A + área de B − interseção",
+      "devolve interseção / união",
+    ],
+    note: "Cada caixa é `{x1, y1, x2, y2}`: `a[1]` é o x da esquerda e `a[3]`, o da direita.",
+    hints: [
+      "Basta uma direção sem sobreposição para as caixas não se tocarem: por isso `or`, e não `and`.",
+      "Somar as duas áreas conta a interseção duas vezes. Tire uma.",
+    ],
+  },
+  "dl-atencao": {
+    signature: "function atencao(q, K, V)",
+    blocks: [
+      "  local e, soma = {}, 0",
+      "  for i, k in ipairs(K) do\n    local s = 0",
+      "    for j = 1, #q do s = s + q[j] * k[j] end",
+      "    e[i] = math.exp(s / math.sqrt(#q))",
+      "    soma = soma + e[i]\n  end",
+      "  local pesos, saida = {}, {}",
+      "  for j = 1, #V[1] do saida[j] = 0 end",
+      "  for i, v in ipairs(V) do\n    pesos[i] = e[i] / soma",
+      "    for j = 1, #v do\n      saida[j] = saida[j] + pesos[i] * v[j]\n    end\n  end",
+      "  return { pesos = pesos, saida = saida }",
+    ],
+    distractors: ["    e[i] = math.exp(s)", "    e[i] = s / math.sqrt(#q)", "  for i, v in ipairs(V) do\n    pesos[i] = e[i]"],
+    pseudo: [
+      "para cada chave: s = q · k, divide por √d e passa pela exponencial; vai somando",
+      "saída começa zerada, do tamanho de um valor",
+      "para cada valor: peso = exponencial / soma",
+      "  soma peso × valor na saída, coordenada por coordenada",
+      "devolve os pesos e a saída",
+    ],
+    note: "Retorne `{ pesos = {0.67, 0.33}, saida = {6.7, 3.3} }`. `#q` é o tamanho da consulta, o d da fórmula.",
+    hints: [
+      "Softmax em dois tempos: primeiro as exponenciais e a soma delas, depois cada uma dividida pela soma.",
+      "Dividir por √d vem antes da exponencial. Sem isso, em dimensão alta, quase todo o peso cai numa palavra só.",
+      "A saída tem o tamanho dos valores, `#V[1]`, e não o da consulta.",
+    ],
+  },
+  "dl-zero-shot": {
+    signature: "function zeroShot(imagem, textos, tau)",
+    blocks: [
+      "  local function norma(v)\n    local s = 0\n    for _, x in ipairs(v) do s = s + x^2 end\n    return math.sqrt(s)\n  end",
+      "  local soma, melhor, maior = 0, 1, 0",
+      "  for i, t in ipairs(textos) do\n    local p = 0",
+      "    for j, x in ipairs(imagem) do p = p + x * t[j] end",
+      "    local cos = p / (norma(imagem) * norma(t))",
+      "    local e = math.exp(cos / tau)",
+      "    soma = soma + e",
+      "    if e > maior then melhor, maior = i, e end\n  end",
+      "  return { classe = melhor, prob = maior / soma }",
+    ],
+    distractors: ["    local cos = p", "    local e = math.exp(cos * tau)", "  return { classe = melhor, prob = maior }"],
+    pseudo: [
+      "norma(v) = raiz da soma dos quadrados",
+      "para cada frase: cosseno = produto escalar / (norma da imagem × norma da frase)",
+      "  e = exp(cosseno / τ); soma; guarda a maior e a posição dela",
+      "devolve a posição da maior e maior / soma",
+    ],
+    note: "Retorne `{ classe = 1, prob = 0.73 }`.",
+    hints: [
+      "Sem dividir pelos módulos, uma frase de vetor comprido ganha de uma frase parecida.",
+      "Temperatura **divide**: τ pequeno estica as diferenças e a resposta fica mais certa de si.",
+      "A maior semelhança tem a maior exponencial, então dá para achar a classe no mesmo laço.",
+    ],
+  },
+};

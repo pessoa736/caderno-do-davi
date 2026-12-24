@@ -329,5 +329,5 @@ O IoU pune os dois erros: pixel que sobra (falso positivo) aumenta a união, pix
         "O [CLS] resume a imagem inteira e não localiza nada. O DINOv2 não devolve máscara (isso é o SAM) nem classe (não tem cabeça de classificação). A correspondência sai dos vetores de patch, que descrevem regiões.",
     },
   ],
-  problemIds: [],
+  problemIds: ["dl-iou"],
 };

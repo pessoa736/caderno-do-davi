@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
 import { Info } from "@/components/ui/info";
 import { PassoLimites, PassoPerguntas } from "./agenda";
 import { LIMITE_JOGADORES, TODAS_AULAS, type EstadoPub, type JogadorPub, type PessoaSemana } from "@/lib/party-jogo";
+import { svgDaSemana } from "@/lib/party-imagem";
+import { mandarImagem, svgParaPng } from "@/lib/svg-png";
 import { DevemEstar, ListaGalera, PassoGalera } from "./galera";
 import { Avatar, AvatarDe, Botao, Confete, corDe, CORES, Hud, mola, molaMole, sigla, Tela, Titulo } from "./ui";
 
@@ -797,6 +799,46 @@ function LinhaSemana({
   );
 }
 
+/** Baixa ou compartilha a semana como PNG, feita no aparelho: a da pessoa que está na tela, ou a de todo mundo numa imagem só. */
+function ImagemDaSemana({ estado, pessoa, pessoas }: { estado: EstadoPub; pessoa: PessoaSemana; pessoas: PessoaSemana[] }) {
+  const [msg, setMsg] = useState("");
+  const [fazendo, setFazendo] = useState(false);
+  const fazer = async (quais: PessoaSemana[]) => {
+    setFazendo(true);
+    setMsg("Fazendo a imagem…");
+    try {
+      const corDaPessoa = (apelido: string) => {
+        const av = estado.jogadores.find((j) => j.apelido === apelido)?.avatar;
+        return av ? corDe(av.c) : "#888888";
+      };
+      const { svg, w, h } = svgDaSemana({ titulo: quais.length > 1 ? estado.nome : `A semana de ${quais[0].apelido}`, semestre: estado.semestre, pessoas: quais, cores: CORES, corDaPessoa, sigla });
+      const r = await mandarImagem(await svgParaPng(svg, w, h), quais.length > 1 ? "nossa-semana.png" : "minha-semana.png");
+      setMsg(r === "baixou" ? "Imagem salva." : "");
+    } catch {
+      setMsg("Não deu para fazer a imagem neste navegador. Tire um print da tela.");
+    } finally {
+      setFazendo(false);
+    }
+  };
+  return (
+    <div className="space-y-2" data-imagem>
+      <div className="flex flex-wrap gap-2">
+        <Botao variante="secundario" disabled={fazendo} onClick={() => fazer([pessoa])}>
+          Imagem desta semana
+        </Botao>
+        {pessoas.length > 1 && (
+          <Botao variante="secundario" disabled={fazendo} onClick={() => fazer(pessoas)}>
+            Imagem de todo mundo
+          </Botao>
+        )}
+      </div>
+      <p role="status" className="min-h-4 text-xs text-[#a99c84]">
+        {msg}
+      </p>
+    </div>
+  );
+}
+
 export function TelaSemana({ estado, meuId, souHost, aoSair }: { estado: EstadoPub; meuId: string; souHost: boolean; aoSair: () => void }) {
   const semana = estado.semana;
   const meuApelido = estado.jogadores.find((j) => j.id === meuId)?.apelido;
@@ -872,6 +914,7 @@ export function TelaSemana({ estado, meuId, souHost, aoSair }: { estado: EstadoP
           </ul>
         </div>
       )}
+      <ImagemDaSemana estado={estado} pessoa={pessoa} pessoas={pessoas} />
       <p className="flex items-center gap-1 text-xs text-[#a99c84]">
         Turma aberta não é vaga garantida.
         <Info jogo titulo="Sobre estas grades">

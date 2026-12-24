@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Arrow, Knob, Readout } from "./controls";
 import { fmt } from "@/lib/compare";
+import { Idx } from "@/lib/idx";
 
 export default function VigaBiapoiada() {
   const [L, setL] = useState(6);
@@ -86,8 +87,10 @@ export default function VigaBiapoiada() {
         ]}
       />
       <p className="text-xs text-muted-foreground">
-        R_B sai de ΣM_A = 0 (R_A some da equação porque passa por A); R_A sai de ΣFy = 0. O momento fletor máximo ocorre onde o cortante V troca de sinal — sempre sob uma
-        carga pontual.
+        <Idx>
+          R_B sai de ΣM_A = 0 (R_A some da equação porque passa por A); R_A sai de ΣFy = 0. O momento fletor máximo ocorre onde o cortante V troca de sinal — sempre sob uma
+          carga pontual.
+        </Idx>
       </p>
     </div>
   );

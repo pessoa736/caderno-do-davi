@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type { Exercise } from "@/content/exercises";
 import { NOME_NIVEL } from "@/content/types";
-import { Md } from "@/lib/md";
+import { Linha, Md } from "@/lib/md";
 import { close, parseNum } from "@/lib/compare";
 import { recordAnswer } from "@/lib/progress";
 import { Button } from "@/components/ui/button";
@@ -60,7 +60,9 @@ export function ExerciseCard({ ex, n, onAnswer, onNext, nextLabel = "Continuar" 
           placeholder="resultado"
           className="h-10 w-32 rounded-md border bg-background px-2 font-mono"
         />
-        <span className="text-sm text-muted-foreground">{ex.unit}</span>
+        <span className="text-sm text-muted-foreground">
+          <Linha text={ex.unit} />
+        </span>
         <Button type="submit" size="sm" disabled={!val.trim()}>
           Conferir
         </Button>

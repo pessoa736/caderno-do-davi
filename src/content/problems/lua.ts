@@ -3,6 +3,7 @@
 // o aluno decide ordem e descarta distratores. A correção continua no servidor.
 import type { Md } from "../types.ts";
 import { luaEstatica } from "./lua-estatica.ts";
+import { luaDeepLearning } from "./lua-dl.ts";
 
 export interface LuaSpec {
   signature: string; // primeira linha, fixa
@@ -539,4 +540,5 @@ export const luaSpecs: Record<string, LuaSpec> = {
     ],
   },
   ...luaEstatica,
+  ...luaDeepLearning,
 };

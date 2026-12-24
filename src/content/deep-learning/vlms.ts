@@ -328,5 +328,5 @@ Limitações que aparecem na prática:
         "Escores = cossenos/0,1: (5, 3; 4, 6). Linhas: −ln(e⁵/(e⁵ + e³)) = ln(1 + e⁻²) ≈ 0,1269; −ln(e⁶/(e⁴ + e⁶)) ≈ 0,1269; média 0,1269. Colunas: −ln(e⁵/(e⁵ + e⁴)) = ln(1 + e⁻¹) ≈ 0,3133; −ln(e⁶/(e³ + e⁶)) = ln(1 + e⁻³) ≈ 0,0486; média 0,1809. Perda = (0,1269 + 0,1809)/2 ≈ 0,1539 → 15,39. Quem faz só as linhas obtém 12,69: a perda do CLIP é simétrica.",
     },
   ],
-  problemIds: [],
+  problemIds: ["dl-zero-shot"],
 };

@@ -12,7 +12,7 @@ for (const [s, p] of [
   ["../src/content/calculo-2/index.ts", null],
   ["../src/content/redes-2/index.ts", null],
   ["../src/content/cts-2/index.ts", null],
-  ["../src/content/deep-learning/index.ts", null],
+  ["../src/content/deep-learning/index.ts", "../src/content/problems/deep-learning.ts"],
   ["../src/content/expressao-grafica/index.ts", null],
 ] as [string, string | null][]) {
   try {
@@ -2397,6 +2397,32 @@ let nEx = 0;
         if (pe2 && !pe2.escolhas.some((e) => e.code === pa.code && e.turma === pa.turma)) je(`${a} fechou ${pa.code} ${pa.turma} e a turma não está na semana`);
       }
     if (fim.pactos.length === 0) je("nenhum pacto fechou");
+    // a semana como imagem: XML certo mesmo com apelido maldoso (ele vem da rede), nada fora da folha, altura que cresce com as pessoas
+    {
+      const { svgDaSemana, caber, LARGURA } = await import("../src/lib/party-imagem.ts");
+      const { larguraTexto } = await import("../src/lib/largura-texto.ts");
+      const mau = '</text><script>alert("x")</script>&amp;\u0007\ud800 ' + "W".repeat(60);
+      const pessoas = [...fim.semana.pessoas, { ...fim.semana.pessoas[0], apelido: mau }, { ...fim.semana.pessoas[0], apelido: "Zé", escolhas: [], ch: 0 }];
+      const dados = { titulo: 'Turma "do" <fundão> & cia', semestre: "2027.1", cores: ["#5b9cff", "#ff6fae"], corDaPessoa: () => "#4fd18b", sigla: (n: string) => n.slice(0, 4) };
+      const { svg, w, h } = svgDaSemana({ ...dados, pessoas });
+      const uma = svgDaSemana({ ...dados, pessoas: [pessoas[0]] });
+      const pilha: string[] = [];
+      let bom = true;
+      const resto = svg.replace(/<(\/?)([a-z]+)((?: [a-z-]+="[^"<]*")*) ?(\/?)>/gi, (_, fecha, nome, _a, so) => {
+        if (fecha) bom &&= pilha.pop() === nome;
+        else if (!so) pilha.push(nome);
+        return "";
+      });
+      if (!bom || pilha.length || /[<>]|&(?!(amp|lt|gt|quot|#39);)|[\u0000-\u001f\ud800-\udfff]/.test(resto)) je(`imagem da semana: XML quebrado (${pilha.join()} ${resto.match(/.{0,30}[<>].{0,30}/)?.[0]})`);
+      if (/NaN|undefined|Infinity/.test(svg)) je("imagem da semana: número inválido no SVG");
+      if (w !== LARGURA || !(h > 2 * uma.h)) je(`imagem da semana: ${w}×${h} com ${pessoas.length} pessoas, ${uma.h} com uma`);
+      for (const m of svg.matchAll(/<text x="([\d.]+)" y="([\d.]+)" font-size="(\d+)"([^>]*)>([^<]*)</g)) {
+        const lado = /anchor="end"/.test(m[4]) ? 0 : larguraTexto(m[5].replace(/&[a-z#0-9]+;/g, "x"), +m[3]) / (/middle/.test(m[4]) ? 2 : 1);
+        if (+m[1] + lado > LARGURA || +m[2] > h) je(`imagem da semana: "${m[5].slice(0, 30)}" sai da folha`);
+      }
+      if (larguraTexto(caber("Fundamentos de Matemática para Engenharia", 200, 22), 22) > 200) je("caber() deixou passar do limite");
+      if (!pessoas[0].escolhas.every((e) => svg.includes(`Turma ${e.turma} · ${e.horario}`))) je("imagem da semana: faltou turma na lista");
+    }
     for (const pe2 of fim.semana.pessoas) {
       const bs = pe2.escolhas.flatMap((e) => e.blocos);
       const mesmaData = pe2.escolhas.every((e) => !/até|a partir/.test(e.horario));

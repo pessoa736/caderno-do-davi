@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Readout } from "./controls";
 import { fmt } from "@/lib/compare";
 import { cn } from "@/lib/utils";
+import { Idx } from "@/lib/idx";
 
 // Eletronegatividade de Pauling (valores usuais de tabela)
 const EN: Record<string, number> = {
@@ -75,8 +76,10 @@ export default function Eletronegatividade() {
         ]}
       />
       <p className="text-xs text-muted-foreground">
-        Os cortes 0,4 e 1,7 são convenções didáticas: o caráter iônico varia continuamente (estimativa de Pauling: 1 − e^(−Δχ²/4)). Contraexemplos: HF tem Δχ ≈ 1,8 e é
-        molecular/covalente; AlCl₃ (Δχ ≈ 1,55) forma dímeros covalentes na fase gasosa.
+        <Idx>
+          Os cortes 0,4 e 1,7 são convenções didáticas: o caráter iônico varia continuamente (estimativa de Pauling: 1 − e^(−Δχ²/4)). Contraexemplos: HF tem Δχ ≈ 1,8 e é
+          molecular/covalente; AlCl₃ (Δχ ≈ 1,55) forma dímeros covalentes na fase gasosa.
+        </Idx>
       </p>
     </div>
   );

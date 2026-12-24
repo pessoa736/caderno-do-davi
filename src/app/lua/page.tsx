@@ -18,7 +18,7 @@ export default function PlaygroundIndex() {
           escreva no editor. Tudo roda e é conferido no seu navegador, sem servidor.
         </p>
       </div>
-      {subjects.map((s) => (
+      {subjects.filter((s) => problems.some((p) => p.subject === s.id && luaSpecs[p.id])).map((s) => (
         <section key={s.id} className="space-y-3">
           <h2 className={`text-lg font-semibold ${subjectColor[s.id]}`}>{s.title}</h2>
           {s.topics.map((t) => {
