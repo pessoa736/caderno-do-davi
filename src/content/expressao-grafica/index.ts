@@ -32,7 +32,6 @@ export const expressaoGrafica: Subject = {
       title: "Cotagem, cortes e seções",
       topics: ["cortes-e-secoes"],
       focus: "alta",
-      missing: ["Cotagem: casos especiais e tolerâncias (NBR 17068)"],
     },
     {
       n: 3,

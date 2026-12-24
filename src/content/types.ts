@@ -82,7 +82,10 @@ export type SimulationId =
   | "clip-zero-shot"
   | "patches-vit"
   | "knn-poucos-rotulos"
-  | "iou-mascara";
+  | "iou-mascara"
+  | "vistas-peca"
+  | "perspectiva-bloco"
+  | "corte-bucha";
 
 export interface MindNode {
   label: string; // curto (≤ 28 caracteres) — cabe no celular

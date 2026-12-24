@@ -190,7 +190,7 @@ O objetivo: cada matéria começa do nada absoluto, supondo que a pessoa não sa
   - [x] Cálculo II (04/12): 6 simulações novas, uma por tópico (faixa ε, somas parciais, Taylor e raio, fatias das parciais, gradiente e derivada direcional, Lagrange na circunferência), com o bloco "preveja" em `src/components/sims/preveja.tsx` e as contas em `src/lib/calculo.ts`, conferidas no `npm test`. Quiz de 45 para 77 questões, de 12 a 14 por tópico, as 32 novas com nível e ao menos 2 no nível 5 por tópico. Exercícios de 41 para 64, de 10 a 11 por tópico, níveis 3 a 5, cada um recalculado por conta direta no `check-content.ts`. O validador cobra a meta nas matérias da lista `etapaG`.
   - [x] Cálculo (07/12): as 45 questões antigas ganharam nível, o quiz foi a 15 por tópico em ordem de nível e o validador cobra os 5 níveis; 6 simulações novas e nenhuma com palpite na frente.
   - [x] CTS II (07/12): 7 simulações com gráfico e quiz de 23 para 45, os 5 níveis em todo tópico. Sem exercícios, por ser argumentativa.
-  - [ ] Expressão Gráfica
+  - [x] Expressão Gráfica (24/12): 3 simulações, uma por tópico (peça de cubinhos com as três vistas nos dois diedros, bloco em isométrica e cavaleira com as medidas do papel, e cortes de uma bucha e de uma polia com o plano A–A arrastável), com o motor em `src/lib/eg.ts` conferido contra vistas desenhadas à mão. Quiz de 21 para 45, 15 por tópico, os 5 níveis em ordem. Exercícios de 20 para 34, de 11 a 12 por tópico.
   - [ ] Química Geral
   - [ ] Estática
   - [ ] Deep Learning
@@ -355,7 +355,7 @@ Base: Goodfellow, Bengio & Courville e Nielsen.
   - [x] `vistas-ortograficas` — 1º e 3º diedro (**lote 1**)
   - [x] `perspectivas` — isométrica e cavaleira (**lote de foco**)
 - Unidade 2
-  - [~] Cotagem, com casos especiais e sistemas (NBR 17068): o básico e os sistemas série × paralelo estão em `cortes-e-secoes`; os casos especiais e as tolerâncias, ainda não
+  - [x] Cotagem, com casos especiais e sistemas (NBR 17068), dentro de `cortes-e-secoes`: sistemas série × paralelo e, em 24/12, arcos, ângulos, chanfros, furos repetidos, cota de referência, tolerâncias, folga de encaixe (H7/g6) e cadeia fechada
   - [x] `cortes-e-secoes` (NBR 17067) (**lote 1**)
 - Unidade 3 — CAD (Fusion): modelagem → folha → vista explodida. Fica **fora do escopo do site**, porque é prática no software e não cabe em quiz. No máximo, um tópico de checklist da prova a partir de "dicas para a terceira prova".
 - Simulações candidatas: peça 3D simples girável com as 3 vistas geradas, alternando 1º e 3º diedro; plano de corte arrastável mostrando a vista cortada e a hachura; conversor de escala com régua.

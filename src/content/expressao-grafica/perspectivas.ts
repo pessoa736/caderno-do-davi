@@ -101,6 +101,11 @@ Quanto mais inclinado o eixo de fuga, mais se reduz.
       answer: "Profundidade de 15 mm no desenho (30 mm reduzidos a 1/2), com o furo em verdadeira grandeza na face frontal.",
     },
   ],
+  simulation: {
+    id: "perspectiva-bloco",
+    prompt:
+      "Em qual dos três desenhos a diagonal da face da frente sai com a medida real? Escolha um antes de olhar os números. Depois compare o furo nos três.",
+  },
   mindmap: {
     label: "Perspectivas",
     note: "Uma vista só, com as três dimensões.",
@@ -155,6 +160,7 @@ Quanto mais inclinado o eixo de fuga, mais se reduz.
     {
       id: "perspectivas-q1",
       kind: "mcq",
+      nivel: 1,
       prompt: "Na perspectiva isométrica, os dois eixos não verticais formam que ângulo com a horizontal?",
       options: ["30°", "45°", "60°", "120°"],
       correct: 0,
@@ -163,6 +169,7 @@ Quanto mais inclinado o eixo de fuga, mais se reduz.
     {
       id: "perspectivas-q2",
       kind: "mcq",
+      nivel: 1,
       prompt: "Qual medida pode ser tomada com a régua, em verdadeira grandeza, num desenho isométrico?",
       options: [
         "Uma aresta paralela a um dos eixos isométricos.",
@@ -175,17 +182,9 @@ Quanto mais inclinado o eixo de fuga, mais se reduz.
         "Só linhas paralelas aos eixos mantêm o tamanho real no desenho isométrico. Diagonais e chanfros se deformam, e o furo vira elipse.",
     },
     {
-      id: "perspectivas-q3",
-      kind: "num",
-      prompt: "Na projeção isométrica verdadeira (fator ≈ 0,816), quanto mede no desenho uma aresta real de 50 mm paralela a um eixo?",
-      answer: 40.82,
-      unit: "mm",
-      tolerance: 0.01,
-      explanation: "50 × √(2/3) = 50 × 0,8165 ≈ 40,8 mm. No desenho isométrico comum, a mesma aresta teria 50 mm.",
-    },
-    {
       id: "perspectivas-q4",
       kind: "mcq",
+      nivel: 1,
       prompt: "Qual é a principal característica da perspectiva cavaleira?",
       options: [
         "A face frontal aparece em verdadeira grandeza, e a profundidade recua num eixo oblíquo.",
@@ -198,8 +197,19 @@ Quanto mais inclinado o eixo de fuga, mais se reduz.
         "É uma projeção oblíqua com a frente paralela ao papel. Ângulos iguais é a isométrica; ponto de fuga é a perspectiva cônica.",
     },
     {
+      id: "perspectivas-q3",
+      kind: "num",
+      nivel: 2,
+      prompt: "Na projeção isométrica verdadeira (fator ≈ 0,816), quanto mede no desenho uma aresta real de 50 mm paralela a um eixo?",
+      answer: 40.82,
+      unit: "mm",
+      tolerance: 0.01,
+      explanation: "50 × √(2/3) = 50 × 0,8165 ≈ 40,8 mm. No desenho isométrico comum, a mesma aresta teria 50 mm.",
+    },
+    {
       id: "perspectivas-q5",
       kind: "num",
+      nivel: 2,
       prompt: "Cavaleira a 30°, com a convenção 30° → 2/3. Uma peça com 45 mm de profundidade terá que profundidade no desenho?",
       answer: 30,
       unit: "mm",
@@ -209,6 +219,7 @@ Quanto mais inclinado o eixo de fuga, mais se reduz.
     {
       id: "perspectivas-q6",
       kind: "mcq",
+      nivel: 2,
       prompt: "Uma chapa com vários furos e um contorno curvo numa face só. Qual perspectiva é mais rápida e por quê?",
       options: [
         "Cavaleira, com a face furada de frente, porque os furos ficam circulares.",
@@ -223,6 +234,7 @@ Quanto mais inclinado o eixo de fuga, mais se reduz.
     {
       id: "perspectivas-q7",
       kind: "mcq",
+      nivel: 2,
       prompt: "No desenho isométrico, um círculo de diâmetro d numa face da peça aparece como:",
       options: [
         "Uma elipse inscrita num losango de lado d.",
@@ -233,6 +245,106 @@ Quanto mais inclinado o eixo de fuga, mais se reduz.
       correct: 0,
       explanation:
         "O quadrado de lado d em volta do círculo vira um losango isométrico de lado d, e o círculo vira a elipse tangente aos lados desse losango.",
+    },
+    {
+      id: "perspectivas-q8",
+      kind: "num",
+      nivel: 3,
+      prompt: "No desenho isométrico de um cubo de aresta 50 mm, quanto mede no papel a diagonal maior da face de cima?",
+      answer: 86.6,
+      unit: "mm",
+      tolerance: 0.005,
+      explanation:
+        "A face vira um losango de lado 50 com ângulos de 120° e 60°. A diagonal maior mede 50·√3 ≈ 86,6 mm. Na peça, a diagonal tem 50·√2 ≈ 70,7 mm: linha fora dos eixos não se mede no desenho.",
+    },
+    {
+      id: "perspectivas-q9",
+      kind: "mcq",
+      nivel: 3,
+      prompt: "Duas arestas da peça são paralelas entre si, mas não a nenhum eixo. Uma tem 30 mm e a outra 60 mm. No desenho isométrico elas:",
+      options: [
+        "continuam paralelas e na proporção 1 : 2, mas não medem 30 e 60 mm.",
+        "continuam paralelas e medem 30 e 60 mm.",
+        "convergem para um ponto de fuga.",
+        "deixam de ser paralelas, porque cada uma se deforma de um jeito.",
+      ],
+      correct: 0,
+      explanation:
+        "A projeção é paralela: retas paralelas encolhem ou esticam pelo mesmo fator, então o paralelismo e a proporção ficam. O fator só é 1 nos eixos. Ponto de fuga é da perspectiva cônica.",
+    },
+    {
+      id: "perspectivas-q10",
+      kind: "num",
+      nivel: 3,
+      prompt: "Um bloco de 80 × 50 × 60 mm (largura × altura × profundidade) é desenhado em cavaleira a 45°, com redução de 1/2. Qual é a largura total do desenho no papel?",
+      answer: 101.21,
+      unit: "mm",
+      tolerance: 0.003,
+      explanation:
+        "A profundidade vira 60 × 1/2 = 30 mm a 45°, que avança 30·cos 45° ≈ 21,2 mm na horizontal. Somada à face da frente: 80 + 21,2 ≈ 101,2 mm. Somar 30 inteiros esquece que o eixo é inclinado.",
+    },
+    {
+      id: "perspectivas-q11",
+      kind: "num",
+      nivel: 4,
+      prompt: "Uma caixa de 60 × 40 × 30 mm (largura × profundidade × altura) é desenhada em isométrico, com medidas reais nos eixos. Qual é a altura total do desenho no papel?",
+      answer: 80,
+      unit: "mm",
+      tolerance: 0.002,
+      explanation:
+        "Do vértice mais baixo ao mais alto passa-se pela largura, pela profundidade e pela altura. Os eixos a 30° sobem sen 30° = 1/2 do que andam: 60/2 + 40/2 + 30 = 80 mm. É a conta que diz se o desenho cabe na folha.",
+    },
+    {
+      id: "perspectivas-q12",
+      kind: "mcq",
+      nivel: 4,
+      prompt: "No desenho isométrico de um cubo de arame, os 8 vértices aparecem em só 7 pontos do papel. Quais dois vértices coincidem?",
+      options: [
+        "Os extremos da diagonal do cubo que aponta para quem olha.",
+        "Dois vértices opostos da face de cima.",
+        "Os extremos de uma aresta vertical.",
+        "Os dois vértices mais afastados na horizontal.",
+      ],
+      correct: 0,
+      explanation:
+        "Na isométrica olha-se ao longo da diagonal do cubo, então ela vira um ponto: o vértice da frente em cima cobre o de trás embaixo. Os outros 6 formam um hexágono regular. É por isso que um cubo de arame em isométrica fica ambíguo e as arestas ocultas são deixadas de fora.",
+    },
+    {
+      id: "perspectivas-q13",
+      kind: "num",
+      nivel: 4,
+      prompt: "Um chanfro tira 30 mm de cada uma de duas arestas que saem do mesmo canto. No desenho isométrico, essas arestas formam 120° no papel. Quanto mede no papel a linha do chanfro, que na peça tem 30√2 ≈ 42,4 mm?",
+      answer: 51.96,
+      unit: "mm",
+      tolerance: 0.003,
+      explanation:
+        "Marque 30 mm em cada eixo e ligue os pontos: lado oposto a 120° num triângulo de lados 30 e 30, c = 30·√3 ≈ 52 mm. Noutro canto, com 60° no papel, o mesmo chanfro mediria 30 mm. Por isso não se mede a linha inclinada: marcam-se os extremos.",
+    },
+    {
+      id: "perspectivas-q14",
+      kind: "mcq",
+      nivel: 5,
+      prompt: "Na PROJEÇÃO isométrica verdadeira (fator 0,816 nos eixos), quanto mede o eixo maior da elipse de um círculo de diâmetro d desenhado numa face do cubo?",
+      options: [
+        "d, porque o diâmetro paralelo ao papel não encolhe.",
+        "0,816·d, porque tudo encolhe por esse fator.",
+        "1,22·d, como na elipse do desenho isométrico.",
+        "0,707·d, porque a face está inclinada.",
+      ],
+      correct: 0,
+      explanation:
+        "O fator 0,816 vale para as direções dos eixos. Em qualquer face há um diâmetro paralelo ao papel, e ele aparece com o tamanho real d. É o eixo maior. No DESENHO isométrico tudo é ampliado por 1/0,816, e aí ele vai a 1,22·d. O eixo menor da projeção é d/√3 ≈ 0,577·d.",
+    },
+    {
+      id: "perspectivas-q15",
+      kind: "num",
+      nivel: 5,
+      prompt: "Uma esfera de Ø 40 mm é apoiada sobre a peça, e o conjunto vai para o DESENHO isométrico (medidas reais nos eixos). Qual é o diâmetro do círculo que representa a esfera?",
+      answer: 48.99,
+      unit: "mm",
+      tolerance: 0.005,
+      explanation:
+        "Numa projeção ortogonal, o contorno da esfera é um círculo de diâmetro real, 40 mm. O desenho isométrico é essa projeção ampliada por √(3/2) ≈ 1,225, então o círculo tem 40 × 1,225 ≈ 49 mm. Com 40 mm, a esfera ficaria pequena demais ao lado da peça.",
     },
   ],
   problemIds: [],

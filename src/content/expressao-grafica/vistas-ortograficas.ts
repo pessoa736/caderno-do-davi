@@ -122,6 +122,11 @@ A escala principal vai na legenda. Um detalhe ampliado leva a sua própria escal
       answer: "1:50 → 84 × 70 mm; 1:20 → 210 × 175 mm. As duas cabem, mas 1:50 deixa espaço para cotar.",
     },
   ],
+  simulation: {
+    id: "vistas-peca",
+    prompt:
+      "Antes de trocar para o 3º diedro, diga para onde vai a vista superior e qual lateral passa a aparecer à direita da frontal. Depois escolha “canal escondido” e tente dizer quais linhas da frontal ficam tracejadas.",
+  },
   mindmap: {
     label: "Vistas ortográficas",
     note: "Projeções perpendiculares em verdadeira grandeza.",
@@ -182,6 +187,7 @@ A escala principal vai na legenda. Um detalhe ampliado leva a sua própria escal
     {
       id: "vistas-ortograficas-q1",
       kind: "mcq",
+      nivel: 1,
       prompt: "No 1º diedro (ABNT), onde fica a vista superior em relação à frontal?",
       options: ["Acima", "Abaixo", "À direita", "À esquerda"],
       correct: 1,
@@ -191,6 +197,7 @@ A escala principal vai na legenda. Um detalhe ampliado leva a sua própria escal
     {
       id: "vistas-ortograficas-q2",
       kind: "mcq",
+      nivel: 1,
       prompt: "No 1º diedro, a vista lateral ESQUERDA (peça vista pela esquerda) é desenhada:",
       options: ["à esquerda da frontal", "à direita da frontal", "acima da frontal", "abaixo da frontal"],
       correct: 1,
@@ -198,46 +205,9 @@ A escala principal vai na legenda. Um detalhe ampliado leva a sua própria escal
         "Lado oposto: olhou pela esquerda, desenha à direita. Quem marca \"à esquerda\" aplicou a regra do 3º diedro. As outras duas posições são das vistas superior e inferior.",
     },
     {
-      id: "vistas-ortograficas-q3",
-      kind: "mcq",
-      prompt: "Qual dimensão é comum às vistas superior e lateral?",
-      options: ["Largura", "Altura", "Profundidade", "Nenhuma"],
-      correct: 2,
-      explanation:
-        "A superior mostra largura × profundidade, e a lateral mostra profundidade × altura. A profundidade é a dimensão compartilhada, e ela \"gira\" 90° entre as duas, por isso se usa a linha a 45°. Largura é comum à frontal e à superior; altura, à frontal e à lateral.",
-    },
-    {
-      id: "vistas-ortograficas-q4",
-      kind: "num",
-      prompt: "Num desenho em escala 1:20, um traço mede 35 mm. Qual é a medida real?",
-      answer: 700,
-      tolerance: 0.001,
-      unit: "mm",
-      explanation:
-        "Real = desenho ÷ escala = 35 × 20 = 700 mm. Quem divide e obtém 1,75 mm leu 1:20 como ampliação. Na redução 1:X, o real é X vezes maior que o desenho.",
-    },
-    {
-      id: "vistas-ortograficas-q5",
-      kind: "num",
-      prompt: "Um furo de Ø80 mm é desenhado em escala 1:2. Que valor deve ser escrito na cota?",
-      answer: 80,
-      tolerance: 0.001,
-      unit: "mm",
-      explanation:
-        "A cota é sempre a medida real, qualquer que seja a escala. O traço no papel tem 40 mm, mas a cota é Ø80. Escrever 40 é cotar o desenho, não a peça, e o fabricante faria um furo com metade do tamanho.",
-    },
-    {
-      id: "vistas-ortograficas-q6",
-      kind: "mcq",
-      prompt: "Uma aresta oculta e uma linha de centro coincidem na mesma posição. O que se desenha?",
-      options: ["A linha de centro", "A aresta oculta (tracejada)", "As duas, sobrepostas", "Nenhuma"],
-      correct: 1,
-      explanation:
-        "A prioridade é visível > oculta > linha de centro. A aresta oculta é informação de forma da peça e prevalece sobre o eixo. Desenhar as duas sobrepostas gera um traço ilegível.",
-    },
-    {
       id: "vistas-ortograficas-q7",
       kind: "mcq",
+      nivel: 1,
       prompt: "Para que serve o símbolo do método de projeção na legenda?",
       options: [
         "Indicar a escala do desenho.",
@@ -248,6 +218,146 @@ A escala principal vai na legenda. Um detalhe ampliado leva a sua própria escal
       correct: 1,
       explanation:
         "O tronco de cone diz como ler a posição das vistas: com a ponta estreita do trapézio apontando para longe dos círculos é 1º diedro; apontando para eles, 3º. Como o símbolo tem círculos, é comum achar que indica peça cilíndrica, mas o cone é só o objeto de exemplo.",
+    },
+    {
+      id: "vistas-ortograficas-q3",
+      kind: "mcq",
+      nivel: 2,
+      prompt: "Qual dimensão é comum às vistas superior e lateral?",
+      options: ["Largura", "Altura", "Profundidade", "Nenhuma"],
+      correct: 2,
+      explanation:
+        "A superior mostra largura × profundidade, e a lateral mostra profundidade × altura. A profundidade é a dimensão compartilhada, e ela \"gira\" 90° entre as duas, por isso se usa a linha a 45°. Largura é comum à frontal e à superior; altura, à frontal e à lateral.",
+    },
+    {
+      id: "vistas-ortograficas-q4",
+      kind: "num",
+      nivel: 2,
+      prompt: "Num desenho em escala 1:20, um traço mede 35 mm. Qual é a medida real?",
+      answer: 700,
+      tolerance: 0.001,
+      unit: "mm",
+      explanation:
+        "Real = desenho ÷ escala = 35 × 20 = 700 mm. Quem divide e obtém 1,75 mm leu 1:20 como ampliação. Na redução 1:X, o real é X vezes maior que o desenho.",
+    },
+    {
+      id: "vistas-ortograficas-q5",
+      kind: "num",
+      nivel: 2,
+      prompt: "Um furo de Ø80 mm é desenhado em escala 1:2. Que valor deve ser escrito na cota?",
+      answer: 80,
+      tolerance: 0.001,
+      unit: "mm",
+      explanation:
+        "A cota é sempre a medida real, qualquer que seja a escala. O traço no papel tem 40 mm, mas a cota é Ø80. Escrever 40 é cotar o desenho, não a peça, e o fabricante faria um furo com metade do tamanho.",
+    },
+    {
+      id: "vistas-ortograficas-q6",
+      kind: "mcq",
+      nivel: 2,
+      prompt: "Uma aresta oculta e uma linha de centro coincidem na mesma posição. O que se desenha?",
+      options: ["A linha de centro", "A aresta oculta (tracejada)", "As duas, sobrepostas", "Nenhuma"],
+      correct: 1,
+      explanation:
+        "A prioridade é visível > oculta > linha de centro. A aresta oculta é informação de forma da peça e prevalece sobre o eixo. Desenhar as duas sobrepostas gera um traço ilegível.",
+    },
+    {
+      id: "vistas-ortograficas-q8",
+      kind: "mcq",
+      nivel: 3,
+      prompt: "No 1º diedro, a lateral esquerda fica à direita da frontal. Nessa vista lateral, a face da FRENTE da peça aparece como uma linha. De que lado?",
+      options: [
+        "Do lado mais afastado da frontal.",
+        "Do lado encostado na frontal.",
+        "Em cima, porque a vista gira 90°.",
+        "Dos dois lados, porque a face é vista de topo.",
+      ],
+      correct: 0,
+      explanation:
+        "Quem olha a peça pela esquerda tem a frente dela à sua direita. Como essa vista é desenhada à direita da frontal, a frente cai no lado de fora, longe da frontal. O mesmo vale para a superior: a frente fica embaixo. No 3º diedro é o contrário: a frente fica encostada na frontal, e aplicar essa regra aqui é o erro comum.",
+    },
+    {
+      id: "vistas-ortograficas-q9",
+      kind: "mcq",
+      nivel: 3,
+      prompt: "Uma placa tem um furo cilíndrico vertical que a atravessa. Como o furo aparece na vista frontal, sem corte?",
+      options: [
+        "Duas linhas tracejadas e, entre elas, uma linha de centro.",
+        "Duas linhas contínuas grossas e, entre elas, uma linha de centro.",
+        "Só a linha de centro, porque o furo está escondido.",
+        "Um círculo tracejado com duas linhas de centro.",
+      ],
+      correct: 0,
+      explanation:
+        "O contorno do furo existe, mas está atrás do material: linha tracejada. O eixo leva linha de centro. Contínua grossa só apareceria num corte pelo furo. O círculo aparece na superior, onde o furo é visto de frente.",
+    },
+    {
+      id: "vistas-ortograficas-q10",
+      kind: "num",
+      nivel: 3,
+      prompt: "Frontal, superior e lateral esquerda de um bloco de 120 × 80 × 50 mm (largura × altura × profundidade) são desenhadas em 1:1 no 1º diedro, com 30 mm entre as vistas. Qual é a largura total ocupada na folha?",
+      answer: 200,
+      tolerance: 0.001,
+      unit: "mm",
+      explanation:
+        "Na horizontal ficam a frontal (largura, 120), o espaço (30) e a lateral, cuja largura é a profundidade da peça (50): 120 + 30 + 50 = 200 mm. Quem somou 230 usou a altura no lugar da profundidade.",
+    },
+    {
+      id: "vistas-ortograficas-q11",
+      kind: "num",
+      nivel: 4,
+      prompt: "Numa planta em 1:50, uma sala ocupa 126 cm² do papel. Qual é a área real, em m²?",
+      answer: 31.5,
+      tolerance: 0.002,
+      unit: "m²",
+      explanation:
+        "A escala vale para comprimentos, e a área cresce com o quadrado: 126 × 50² = 315 000 cm² = 31,5 m². Multiplicar só por 50 dá 0,63 m², menor que uma mesa.",
+    },
+    {
+      id: "vistas-ortograficas-q12",
+      kind: "num",
+      nivel: 4,
+      prompt: "Um desenho em 1:5 feito numa folha A3 foi reduzido para A4 na copiadora, e a legenda continuou dizendo 1:5. Um traço sem cota mede 42 mm na cópia. Qual é a medida real?",
+      answer: 296.98,
+      tolerance: 0.005,
+      unit: "mm",
+      explanation:
+        "De um formato A para o seguinte, os lados são divididos por √2. No original, o traço tinha 42·√2 ≈ 59,4 mm, e o real é 59,4 × 5 ≈ 297 mm. Quem confia na legenda acha 210 mm. Por isso não se tira medida com régua de uma cópia: vale a cota escrita.",
+    },
+    {
+      id: "vistas-ortograficas-q13",
+      kind: "mcq",
+      nivel: 4,
+      prompt: "A frontal e a superior de uma peça são dois retângulos iguais, de 60 × 40 mm, sem nenhuma aresta por dentro (ignore as linhas de centro). Quais destas peças servem: um bloco, um cilindro deitado no sentido da largura, uma cunha de seção triangular retângula?",
+      options: ["Só o bloco.", "O bloco e o cilindro.", "O bloco e a cunha.", "As três."],
+      correct: 3,
+      explanation:
+        "O cilindro deitado de Ø40 e a cunha com catetos de 40 mm também projetam 60 × 40 de frente e de cima. Só a lateral separa as três: quadrado, círculo ou triângulo. Duas vistas nem sempre definem a peça, e nesse caso a lateral é obrigatória.",
+    },
+    {
+      id: "vistas-ortograficas-q14",
+      kind: "mcq",
+      nivel: 5,
+      prompt: "Um desenho feito no 3º diedro, sem símbolo na legenda, é lido como 1º diedro. As vistas fecham entre si nas duas leituras, e todas as cotas são respeitadas. A peça não tem plano de simetria. Ela sai:",
+      options: [
+        "como a imagem no espelho da peça projetada.",
+        "igual, só que girada 180°.",
+        "igual, porque as vistas e as cotas são as mesmas.",
+        "com a largura e a profundidade trocadas.",
+      ],
+      correct: 0,
+      explanation:
+        "O que muda é qual lado da superior e da lateral é a frente: junto da frontal no 3º diedro, longe dela no 1º. A leitura errada troca frente por fundo e mantém o resto, e isso é um espelhamento. Nenhuma rotação desfaz, como a mão direita não vira esquerda. As medidas continuam certas, e por isso o erro só aparece na montagem.",
+    },
+    {
+      id: "vistas-ortograficas-q15",
+      kind: "num",
+      nivel: 5,
+      prompt: "Um bloco de 900 × 600 × 400 mm (largura × altura × profundidade) terá frontal, superior e lateral esquerda no 1º diedro, com 40 mm entre as vistas e 20 mm livres em volta. A área útil é de 390 × 277 mm. Qual é a maior escala entre 1:2, 1:5, 1:10 e 1:20 que cabe? Digite o X de 1:X.",
+      answer: 10,
+      tolerance: 0.001,
+      explanation:
+        "Na horizontal: (900 + 400)/X + 40 + 2·20 ≤ 390, o que dá X ≥ 4,2, e 1:5 parece servir. Na vertical: (600 + 400)/X + 40 + 2·20 ≤ 277, o que dá X ≥ 5,08. Em 1:5 as vistas pedem 280 mm de altura e só há 277. A escala é 1:10. Conferir uma direção só é o erro.",
     },
   ],
   problemIds: [],

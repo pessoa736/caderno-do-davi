@@ -54,6 +54,9 @@ const sims: Partial<Record<SimulationId, React.ComponentType>> = {
   "patches-vit": dynamic(() => import("./patches-vit"), { ssr: false, loading }),
   "knn-poucos-rotulos": dynamic(() => import("./knn-poucos-rotulos"), { ssr: false, loading }),
   "iou-mascara": dynamic(() => import("./iou-mascara"), { ssr: false, loading }),
+  "vistas-peca": dynamic(() => import("./vistas-peca"), { ssr: false, loading }),
+  "perspectiva-bloco": dynamic(() => import("./perspectiva-bloco"), { ssr: false, loading }),
+  "corte-bucha": dynamic(() => import("./corte-bucha"), { ssr: false, loading }),
 };
 
 export function SimulationSlot({ id }: { id: SimulationId }) {

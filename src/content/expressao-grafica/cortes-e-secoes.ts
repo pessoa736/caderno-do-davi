@@ -11,6 +11,7 @@ export const topic: Topic = {
     "Reconhecer os elementos que não se cortam longitudinalmente: eixos, nervuras, parafusos, pinos e raios.",
     "Diferenciar corte de seção e escolher entre seção rebatida e seção deslocada.",
     "Aplicar os elementos e os sistemas de cotagem (em série, em paralelo) e prever o acúmulo de tolerâncias.",
+    "Cotar arcos, ângulos, chanfros e furos repetidos, e calcular a folga de um encaixe pelas tolerâncias.",
   ],
   prerequisites: ["vistas-ortograficas"],
   hook: {
@@ -83,7 +84,33 @@ Uma seção pode ter **escala própria**, por exemplo uma seção A–A em 2:1, 
 
 - **Em série (cadeia):** cada cota parte da anterior. É compacta, mas os erros **se acumulam**: com 3 cotas de ±0,1 mm, a posição final pode variar ±0,3 mm.
 - **Em paralelo (por referência):** todas as cotas partem de uma mesma base. Os erros **não se acumulam**: cada posição varia só ±0,1 mm.
-- **Combinada** e **por coordenadas**, esta útil para usinagem CNC.`,
+- **Combinada** e **por coordenadas**, esta útil para usinagem CNC.
+
+> Em paralelo, a posição de cada elemento fica precisa, mas a **distância entre dois deles** junta as duas tolerâncias. Se é essa distância que importa na montagem, cote-a direto.`,
+    },
+    {
+      title: "Cotagem: casos especiais e tolerâncias",
+      body: `**Casos especiais:**
+
+- **Arcos:** cota de raio, com **R** antes do valor. Se o centro cai fora do desenho, a linha de cota é quebrada e aponta para o lado do centro.
+- **Ângulos:** a linha de cota é um arco com centro no vértice, e o valor leva o símbolo de grau.
+- **Chanfros de 45°:** numa cota só, como 2 × 45°. Com outro ângulo, cotam-se o ângulo e uma das medidas.
+- **Furos iguais:** cota-se um e indica-se quantos são, como 4 × Ø8. Se estão igualmente espaçados numa circunferência, cota-se também o diâmetro dela.
+- **Espaço curto:** as setas vão por fora, apontando para dentro, ou viram traços oblíquos.
+- **Meia vista ou meio corte de peça simétrica:** a linha de cota passa um pouco do eixo e tem seta de um lado só, mas o valor é o **total**.
+- **Cota de referência:** entre parênteses, como (25). Ajuda quem lê, não é conferida e não leva tolerância.
+
+**Tolerância** é quanto a medida real pode se afastar da nominal:
+
+- afastamentos simétricos, 50 ±0,1, ou não, 50 +0,2/−0,1, que aceita de 49,9 a 50,2;
+- a tolerância é a diferença entre o maior e o menor valor aceitos: 0,3 mm no segundo caso;
+- no sistema ISO, letra **maiúscula** para o furo e **minúscula** para o eixo, com um número para o grau: Ø50 H7/g6. Para esse diâmetro, H7 é +0,025/0 e g6 é −0,009/−0,025 mm.
+
+$$ \\text{folga}_{\\text{máx}} = \\text{furo}_{\\text{máx}} - \\text{eixo}_{\\text{mín}} \\qquad \\text{folga}_{\\text{mín}} = \\text{furo}_{\\text{mín}} - \\text{eixo}_{\\text{máx}}
+
+Folga mínima positiva é ajuste com folga (o eixo gira). Se as duas saem negativas, é ajuste com interferência (entra à força). Uma de cada sinal é ajuste incerto.
+
+**Cadeia fechada:** não cote todos os trechos em série **e** o total. Um trecho sempre fica livre, ou vira cota de referência, porque é nele que os erros dos outros aparecem.`,
     },
   ],
   workedExamples: [
@@ -112,6 +139,11 @@ Uma seção pode ter **escala própria**, por exemplo uma seção A–A em 2:1, 
       answer: "Em série: ±0,3 mm (os erros acumulam). Em paralelo: ±0,1 mm.",
     },
   ],
+  simulation: {
+    id: "corte-bucha",
+    prompt:
+      "No meio corte da bucha, que parte do desenho vai receber hachura? E na polia, as nervuras são hachuradas no corte total? E na seção A–A passando por elas?",
+  },
   mindmap: {
     label: "Cortes e seções",
     note: "Mostrar o interior sem linhas tracejadas.",
@@ -144,6 +176,7 @@ Uma seção pode ter **escala própria**, por exemplo uma seção A–A em 2:1, 
         children: [
           { label: "Série × paralelo", note: "Em série, as tolerâncias se somam." },
           { label: "Não cotar oculta", note: "Use a vista ou o corte onde aparece." },
+          { label: "Tolerância e folga", note: "Furo menos eixo, no pior caso." },
         ],
       },
     ],
@@ -154,6 +187,7 @@ Uma seção pode ter **escala própria**, por exemplo uma seção A–A em 2:1, 
     "Fazer meio corte numa peça não simétrica, ou desenhar as linhas ocultas na metade não cortada.",
     "Esquecer as setas e as letras do plano de corte, ou o título \"CORTE A–A\" na vista cortada.",
     "Cotar arestas ocultas, ou cotar a mesma medida em duas vistas (cotagem redundante).",
+    "Fechar a cadeia: cotar todos os trechos em série e também o total. Uma das cotas sobra, e as tolerâncias se contradizem.",
   ],
   curiosities: [
     "A hachura a 45° tem um motivo prático: dificilmente fica paralela às arestas da peça, quase sempre horizontais e verticais, e assim não se confunde com contornos.",
@@ -174,6 +208,7 @@ Uma seção pode ter **escala própria**, por exemplo uma seção A–A em 2:1, 
     {
       id: "cortes-e-secoes-q1",
       kind: "mcq",
+      nivel: 1,
       prompt: "Qual é a diferença entre corte e seção?",
       options: [
         "Nenhuma, são sinônimos.",
@@ -188,6 +223,7 @@ Uma seção pode ter **escala própria**, por exemplo uma seção A–A em 2:1, 
     {
       id: "cortes-e-secoes-q2",
       kind: "mcq",
+      nivel: 1,
       prompt: "Quando se usa o meio corte?",
       options: [
         "Em qualquer peça, para economizar tempo.",
@@ -200,28 +236,9 @@ Uma seção pode ter **escala própria**, por exemplo uma seção A–A em 2:1, 
         "Meio corte exige simetria, porque a outra metade é deduzida dela. Elementos desalinhados pedem corte em desvio. Detalhe pequeno pede corte parcial. A primeira opção ignora a simetria e produziria um desenho que esconde informação.",
     },
     {
-      id: "cortes-e-secoes-q3",
-      kind: "mcq",
-      prompt: "Num corte longitudinal de um conjunto, qual destes elementos NÃO recebe hachura?",
-      options: ["O corpo fundido da carcaça", "Uma bucha de bronze", "O eixo que atravessa a carcaça", "A tampa"],
-      correct: 2,
-      explanation:
-        "Eixos cortados ao longo do comprimento não se hachuram: hachurá-los não traz informação, porque são maciços e sem detalhe interno. Carcaça, bucha e tampa são hachuradas, cada uma com direção ou espaçamento próprio, por serem peças diferentes.",
-    },
-    {
-      id: "cortes-e-secoes-q4",
-      kind: "num",
-      prompt:
-        "Qual é a área hachurada (mm²) da seção transversal de um tubo com Ø externo 40 mm e Ø interno 30 mm?",
-      answer: 549.78,
-      tolerance: 0.005,
-      unit: "mm²",
-      explanation:
-        "A seção é uma coroa: π/4·(40² − 30²) = π/4·700 ≈ 549,8 mm². Quem usa π·(40² − 30²) esqueceu que a fórmula com diâmetro leva /4, e dá 4 vezes mais. Quem calcula π/4·(40 − 30)² subtraiu antes de elevar ao quadrado.",
-    },
-    {
       id: "cortes-e-secoes-q5",
       kind: "mcq",
+      nivel: 1,
       prompt: "Numa mesma peça, duas áreas cortadas e separadas por um furo devem ter hachuras:",
       options: [
         "em direções opostas, para mostrar que são separadas",
@@ -234,8 +251,31 @@ Uma seção pode ter **escala própria**, por exemplo uma seção A–A em 2:1, 
         "A hachura identifica a peça: mesma peça, mesma hachura. Direções diferentes indicam peças diferentes num conjunto, e usá-las aqui faria o leitor achar que são duas peças.",
     },
     {
+      id: "cortes-e-secoes-q3",
+      kind: "mcq",
+      nivel: 2,
+      prompt: "Num corte longitudinal de um conjunto, qual destes elementos NÃO recebe hachura?",
+      options: ["O corpo fundido da carcaça", "Uma bucha de bronze", "O eixo que atravessa a carcaça", "A tampa"],
+      correct: 2,
+      explanation:
+        "Eixos cortados ao longo do comprimento não se hachuram: hachurá-los não traz informação, porque são maciços e sem detalhe interno. Carcaça, bucha e tampa são hachuradas, cada uma com direção ou espaçamento próprio, por serem peças diferentes.",
+    },
+    {
+      id: "cortes-e-secoes-q4",
+      kind: "num",
+      nivel: 2,
+      prompt:
+        "Qual é a área hachurada (mm²) da seção transversal de um tubo com Ø externo 40 mm e Ø interno 30 mm?",
+      answer: 549.78,
+      tolerance: 0.005,
+      unit: "mm²",
+      explanation:
+        "A seção é uma coroa: π/4·(40² − 30²) = π/4·700 ≈ 549,8 mm². Quem usa π·(40² − 30²) esqueceu que a fórmula com diâmetro leva /4, e dá 4 vezes mais. Quem calcula π/4·(40 − 30)² subtraiu antes de elevar ao quadrado.",
+    },
+    {
       id: "cortes-e-secoes-q6",
       kind: "num",
+      nivel: 2,
       prompt:
         "Três cotas em série, cada uma com ±0,2 mm de tolerância, definem a posição de um furo. Qual é a variação máxima, no pior caso, dessa posição?",
       answer: 0.6,
@@ -247,6 +287,7 @@ Uma seção pode ter **escala própria**, por exemplo uma seção A–A em 2:1, 
     {
       id: "cortes-e-secoes-q7",
       kind: "mcq",
+      nivel: 2,
       prompt: "Uma seção rebatida é desenhada:",
       options: [
         "fora da vista, com contorno grosso",
@@ -257,6 +298,114 @@ Uma seção pode ter **escala própria**, por exemplo uma seção A–A em 2:1, 
       correct: 1,
       explanation:
         "Rebatida = girada e desenhada sobre a vista, com contorno fino para não competir com o contorno da peça. Fora da vista e com contorno grosso é a seção deslocada. A escala pode ser própria, mas não precisa ser ampliada.",
+    },
+    {
+      id: "cortes-e-secoes-q8",
+      kind: "mcq",
+      nivel: 3,
+      prompt: "Uma placa tem dois furos passantes que não ficam no mesmo plano paralelo à vista frontal. Como mostrar os dois numa vista só?",
+      options: [
+        "Corte em desvio, passando pelos dois, sem desenhar o degrau do plano na vista cortada.",
+        "Corte em desvio, passando pelos dois, com uma linha contínua no lugar do degrau.",
+        "Meio corte: cada metade mostra um furo.",
+        "Corte total pelo furo maior, com o menor tracejado.",
+      ],
+      correct: 0,
+      explanation:
+        "O plano muda de direção para passar pelos dois furos, e a vista é desenhada como se ele fosse um só. O degrau é do plano imaginário, não da peça: uma linha ali seria uma aresta que não existe. O meio corte pede simetria.",
+    },
+    {
+      id: "cortes-e-secoes-q9",
+      kind: "mcq",
+      nivel: 3,
+      prompt: "Num meio corte, que linha separa a metade cortada da metade em vista externa?",
+      options: [
+        "Traço e ponto fina, a linha de simetria.",
+        "Contínua grossa, a aresta deixada pelo corte.",
+        "Contínua fina à mão livre.",
+        "Tracejada.",
+      ],
+      correct: 0,
+      explanation:
+        "O quarto removido é imaginário, então não fica aresta: a separação é a própria linha de simetria. Contínua grossa diria que a peça tem um canto ali. A linha à mão livre limita o corte parcial.",
+    },
+    {
+      id: "cortes-e-secoes-q10",
+      kind: "num",
+      nivel: 3,
+      prompt: "Um eixo tem três trechos cotados em série: 20 ±0,1, 35 ±0,2 e 15 ±0,1 mm. Quanto pode variar, para mais ou para menos, o comprimento total no pior caso?",
+      answer: 0.4,
+      tolerance: 0.005,
+      unit: "± mm",
+      explanation:
+        "Em série os desvios se somam: 0,1 + 0,2 + 0,1 = ±0,4 mm. Tomar só a maior tolerância (0,2) ignora que os três trechos podem errar para o mesmo lado.",
+    },
+    {
+      id: "cortes-e-secoes-q11",
+      kind: "num",
+      nivel: 4,
+      prompt: "Uma peça tem o total cotado, 100 ±0,2 mm, e dois trechos cotados, 40 ±0,1 e 35 ±0,1 mm. O terceiro trecho não leva cota. Qual é o maior valor que ele pode ter?",
+      answer: 25.4,
+      tolerance: 0.001,
+      unit: "mm",
+      explanation:
+        "O trecho sem cota é o que sobra. Ele é máximo quando o total está no máximo e os outros no mínimo: 100,2 − 39,9 − 34,9 = 25,4 mm. O nominal é 25, com ±0,4: o trecho livre junta todas as folgas, e por isso deve ser o menos importante.",
+    },
+    {
+      id: "cortes-e-secoes-q12",
+      kind: "mcq",
+      nivel: 4,
+      prompt: "Uma barra de 60 mm tem três trechos de 20 mm. O desenho cota os três trechos em série e também o total, tudo com ±0,1 mm. Qual é o problema?",
+      options: [
+        "As quatro cotas se contradizem: os três trechos deixam o total variar ±0,3, e ele pede ±0,1.",
+        "Nenhum: quanto mais cotas, mais segura fica a fabricação.",
+        "Só falta indicar a unidade em cada cota.",
+        "O total deveria ter tolerância menor que a dos trechos.",
+      ],
+      correct: 0,
+      explanation:
+        "É a cadeia fechada: uma das quatro cotas sobra. Uma barra com os três trechos dentro da tolerância pode sair com 60,3 e ser recusada pelo total. A saída é cotar o total e dois trechos e deixar o terceiro livre, ou entre parênteses, como cota de referência.",
+    },
+    {
+      id: "cortes-e-secoes-q13",
+      kind: "mcq",
+      nivel: 4,
+      prompt: "Um conjunto tem eixo, chaveta, polia com quatro nervuras e parafuso de fixação. No corte longitudinal que passa pelo eixo, o que é hachurado?",
+      options: [
+        "Só o cubo e o aro da polia.",
+        "O cubo, o aro e as nervuras da polia.",
+        "A polia inteira, a chaveta e o parafuso.",
+        "Tudo que o plano atravessa.",
+      ],
+      correct: 0,
+      explanation:
+        "Eixo, chaveta, parafuso e nervuras cortados ao comprido ficam sem hachura. Sobram o cubo e o aro. Hachurar as nervuras faria a polia parecer um disco maciço, e essa é a opção que mais engana, porque a nervura é da mesma peça que o cubo e o aro.",
+    },
+    {
+      id: "cortes-e-secoes-q14",
+      kind: "num",
+      nivel: 5,
+      prompt: "A distância entre dois furos precisa ficar em 50 ±0,15 mm. O desenho cota os furos em paralelo a partir da borda: 30 ±t e 80 ±t. Qual é o maior t que garante a exigência?",
+      answer: 0.075,
+      tolerance: 0.005,
+      unit: "mm",
+      explanation:
+        "A distância é a diferença das duas cotas, e no pior caso um furo erra para um lado e o outro para o outro: variação de 2t. Então 2t ≤ 0,15 e t ≤ 0,075 mm. Em paralelo a posição de cada furo não acumula erro, mas a distância ENTRE eles junta duas tolerâncias.",
+    },
+    {
+      id: "cortes-e-secoes-q15",
+      kind: "mcq",
+      nivel: 5,
+      prompt: "Dois furos de uma tampa encaixam em dois pinos fixos da caixa. A posição do par em relação à borda quase não importa. Qual é a melhor cotagem?",
+      options: [
+        "Um furo a partir da borda e a distância entre os dois cotada direto, com tolerância apertada.",
+        "Os dois a partir da borda, em paralelo, porque em paralelo o erro não se acumula.",
+        "Em série desde a borda, passando por todos os elementos até chegar aos furos.",
+        "Por coordenadas a partir do canto, porque a máquina CNC não erra.",
+      ],
+      correct: 0,
+      explanation:
+        "Cotagem funcional: a cota vai na medida de que a montagem depende, aqui a distância entre os furos. Em paralelo a partir da borda, essa distância junta duas tolerâncias, e cada furo teria de ser feito com o dobro do capricho. Por coordenadas acontece o mesmo.",
     },
   ],
   problemIds: [],

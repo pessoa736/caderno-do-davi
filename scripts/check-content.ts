@@ -634,9 +634,9 @@ let nEx = 0;
   }
 
   // Etapa G: matérias feitas cumprem a meta por tópico; o nível, quando há, vai de 1 a 5
-  const etapaG = ["calculo-2", "cts-2"];
+  const etapaG = ["calculo-2", "cts-2", "expressao-grafica"];
   const semExercicios = ["cts-2"]; // CTS é argumentativa: a meta dela é quiz e simulação
-  const cincoNiveis = ["calculo-2", "cts-2"]; // matérias já niveladas por inteiro: toda questão com nível, e os 5 níveis em cada tópico
+  const cincoNiveis = ["calculo-2", "cts-2", "expressao-grafica"]; // matérias já niveladas por inteiro: toda questão com nível, e os 5 níveis em cada tópico
   for (const s of subjects) for (const t of s.topics) {
     const exs = exercises[`${s.id}/${t.slug}`] ?? [];
     for (const q of t.quiz) if (q.nivel !== undefined && ![1, 2, 3, 4, 5].includes(q.nivel)) err(`${q.id}: nível ${q.nivel} fora de 1 a 5`);
@@ -821,6 +821,7 @@ let nEx = 0;
     return d.R5;
   };
   const sig = (z: number) => 1 / (1 + Math.exp(-z));
+  const E3 = await import("../src/lib/eg.ts");
   const params = (c: number[]) => c.slice(1).reduce((s, n, i) => s + n * c[i] + n, 0);
   const sm = [2, 1, 0].map(Math.exp); const p1 = sm[0] / sm.reduce((a, b) => a + b);
   const yh = sig(0.5 * 2), g = yh * yh * (1 - yh) * 2;
@@ -839,6 +840,30 @@ let nEx = 0;
     })(),
     "ex-vis-1": 240 / 5, "ex-vis-2": 36 / 2, "ex-vis-3": 1200 / 240, "ex-vis-4": 4200 / 50, "ex-vis-5": (60 * 40 * 25) / 1000, "ex-vis-6": 25 / 2, "ex-vis-7": 16 * 5,
     "ex-cor-1": (Math.PI / 4) * (40 ** 2 - 30 ** 2), "ex-cor-2": 2 * 100 * 10 + (100 - 20) * 8, "ex-cor-3": 50 ** 2 - (50 - 8) ** 2, "ex-cor-4": 30 / 2, "ex-cor-5": 3 * 0.1, "ex-cor-6": 25,
+    ...(() => {
+      // áreas por contagem de pontos numa malha fina, comprimentos por coordenadas: sem repetir a conta da resolução
+      const area = (dentro: (x: number, y: number) => boolean, R: number, n = 2000) => {
+        let k = 0;
+        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (dentro(-R + ((i + 0.5) * 2 * R) / n, -R + ((j + 0.5) * 2 * R) / n)) k++;
+        return (k * (2 * R) ** 2) / n ** 2;
+      };
+      const cubo = area((x, y) => { const q = Math.hypot(x, y); return q < 30 && q > 20; }, 30) - 12 * 4; // o enunciado manda aproximar o rasgo por 12 × 4
+      const v = [1, 1, 1].map((c) => c / Math.sqrt(3));
+      const cruz = (a: number[], b: number[]) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      // área projetada de cada face do cubo no plano perpendicular a (1, 1, 1)
+      const hex = [[[40, 0, 0], [0, 40, 0]], [[0, 40, 0], [0, 0, 40]], [[0, 0, 40], [40, 0, 0]]].reduce((s, [a, b]) => { const c = cruz(a, b); return s + Math.abs(c[0] * v[0] + c[1] * v[1] + c[2] * v[2]); }, 0);
+      const tri = cruz([-60, 40, 0], [-60, 0, 30]);
+      const faixa = (cotas: [number, number][]) => cotas.reduce((s, [n, t]) => s + n + t, 0); // soma das cotas no extremo escolhido
+      return {
+        "ex-vis-8": 70 / 2 + 50 / 2 + 25, "ex-vis-9": 48 * 30 * 500 ** 2 / 1e6,
+        "ex-vis-10": ((80 * 60 - 50 * 40) * 40 - Math.PI * 100 * 20) / 1000, "ex-vis-11": Math.hypot(30, 40, 120), "ex-vis-12": Math.hypot(...tri) / 2,
+        "ex-per-8": E3.noPapel("desenho", 70, 0, 0)[0] - E3.noPapel("desenho", 0, 50, 0)[0],
+        "ex-per-9": Math.abs(E3.noPapel("desenho", 70, 0, 0)[0] * E3.noPapel("desenho", 0, 50, 0)[1] - E3.noPapel("desenho", 70, 0, 0)[1] * E3.noPapel("desenho", 0, 50, 0)[0]),
+        "ex-per-10": E3.distPapel([0, 0], E3.noPapel("cavaleira", 60, 50, 40, 30, 2 / 3)), "ex-per-11": hex,
+        "ex-cor-7": cubo, "ex-cor-8": (50.025 - 49.975) * 1000, "ex-cor-9": faixa([[120, -0.3], [-45, -0.1], [-50, -0.1]]),
+        "ex-cor-10": (cubo * 120 * 7.85) / 1e6, "ex-cor-11": E3.areaLongitudinal(E3.revolucoes[0], "meio"),
+      };
+    })(),
     "ex-igp-1": 100 / 10, "ex-igp-2": 10e9 / 1e9, "ex-igp-3": menor((c) => c), "ex-igp-4": menor(() => 1), "ex-igp-5": 2 * 6 - 3, "ex-igp-6": 15,
     "ex-bgp-1": (12 * 11) / 2, "ex-bgp-2": 10 * 2 + 1, "ex-bgp-5": 24, "ex-bgp-6": 2 ** (32 - 22), "ex-bgp-7": 32 - Math.log2(4 * 256),
     "ex-mlp-1": 2 * 1 - 1 * 3 + 0.5 * 4 + 0.5, "ex-mlp-3": params([784, 128, 64, 10]), "ex-mlp-4": params([3, 4, 1]), "ex-mlp-5": 3 * 1 - 1 * 0 + 2,
@@ -850,6 +875,54 @@ let nEx = 0;
     if (!e) err(`matérias novas: exercício inexistente ${id}`);
     else if (Math.abs(e.answer - v) > e.tolerance * Math.max(1, Math.abs(v))) err(`${id}: resposta ${e.answer} ≠ conta ${v}`);
   }
+}
+
+// Expressão Gráfica: motor das simulações contra vistas desenhadas à mão, e as questões numéricas do quiz refeitas
+{
+  const E = await import("../src/lib/eg.ts");
+  const ok = (cond: boolean, msg: string) => cond || err(`lib/eg: ${msg}`);
+  const pc = (id: string) => E.pecas.find((p) => p.id === id)!;
+  const oc = (id: string, v: "frontal" | "superior" | "esquerda" | "direita", oculta: boolean) =>
+    E.vista(pc(id), v).linhas.filter((l) => l.oculta === oculta).map((l) => `${l.x1},${l.y1}-${l.x2},${l.y2}`).sort().join(" ");
+  const caixa = (w: number, h: number) => [`0,0-0,${h}`, `${w},0-${w},${h}`, `0,0-${w},0`, `0,${h}-${w},${h}`];
+  const igual = (id: string, v: "frontal" | "superior" | "esquerda" | "direita", vis: string[], hid: string[]) => {
+    ok(oc(id, v, false) === [...vis].sort().join(" "), `${id}, vista ${v}: contínuas ${oc(id, v, false)}`);
+    ok(oc(id, v, true) === [...hid].sort().join(" "), `${id}, vista ${v}: tracejadas ${oc(id, v, true)}`);
+  };
+  igual("canto", "frontal", [...caixa(6, 4), "3,2-3,4", "3,2-6,2"], []);
+  igual("canto", "superior", [...caixa(6, 4), "3,0-3,2", "3,2-6,2"], []);
+  igual("canto", "esquerda", caixa(4, 4), ["2,2-2,4", "2,2-4,2"]); // o recorte está do outro lado: tudo tracejado
+  igual("canto", "direita", [...caixa(4, 4), "2,2-2,4", "0,2-2,2"], []); // frente da peça à esquerda, junto da frontal no 3º diedro
+  igual("ele", "esquerda", caixa(4, 4), ["0,1-4,1"]);
+  igual("canal", "frontal", caixa(6, 4), ["2,2-2,4", "2,2-6,2"]);
+  igual("furo", "frontal", caixa(6, 3), ["2,0-2,3", "4,0-4,3"]);
+  igual("furo", "superior", [...caixa(6, 4), "2,1-2,3", "4,1-4,3", "2,1-4,1", "2,3-4,3"], []);
+  igual("escada", "direita", [...caixa(4, 3), "0,1-4,1", "0,2-4,2"], []);
+  // a lateral de um lado é o espelho da do outro, com visível e oculta podendo trocar
+  for (const p of E.pecas) {
+    const contorno = (v: "esquerda" | "direita") => E.vista(p, v);
+    const espelho = contorno("esquerda").linhas.map((l) => [Math.min(4 - l.x1, 4 - l.x2), Math.min(l.y1, l.y2), Math.max(4 - l.x1, 4 - l.x2), Math.max(l.y1, l.y2)].join());
+    const outro = contorno("direita").linhas.map((l) => [Math.min(l.x1, l.x2), Math.min(l.y1, l.y2), Math.max(l.x1, l.x2), Math.max(l.y1, l.y2)].join());
+    ok(espelho.sort().join(" ") === outro.sort().join(" "), `${p.id}: laterais esquerda e direita deveriam ser espelhadas`);
+    ok(E.faces3d(p, 0, 0).every((f) => f.lado === "frente"), `${p.id}: de frente e sem inclinar, só a frente aparece`);
+  }
+  const perto = (a: number, b: number, tol: number, o: string) => ok(Math.abs(a - b) <= tol, `${o}: ${a} ≠ ${b}`);
+  const [M, m] = E.eixosCirculo("projecao", 40);
+  perto(M, 40, 1e-6, "projeção isométrica: eixo maior = d"); perto(m, 40 / Math.sqrt(3), 1e-6, "projeção isométrica: eixo menor = d/√3");
+  perto(E.eixosCirculo("cavaleira", 40)[0] - E.eixosCirculo("cavaleira", 40)[1], 0, 1e-9, "cavaleira: o furo da frente é círculo");
+  perto(E.areaSecao(E.revolucoes[1], 30), Math.PI * (22 ** 2 - 12 ** 2 + 52 ** 2 - 44 ** 2) + 4 * 8 * 22, 1e-9, "polia: seção pelas nervuras");
+  perto(E.areaLongitudinal(E.revolucoes[1], "total"), 2 * (10 * 60 + 8 * 30), 1e-9, "polia: nervura fora da hachura no corte pelo eixo");
+  const eg = subjects.find((s) => s.id === "expressao-grafica")!;
+  const q = (id: string) => { const x = eg.topics.flatMap((t) => t.quiz).find((k) => k.id === id); return x?.kind === "num" ? x.answer : NaN; };
+  const cabe = (X: number) => (900 + 400) / X + 40 + 2 * 20 <= 390 && (600 + 400) / X + 40 + 2 * 20 <= 277;
+  const p = (x: number, y: number, z: number) => E.noPapel("desenho", x, y, z);
+  for (const [id, v, tol] of [
+    ["vistas-ortograficas-q10", 120 + 30 + 50, 1e-9], ["vistas-ortograficas-q11", (126 * 50 ** 2) / 1e4, 1e-9], ["vistas-ortograficas-q12", 42 * (420 / 297) * 5, 0.2],
+    ["vistas-ortograficas-q15", [2, 5, 10, 20].find(cabe)!, 0], ["perspectivas-q8", E.distPapel(p(50, 0, 0), p(0, 50, 0)), 0.01],
+    ["perspectivas-q10", E.noPapel("cavaleira", 80, 60, 0, 45, 0.5)[0], 0.01], ["perspectivas-q11", p(60, 40, 30)[1], 1e-9],
+    ["perspectivas-q13", E.distPapel(p(-30, 0, 0), p(0, 0, 30)), 0.01], ["perspectivas-q15", 40 / E.K_ISO, 0.01],
+    ["cortes-e-secoes-q10", 0.1 + 0.2 + 0.1, 1e-9], ["cortes-e-secoes-q11", 100.2 - 39.9 - 34.9, 1e-9], ["cortes-e-secoes-q14", 0.15 / 2, 1e-9],
+  ] as const) perto(q(id), v, tol, `questão ${id}`);
 }
 
 // Deep Learning, Unidade 3: contas da lib/dl contra valores conhecidos, exercícios e quiz numérico refeitos pela conta,

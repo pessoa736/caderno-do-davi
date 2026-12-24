@@ -82,6 +82,82 @@ export const exercicios: Record<string, Exercise[]> = {
       tolerance: 0.001,
       solution: ["Ampliação 5:1: desenho = real × 5", "16 × 5 = **80 mm** no papel", "A cota escrita é Ø16, a medida real."],
     },
+    {
+      id: "ex-vis-8",
+      level: 3,
+      statement:
+        "Um bloco de 100 × 70 × 50 mm (largura × altura × profundidade) tem frontal, superior e lateral esquerda desenhadas em 1:2 no 1º diedro, com 25 mm entre as vistas. Qual a altura total ocupada pelas vistas no papel?",
+      answer: 85,
+      unit: "mm",
+      tolerance: 0.001,
+      hint: "Na vertical ficam a frontal e, embaixo dela, a superior. O espaço entre as vistas não entra na escala.",
+      solution: [
+        "Frontal: altura 70 ÷ 2 = 35 mm no papel",
+        "Superior: a dimensão vertical dela é a profundidade, 50 ÷ 2 = 25 mm",
+        "Total: 35 + 25 + 25 = **85 mm**. O espaço de 25 mm já é medida de papel.",
+      ],
+    },
+    {
+      id: "ex-vis-9",
+      level: 3,
+      statement: "Um terreno retangular mede 48 × 30 mm numa planta em escala 1:500. Qual a área real, em m²?",
+      answer: 360,
+      unit: "m²",
+      tolerance: 0.001,
+      solution: [
+        "Lados reais: 48 × 500 = 24 000 mm = 24 m; 30 × 500 = 15 000 mm = 15 m",
+        "Área: 24 × 15 = **360 m²**",
+        "Pela área direto: 48 × 30 = 1440 mm² no papel, vezes 500², dá o mesmo.",
+      ],
+    },
+    {
+      id: "ex-vis-10",
+      level: 4,
+      statement:
+        "A frontal de uma peça é um L: base de 80 × 20 mm e, no canto esquerdo, uma parede de 30 mm de largura que vai até 60 mm de altura. A superior mostra 40 mm de profundidade e um furo de Ø20 que atravessa a parte baixa. Qual o volume da peça, em cm³?",
+      answer: 105.72,
+      unit: "cm³",
+      tolerance: 0.002,
+      hint: "Área do L vezes a profundidade, menos o cilindro do furo, que só tem a altura da base.",
+      solution: [
+        "Área do L: 80 × 20 + 30 × (60 − 20) = 1600 + 1200 = 2800 mm²",
+        "Sem o furo: 2800 × 40 = 112 000 mm³",
+        "Furo na parte baixa, com 20 mm de altura: π·10²·20 ≈ 6283 mm³",
+        "V ≈ 112 000 − 6283 = 105 717 mm³ ≈ **105,7 cm³**",
+      ],
+    },
+    {
+      id: "ex-vis-11",
+      level: 4,
+      statement:
+        "Uma aresta oblíqua liga dois vértices. Na frontal ela avança 30 mm na horizontal e sobe 40 mm; na superior ela avança os mesmos 30 mm e recua 120 mm. Qual o comprimento real da aresta?",
+      answer: 130,
+      unit: "mm",
+      tolerance: 0.002,
+      hint: "A largura aparece nas duas vistas; a altura só na frontal; a profundidade só na superior.",
+      solution: [
+        "Diferenças reais: largura 30, altura 40, profundidade 120",
+        "L = √(30² + 40² + 120²) = √16 900 = **130 mm**",
+        "Na frontal ela mede √(30² + 40²) = 50 mm e, na superior, ≈ 123,7 mm. Uma aresta oblíqua não aparece em verdadeira grandeza em nenhuma das duas.",
+      ],
+    },
+    {
+      id: "ex-vis-12",
+      level: 5,
+      statement:
+        "Um plano corta o canto de um bloco, tirando 60 mm da aresta da largura, 40 mm da aresta da profundidade e 30 mm da aresta da altura. Nas vistas, a face nova aparece como três triângulos. Qual a área real dessa face?",
+      answer: 1615.55,
+      unit: "mm²",
+      tolerance: 0.002,
+      hint: "Cada vista mostra a projeção da face, menor que ela. Os quadrados das três áreas projetadas somam o quadrado da área real.",
+      solution: [
+        "Frontal (largura × altura): 60 × 30/2 = 900 mm²",
+        "Superior (largura × profundidade): 60 × 40/2 = 1200 mm²",
+        "Lateral (profundidade × altura): 40 × 30/2 = 600 mm²",
+        "A = √(900² + 1200² + 600²) = √2 610 000 ≈ **1616 mm²**",
+        "Nenhuma vista mostra essa face em verdadeira grandeza: para medi-la no desenho, é preciso uma vista auxiliar.",
+      ],
+    },
   ],
   "expressao-grafica/cortes-e-secoes": [
     {
@@ -148,6 +224,81 @@ export const exercicios: Record<string, Exercise[]> = {
         "Dois planos perpendiculares que passam pelos eixos de simetria removem um quarto da peça",
         "1/4 = **25 %**",
         "Por isso metade da vista aparece cortada e metade em vista externa.",
+      ],
+    },
+    {
+      id: "ex-cor-7",
+      level: 3,
+      statement:
+        "Seção do cubo de uma polia: Ø externo 60 mm, furo de Ø 40 mm e um rasgo de chaveta. Aproxime o rasgo por um retângulo de 12 × 4 mm fora do furo. Qual a área hachurada?",
+      answer: 1522.8,
+      unit: "mm²",
+      tolerance: 0.002,
+      solution: [
+        "Coroa: π/4·(60² − 40²) = π/4·2000 ≈ 1570,8 mm²",
+        "Rasgo: 12 × 4 = 48 mm²",
+        "Área: 1570,8 − 48 ≈ **1523 mm²**",
+      ],
+    },
+    {
+      id: "ex-cor-8",
+      level: 3,
+      statement:
+        "Um furo leva a cota Ø 50 +0,025/0 e o eixo que entra nele, Ø 50 −0,009/−0,025. Qual a maior folga possível no diâmetro, em micrometros (µm)?",
+      answer: 50,
+      unit: "µm",
+      tolerance: 0.005,
+      hint: "Maior folga: furo no máximo e eixo no mínimo.",
+      solution: [
+        "Furo máximo: 50,025 mm; eixo mínimo: 49,975 mm",
+        "Folga máxima: 50,025 − 49,975 = 0,050 mm = **50 µm**",
+        "A menor folga é 50,000 − 49,991 = 9 µm: sempre sobra espaço, é um ajuste com folga (H7/g6).",
+      ],
+    },
+    {
+      id: "ex-cor-9",
+      level: 4,
+      statement:
+        "Um eixo tem o total cotado em 120 ±0,3 mm e dois trechos em 45 ±0,1 e 50 ±0,1 mm. Qual o menor valor possível do trecho sem cota?",
+      answer: 24.5,
+      unit: "mm",
+      tolerance: 0.001,
+      solution: [
+        "O trecho sem cota é total − 45 − 50",
+        "Mínimo: total no menor valor e os outros no maior: 119,7 − 45,1 − 50,1",
+        "= **24,5 mm** (nominal 25, com ±0,5)",
+      ],
+    },
+    {
+      id: "ex-cor-10",
+      level: 4,
+      statement:
+        "Uma bucha de aço (7,85 g/cm³) tem 120 mm de comprimento e a mesma seção em toda a extensão: Ø 60 por fora, furo de Ø 40 e um rasgo aproximado por um retângulo de 12 × 4 mm. Qual a massa, em kg?",
+      answer: 1.4345,
+      unit: "kg",
+      tolerance: 0.003,
+      hint: "Área hachurada × comprimento = volume. Passe para cm³ antes de usar a densidade.",
+      solution: [
+        "Área da seção: π/4·(60² − 40²) − 48 ≈ 1522,8 mm²",
+        "Volume: 1522,8 × 120 ≈ 182 736 mm³ = 182,7 cm³",
+        "Massa: 182,7 × 7,85 ≈ 1434 g ≈ **1,43 kg**",
+      ],
+    },
+    {
+      id: "ex-cor-11",
+      level: 5,
+      statement:
+        "Uma bucha com flange tem corpo de Ø 60 e 50 mm de comprimento, flange de Ø 100 e 20 mm de espessura numa ponta, furo passante de Ø 30 e, na outra ponta, um rebaixo de Ø 40 com 15 mm de fundo. Qual a área hachurada na vista longitudinal em MEIO CORTE?",
+      answer: 1375,
+      unit: "mm²",
+      tolerance: 0.001,
+      hint: "Só uma das metades, acima do eixo, aparece cortada. Some os retângulos de material em cada trecho.",
+      solution: [
+        "No meio corte só a metade de cima é hachurada: do raio do furo ao raio externo",
+        "Flange: (50 − 15) × 20 = 700 mm²",
+        "Corpo: (30 − 15) × 50 = 750 mm²",
+        "Rebaixo tira (20 − 15) × 15 = 75 mm²",
+        "Total: 700 + 750 − 75 = **1375 mm²**. Num corte total seria o dobro.",
       ],
     },
   ],
@@ -223,6 +374,67 @@ export const exercicios: Record<string, Exercise[]> = {
         "Diagonal maior do losango de lado 40 com ângulo de 120°: 40·√3 ≈ 69,28 mm",
         "A elipse tangente aos pontos médios dos lados tem eixos iguais às diagonais ÷ √2",
         "Eixo maior: 69,28/√2 = 40·√(3/2) ≈ **48,99 mm** (o menor: 40/√2 ≈ 28,28 mm)",
+      ],
+    },
+    {
+      id: "ex-per-8",
+      level: 3,
+      statement:
+        "Uma caixa de 70 × 50 × 40 mm (largura × profundidade × altura) é desenhada em isométrico, com medidas reais nos eixos. Qual a largura total do desenho no papel?",
+      answer: 103.92,
+      unit: "mm",
+      tolerance: 0.002,
+      solution: [
+        "A altura é vertical e não conta na largura do desenho",
+        "Cada eixo a 30° avança cos 30° do que mede: (70 + 50)·cos 30°",
+        "120 × 0,8660 ≈ **103,9 mm**",
+      ],
+    },
+    {
+      id: "ex-per-9",
+      level: 4,
+      statement:
+        "Num desenho isométrico, a face de cima de uma placa, de 70 × 50 mm na peça, vira um paralelogramo. Qual a área desse paralelogramo no papel?",
+      answer: 3031.09,
+      unit: "mm²",
+      tolerance: 0.002,
+      hint: "Os lados medem 70 e 50 no papel, e o ângulo entre eles é 120° (ou 60°, dá o mesmo seno).",
+      solution: [
+        "Área do paralelogramo: a·b·sen θ = 70 × 50 × sen 120°",
+        "3500 × 0,8660 ≈ **3031 mm²**",
+        "A face real tem 3500 mm²: área também não se mede no desenho.",
+      ],
+    },
+    {
+      id: "ex-per-10",
+      level: 4,
+      statement:
+        "Um bloco de 60 × 40 × 50 mm (largura × altura × profundidade) é desenhado em cavaleira a 30°, com redução de 2/3. Qual a distância, no papel, entre o canto inferior esquerdo da frente e o canto superior direito de trás?",
+      answer: 105.4,
+      unit: "mm",
+      tolerance: 0.002,
+      hint: "Ache as coordenadas do canto de trás: a face da frente deslocada no eixo oblíquo.",
+      solution: [
+        "Profundidade no desenho: 50 × 2/3 ≈ 33,33 mm a 30°",
+        "Deslocamento: 33,33·cos 30° ≈ 28,87 na horizontal e 33,33·sen 30° ≈ 16,67 na vertical",
+        "Canto de trás: (60 + 28,87; 40 + 16,67) = (88,87; 56,67)",
+        "Distância: √(88,87² + 56,67²) ≈ **105,4 mm**",
+      ],
+    },
+    {
+      id: "ex-per-11",
+      level: 5,
+      statement:
+        "Na PROJEÇÃO isométrica verdadeira de um cubo de aresta 40 mm, o contorno é um hexágono regular. Qual a área dentro do contorno?",
+      answer: 2771.28,
+      unit: "mm²",
+      tolerance: 0.002,
+      hint: "O hexágono é formado por três losangos iguais, um para cada face visível. Cuidado com o fator nos lados.",
+      solution: [
+        "Lado do losango na projeção: 40·√(2/3) ≈ 32,66 mm",
+        "Um losango: 32,66² × sen 60° ≈ 1066,7 × 0,8660 ≈ 923,8 mm²",
+        "Três: ≈ **2771 mm²**, que é 40²·√3",
+        "No desenho isométrico (fator 1), a área seria 3 × 40² × sen 60° ≈ 4157 mm², 1,5 vez maior.",
       ],
     },
   ],

@@ -764,6 +764,37 @@ if (only("sims")) {
     await shot("sim-mohr-45");
     check("sim Mohr: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || ")); }
 
+  // Expressão Gráfica: vistas nos dois diedros, perspectivas medidas no papel e áreas de hachura (valores feitos à mão)
+  { const e0 = errCount(); await openSim("expressao-grafica/vistas-ortograficas");
+    await noWrap("vistas"); await noWrapLabels("vistas");
+    const yv = (n) => ev(`document.querySelector('${panel} [data-vista="${n}"]')?.getBoundingClientRect().top`);
+    check("sim vistas: canto recortado tem 2 tracejadas, as da lateral esquerda", (await readout("tracejadas")) === "2" && (await ev(`document.querySelectorAll('${panel} [data-vista="lateral"] line[stroke-dasharray]').length`)) === 2);
+    check("sim vistas: no 1º diedro a superior fica abaixo da frontal", (await yv("superior")) > (await yv("frontal")));
+    await shot("sim-vistas-1");
+    await tapText("3º diedro"); await sleep(300);
+    check("sim vistas: no 3º diedro a superior sobe, a lateral vira a direita e não sobra tracejada", (await yv("superior")) < (await yv("frontal")) && (await readout("tracejadas")) === "0" && (await ev(`document.querySelector("${panel}").innerText.includes("lateral direita") || [...document.querySelectorAll("${panel} svg text")].some(t=>t.textContent==="lateral direita")`)));
+    await tapText("furo quadrado"); await sleep(300);
+    check("sim vistas: o furo dá 2 tracejadas na frontal e 2 na lateral", (await readout("tracejadas")) === "4", await readout("tracejadas"));
+    check("sim vistas: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || ")); }
+  { const e0 = errCount(); await openSim("expressao-grafica/perspectivas");
+    await noWrap("perspectivas"); await noWrapLabels("perspectivas");
+    check("sim perspectivas: no desenho isométrico a diagonal de 72,11 mm mede 87,18 no papel", (await readout("diag. real")) === "72,11 mm" && (await readout("diag. papel")) === "87,18 mm", `${await readout("diag. real")} ${await readout("diag. papel")}`);
+    await tapText("projeção isométrica"); await sleep(300);
+    check("sim perspectivas: na projeção o eixo maior do furo é o diâmetro real (24)", /^24 × 13,9$/.test(await readout("furo Ø24")), await readout("furo Ø24"));
+    await tapText("cavaleira"); await sleep(300);
+    check("sim perspectivas: na cavaleira a diagonal da frente sai real e o furo é círculo", (await readout("diag. papel")) === "72,11 mm" && (await readout("furo Ø24")) === "círculo", `${await readout("diag. papel")} ${await readout("furo Ø24")}`);
+    await shot("sim-perspectivas");
+    check("sim perspectivas: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || ")); }
+  { const e0 = errCount(); await openSim("expressao-grafica/cortes-e-secoes");
+    await noWrap("cortes"); await noWrapLabels("cortes");
+    check("sim cortes: sem corte não há hachura na vista", (await readout("área na vista")) === "nenhuma", await readout("área na vista"));
+    await tapText("meio corte"); await sleep(300);
+    check("sim cortes: meio corte da bucha tem 1.375 mm² (exercício ex-cor-11)", (await readout("área na vista")) === "1.375 mm²", await readout("área na vista"));
+    await shot("sim-cortes");
+    await tapText("polia com nervuras"); await tapText("corte total"); await sleep(300);
+    check("sim cortes: no corte total da polia as nervuras ficam fora da hachura (1.680 mm²)", (await readout("área na vista")) === "1.680 mm²", await readout("área na vista"));
+    check("sim cortes: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || ")); }
+
   // equilíbrio: N₂O₄ ⇌ 2 NO₂ (V = 10 L, Kc = 4,6e-3): comprimir à metade → Q = 2K → ← reagentes; aquecer → K ×23,5 → → produtos
   // (valores conferidos em Python, resolvendo Kc = [NO₂]²/[N₂O₄] por bisseção, sem passar pelo motor do site)
   { const e0 = errCount(); await openSim("quimica/equilibrio-quimico");
