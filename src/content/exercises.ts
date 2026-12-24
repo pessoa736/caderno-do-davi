@@ -519,6 +519,108 @@ const exercisesBase: Record<string, Exercise[]> = {
       hint: "Veja os sinais de ΣFx e ΣFy antes de usar arctg.",
       solution: ["ΣFx > 0 e ΣFy > 0 → 1º quadrante", "θ = arctg(500/173,2) ≈ **70,9°**"],
     },
+    {
+      id: "ex-vet-4",
+      level: 1,
+      statement:
+        "Uma força de 500 N aponta para a direita e para cima, na direção de um triângulo 3-4-5: 3 na horizontal para 4 na vertical. Qual a componente vertical?",
+      answer: 400,
+      unit: "N",
+      tolerance: 0.002,
+      solution: [
+        "sen θ = 4/5",
+        "F_y = 500 × 4/5 = **400 N** (e F_x = 500 × 3/5 = 300 N)",
+      ],
+    },
+    {
+      id: "ex-vet-5",
+      level: 2,
+      statement:
+        "Três forças no mesmo ponto: 100 N a 0°, 80 N a 90° e 120 N a 225° (a partir de +x, anti-horário). Qual o módulo da resultante?",
+      answer: 15.91,
+      unit: "N",
+      tolerance: 0.005,
+      hint: "Some as componentes x e as componentes y.",
+      solution: [
+        "x: 100 + 120·cos 225° = 100 − 84,85 = 15,15 N",
+        "y: 80 + 120·sen 225° = 80 − 84,85 = −4,85 N",
+        "R = √(15,15² + 4,85²) ≈ **15,9 N**: as três quase se equilibram.",
+      ],
+    },
+    {
+      id: "ex-vet-6",
+      level: 2,
+      statement:
+        "Um cabo vai do topo de um mastro, A(0; 0; 6) m, até o chão, em B(2; 3; 0) m, com tração de 750 N. Qual a componente vertical da força que ele faz no topo, com sinal (para cima positivo)?",
+      answer: -642.9,
+      unit: "N",
+      tolerance: 0.002,
+      hint: "r_AB = B − A, dividido pelo próprio módulo.",
+      solution: [
+        "r = (2; 3; −6), módulo 7 m",
+        "F_z = 750 × (−6/7) ≈ **−642,9 N**: o cabo puxa o topo para baixo.",
+      ],
+    },
+    {
+      id: "ex-vet-7",
+      level: 3,
+      statement:
+        "Dois cabos saem do mesmo ponto nas direções (2; 3; −6) e (2; −3; −6). Qual o ângulo entre eles?",
+      answer: 50.75,
+      unit: "°",
+      tolerance: 0.003,
+      hint: "cos θ = A·B/(|A||B|).",
+      solution: [
+        "Produto escalar: 4 − 9 + 36 = 31",
+        "Módulos: 7 e 7, logo cos θ = 31/49 = 0,6327",
+        "θ ≈ **50,8°**",
+      ],
+    },
+    {
+      id: "ex-vet-8",
+      level: 3,
+      statement:
+        "Uma força F = (60; −30; 40) N age numa barra que vai de A(0; 0; 0) a B(2; 1; 2) m. Qual a componente de F ao longo da barra?",
+      answer: 56.67,
+      unit: "N",
+      tolerance: 0.003,
+      hint: "Use o vetor unitário da barra.",
+      solution: [
+        "u = (2; 1; 2)/3",
+        "F·u = (120 − 30 + 80)/3 = 170/3 ≈ **56,7 N**",
+      ],
+    },
+    {
+      id: "ex-vet-9",
+      level: 4,
+      statement:
+        "Uma força horizontal de 800 N é decomposta em duas direções oblíquas: u, a 30° acima da horizontal, e v, a 45° abaixo. Qual a componente em u?",
+      answer: 585.6,
+      unit: "N",
+      tolerance: 0.003,
+      hint: "Lei dos senos no triângulo de forças. O ângulo entre u e v é 75°.",
+      solution: [
+        "No triângulo, o ângulo oposto à componente em u é o de v com F: 45°",
+        "O ângulo oposto a F é 180° − 30° − 45° = 105°, com sen 105° = sen 75°",
+        "F_u = 800·sen 45°/sen 75° ≈ **585,6 N**",
+        "Confira: F_v = 800·sen 30°/sen 75° ≈ 414,1 N, e 585,6·sen 30° = 414,1·sen 45°.",
+      ],
+    },
+    {
+      id: "ex-vet-10",
+      level: 5,
+      statement:
+        "Dois rebocadores puxam um navio com resultante de 10 kN para a frente. O cabo A faz 30° com a proa. O ângulo do cabo B é escolhido para que a força nele seja a menor possível. Qual a força no cabo A?",
+      answer: 8.66,
+      unit: "kN",
+      tolerance: 0.003,
+      hint: "Para a força em B ser mínima, B tem de ser perpendicular a A.",
+      solution: [
+        "No triângulo de forças, a menor distância da ponta de R até a reta de A é a perpendicular",
+        "F_B = 10·sen 30° = 5 kN, a 60° do outro lado da proa",
+        "F_A = 10·cos 30° ≈ **8,66 kN**",
+      ],
+    },
   ],
   "estatica/equilibrio-particula": [
     {
@@ -549,6 +651,109 @@ const exercisesBase: Record<string, Exercise[]> = {
       hint: "ΣFx: T₁cos40° = T₂cos60°. ΣFy: T₁sen40° + T₂sen60° = W.",
       solution: ["Da ΣFx: T₂ = T₁·cos40°/cos60° = 1,532·T₁", "Na ΣFy: T₁(0,643 + 1,532·0,866) = 1000", "T₁ = 1000/1,970 ≈ **507,7 N** (equivale a W·cos60°/sen100°)"],
     },
+    {
+      id: "ex-part-4",
+      level: 1,
+      statement:
+        "Um elevador de 6000 N está parado, suspenso por 4 cabos verticais iguais. Qual a tração em cada cabo?",
+      answer: 1500,
+      unit: "N",
+      tolerance: 0.002,
+      solution: [
+        "ΣF_y = 0: 4T = 6000",
+        "T = **1500 N**",
+      ],
+    },
+    {
+      id: "ex-part-5",
+      level: 2,
+      statement:
+        "Um carrinho de 50 N está num plano liso, inclinado 35°, preso por um cabo paralelo ao plano. Qual a tração no cabo?",
+      answer: 28.68,
+      unit: "N",
+      tolerance: 0.003,
+      hint: "Use eixos ao longo e perpendicular ao plano.",
+      solution: [
+        "Ao longo do plano só há a tração e uma parte do peso",
+        "T = 50·sen 35° ≈ **28,7 N**",
+        "A normal é 50·cos 35° ≈ 41,0 N.",
+      ],
+    },
+    {
+      id: "ex-part-6",
+      level: 2,
+      statement:
+        "Duas molas em série, de 300 N/m e 600 N/m, sustentam 60 N. Qual o alongamento total, em mm?",
+      answer: 300,
+      unit: "mm",
+      tolerance: 0.002,
+      hint: "Em série, a força é a mesma nas duas.",
+      solution: [
+        "Mola 1: 60/300 = 0,20 m; mola 2: 60/600 = 0,10 m",
+        "Total: 0,30 m = **300 mm**",
+      ],
+    },
+    {
+      id: "ex-part-7",
+      level: 3,
+      statement:
+        "Uma talha tem um bloco móvel sustentado por 4 trechos do mesmo cabo, todos verticais, com polias sem atrito. Que força na ponta do cabo segura uma carga de 900 N?",
+      answer: 225,
+      unit: "N",
+      tolerance: 0.002,
+      hint: "A tração é a mesma em todo o cabo. Isole o bloco móvel.",
+      solution: [
+        "DCL do bloco móvel: 4 trações para cima e 900 N para baixo",
+        "4T = 900, então T = **225 N**",
+        "Para subir a carga 1 m, puxam-se 4 m de cabo.",
+      ],
+    },
+    {
+      id: "ex-part-8",
+      level: 3,
+      statement:
+        "Um nó sustenta 700 N por dois cabos: o da esquerda sobe na inclinação 4 (horizontal) para 3 (vertical), e o da direita, a 45°. Qual a tração no cabo da esquerda?",
+      answer: 500,
+      unit: "N",
+      tolerance: 0.003,
+      hint: "No triângulo 3-4-5, sen = 3/5 e cos = 4/5.",
+      solution: [
+        "Horizontal: 0,8·T₁ = 0,7071·T₂",
+        "Vertical: 0,6·T₁ + 0,7071·T₂ = 700",
+        "Substituindo: 0,6·T₁ + 0,8·T₁ = 700, e T₁ = **500 N** (T₂ ≈ 565,7 N)",
+      ],
+    },
+    {
+      id: "ex-part-9",
+      level: 4,
+      statement:
+        "Um lustre de 600 N pende por três cabos iguais, presos ao teto em pontos igualmente espaçados de um círculo de 1,5 m de raio. O lustre está 2 m abaixo do teto, no eixo do círculo. Qual a tração em cada cabo?",
+      answer: 250,
+      unit: "N",
+      tolerance: 0.003,
+      hint: "Por simetria as três trações são iguais. Só a parte vertical segura o peso.",
+      solution: [
+        "Comprimento de cada cabo: √(1,5² + 2²) = 2,5 m",
+        "Parte vertical: T × 2/2,5 = 0,8·T",
+        "3 × 0,8·T = 600, então T = **250 N**",
+      ],
+    },
+    {
+      id: "ex-part-10",
+      level: 5,
+      statement:
+        "Duas molas iguais, de 500 N/m e 0,30 m sem carga, estão presas a duas paredes separadas por 0,60 m, na mesma altura. Pendura-se uma massa onde elas se encontram, e o ponto desce 0,40 m. Qual a massa? (g = 9,81 m/s²)",
+      answer: 16.31,
+      unit: "kg",
+      tolerance: 0.003,
+      hint: "Ache primeiro o novo comprimento de cada mola.",
+      solution: [
+        "Cada mola vai de (0,30; 0) a um comprimento de √(0,30² + 0,40²) = 0,50 m",
+        "Alongamento: 0,20 m; força: 500 × 0,20 = 100 N",
+        "Vertical: 2 × 100 × 0,40/0,50 = 160 N",
+        "m = 160/9,81 ≈ **16,3 kg**",
+      ],
+    },
   ],
   "estatica/momento": [
     {
@@ -578,6 +783,105 @@ const exercisesBase: Record<string, Exercise[]> = {
       tolerance: 0.01,
       hint: "Varignon: M = x·Fy − y·Fx.",
       solution: ["M = x·Fy − y·Fx", "M = 2·(−400) − 1,5·300 = −800 − 450", "M = **−1250 N·m** (horário)"],
+    },
+    {
+      id: "ex-mom-4",
+      level: 1,
+      statement:
+        "Uma porta é empurrada com 20 N perpendiculares a ela, a 0,90 m das dobradiças. Qual o momento em relação às dobradiças?",
+      answer: 18,
+      unit: "N·m",
+      tolerance: 0.002,
+      solution: [
+        "M = F·d = 20 × 0,90 = **18 N·m**",
+        "Empurrando a 0,30 m das dobradiças, seriam precisos 60 N.",
+      ],
+    },
+    {
+      id: "ex-mom-5",
+      level: 2,
+      statement:
+        "Um volante de 0,40 m de diâmetro é girado com duas mãos, 75 N de cada lado, em sentidos opostos e tangentes ao aro. Qual o momento do binário?",
+      answer: 30,
+      unit: "N·m",
+      tolerance: 0.002,
+      hint: "O braço do binário é a distância entre as duas forças.",
+      solution: [
+        "M = 75 × 0,40 = **30 N·m**",
+        "Usar o raio (0,20 m) conta só uma das mãos.",
+      ],
+    },
+    {
+      id: "ex-mom-6",
+      level: 2,
+      statement:
+        "Uma barra horizontal começa em A. Agem nela 200 N para baixo a 1 m, 300 N para baixo a 3 m e 400 N para cima a 4 m de A. Qual o momento total em A, com sinal (anti-horário positivo)?",
+      answer: 500,
+      unit: "N·m",
+      tolerance: 0.002,
+      hint: "À direita de A, força para baixo gira no sentido horário.",
+      solution: [
+        "−200 × 1 − 300 × 3 + 400 × 4",
+        "= −200 − 900 + 1600 = **+500 N·m**",
+      ],
+    },
+    {
+      id: "ex-mom-7",
+      level: 3,
+      statement:
+        "Uma força de 250 N age em B(0,4; 0,3) m, para a direita e para baixo, na inclinação 3 (horizontal) para 4 (vertical). Qual o momento em relação à origem, com sinal (anti-horário positivo)?",
+      answer: -125,
+      unit: "N·m",
+      tolerance: 0.002,
+      hint: "Decomponha: F = (150; −200) N.",
+      solution: [
+        "F_x = 250 × 3/5 = 150 N; F_y = −250 × 4/5 = −200 N",
+        "M = 0,4·(−200) − 0,3·150 = −80 − 45 = **−125 N·m**",
+      ],
+    },
+    {
+      id: "ex-mom-8",
+      level: 3,
+      statement:
+        "Uma alavanca gira em O. Agem nela 600 N para baixo a 2 m à direita de O e um binário horário de 300 N·m. Que força vertical para cima, a 5 m à direita de O, a deixa em equilíbrio de rotação?",
+      answer: 300,
+      unit: "N",
+      tolerance: 0.002,
+      hint: "O binário entra na soma de momentos com o mesmo valor em qualquer ponto.",
+      solution: [
+        "ΣM_O = 0: 5F − 600 × 2 − 300 = 0",
+        "F = 1500/5 = **300 N**",
+      ],
+    },
+    {
+      id: "ex-mom-9",
+      level: 4,
+      statement:
+        "Um cano sai da parede na origem e termina em (0,3; 0,4; 0) m. Na ponta pende um peso de 200 N (direção −z). Qual o módulo do momento na parede?",
+      answer: 100,
+      unit: "N·m",
+      tolerance: 0.002,
+      hint: "M = r × F, com F = (0; 0; −200).",
+      solution: [
+        "M = (0,4·(−200) − 0; 0 − 0,3·(−200); 0) = (−80; 60; 0) N·m",
+        "|M| = √(80² + 60²) = **100 N·m**",
+        "É o mesmo que peso × distância horizontal: 200 × 0,5.",
+      ],
+    },
+    {
+      id: "ex-mom-10",
+      level: 5,
+      statement:
+        "Uma força F = (0; −90; 60) N age no ponto (0,5; 0,2; 0,1) m de uma peça que gira em torno de um eixo que passa pela origem na direção (2; 1; 2). Qual o momento em torno desse eixo, com sinal?",
+      answer: -26,
+      unit: "N·m",
+      tolerance: 0.003,
+      hint: "Primeiro r × F; depois o produto escalar com o vetor unitário do eixo.",
+      solution: [
+        "r × F = (0,2·60 − 0,1·(−90); 0,1·0 − 0,5·60; 0,5·(−90) − 0,2·0) = (21; −30; −45) N·m",
+        "u = (2; 1; 2)/3",
+        "M·u = (42 − 30 − 90)/3 = **−26 N·m**",
+      ],
     },
   ],
   "estatica/equilibrio-corpo-rigido": [
@@ -678,6 +982,22 @@ const exercisesBase: Record<string, Exercise[]> = {
       tolerance: 0.01,
       hint: "Momento no pé da escada. Cuidado: o braço de uma força horizontal é uma distância vertical.",
       solution: ["Altura do contato com a parede: √(5² − 3²) = 4 m", "Parede lisa → a força dela é só horizontal, N_p", "O peso atua no meio da escada: braço horizontal de 1,5 m até o pé", "ΣM no pé = 0: N_p·4 − 300·1,5 = 0 → N_p = **112,5 N** (e o atrito no chão vale o mesmo, por ΣFx)"],
+    },
+    {
+      id: "ex-cr-11",
+      level: 5,
+      statement:
+        "Uma viga de 6 m é engastada em A (x = 0), tem uma rótula em x = 2 m e um rolete na ponta, em x = 6 m. Uma carga de 8 kN age em x = 4 m. Qual o módulo do momento no engaste?",
+      answer: 8,
+      unit: "kN·m",
+      tolerance: 0.003,
+      hint: "Separe a viga na rótula: ela transmite força, mas não momento.",
+      solution: [
+        "Trecho da rótula ao rolete, com 4 m e carga no meio: cada extremo recebe 4 kN",
+        "A rótula empurra a ponta do trecho engastado com 4 kN para baixo, a 2 m de A",
+        "M_A = 4 × 2 = **8 kN·m**",
+        "Sem a rótula, a viga seria hiperestática: a rótula dá a equação que falta.",
+      ],
     },
   ],
   "estatica/centroide": [
@@ -783,6 +1103,37 @@ const exercisesBase: Record<string, Exercise[]> = {
       hint: "Monte a tabela: peça, A, y, A·y.",
       solution: ["Mesa inferior: A = 32, y = 1 → A·y = 32", "Alma: A = 24, y = 2 + 6 = 8 → A·y = 192", "Mesa superior: A = 16, y = 14 + 1 = 15 → A·y = 240", "y_C = 464/72 = **6,44 cm**, abaixo do meio (8 cm), puxado pela mesa maior"],
     },
+    {
+      id: "ex-cen-10",
+      level: 4,
+      statement:
+        "Um arco semicircular espesso tem raio externo de 10 cm e raio interno de 6 cm. A que distância do diâmetro fica o centroide?",
+      answer: 5.199,
+      unit: "cm",
+      tolerance: 0.003,
+      hint: "Semicírculo grande menos o pequeno, pela tabela com área negativa.",
+      solution: [
+        "Momento estático: (2/3)·(10³ − 6³) = (2/3)·784 = 522,7 cm³",
+        "Área: (π/2)·(10² − 6²) = 32π = 100,5 cm²",
+        "y_C = 522,7/100,5 ≈ **5,20 cm**: fica fora do material, no vão do arco.",
+      ],
+    },
+    {
+      id: "ex-cen-11",
+      level: 5,
+      statement:
+        "Uma placa de 20 × 10 cm leva um furo circular de raio 3 cm, com centro na linha média horizontal. A que distância do lado esquerdo deve ficar o centro do furo para o centroide passar a x = 9,5 cm?",
+      answer: 13.04,
+      unit: "cm",
+      tolerance: 0.003,
+      hint: "A equação dos momentos estáticos vale nos dois sentidos: a incógnita agora é a posição do furo.",
+      solution: [
+        "Placa cheia: A = 200 cm², Q = 2000 cm³. Furo: 9π = 28,27 cm²",
+        "(2000 − 28,27·x)/(200 − 28,27) = 9,5",
+        "28,27·x = 2000 − 1631,4 = 368,6",
+        "x ≈ **13,0 cm**: o furo fica à direita, e o centroide vai para a esquerda.",
+      ],
+    },
   ],
   "estatica/centroide-integracao": [
     {
@@ -854,6 +1205,64 @@ const exercisesBase: Record<string, Exercise[]> = {
       tolerance: 0.01,
       hint: "A faixa vai de x² até x. O centro dela é a média das duas.",
       solution: ["dA = (x − x²) dx → A = 1/2 − 1/3 = 1/6 m²", "O centroide da faixa está no meio entre as duas curvas: y_el = (x + x²)/2", "∫ y_el dA = ∫₀¹ (x² − x⁴)/2 dx = (1/3 − 1/5)/2 = 1/15 m³", "y_C = (1/15)/(1/6) = **0,4 m**"],
+    },
+    {
+      id: "ex-int-7",
+      level: 2,
+      statement:
+        "Qual a área sob y = √x, de x = 0 a x = 9 (em m)?",
+      answer: 18,
+      unit: "m²",
+      tolerance: 0.002,
+      solution: [
+        "A = ∫ x^½ dx = (2/3)·x^(3/2)",
+        "(2/3)·27 = **18 m²**, ou 2/3 do retângulo de 9 × 3.",
+      ],
+    },
+    {
+      id: "ex-int-8",
+      level: 3,
+      statement:
+        "As alturas de uma chapa, medidas a cada 1 m, são 0; 2,0; 3,0; 3,5; 3,0 m (borda de baixo reta). Qual a área pela regra de Simpson?",
+      answer: 10.333,
+      unit: "m²",
+      tolerance: 0.002,
+      hint: "A ≈ (Δx/3)·(h₀ + 4h₁ + 2h₂ + 4h₃ + h₄).",
+      solution: [
+        "Pesos 1, 4, 2, 4, 1: 0 + 8 + 6 + 14 + 3 = 31",
+        "A = 31/3 ≈ **10,33 m²**",
+        "Pelos trapézios seriam 10,0 m²: a borda é côncava, e eles cortam caminho.",
+      ],
+    },
+    {
+      id: "ex-int-9",
+      level: 4,
+      statement:
+        "Qual o x_C da região sob y = sen x, de x = 0 a x = π/2?",
+      answer: 1,
+      unit: "(em rad)",
+      tolerance: 0.002,
+      hint: "∫ x·sen x dx sai por partes.",
+      solution: [
+        "A = 1",
+        "Q_y = ∫ x·sen x dx = [sen x − x·cos x] de 0 a π/2 = 1",
+        "x_C = **1**, à direita do meio (0,785), porque a curva sobe.",
+      ],
+    },
+    {
+      id: "ex-int-10",
+      level: 5,
+      statement:
+        "Qual o y_C da região entre a parábola y = 4 − x² e a reta y = x + 2?",
+      answer: 2.4,
+      unit: "(mesma unidade)",
+      tolerance: 0.002,
+      hint: "As curvas se cruzam em x = −2 e x = 1. O centroide da faixa vertical está no meio dela: ½(y₁ + y₂).",
+      solution: [
+        "A = ∫ (2 − x − x²) dx de −2 a 1 = 4,5",
+        "Q_x = ½ ∫ [(4 − x²)² − (x + 2)²] dx = ½ ∫ (12 − 4x − 9x² + x⁴) dx = ½ × 21,6 = 10,8",
+        "y_C = 10,8/4,5 = **2,4** (e x_C = −0,5)",
+      ],
     },
   ],
   "estatica/momento-inercia": [
@@ -950,6 +1359,37 @@ const exercisesBase: Record<string, Exercise[]> = {
       tolerance: 0.01,
       hint: "Ī_x = Σ(Ī de cada peça + A·d²), com d do centro da peça até o centroide da seção toda.",
       solution: ["Alma: 2·8³/12 + 16·(4 − 6,778)² = 85,33 + 123,46 = 208,79", "Mesa: 10·2³/12 + 20·(9 − 6,778)² = 6,67 + 98,77 = 105,43", "Ī_x = 208,79 + 105,43 ≈ **314,2 cm⁴**"],
+    },
+    {
+      id: "ex-ine-10",
+      level: 4,
+      statement:
+        "Duas barras redondas de 4 cm de diâmetro são ligadas por chapas finas, com os centros a 12 cm um do outro na vertical. Desprezando as chapas, qual o Ī do conjunto em relação ao eixo horizontal que passa pelo meio?",
+      answer: 929.9,
+      unit: "cm⁴",
+      tolerance: 0.003,
+      hint: "Steiner para cada barra, com d = 6 cm.",
+      solution: [
+        "Uma barra: π·2⁴/4 = 12,57 cm⁴; área 4π = 12,57 cm²",
+        "Steiner: 12,57 + 12,57 × 6² = 464,96 cm⁴",
+        "As duas: **929,9 cm⁴**",
+        "O Ī próprio das barras é menos de 3 % do total: quase tudo vem da distância. É a ideia da treliça.",
+      ],
+    },
+    {
+      id: "ex-ine-11",
+      level: 5,
+      statement:
+        "De uma tora de 30 cm de diâmetro corta-se a viga retangular de maior momento de inércia (h = D·√3/2 e b = D/2). Quantos por cento o Ī dela supera o da viga quadrada inscrita na mesma tora?",
+      answer: 29.9,
+      unit: "%",
+      tolerance: 0.01,
+      hint: "O quadrado inscrito tem lado D/√2.",
+      solution: [
+        "Retângulo: b = 15 cm, h = 25,98 cm, Ī = 15 × 25,98³/12 ≈ 21 921 cm⁴",
+        "Quadrado: lado 21,21 cm, Ī = 21,21⁴/12 = 16 875 cm⁴",
+        "21 921/16 875 = 1,299: **29,9 % a mais**, com 13 % menos madeira.",
+      ],
     },
   ],
   "estatica/produto-inercia": [
@@ -1052,6 +1492,38 @@ const exercisesBase: Record<string, Exercise[]> = {
       tolerance: 0.01,
       hint: "Centro + raio do círculo de Mohr.",
       solution: ["Centro do círculo de Mohr: (800 + 400)/2 = 600", "Raio: √(((800 − 400)/2)² + (−200)²) = √80 000 = 282,84", "I_máx = 600 + 282,84 ≈ **882,8 cm⁴** (e I_mín = 317,2)"],
+    },
+    {
+      id: "ex-pi-10",
+      level: 4,
+      statement:
+        "Uma seção tem I_x = 800, I_y = 400 e I_xy = −200 cm⁴. Qual o produto de inércia num par de eixos girado 30° (anti-horário), com sinal?",
+      answer: 73.2,
+      unit: "cm⁴",
+      tolerance: 0.005,
+      hint: "I_uv = (I_x − I_y)/2·sen 2θ + I_xy·cos 2θ.",
+      solution: [
+        "200·sen 60° = 173,2",
+        "−200·cos 60° = −100",
+        "I_uv = **+73,2 cm⁴**. Ele passou por zero em 22,5°, que é o eixo principal.",
+      ],
+    },
+    {
+      id: "ex-pi-11",
+      level: 5,
+      statement:
+        "Um perfil Z tem alma de 2 × 10 cm e abas de 6 × 2 cm com centros em (4; 4) e (−4; −4) cm. Qual o momento de inércia máximo?",
+      answer: 897.7,
+      unit: "cm⁴",
+      tolerance: 0.003,
+      hint: "Calcule Ī_x, Ī_y e Ī_xy com Steiner e depois o raio do círculo de Mohr.",
+      solution: [
+        "Ī_x = 2·10³/12 + 2·(6·2³/12 + 12·4²) = 166,7 + 392 = 558,7 cm⁴",
+        "Ī_y = 10·2³/12 + 2·(2·6³/12 + 12·4²) = 6,7 + 456 = 462,7 cm⁴",
+        "Ī_xy = 2 × 192 = 384 cm⁴",
+        "Centro 510,7; raio √(48² + 384²) = 387,0",
+        "I_máx ≈ **897,7 cm⁴**, bem mais que o Ī_x: carregado na vertical, o Z entorta de lado.",
+      ],
     },
   ],
 };

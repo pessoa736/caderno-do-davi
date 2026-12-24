@@ -193,6 +193,7 @@ Depois gire os eixos com θ e observe o círculo de Mohr: girar os eixos de θ g
     {
       id: "produto-inercia-q1",
       kind: "mcq",
+      nivel: 1,
       prompt: `Se uma figura tem um eixo de simetria e esse eixo é um dos eixos do par (x, y), o produto de inércia I_xy vale:`,
       options: ["Zero", "Positivo", "Negativo", "Depende da área"],
       correct: 0,
@@ -201,6 +202,7 @@ Depois gire os eixos com θ e observe o círculo de Mohr: girar os eixos de θ g
     {
       id: "produto-inercia-q2",
       kind: "num",
+      nivel: 1,
       prompt: `Retângulo de 6 cm (na direção x) por 4 cm (na direção y), com um canto na origem, no 1º quadrante. Qual o I_xy?`,
       answer: 144,
       tolerance: 0.01,
@@ -210,6 +212,7 @@ Depois gire os eixos com θ e observe o círculo de Mohr: girar os eixos de θ g
     {
       id: "produto-inercia-q3",
       kind: "num",
+      nivel: 2,
       prompt: `Um retângulo de 6 × 4 cm tem o centroide em (−3; +2) cm em relação aos eixos x, y (a figura fica no quadrante II). Qual o I_xy em relação a esses eixos, com sinal?`,
       answer: -144,
       tolerance: 0.01,
@@ -219,6 +222,7 @@ Depois gire os eixos com θ e observe o círculo de Mohr: girar os eixos de θ g
     {
       id: "produto-inercia-q4",
       kind: "mcq",
+      nivel: 2,
       prompt: `Nos eixos principais de uma seção:`,
       options: [
         "O produto de inércia é zero, e I é máximo num eixo e mínimo no outro",
@@ -232,6 +236,7 @@ Depois gire os eixos com θ e observe o círculo de Mohr: girar os eixos de θ g
     {
       id: "produto-inercia-q5",
       kind: "num",
+      nivel: 2,
       prompt: `Uma seção tem I_x = 80 cm⁴, I_y = 20 cm⁴ e I_xy = 30 cm⁴. Qual o momento de inércia máximo (principal)?`,
       answer: 92.43,
       tolerance: 0.01,
@@ -241,6 +246,7 @@ Depois gire os eixos com θ e observe o círculo de Mohr: girar os eixos de θ g
     {
       id: "produto-inercia-q6",
       kind: "num",
+      nivel: 3,
       prompt: `Mesma seção (I_x = 80, I_y = 20 e I_xy = 30 cm⁴). Qual o ângulo θp, entre −90° e 90°, do eixo de I máximo, medido do eixo x (anti-horário positivo)?`,
       answer: -22.5,
       tolerance: 0.01,
@@ -250,6 +256,7 @@ Depois gire os eixos com θ e observe o círculo de Mohr: girar os eixos de θ g
     {
       id: "produto-inercia-q7",
       kind: "mcq",
+      nivel: 3,
       prompt: `Uma cantoneira de abas iguais, com uma aba na vertical e carga vertical no centroide, flete também para o lado. Por quê?`,
       options: [
         "Nos eixos horizontal e vertical I_xy ≠ 0: os eixos principais estão a 45° e a carga não está alinhada com nenhum",
@@ -259,6 +266,65 @@ Depois gire os eixos com θ e observe o círculo de Mohr: girar os eixos de θ g
       ],
       correct: 0,
       explanation: `Numa cantoneira de abas iguais I_x = I_y (então a segunda opção é falsa), mas I_xy ≠ 0: os eixos principais estão a ±45° e a carga vertical se decompõe nos dois. O centroide no vazio não muda nada. E o I_xy dessa seção é negativo na orientação do tópico (positivo se a cantoneira for espelhada), nunca "sempre positivo".`,
+    },
+    {
+      id: "produto-inercia-q8",
+      kind: "num",
+      nivel: 3,
+      prompt: "Uma seção tem I_x = 80, I_y = 20 e I_xy = 30 cm⁴, e o momento máximo é 92,43 cm⁴. Qual é o mínimo?",
+      answer: 7.57,
+      unit: "cm⁴",
+      tolerance: 0.005,
+      explanation:
+        "I_x + I_y não muda quando os eixos giram, então I_máx + I_mín = 100 e I_mín = 7,57 cm⁴. Tomar o menor dos dois dados, 20, como mínimo esquece que x e y não são os eixos principais: I_xy ≠ 0.",
+    },
+    {
+      id: "produto-inercia-q9",
+      kind: "num",
+      nivel: 4,
+      prompt: "Para a mesma seção (I_x = 80, I_y = 20, I_xy = 30 cm⁴), qual é o I_u de um eixo girado 30° no sentido anti-horário?",
+      answer: 39.02,
+      unit: "cm⁴",
+      tolerance: 0.005,
+      explanation:
+        "I_u = (I_x + I_y)/2 + (I_x − I_y)/2·cos 2θ − I_xy·sen 2θ = 50 + 30·cos 60° − 30·sen 60° = 50 + 15 − 26 = 39,0 cm⁴. Usar θ no lugar de 2θ dá 61,0. No círculo de Mohr todo giro aparece dobrado.",
+    },
+    {
+      id: "produto-inercia-q10",
+      kind: "num",
+      nivel: 4,
+      prompt: "Um perfil Z tem alma vertical de 2 × 10 cm e duas abas de 6 × 2 cm: a de cima vai para a direita, com centro em (4; 4) cm, e a de baixo, para a esquerda, com centro em (−4; −4) cm. Qual é o Ī_xy?",
+      answer: 384,
+      unit: "cm⁴",
+      tolerance: 0.003,
+      explanation:
+        "A alma está centrada nos eixos: zero. Cada aba: Ī_xy próprio zero, mais A·x·y = 12 × 4 × 4 = 192, e 12 × (−4) × (−4) = 192. Total: +384 cm⁴. As duas abas ficam em quadrantes de sinal positivo e se somam. Num perfil I as quatro meias abas se cancelam.",
+    },
+    {
+      id: "produto-inercia-q11",
+      kind: "num",
+      nivel: 5,
+      prompt: "Uma seção tem momentos principais de 900 e 100 cm⁴. Num par de eixos girado, I_x = 700 cm⁴. Quanto vale |I_xy| nesses eixos?",
+      answer: 346.4,
+      unit: "cm⁴",
+      tolerance: 0.003,
+      explanation:
+        "Círculo de Mohr: centro em 500 e raio 400. O ponto tem abscissa 700, a 200 do centro, e |I_xy| = √(400² − 200²) = 346,4 cm⁴. Outro caminho é o invariante I_x·I_y − I_xy² = I₁·I₂, com I_y = 300: 210 000 − 90 000 = 120 000, e a raiz é a mesma.",
+    },
+    {
+      id: "produto-inercia-q12",
+      kind: "mcq",
+      nivel: 5,
+      prompt: "Uma barra tem seção em triângulo equilátero. Os eixos centroidais são girados 17° em relação ao eixo de simetria. O produto de inércia nesses eixos é:",
+      options: [
+        "zero, como em qualquer outro ângulo",
+        "diferente de zero, porque nenhum dos eixos é de simetria",
+        "zero só porque 17° é pequeno",
+        "máximo a 45°, então a 17° é cerca de metade do máximo",
+      ],
+      correct: 0,
+      explanation:
+        "O triângulo equilátero tem três eixos de simetria, a 60° um do outro, e todos são principais. O círculo de Mohr só pode ter mais de um par de eixos principais se o raio for zero: I₁ = I₂ e I_xy = 0 em qualquer direção. Eixo de simetria garante I_xy = 0, mas não é a única forma de consegui-lo.",
     },
   ],
   problemIds: ["estatica-eixos-principais", "estatica-girar-eixos", "estatica-produto-composto"],

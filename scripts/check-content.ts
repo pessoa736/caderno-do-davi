@@ -634,9 +634,9 @@ let nEx = 0;
   }
 
   // Etapa G: matérias feitas cumprem a meta por tópico; o nível, quando há, vai de 1 a 5
-  const etapaG = ["calculo-2", "cts-2", "expressao-grafica", "quimica"];
+  const etapaG = ["calculo-2", "cts-2", "expressao-grafica", "quimica", "estatica"];
   const semExercicios = ["cts-2"]; // CTS é argumentativa: a meta dela é quiz e simulação
-  const cincoNiveis = ["calculo-2", "cts-2", "expressao-grafica", "quimica"]; // matérias já niveladas por inteiro: toda questão com nível, e os 5 níveis em cada tópico
+  const cincoNiveis = ["calculo-2", "cts-2", "expressao-grafica", "quimica", "estatica"]; // matérias já niveladas por inteiro: toda questão com nível, e os 5 níveis em cada tópico
   for (const s of subjects) for (const t of s.topics) {
     const exs = exercises[`${s.id}/${t.slug}`] ?? [];
     for (const q of t.quiz) if (q.nivel !== undefined && ![1, 2, 3, 4, 5].includes(q.nivel)) err(`${q.id}: nível ${q.nivel} fora de 1 a 5`);
@@ -876,6 +876,83 @@ let nEx = 0;
     const alvo = q?.kind === "num" ? q : e;
     if (!alvo) err(`química: ${id} não existe`);
     else if (!(Math.abs(alvo.answer - v) <= 0.6 * alvo.tolerance * Math.max(1, Math.abs(v)))) err(`${id}: resposta ${alvo.answer} ≠ conta ${v}`);
+  }
+  for (const q of qs) if (q.kind === "num" && (q.nivel ?? 0) >= 4 && !(q.id in contas)) err(`${q.id}: questão difícil sem conta refeita`);
+}
+
+// Estática, lote do zero ao ultra difícil: áreas e inércias por malha de pontos, forças por sistema linear e mínimos por busca,
+// sem repetir a fórmula da resolução
+{
+  const { exercises } = await import("../src/content/exercises.ts");
+  const exs = Object.values(exercises).flat();
+  const qs = subjects.find((s) => s.id === "estatica")!.topics.flatMap((t) => t.quiz);
+  const g = (d: number) => (d * Math.PI) / 180;
+  const raiz = (f: (x: number) => number, a: number, b: number, voltas = 100) => { const s = Math.sign(f(a)); for (let i = 0; i < voltas; i++) { const m = (a + b) / 2; if (Math.sign(f(m)) === s) a = m; else b = m; } return (a + b) / 2; };
+  const menor = (f: (x: number) => number, a: number, b: number) => { for (let i = 0; i < 200; i++) { const p = a + (b - a) / 3, q = b - (b - a) / 3; if (f(p) < f(q)) b = q; else a = p; } return (a + b) / 2; };
+  /** resolve A·x = b por eliminação */
+  const sis = (A: number[][], b: number[]) => { const n = b.length, M = A.map((l, i) => [...l, b[i]]); for (let i = 0; i < n; i++) { const p = M.slice(i).reduce((k, l, j) => (Math.abs(l[i]) > Math.abs(M[k][i]) ? i + j : k), i); [M[i], M[p]] = [M[p], M[i]]; for (let r = 0; r < n; r++) if (r !== i) { const f = M[r][i] / M[i][i]; for (let c = i; c <= n; c++) M[r][c] -= f * M[i][c]; } } return M.map((l, i) => l[n] / l[i]); };
+  const uni = (v: number[]) => { const m = Math.hypot(...v); return v.map((c) => c / m); };
+  const dot = (a: number[], b: number[]) => a.reduce((s, x, i) => s + x * b[i], 0);
+  const cruz = (a: number[], b: number[]) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  /** área, centroide e inércias centroidais por malha n × n */
+  const malha = (dentro: (x: number, y: number) => boolean, x0: number, x1: number, y0: number, y1: number, n = 700) => {
+    let A = 0, sx = 0, sy = 0, xx = 0, yy = 0, xy = 0; const dx = (x1 - x0) / n, dy = (y1 - y0) / n;
+    for (let i = 0; i < n; i++) { const x = x0 + (i + 0.5) * dx; for (let j = 0; j < n; j++) { const y = y0 + (j + 0.5) * dy; if (dentro(x, y)) { A++; sx += x; sy += y; xx += x * x; yy += y * y; xy += x * y; } } }
+    const da = dx * dy, xc = sx / A, yc = sy / A;
+    return { A: A * da, xc, yc, Ix: (yy - A * yc * yc) * da + (A * da * dy * dy) / 12, Iy: (xx - A * xc * xc) * da + (A * da * dx * dx) / 12, Ixy: (xy - A * xc * yc) * da };
+  };
+  /** centroide da região entre duas curvas, por Simpson fino */
+  const entre = (f: (x: number) => number, h: (x: number) => number, a: number, b: number, n = 4000) => {
+    const S = (k: (x: number) => number) => { let s = k(a) + k(b); const d = (b - a) / n; for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * k(a + i * d); return (s * d) / 3; };
+    const A = S((x) => f(x) - h(x));
+    return { A, xc: S((x) => x * (f(x) - h(x))) / A, yc: S((x) => (f(x) ** 2 - h(x) ** 2) / 2) / A };
+  };
+  const zero = () => 0;
+  const z = malha((x, y) => (Math.abs(x) < 1 && Math.abs(y) < 5) || (x > 1 && y > 3) || (x < -1 && y < -3), -7, 7, -5, 5, 700);
+  const giro = (Ix: number, Iy: number, Ixy: number, th: number) => ({ u: (Ix + Iy) / 2 + ((Ix - Iy) / 2) * Math.cos(2 * th) - Ixy * Math.sin(2 * th), uv: ((Ix - Iy) / 2) * Math.sin(2 * th) + Ixy * Math.cos(2 * th) });
+  const maior = (Ix: number, Iy: number, Ixy: number) => Math.max(...Array.from({ length: 7200 }, (_, i) => giro(Ix, Iy, Ixy, (i * Math.PI) / 7200).u));
+  const cabos = sis([[2 / 3, -2 / 3, 0], [-1 / 3, -1 / 3, 3 / 5], [2 / 3, 2 / 3, 4 / 5]], [0, 0, 1000]);
+  const roldana = (() => { // acha onde a roldana para: o ponto mais baixo da elipse com focos nos ganchos
+    const y = (x: number) => raiz((v) => Math.hypot(x, v) + Math.hypot(6 - x, 2 - v) - 10, 0.99, -20);
+    const x = menor(y, 0.3, 5.7), v = y(x), e = [uni([-x, -v]), uni([6 - x, 2 - v])];
+    return 400 / (e[0][1] + e[1][1]);
+  })();
+  const M = cruz([2, 0, 3], [10, 20, -5]);
+  const momento = (x: number) => 10 * x - x * x - (x > 2 ? 6 * (x - 2) : 0);
+  const lado = raiz((a) => { const t = malha((x, y) => !(x > 20 - a && y > 20 - a), 0, 20, 0, 20, 500); return t.xc - (20 - a); }, 5, 19, 14);
+  const contas: Record<string, number> = {
+    "vetores-forca-q8": Math.hypot(300 + 500 * Math.cos(g(60)), 500 * Math.sin(g(60))), "vetores-forca-q9": Math.hypot(900 - 400 * Math.cos(g(20)), -400 * Math.sin(g(20))),
+    "vetores-forca-q11": Math.min(...Array.from({ length: 1799 }, (_, i) => (500 * Math.sin(g(30))) / Math.sin(g((i + 1) / 10)))),
+    "vetores-forca-q12": Math.hypot(...cruz([40, 60, 120], uni([1, 2, 2]))),
+    "ex-vet-4": 500 * Math.sin(Math.atan2(4, 3)), "ex-vet-5": Math.hypot(100 + 120 * Math.cos(g(225)), 80 + 120 * Math.sin(g(225))), "ex-vet-6": 750 * uni([2, 3, -6])[2],
+    "ex-vet-7": (Math.acos(dot(uni([2, 3, -6]), uni([2, -3, -6]))) * 180) / Math.PI, "ex-vet-8": dot([60, -30, 40], uni([2, 1, 2])),
+    "ex-vet-9": sis([[Math.cos(g(30)), Math.cos(g(45))], [Math.sin(g(30)), -Math.sin(g(45))]], [800, 0])[0],
+    "ex-vet-10": (() => { const FA = (t: number) => sis([[Math.cos(g(30)), Math.cos(t)], [Math.sin(g(30)), -Math.sin(t)]], [10, 0]); const t = menor((x) => FA(x)[1], g(5), g(145)); return FA(t)[0]; })(),
+    "equilibrio-particula-q9": 25 / Math.sin(Math.atan2(0.1, 5)), "equilibrio-particula-q10": sis([[1, -Math.sin(g(30))], [0, Math.cos(g(30))]], [0, 100])[0], "equilibrio-particula-q11": cabos[2], "equilibrio-particula-q12": roldana,
+    "ex-part-4": 6000 / 4, "ex-part-5": 50 * Math.sin(g(35)), "ex-part-6": 1000 * (60 / 300 + 60 / 600), "ex-part-7": 900 / 4, "ex-part-8": sis([[-4 / 5, Math.SQRT1_2], [3 / 5, Math.SQRT1_2]], [0, 700])[0],
+    "ex-part-9": 600 / 3 / (2 / Math.hypot(1.5, 2)), "ex-part-10": (2 * 500 * (Math.hypot(0.3, 0.4) - 0.3) * uni([0.3, 0.4])[1]) / 9.81,
+    "momento-q8": 0.3 * -200 * Math.sin(g(30)) - 0.4 * 200 * Math.cos(g(30)), "momento-q9": (5 * 1 + 3 * 4 + 6) / 8, "momento-q10": Math.hypot(...M), "momento-q11": dot(M, uni([3, 0, 4])),
+    "ex-mom-4": 18, "ex-mom-5": 2 * 75 * 0.2, "ex-mom-6": -200 - 900 + 1600, "ex-mom-7": cruz([0.4, 0.3, 0], [150, -200, 0])[2], "ex-mom-8": (600 * 2 + 300) / 5,
+    "ex-mom-9": Math.hypot(...cruz([0.3, 0.4, 0], [0, 0, -200])), "ex-mom-10": dot(cruz([0.5, 0.2, 0.1], [0, -90, 60]), uni([2, 1, 2])),
+    "equilibrio-corpo-rigido-q8": entre((x) => 2 + (4 * x) / 3, zero, 0, 3).xc, "equilibrio-corpo-rigido-q9": Math.hypot(...sis([[1, 0, -4 / 5], [0, 1, 3 / 5], [0, 0, 4 * (3 / 5)]], [0, 1200, 2400]).slice(0, 2)),
+    "equilibrio-corpo-rigido-q10": Math.max(...Array.from({ length: 6001 }, (_, i) => momento(i / 1000))), "equilibrio-corpo-rigido-q11": Math.min(0.4 * 600, (600 * 0.5) / 1.5), "ex-cr-11": (8 / 2) * 2,
+    "centroide-q8": malha((x, y) => Math.hypot(x, y) < 30, 0, 30, 0, 30).xc, "centroide-q9": (7.85 * 5 + 2.7 * 15) / (7.85 + 2.7), "centroide-q11": lado,
+    "centroide-q12": raiz((h) => malha((x, y) => y > 0 || Math.hypot(x, y) < 10, -10, 10, -10, h, 300).yc, 4, 14, 16),
+    "ex-cen-10": malha((x, y) => Math.hypot(x, y) < 10 && Math.hypot(x, y) > 6, -10, 10, 0, 10).yc, "ex-cen-11": raiz((c) => (2000 - 9 * Math.PI * c) / (200 - 9 * Math.PI) - 9.5, 4, 17),
+    "centroide-integracao-q8": entre((x) => 6 * x * x, zero, 0, 1).yc, "centroide-integracao-q9": entre(Math.sin, zero, 0, Math.PI).yc, "centroide-integracao-q12": entre((x) => Math.exp(-x), zero, 0, 40).yc,
+    "ex-int-7": malha((x, y) => y * y < x, 0, 9, 0, 3).A, "ex-int-8": (1 / 3) * (0 + 4 * 2 + 2 * 3 + 4 * 3.5 + 3), "ex-int-9": entre(Math.sin, zero, 0, Math.PI / 2).xc, "ex-int-10": entre((x) => 4 - x * x, (x) => x + 2, -2, 1).yc,
+    "momento-inercia-q8": malha(() => true, 0, 5, 0, 20, 200).Ix / malha(() => true, 0, 20, 0, 5, 200).Ix, "momento-inercia-q9": 1000 + 40 * (25 - 9),
+    "momento-inercia-q10": malha((x, y) => { const q = x * x + y * y; return q < 100 && q > 75; }, -10, 10, -10, 10).Ix / malha((x, y) => x * x + y * y < 25, -5, 5, -5, 5).Ix,
+    "momento-inercia-q11": menor((h) => -Math.sqrt(400 - h * h) * h ** 3, 1, 19.99), "ex-ine-10": malha((x, y) => Math.hypot(x, Math.abs(y) - 6) < 2, -2, 2, -8, 8).Ix,
+    "ex-ine-11": 100 * ((15 * Math.sqrt(900 - 225) ** 3) / 12 / ((900 / 2) ** 2 / 12) - 1),
+    "produto-inercia-q8": 100 - maior(80, 20, 30), "produto-inercia-q9": giro(80, 20, 30, g(30)).u, "produto-inercia-q10": z.Ixy, "produto-inercia-q11": raiz((t) => maior(700, 300, t) - 900, 0, 800, 40),
+    "ex-pi-10": giro(800, 400, -200, g(30)).uv, "ex-pi-11": maior(z.Ix, z.Iy, z.Ixy),
+  };
+  for (const [id, v] of Object.entries(contas)) {
+    const q = qs.find((x) => x.id === id), e = exs.find((x) => x.id === id);
+    const alvo = q?.kind === "num" ? q : e;
+    if (!alvo) err(`estática: ${id} não existe`);
+    else if (!(Math.abs(alvo.answer - v) <= 0.8 * alvo.tolerance * Math.max(1, Math.abs(v)))) err(`${id}: resposta ${alvo.answer} ≠ conta ${v}`);
   }
   for (const q of qs) if (q.kind === "num" && (q.nivel ?? 0) >= 4 && !(q.id in contas)) err(`${q.id}: questão difícil sem conta refeita`);
 }

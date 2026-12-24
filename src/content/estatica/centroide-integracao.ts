@@ -197,14 +197,30 @@ Depois varie o expoente n e veja x_C/b se aproximar de 1 quando a curva "encosta
     {
       id: "centroide-integracao-q1",
       kind: "mcq",
+      nivel: 1,
       prompt: `Na região sob y = f(x), o centroide de uma faixa vertical de largura dx está em:`,
       options: ["(x, f(x)/2)", "(x, f(x))", "(x/2, f(x))", "(x + dx, f(x)/2)"],
       correct: 0,
       explanation: `A faixa vai do eixo x até a curva: tem altura f(x) e o centroide fica no meio dela, a f(x)/2. Na horizontal a faixa é finíssima, então x_el = x. Usar f(x) é confundir o centroide da faixa com o ponto da curva: é o erro que faz o fator ½ sumir de ∫ ½ f² dx.`,
     },
     {
+      id: "centroide-integracao-q7",
+      kind: "mcq",
+      nivel: 1,
+      prompt: `Você pendura uma chapa fina e irregular por dois furos diferentes e marca, em cada caso, a vertical que passa pelo furo (fio de prumo). O centroide está:`,
+      options: [
+        "No cruzamento das duas retas",
+        "No meio do segmento entre os dois furos",
+        "No furo mais alto",
+        "No ponto mais baixo da chapa",
+      ],
+      correct: 0,
+      explanation: `Em repouso, o peso (aplicado no centroide) e a força do pino ficam na mesma vertical, então o centroide está sobre a vertical do furo. Duas verticais de furos diferentes só se cruzam num ponto: o centroide. Um terceiro furo serve de conferência.`,
+    },
+    {
       id: "centroide-integracao-q2",
       kind: "mcq",
+      nivel: 2,
       prompt: `Para a região sob y = h·(x/b)ⁿ, quanto vale x_C/b nos casos n = 0 (retângulo) e n = 1 (triângulo)?`,
       options: ["1/2 e 2/3", "1/2 e 1/3", "0 e 1/2", "1/3 e 2/3"],
       correct: 0,
@@ -213,6 +229,7 @@ Depois varie o expoente n e veja x_C/b se aproximar de 1 quando a curva "encosta
     {
       id: "centroide-integracao-q3",
       kind: "num",
+      nivel: 2,
       prompt: `Região sob y = h·(x/b)³ com b = 2 m e h = 8 m, de x = 0 a x = b. Qual a área?`,
       answer: 4,
       tolerance: 0.01,
@@ -222,6 +239,7 @@ Depois varie o expoente n e veja x_C/b se aproximar de 1 quando a curva "encosta
     {
       id: "centroide-integracao-q4",
       kind: "num",
+      nivel: 2,
       prompt: `Ordenadas medidas a cada 2 m: 2; 3; 5; 4; 2 m (quatro faixas, borda inferior no eixo x). Qual a área pela regra dos trapézios?`,
       answer: 28,
       tolerance: 0.01,
@@ -231,6 +249,7 @@ Depois varie o expoente n e veja x_C/b se aproximar de 1 quando a curva "encosta
     {
       id: "centroide-integracao-q5",
       kind: "mcq",
+      nivel: 2,
       prompt: `Ao dobrar o número de faixas da regra dos trapézios numa curva suave, o erro cai aproximadamente:`,
       options: ["Pela metade", "4 vezes", "16 vezes", "Não muda"],
       correct: 1,
@@ -239,6 +258,7 @@ Depois varie o expoente n e veja x_C/b se aproximar de 1 quando a curva "encosta
     {
       id: "centroide-integracao-q6",
       kind: "mcq",
+      nivel: 3,
       prompt: `Como achar o centroide do complemento da parábola, ou seja, da parte do retângulo b × h que fica **acima** da curva?`,
       options: [
         "Tabela com o retângulo (área positiva) e a região sob a curva (área negativa)",
@@ -250,17 +270,60 @@ Depois varie o expoente n e veja x_C/b se aproximar de 1 quando a curva "encosta
       explanation: `O complemento é o retângulo menos a região sob a curva, exatamente a ideia do furo: parte negativa na tabela. Resulta A' = 2bh/3, x_C' = 3b/8 e y_C' = 3h/5. Somar as duas áreas daria o retângulo todo; reaproveitar as fórmulas da região sob a curva dá o centroide da outra região.`,
     },
     {
-      id: "centroide-integracao-q7",
+      id: "centroide-integracao-q8",
+      kind: "num",
+      nivel: 3,
+      prompt: "Região sob y = h·(x/b)², com h = 6 m, de x = 0 a x = b. Qual é o y_C?",
+      answer: 1.8,
+      unit: "m",
+      tolerance: 0.003,
+      explanation:
+        "y_C = h·(n + 1)/(2(2n + 1)) = 6 × 3/10 = 1,8 m. Metade da altura, 3 m, seria o retângulo, e um terço, 2 m, o triângulo. A parábola tem ainda mais área perto do eixo, e o centroide desce mais um pouco.",
+    },
+    {
+      id: "centroide-integracao-q9",
+      kind: "num",
+      nivel: 4,
+      prompt: "Qual é o y_C da região sob y = sen x, de x = 0 a x = π?",
+      answer: 0.3927,
+      tolerance: 0.003,
+      explanation:
+        "A = ∫ sen x dx = 2. O momento estático é ∫ ½·sen² x dx = π/4. y_C = π/8 ≈ 0,393. Esquecer o ½ do centroide da faixa dá π/4 ≈ 0,785, alto demais para uma curva de altura 1.",
+    },
+    {
+      id: "centroide-integracao-q10",
       kind: "mcq",
-      prompt: `Você pendura uma chapa fina e irregular por dois furos diferentes e marca, em cada caso, a vertical que passa pelo furo (fio de prumo). O centroide está:`,
+      nivel: 4,
+      prompt: "A regra de Simpson ajusta parábolas à borda. Qual é o erro dela na área sob y = x³, de 0 a 2, com só 2 faixas?",
       options: [
-        "No cruzamento das duas retas",
-        "No meio do segmento entre os dois furos",
-        "No furo mais alto",
-        "No ponto mais baixo da chapa",
+        "Zero",
+        "Cerca de 25 %, como nos trapézios",
+        "Pequeno, mas não nulo: a curva é cúbica, e a regra é parabólica",
+        "Impossível dizer sem calcular com mais faixas",
       ],
       correct: 0,
-      explanation: `Em repouso, o peso (aplicado no centroide) e a força do pino ficam na mesma vertical, então o centroide está sobre a vertical do furo. Duas verticais de furos diferentes só se cruzam num ponto: o centroide. Um terceiro furo serve de conferência.`,
+      explanation:
+        "Simpson: (1/3)·(0 + 4·1 + 8) = 4, igual à integral, 2⁴/4 = 4. Ela erra para cima numa metade e para baixo na outra, na mesma medida, e por isso é exata até o 3º grau. Os trapézios com 2 faixas dão 5, 25 % a mais.",
+    },
+    {
+      id: "centroide-integracao-q11",
+      kind: "mcq",
+      nivel: 5,
+      prompt: "Na região sob y = h·(x/b)ⁿ, de 0 a b, o que acontece com o centroide quando n cresce sem limite?",
+      options: ["x_C → b e y_C → h/4", "x_C → b e y_C → h/2", "x_C → b e y_C → 0", "x_C → b/2 e y_C → h/4"],
+      correct: 0,
+      explanation:
+        "x_C = b·(n + 1)/(n + 2) → b, porque a área se concentra na ponta direita. y_C = h·(n + 1)/(2(2n + 1)) → h/4, e não h/2: a ponta é fina, mas dentro dela a altura ainda cai de h a quase 0, e as faixas baixas são muitas. Zero parece natural, mas onde a curva é baixa também não há área.",
+    },
+    {
+      id: "centroide-integracao-q12",
+      kind: "num",
+      nivel: 5,
+      prompt: "Qual é o y_C da região sob y = e⁻ˣ, de x = 0 até o infinito?",
+      answer: 0.25,
+      tolerance: 0.003,
+      explanation:
+        "A = ∫₀^∞ e⁻ˣ dx = 1. Momento estático: ∫₀^∞ ½·e⁻²ˣ dx = ¼. y_C = 0,25, e x_C = 1. Uma figura de comprimento infinito pode ter área finita e um centroide bem definido: as integrais impróprias convergem.",
     },
   ],
   problemIds: ["estatica-centroide-faixas", "estatica-centroide-potencia", "estatica-complemento", "estatica-centroide-simpson"],
