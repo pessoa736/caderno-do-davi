@@ -4,7 +4,11 @@ import { AnimatePresence, motion } from "motion/react";
 import { docentes, docentesDaTurma } from "@/content/grade/docentes";
 import { docentesDe, notaTexto } from "@/lib/docentes";
 import { useGrade } from "@/lib/grade-store";
+import type { Contexto, PerfilParty } from "@/lib/party";
+import type { Ajustes } from "@/lib/party-ajustes";
 import { cn } from "@/lib/utils";
+import { Info } from "@/components/ui/info";
+import { PassoLimites, PassoPerguntas } from "./agenda";
 import { LIMITE_JOGADORES, TODAS_AULAS, type Avatar as AvatarT, type EstadoPub, type JogadorPub, type PessoaSemana } from "@/lib/party-jogo";
 import { Avatar, Botao, Confete, corDe, CORES, Hud, mola, molaMole, sigla, Tela, Titulo } from "./ui";
 
@@ -271,12 +275,16 @@ function Linha({ a, livres, cor }: { a: string; livres: Set<string>; cor: string
   );
 }
 
+const PASSOS = ["horários", "limites", "perguntas"];
+
+/** Fase 1, em três passos: quando estou livre, quanto aguento e as perguntas sobre as turmas sugeridas. */
 export function TelaHorarios({
   estado,
   meuId,
   souHost,
-  bloqueios,
-  chMax,
+  motor,
+  lim,
+  perfil,
   pronto,
   aoMudar,
   aoPronto,
@@ -286,14 +294,19 @@ export function TelaHorarios({
   estado: EstadoPub;
   meuId: string;
   souHost: boolean;
-  bloqueios: string[];
-  chMax: number;
+  motor: Contexto;
+  lim: { inicio: string; fim: string } | null;
+  perfil: PerfilParty;
   pronto: boolean;
-  aoMudar: (bloqueios: string[], chMax: number) => void;
+  aoMudar: (p: { bloqueios?: string[]; chMax?: number; ajustes?: Ajustes }) => void;
   aoPronto: (p: boolean) => void;
   aoRodar: () => void;
   aoSair: () => void;
 }) {
+  const [passo, setPasso] = useState(0);
+  const [semPerguntas, setSemPerguntas] = useState(false);
+  const { bloqueios, chMax } = perfil;
+  const ajustes = perfil.ajustes ?? {};
   const livres = useMemo(() => {
     const b = new Set(bloqueios);
     return new Set(TODAS_AULAS.filter((x) => !b.has(x)));
@@ -301,68 +314,92 @@ export function TelaHorarios({
   const eu = estado.jogadores.find((j) => j.id === meuId);
   const cor = corDe(eu?.avatar.c ?? 0);
   const prontos = estado.jogadores.filter((j) => j.pronto).length;
-  const mudarLivres = (n: Set<string>) => aoMudar(TODAS_AULAS.filter((b) => !n.has(b)), chMax);
+  const mudarLivres = (n: Set<string>) => aoMudar({ bloqueios: TODAS_AULAS.filter((b) => !n.has(b)) });
+  const ir = (n: number) => {
+    setPasso(n);
+    window.scrollTo({ top: 0 });
+  };
   return (
     <Tela id="horarios">
-      <Cabecalho estado={estado} hud="fase 1 · horários" />
-      <div>
-        <Titulo>Quando você está livre?</Titulo>
-        <p className="mt-1 text-sm text-[#cbbfa8]">Pinte as aulas em que dá para ter aula. Arraste o dedo para pintar várias de uma vez.</p>
-      </div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Atalhos">
-        {PRESETS.map((p) => {
-          const bs = TODAS_AULAS.filter(p.f);
-          const todos = bs.every((b) => livres.has(b));
-          return (
-            <motion.button
-              key={p.t}
-              type="button"
-              whileTap={{ scale: 0.92 }}
-              aria-pressed={todos}
-              disabled={pronto}
-              onClick={() => {
-                const n = new Set(livres);
-                for (const b of bs) if (todos) n.delete(b);
-                else n.add(b);
-                mudarLivres(n);
-              }}
-              className={cn("min-h-9 rounded-full border px-3 text-sm disabled:opacity-40", todos ? "border-transparent text-[#16130f]" : "border-[#3a342a] bg-[#221e18]")}
-              style={todos ? { background: cor } : undefined}
-              data-preset={p.t}
-            >
-              {p.t}
-            </motion.button>
-          );
-        })}
-        <button type="button" disabled={pronto} onClick={() => mudarLivres(new Set())} className="min-h-9 rounded-full px-3 text-sm text-[#a99c84] underline-offset-4 hover:underline disabled:opacity-40">
-          Limpar
-        </button>
-      </div>
-      <GradePintar livres={livres} cor={cor} travada={pronto} aoMudar={mudarLivres} />
-      <p className="font-mono text-xs text-[#a99c84]" data-livres={livres.size}>
-        {livres.size} aulas livres por semana
-      </p>
-      <div className="space-y-1">
-        <div className="flex items-baseline justify-between">
-          <Hud>quanto você aguenta</Hud>
-          <span className="font-mono text-sm" data-teto={chMax}>
-            {chMax} h · {vibe(chMax)}
-          </span>
+      <Cabecalho estado={estado} hud={`fase 1 · ${PASSOS[passo]}`} />
+      {!pronto && (
+        <ol className="grid grid-cols-3 gap-2" aria-label="Passos" data-passo={passo}>
+          {PASSOS.map((t, n) => (
+            <li key={t}>
+              <button type="button" aria-current={n === passo ? "step" : undefined} disabled={livres.size === 0} onClick={() => ir(n)} className="w-full space-y-1 py-1 text-left disabled:opacity-50" data-ir-passo={n}>
+                <span className={cn("block h-1.5 rounded-full", n <= passo ? "bg-[#e6a93f]" : "bg-[#3a342a]")} />
+                <span className={cn("block font-mono text-[11px]", n === passo ? "text-[#f1e6d0]" : "text-[#a99c84]")}>{t}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {pronto ? (
+        <div data-estou-pronto>
+          <Titulo>Tudo pronto!</Titulo>
+          <p className="mt-1 text-sm text-[#cbbfa8]">{souHost ? "Rode quando a galera estiver pronta." : "Esperando o host rodar a party…"}</p>
         </div>
-        <input
-          type="range"
-          min={120}
-          max={480}
-          step={30}
-          value={chMax}
-          disabled={pronto}
-          onChange={(e) => aoMudar(bloqueios, Number(e.target.value))}
-          className="w-full accent-[#e6a93f]"
-          aria-label="Teto de horas no semestre"
-          data-teto-range
-        />
-        <p className="text-xs text-[#8d816c]">60 h ≈ uma matéria de 4 aulas por semana.</p>
-      </div>
+      ) : passo === 0 ? (
+        <>
+          <div>
+            <Titulo>Quando você está livre?</Titulo>
+            <p className="mt-1 text-sm text-[#cbbfa8]">Pinte as aulas que servem. Dá para arrastar o dedo.</p>
+          </div>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Atalhos">
+            {PRESETS.map((p) => {
+              const bs = TODAS_AULAS.filter(p.f);
+              const todos = bs.every((b) => livres.has(b));
+              return (
+                <motion.button
+                  key={p.t}
+                  type="button"
+                  whileTap={{ scale: 0.92 }}
+                  aria-pressed={todos}
+                  onClick={() => {
+                    const n = new Set(livres);
+                    for (const b of bs) if (todos) n.delete(b);
+                    else n.add(b);
+                    mudarLivres(n);
+                  }}
+                  className={cn("min-h-9 rounded-full border px-3 text-sm", todos ? "border-transparent text-[#16130f]" : "border-[#3a342a] bg-[#221e18]")}
+                  style={todos ? { background: cor } : undefined}
+                  data-preset={p.t}
+                >
+                  {p.t}
+                </motion.button>
+              );
+            })}
+            <button type="button" onClick={() => mudarLivres(new Set())} className="min-h-9 rounded-full px-3 text-sm text-[#a99c84] underline-offset-4 hover:underline">
+              Limpar
+            </button>
+          </div>
+          <GradePintar livres={livres} cor={cor} travada={false} aoMudar={mudarLivres} />
+          <p className="font-mono text-xs text-[#a99c84]" data-livres={livres.size}>
+            {livres.size} aulas livres por semana
+          </p>
+        </>
+      ) : passo === 1 ? (
+        <PassoLimites chMax={chMax} vibe={vibe(chMax)} ajustes={ajustes} travada={false} aoMudar={aoMudar} />
+      ) : (
+        <PassoPerguntas motor={motor} lim={lim} perfil={perfil} aoMudar={(a) => aoMudar({ ajustes: a })} aoAcabar={setSemPerguntas} />
+      )}
+
+      {!pronto && passo < 2 && (
+        <Botao onClick={() => ir(passo + 1)} disabled={livres.size === 0} data-proximo>
+          Próximo ▸
+        </Botao>
+      )}
+      {(pronto || passo === 2) && (
+        <Botao variante={pronto ? "secundario" : semPerguntas ? "primario" : "fantasma"} onClick={() => aoPronto(!pronto)} data-pronto>
+          {pronto ? "Editar de novo" : semPerguntas ? "Pronto!" : "Pular o resto e ficar pronto"}
+        </Botao>
+      )}
+      {!pronto && passo < 2 && (
+        <Botao variante="fantasma" onClick={() => aoPronto(true)} disabled={livres.size === 0} data-pular-tudo>
+          Pular e ficar pronto
+        </Botao>
+      )}
 
       <div className="flex flex-wrap items-center gap-2" aria-label="Quem já está pronto">
         {estado.jogadores.map((j) => (
@@ -375,15 +412,11 @@ export function TelaHorarios({
           {prontos}/{estado.jogadores.length} prontos
         </span>
       </div>
-      <Botao variante={pronto ? "secundario" : "sim"} onClick={() => aoPronto(!pronto)} disabled={!pronto && livres.size === 0} data-pronto>
-        {pronto ? "Editar de novo" : "Pronto!"}
-      </Botao>
-      {souHost && (
+      {souHost && pronto && (
         <Botao onClick={aoRodar} data-rodar>
           {prontos === estado.jogadores.length ? "Rodar a party ▸" : `Rodar mesmo assim (${prontos}/${estado.jogadores.length})`}
         </Botao>
       )}
-      {!souHost && pronto && <p className="text-center text-sm text-[#cbbfa8]">Esperando o host rodar a party…</p>}
       <Botao variante="fantasma" onClick={aoSair} data-sair>
         {souHost ? "Fechar a party" : "Sair da party"}
       </Botao>
@@ -590,7 +623,13 @@ export function TelaVotacao({
               Passo
             </Botao>
           </div>
-          <p className="text-xs text-[#a99c84]">Bora: essa turma entra na sua grade. Passo: você não paga essa matéria agora.</p>
+          <p className="flex items-center gap-1 text-xs text-[#a99c84]">
+            Bora entra na sua grade; Passo tira a matéria.
+            <Info jogo titulo="Como funciona a votação">
+              <p>O jogo propõe uma turma por vez, a que serve a mais gente. Ela fecha com duas pessoas ou mais no Bora.</p>
+              <p>Quem vota Passo não paga essa matéria agora. A cada votação, a grade de todo mundo é refeita.</p>
+            </Info>
+          </p>
         </motion.div>
       )}
       {p && !p.fim && !voto && (
@@ -827,7 +866,13 @@ export function TelaSemana({ estado, meuId, souHost, aoSair }: { estado: EstadoP
           </ul>
         </div>
       )}
-      <p className="text-xs text-[#8d816c]">Turma aberta não é vaga garantida: a matrícula é no SIGAA. Turmas de {estado.semestre}, do SIGAA público. O número ao lado do professor é a nota, de 0 a 10, que os alunos dão a ele no SIGAA (dados abertos da UFRN); entre turmas que cabem, ela e os professores que você marcou na Grade pesam na escolha.</p>
+      <p className="flex items-center gap-1 text-xs text-[#a99c84]">
+        Turma aberta não é vaga garantida.
+        <Info jogo titulo="Sobre estas grades">
+          <p>A matrícula é no SIGAA, e é lá que a vaga se confirma. As turmas são de {estado.semestre}, do SIGAA público.</p>
+          <p>O número ao lado do professor é a nota, de 0 a 10, que os alunos dão a ele no SIGAA, dos dados abertos da UFRN. Ela e os professores que você marcou pesam entre as turmas que cabem.</p>
+        </Info>
+      </p>
       <Botao variante="secundario" onClick={aoSair} data-sair>
         {souHost ? "Fechar a party" : "Sair da party"}
       </Botao>

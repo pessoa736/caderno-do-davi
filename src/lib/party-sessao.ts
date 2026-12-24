@@ -8,6 +8,7 @@
 // no convite (no p2p esse id é a chave da conexão, verificada pela Trystero: ninguém se passa pelo host).
 // Host fechou ou caiu = a party acabou para todos; não há troca de host.
 import { blocosParaCodigo, type Contexto, type PerfilParty, type ResultadoParty } from "./party.ts";
+import type { Ajustes } from "./party-ajustes.ts";
 import { codificarPerfil, decodificarPerfil } from "./party-link.ts";
 import { lerCodigo } from "./horario.ts";
 import {
@@ -75,7 +76,7 @@ export interface Sessao {
   readonly convite: string; // texto do convite: entrar=<sala>.<host>[.s]
   get(): Visao;
   assinar(fn: () => void): () => void;
-  livre(bloqueios: string[], chMax: number, pronto: boolean): void;
+  livre(bloqueios: string[], chMax: number, pronto: boolean, ajustes?: Ajustes, professores?: string[]): void;
   votar(n: number, sim: boolean): void;
   reagir(e: string): void;
   /** Sai (o host fecha a party de todos). Resolve quando as salas foram deixadas. */
@@ -273,7 +274,7 @@ export class SessaoHost extends Base implements Sessao {
     if (!j) return;
     if (msg.t === "livre") {
       if (this.fase !== "sala" && this.fase !== "horarios") return;
-      j.perfil = { ...j.perfil, bloqueios: msg.b.split(" ").filter(Boolean).flatMap(lerCodigo), chMax: msg.h };
+      j.perfil = { ...j.perfil, bloqueios: msg.b.split(" ").filter(Boolean).flatMap(lerCodigo), chMax: msg.h, ...(msg.j ? { ajustes: msg.j } : {}), ...(msg.p ? { professores: msg.p } : {}) };
       j.pronto = msg.pronto;
       this.transmitir();
     } else if (msg.t === "voto") this.registrarVoto(j.apelido, msg.n, msg.sim);
@@ -321,9 +322,9 @@ export class SessaoHost extends Base implements Sessao {
 
   // ------------------------------------------------ jogo
 
-  livre(bloqueios: string[], chMax: number, pronto: boolean) {
+  livre(bloqueios: string[], chMax: number, pronto: boolean, ajustes?: Ajustes, professores?: string[]) {
     const eu = this.jogadores.get(this.meuId)!;
-    eu.perfil = { ...eu.perfil, bloqueios: [...new Set(bloqueios)], chMax };
+    eu.perfil = { ...eu.perfil, bloqueios: [...new Set(bloqueios)], chMax, ...(ajustes ? { ajustes } : {}), ...(professores ? { professores } : {}) };
     eu.pronto = pronto;
     this.transmitir();
   }
@@ -539,8 +540,8 @@ export class SessaoConvidado extends Base implements Sessao {
     this.mudar({ status, motivo });
   }
 
-  livre(bloqueios: string[], chMax: number, pronto: boolean) {
-    this.sala.enviar({ t: "livre", b: blocosParaCodigo(bloqueios), h: chMax, pronto }, this.o.host);
+  livre(bloqueios: string[], chMax: number, pronto: boolean, ajustes?: Ajustes, professores?: string[]) {
+    this.sala.enviar({ t: "livre", b: blocosParaCodigo(bloqueios), h: chMax, pronto, ...(ajustes ? { j: ajustes } : {}), ...(professores ? { p: professores } : {}) }, this.o.host);
   }
 
   votar(n: number, sim: boolean) {

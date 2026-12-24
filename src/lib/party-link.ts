@@ -5,6 +5,7 @@
 // Funções puras (só usam APIs que o node também tem), para o `npm test` chamar direto.
 import { ESTRUTURA_IDS, ehEstrutura } from "../content/grade/tipos.ts";
 import { limparPreferidos } from "./docentes.ts";
+import { limparAjustes, type Ajustes } from "./party-ajustes.ts";
 import { lerCodigo } from "./horario.ts";
 import { blocosParaCodigo, type MarcaParty, type PerfilParty } from "./party.ts";
 
@@ -24,6 +25,7 @@ interface Compacto {
   b?: string; // bloqueios no formato do SIGAA, "2M12 35T34"
   h: number; // teto de horas
   n?: 1; // não contar o que está pagando
+  j?: Ajustes; // limites, estilo e respostas às perguntas
   p?: string; // professores preferidos, separados por espaço
 }
 
@@ -64,6 +66,8 @@ export async function codificarPerfil(p: PerfilParty): Promise<string> {
   if (p.contarCursando === false) c.n = 1;
   const profs = limparPreferidos(p.professores);
   if (profs.length) c.p = profs.join(" ");
+  const j = limparAjustes(p.ajustes);
+  if (Object.keys(j).length) c.j = j;
   const json = new TextEncoder().encode(JSON.stringify(c));
   return b64url(await passar(json, new CompressionStream("deflate-raw")));
 }
@@ -74,7 +78,7 @@ export async function decodificarPerfil(codigo: string): Promise<LeituraPerfil> 
   let c: Compacto;
   try {
     const bytes = await passar(deB64url(codigo.trim()), new DecompressionStream("deflate-raw"));
-    if (bytes.length > 20_000) return { ok: false, erro: "código grande demais" };
+    if (bytes.length > 40_000) return { ok: false, erro: "código grande demais" };
     c = JSON.parse(new TextDecoder().decode(bytes));
   } catch {
     return { ok: false, erro: "não é um código de perfil (cortado ao copiar?)" };
@@ -105,5 +109,7 @@ export async function decodificarPerfil(codigo: string): Promise<LeituraPerfil> 
   if (c.n === 1) perfil.contarCursando = false;
   const profs = typeof c.p === "string" ? limparPreferidos(c.p.split(" ")) : [];
   if (profs.length) perfil.professores = profs;
+  const j = limparAjustes(c.j);
+  if (Object.keys(j).length) perfil.ajustes = j;
   return { ok: true, perfil };
 }

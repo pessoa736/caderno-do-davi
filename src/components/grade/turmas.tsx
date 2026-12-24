@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Info } from "@/components/ui/info";
 import { turmasSugeridas } from "@/lib/docentes";
 import { useGrade } from "@/lib/grade-store";
 import { carregarDocentes, Professor, type DadosDocentes } from "./professores";
@@ -79,17 +80,21 @@ export function TurmasDe({ code }: { code: string }) {
           })}
         </ul>
       )}
-      <p className="text-xs text-muted-foreground" data-turmas-fonte>
-        Turmas de {d.semestre}, do SIGAA público em {br(d.data)}. Vagas reservadas ao curso de C&amp;T. Turma aberta não é vaga garantida: a
-        matrícula é no SIGAA.
-        {situacao === "passado" && <strong className="text-foreground"> Atenção: {d.semestre} já terminou, estas turmas são antigas.</strong>}
-      </p>
-      <p className="text-xs text-muted-foreground" data-professores-fonte>
-        A nota é a média, de 0 a 10, da avaliação que os alunos fazem do professor no SIGAA em todas as turmas dele, de {d.profs.de} a {d.profs.ate}, dos{" "}
-        <a href={d.profs.fonte} className="underline underline-offset-2" rel="noopener noreferrer">
-          dados abertos da UFRN
-        </a>
-        . Toque no coração para marcar os professores de que você gosta.
+      {situacao === "passado" && <p className="text-xs font-semibold">Atenção: {d.semestre} já terminou, estas turmas são antigas.</p>}
+      <p className="flex items-center gap-1 text-xs text-muted-foreground" data-turmas-fonte>
+        Turmas de {d.semestre}, vistas em {br(d.data)}
+        <Info titulo="Sobre as turmas e as notas">
+          <p>As turmas e as vagas reservadas ao C&amp;T vêm do SIGAA público. Turma aberta não é vaga garantida: a matrícula é no SIGAA.</p>
+          <p>
+            A nota do professor é a média, de 0 a 10, da avaliação que os alunos fazem dele no SIGAA em todas as turmas, de {d.profs.de} a{" "}
+            {d.profs.ate}, dos{" "}
+            <a href={d.profs.fonte} className="underline underline-offset-2" rel="noopener noreferrer">
+              dados abertos da UFRN
+            </a>
+            .
+          </p>
+          <p>Toque no coração para marcar os professores de que você gosta: as turmas deles passam na frente.</p>
+        </Info>
       </p>
     </div>
   );

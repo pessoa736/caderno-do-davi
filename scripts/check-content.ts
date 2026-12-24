@@ -1538,6 +1538,73 @@ let nEx = 0;
   console.log(`professores=${Object.keys(X.docentes).length} turmas com professor=${Object.keys(X.docentesDaTurma).length}`);
 }
 
+// ajustes e perguntas da party (src/lib/party-ajustes.ts, src/lib/party-perguntas.ts)
+{
+  const H = await import("../src/lib/horario.ts");
+  const P = await import("../src/lib/party.ts");
+  const A = await import("../src/lib/party-ajustes.ts");
+  const Q = await import("../src/lib/party-perguntas.ts");
+  const J = await import("../src/lib/party-jogo.ts");
+  const L = await import("../src/lib/party-link.ts");
+  const D = await import("../src/content/grade/dados.ts");
+  const T = await import("../src/content/grade/turmas.ts");
+  const X = await import("../src/content/grade/docentes.ts");
+  const ae = (m: string) => err(`agenda da party: ${m}`);
+  const t = (h: string) => ({ periodos: H.lerHorario(h) });
+  const S = "(22/02/2027 - 10/07/2027)";
+  // carga: soma aulas e matérias do dia; turmas em metades diferentes do semestre não somam
+  const c1 = JSON.stringify(A.carga([t(`24M12 ${S}`), t(`2M34 ${S}`), t(`3T12 ${S}`)]));
+  if (c1 !== '{"diaN":2,"diaH":4,"semN":3}') ae(`carga: ${c1}`);
+  const c2 = JSON.stringify(A.carga([t("35M34 (22/02/2027 - 24/04/2027)"), t("35M34 (26/04/2027 - 03/07/2027)")]));
+  if (c2 !== '{"diaN":1,"diaH":2,"semN":1}') ae(`turmas em metades do semestre: ${c2}`);
+  if (A.estoura({ diaN: 1 }, [t(`2M1 ${S}`), t(`2M2 ${S}`)]) !== "limite de 1 matéria por dia" || A.estoura({ diaN: 2, diaH: 2, semN: 2 }, [t(`2M1 ${S}`), t(`2M2 ${S}`)]) !== null || A.estoura({}, [t(`2M123456 ${S}`)]) !== null) ae("estoura");
+  if (A.pontosEstilo("janela", [t(`2M1 ${S}`), t(`2M4 ${S}`)]) !== -3 || A.pontosEstilo("leve", [t(`2M123456 ${S}`)]) !== -3 || A.pontosEstilo(undefined, [t(`2M1 ${S}`), t(`2N4 ${S}`)]) !== 0) ae("pontos do estilo");
+  // o que vem de fora: lixo cai, o bom fica, e link e mensagem devolvem o mesmo
+  const bom = { diaN: 3, diaH: 6, semN: 5, estilo: "dias" as const, aceitas: { ECT3302: "04" }, rejeitadas: ["ECT3301/03", "DCA3506/01+02"], puladas: ["ECT3307"] };
+  if (JSON.stringify(A.limparAjustes({ ...bom, x: 1 })) !== JSON.stringify(bom)) ae("ajustes bons mudaram");
+  if (JSON.stringify(A.limparAjustes({ diaN: 0, diaH: 99, semN: "3", estilo: "x", aceitas: { "<b>": "01", ECT3302: "<i>" }, rejeitadas: ["a/b", 3, "ECT3302"], puladas: ["x"] })) !== "{}" || JSON.stringify(A.limparAjustes(null)) !== "{}") ae("lixo passou");
+  const ida = await L.decodificarPerfil(await L.codificarPerfil({ apelido: "Ana", estrutura: "generalista", marcas: {}, bloqueios: [], chMax: 300, ajustes: bom }));
+  if (!ida.ok || JSON.stringify(ida.perfil.ajustes) !== JSON.stringify(bom)) ae("o código de perfil perdeu os ajustes");
+  const msg = J.lerMsgCliente({ t: "livre", b: "2M12", h: 300, pronto: true, j: { ...bom, diaN: -1 }, p: ["helton-maia-peixoto", "<x>"] });
+  if (msg?.t !== "livre" || msg.j?.diaN !== undefined || msg.j?.diaH !== 6 || msg.p?.join() !== "helton-maia-peixoto") ae(`mensagem livre: ${JSON.stringify(msg)}`);
+
+  // com os dados reais: os limites valem na grade, cada resposta faz o que diz, e as perguntas acabam
+  const ctx = P.montarContexto(D.estruturas, D.componentes, H.turmasPorCodigo(T.turmas), { docentes: X.docentes, porTurma: X.docentesDaTurma, media: X.docentesConsulta.media });
+  const pagas = (n: number) => Object.fromEntries(D.estruturas.generalista.obrigatorias.filter((o) => o.nivel <= n).map((o) => [o.code, "feita" as const]));
+  const novo = (ajustes: object) => ({ apelido: "Ana", estrutura: "generalista" as const, marcas: pagas(2), bloqueios: [] as string[], chMax: 360, ajustes: A.limparAjustes(ajustes) });
+  for (const lim of [{ diaN: 2 }, { diaH: 4 }, { semN: 4 }, { diaN: 3, diaH: 6, semN: 5 }]) {
+    const p = novo(lim);
+    const r = P.montarParty(ctx, [p, { ...p, apelido: "Bia" }]);
+    for (const pe of r.pessoas) {
+      if (!pe.opcoes.length) ae(`${JSON.stringify(lim)} não deixou grade nenhuma`);
+      for (const o of pe.opcoes) for (const m of P.conferirOpcao(ctx, { ...p, apelido: pe.apelido }, o)) ae(`${JSON.stringify(lim)}: ${m}`);
+    }
+  }
+  let feitas = 0;
+  for (const seq of [["quero"], ["professor", "quero"], ["horario", "quero", "depois"], ["depois"]] as const) {
+    let p = novo({ diaN: 3 });
+    let i = 0;
+    for (; i < 60; i++) {
+      const { previa, pergunta: q } = Q.proximaPergunta(ctx, p);
+      if (previa) for (const m of P.conferirOpcao(ctx, p, previa)) ae(`prévia: ${m}`);
+      if (previa) for (const [c, tu] of Object.entries(p.ajustes.aceitas ?? {})) if (previa.escolhas.find((e) => e.code === c)?.turma !== tu) ae(`turma aceita ${c}/${tu} saiu da agenda`);
+      if (!q) break;
+      feitas++;
+      let r: (typeof seq)[number] | "quero" = seq[i % seq.length];
+      if ((r === "professor" && !q.outroProfessor.length) || (r === "horario" && !q.outroHorario.length)) r = "quero";
+      p = { ...p, ajustes: Q.responder(ctx, p, q, r) };
+      const nova = Q.proximaPergunta(ctx, p).previa?.escolhas.find((e) => e.code === q.code);
+      if (r === "quero" && nova?.turma !== q.turma) ae(`${q.code}: aceitou ${q.turma} e ficou ${nova?.turma}`);
+      if (r === "depois" && nova) ae(`${q.code} foi deixada para depois e continuou`);
+      if (r === "professor" && nova && (X.docentesDaTurma[`${q.code}/${nova.turma}`] ?? []).some((d) => q.docentes.includes(d))) ae(`${q.code}: pediu outro professor e veio o mesmo`);
+      if (r === "horario" && nova && JSON.stringify(nova.periodos) === JSON.stringify(q.periodos)) ae(`${q.code}: pediu outro horário e veio o mesmo`);
+    }
+    if (i >= 60) ae(`as perguntas não acabam com ${seq}`);
+  }
+  if (Q.respondidas(bom) !== 4 || JSON.stringify(Q.semRespostas(bom)) !== '{"diaN":3,"diaH":6,"semN":5,"estilo":"dias"}') ae("refazer as perguntas tem de manter os limites");
+  console.log(`agenda da party: ${feitas} perguntas simuladas`);
+}
+
 // party da grade (src/lib/party.ts): sem choque, sem bloqueio, dentro do teto, requisito cumprido, juntos de verdade
 {
   const H = await import("../src/lib/horario.ts");
@@ -1610,7 +1677,7 @@ let nEx = 0;
       const marcas: Record<string, "feita" | "cursando" | "quero"> = {};
       for (const o of e.obrigatorias) if (o.nivel <= ate && rnd() < 0.9) marcas[o.code] = rnd() < 0.15 ? "cursando" : "feita";
       for (const c of e.optativas) if (rnd() < 0.03) marcas[c] = "quero";
-      return { apelido: nomes[i], estrutura: e.id, marcas, bloqueios: todos.filter(() => rnd() < 0.15), chMax: [180, 240, 300, 360, 420, 480][Math.floor(rnd() * 6)] };
+      return { apelido: nomes[i], estrutura: e.id, marcas, bloqueios: todos.filter(() => rnd() < 0.15), chMax: [180, 240, 300, 360, 420, 480][Math.floor(rnd() * 6)], ...(i % 2 ? { ajustes: { diaN: 3, estilo: (["dias", "leve", "janela"] as const)[k % 3] } } : {}) };
     });
     const r = P.montarParty(ctx, perfis);
     const r2 = P.montarParty(ctx, [...perfis].reverse());

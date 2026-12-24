@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { FileUp } from "lucide-react";
+import { Info } from "@/components/ui/info";
 import { indices, montarGrade, type Grade } from "@/lib/grade";
 import { setGrade, type GradeState } from "@/lib/grade-store";
 import { aplicarHistorico, estruturaDoHistorico, lerHistorico, type Aplicado, type Historico } from "@/lib/historico";
@@ -67,8 +68,11 @@ export function HistoricoPdf({ g, st }: { g: Grade; st: GradeState }) {
         <FileUp className="size-4 shrink-0" aria-hidden />
         Histórico do SIGAA (PDF)
       </h2>
-      <p className="text-xs text-muted-foreground">
-        Marca o que você pagou e está pagando e preenche os índices. O arquivo é lido aqui mesmo e não sai do aparelho.
+      <p className="flex items-center gap-1 text-xs text-muted-foreground">
+        O arquivo não sai do seu aparelho.
+        <Info titulo="O que o histórico faz">
+          <p>Marca o que você pagou e está pagando e preenche os índices. O PDF é lido aqui mesmo, no navegador, e não fica guardado.</p>
+        </Info>
       </p>
       <label className="flex min-h-10 cursor-pointer items-center justify-center rounded-md border bg-background px-3 text-sm font-medium hover:bg-accent focus-within:ring-2 focus-within:ring-ring">
         {fase === "lendo" ? "Lendo…" : lido ? "Escolher outro PDF" : "Escolher o PDF do histórico"}

@@ -9,12 +9,16 @@
 //   junto           +6 por amigo que pegou a mesma turma da mesma matéria
 //   dia livre       +3 por dia de segunda a sexta sem aula
 //   professor       0 a 5 pela nota que os alunos dão no SIGAA, e +6 se a pessoa marcou que gosta (docentes.ts)
+//   turma aceita    +40 na turma que a pessoa quis nas perguntas; turma recusada e matéria deixada para depois não entram
+//   estilo          menos dias: dia livre vale 8; dias leves: dia livre vale 0 e cada aula além de 4 no dia tira 1,5;
+//                   sem buraco: cada aula vaga no meio do dia tira 1,5 (party-ajustes.ts)
 //   pacto           +1000 e só a turma combinada (a pessoa topou na votação do jogo); veto tira a matéria
 // Cada pessoa é otimizada com as escolhas das outras fixas, uma de cada vez, em rodadas, até ninguém mudar (no máximo
 // 8 rodadas). A ordem em que os perfis chegam não muda o resultado: eles são ordenados pelo apelido antes.
 import type { EstruturaId } from "../content/grade/tipos.ts";
 import { docentesDe, pontosTurma, type BaseDocentes } from "./docentes.ts";
 import { exprTexto, montarGrade, oQueFalta, precisa, satisfaz, type Grade } from "./grade.ts";
+import { estoura, pesoDiaLivre, pontosEstilo, temLimite, type Ajustes } from "./party-ajustes.ts";
 import { choque, DIAS, ordemBloco, turmasDoComponente, type Bloco, type Periodo, type TurmaLida } from "./horario.ts";
 
 export type MarcaParty = "feita" | "cursando" | "quero";
@@ -28,6 +32,7 @@ export interface PerfilParty {
   contarCursando?: boolean; // o que está pagando agora conta como pago no próximo semestre (padrão: sim)
   fixas?: Record<string, string>; // pactos fechados no jogo: code → turma que a pessoa topou pagar
   professores?: string[]; // ids dos professores de que a pessoa gosta
+  ajustes?: Ajustes; // limites por dia e semana, estilo e respostas às perguntas
   vetos?: string[]; // matérias que a pessoa preferiu não pagar agora (votou Passo)
 }
 
@@ -70,7 +75,7 @@ export interface ResultadoParty {
   rodadas: number;
 }
 
-const PESO = { obrigatoria: 10, altura: 3, quero: 8, junto: 6, diaLivre: 3, pacto: 1000 };
+const PESO = { obrigatoria: 10, altura: 3, quero: 8, junto: 6, aceita: 40, pacto: 1000 };
 const DIAS_UTEIS = ["2", "3", "4", "5", "6"];
 const MAX_NOS = 60_000; // por busca; passou disso, fica a melhor achada até ali
 
@@ -177,7 +182,8 @@ export function candidatas(ctx: Contexto, p: PerfilParty): { lista: Candidata[];
   const bloq: Periodo[] = p.bloqueios.length ? [{ blocos: p.bloqueios, inicio: "0000-00-00", fim: "9999-99-99" }] : [];
   const lista: Candidata[] = [];
   const avisos: string[] = [];
-  const vetos = new Set(p.vetos ?? []);
+  const vetos = new Set([...(p.vetos ?? []), ...(p.ajustes?.puladas ?? [])]);
+  const rejeitadas = new Set(p.ajustes?.rejeitadas ?? []);
   const preferidos = new Set(p.professores ?? []);
   for (const it of g.itens.values()) {
     if (vetos.has(it.code) || porQueNao(ctx, p, it.code) !== null) continue;
@@ -192,6 +198,23 @@ export function candidatas(ctx: Contexto, p: PerfilParty): { lista: Candidata[];
     }
     const b = ctx.docentes;
     if (b) opcoes = opcoes.map((o) => ({ ...o, bonus: pontosTurma(b, docentesDe(b, it.code, o.turma), preferidos) }));
+    if (rejeitadas.size) {
+      opcoes = opcoes.filter((o) => !rejeitadas.has(`${it.code}/${o.turma}`));
+      if (opcoes.length === 0) {
+        avisos.push(`${it.name}: nenhuma das turmas que cabem serviu`);
+        continue;
+      }
+    }
+    if (temLimite(p.ajustes)) {
+      const motivo = estoura(p.ajustes, [opcoes[0]]);
+      opcoes = opcoes.filter((o) => !estoura(p.ajustes, [o]));
+      if (opcoes.length === 0) {
+        avisos.push(`${it.name}: sozinha passa do ${motivo}`);
+        continue;
+      }
+    }
+    const aceita = p.ajustes?.aceitas?.[it.code];
+    if (aceita) opcoes = opcoes.map((o) => (o.turma === aceita ? { ...o, bonus: (o.bonus ?? 0) + PESO.aceita } : o));
     const co = [...(precisa(it.co, (c) => feitas.has(c), (c) => g.itens.has(c)) ?? [])];
     const motivo = it.obrigatoria ? "obrigatoria" : "quero";
     const base = (motivo === "obrigatoria" ? PESO.obrigatoria + PESO.altura * (alt.get(it.code) ?? 1) : PESO.quero) + (daFixa.length ? PESO.pacto : 0);
@@ -209,7 +232,7 @@ function diasLivres(escolhas: { periodos: Periodo[] }[]): string[] {
 }
 
 /** As até 3 melhores grades da pessoa, com as escolhas das outras fixas. Busca em profundidade com poda. */
-function melhores(p: PerfilParty, cands: Candidata[], outras: Outras, quantas = 3): Opcao[] {
+function melhores(p: PerfilParty, cands: Candidata[], outras: Outras, quantas = 3, maxNos = MAX_NOS): Opcao[] {
   // guarda as melhores 40 e depois escolhe 3 que mudem pelo menos duas escolhas entre si: sem isso as 3 opções
   // saem iguais a menos de uma subturma
   const k = 40;
@@ -223,9 +246,11 @@ function melhores(p: PerfilParty, cands: Candidata[], outras: Outras, quantas = 
   const vistos = new Set<string>();
   const sel: [number, number][] = [];
   let nos = 0;
+  const limitado = temLimite(p.ajustes);
+  const diaLivre = pesoDiaLivre(p.ajustes?.estilo);
   const pontosFinais = (base: number) => {
     const esc = sel.map(([i, j]) => cands[i].opcoes[j]);
-    return base + PESO.diaLivre * diasLivres(esc).length;
+    return base + diaLivre * diasLivres(esc).length + pontosEstilo(p.ajustes?.estilo, esc);
   };
   const coOk = () => {
     const tem = new Set(sel.map(([i]) => cands[i].code));
@@ -243,16 +268,17 @@ function melhores(p: PerfilParty, cands: Candidata[], outras: Outras, quantas = 
     if (top.length > k) top.pop();
   };
   const dfs = (i: number, ch: number, base: number, ocupado: Periodo[]) => {
-    if (++nos > MAX_NOS) return;
+    if (++nos > maxNos) return;
     if (i === cands.length) return registrar(base);
     // poda: nem pegando o máximo do que resta, mais todos os dias livres, passa da pior das k
-    if (top.length >= k && base + resto[i] + PESO.diaLivre * DIAS_UTEIS.length <= top[top.length - 1].pontos) return;
+    if (top.length >= k && base + resto[i] + diaLivre * DIAS_UTEIS.length <= top[top.length - 1].pontos) return;
     const c = cands[i];
     if (ch + c.ch <= p.chMax) {
       const ordem = c.opcoes.map((o, j) => [j, valor(c, o)] as const).sort((a, b) => b[1] - a[1] || a[0] - b[0]);
       for (const [j, v] of ordem) {
         const o = c.opcoes[j];
         if (choque(ocupado, o.periodos).length) continue;
+        if (limitado && estoura(p.ajustes, [...sel.map(([a, b]) => cands[a].opcoes[b]), o])) continue;
         sel.push([i, j]);
         dfs(i + 1, ch + c.ch, base + v, [...ocupado, ...o.periodos]);
         sel.pop();
@@ -281,6 +307,14 @@ function melhores(p: PerfilParty, cands: Candidata[], outras: Outras, quantas = 
       });
       return { escolhas, ch: escolhas.reduce((a, e) => a + e.ch, 0), pontos: t.pontos, diasLivres: diasLivres(escolhas) };
     });
+}
+
+/**
+ * A melhor grade de uma pessoa sem a party em volta, com busca curta: é o que as perguntas da fase 1 usam, e lá a
+ * resposta tem de vir na hora, no celular. A grade final sai de montarParty, com a busca inteira.
+ */
+export function montarSozinho(ctx: Contexto, p: PerfilParty, maxNos = 6_000): Opcao | null {
+  return melhores(p, candidatas(ctx, p).lista, new Map(), 1, maxNos)[0] ?? null;
 }
 
 /** Monta a party: até 3 opções por pessoa e as turmas que o grupo paga junto. Mesmo grupo, mesmo resultado. */
@@ -338,7 +372,8 @@ export function montarParty(ctx: Contexto, perfis: PerfilParty[]): ResultadoPart
       // só explica para quem tem a ver com a matéria: precisa, quer ou não pode por requisito
       if (nao === "já pagou" || nao === "não é da estrutura dela" || nao === "não marcou Quero" || nao === "está pagando agora") return;
       if (nao) return void t.fora.push({ apelido: p.apelido, porque: nao });
-      if (p.vetos?.includes(t.code)) return void t.fora.push({ apelido: p.apelido, porque: "preferiu não pagar agora" });
+      if (p.vetos?.includes(t.code) || p.ajustes?.puladas?.includes(t.code)) return void t.fora.push({ apelido: p.apelido, porque: "preferiu não pagar agora" });
+      if (p.ajustes?.rejeitadas?.includes(`${t.code}/${t.turma}`)) return void t.fora.push({ apelido: p.apelido, porque: "preferiu outra turma" });
       const outra = final[i][0]?.escolhas.find((e) => e.code === t.code);
       if (outra) return void t.fora.push({ apelido: p.apelido, porque: `pegou a turma ${outra.turma}` });
       const bloq = choque([{ blocos: p.bloqueios, inicio: "0000-00-00", fim: "9999-99-99" }], t.periodos);
@@ -348,6 +383,8 @@ export function montarParty(ctx: Contexto, perfis: PerfilParty[]): ResultadoPart
       const ch = final[i][0]?.ch ?? 0;
       const it = ctx.grades.get(p.estrutura)!.itens.get(t.code)!;
       if (ch + it.ch > p.chMax) return void t.fora.push({ apelido: p.apelido, porque: `passaria do teto de ${p.chMax} h` });
+      const lim = estoura(p.ajustes, [...(final[i][0]?.escolhas ?? []), t]);
+      if (lim) return void t.fora.push({ apelido: p.apelido, porque: `passaria do ${lim}` });
       t.fora.push({ apelido: p.apelido, porque: "outras matérias pesaram mais na grade dela" });
     });
   }
@@ -364,6 +401,12 @@ export function conferirOpcao(ctx: Contexto, p: PerfilParty, o: Opcao): string[]
   const erros: string[] = [];
   const bloq: Periodo[] = [{ blocos: p.bloqueios, inicio: "0000-00-00", fim: "9999-99-99" }];
   if (o.ch > p.chMax) erros.push(`${p.apelido}: ${o.ch} h passa do teto de ${p.chMax} h`);
+  const lim = estoura(p.ajustes, o.escolhas);
+  if (lim) erros.push(`${p.apelido}: passa do ${lim}`);
+  for (const e of o.escolhas) {
+    if (p.ajustes?.puladas?.includes(e.code)) erros.push(`${p.apelido}: ${e.code} foi deixada para depois`);
+    if (p.ajustes?.rejeitadas?.includes(`${e.code}/${e.turma}`)) erros.push(`${p.apelido}: ${e.code} ${e.turma} foi recusada`);
+  }
   const codes = new Set(o.escolhas.map((e) => e.code));
   if (codes.size !== o.escolhas.length) erros.push(`${p.apelido}: matéria repetida`);
   const g = ctx.grades.get(p.estrutura)!;

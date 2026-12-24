@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { Plus, X } from "lucide-react";
+import { Info } from "@/components/ui/info";
 import { contarPeriodos, indices, PERIODO_RE, semestreAnterior, semestreDe, type Grade, type Situacao } from "@/lib/grade";
 import { setGrade, type GradeState, type LinhaSalva } from "@/lib/grade-store";
 
@@ -77,10 +78,15 @@ export function Indices({ g, st }: { g: Grade; st: GradeState }) {
 
   return (
     <div className="space-y-6">
-      <p className="text-sm">
-        Os índices da UFRN pelo Regulamento dos Cursos de Graduação (Resolução nº 016/2023-CONSEPE). Preencha pelo <strong>PDF do histórico</strong>{" "}
-        (no topo da página) ou ponha à mão, embaixo, cada matéria que você cursou <strong>depois de entrar no curso</strong>, com o período, a média e
-        a situação.
+      <p className="flex items-center gap-1 text-sm">
+        Preencha pelo PDF do histórico ou à mão, embaixo.
+        <Info titulo="Como preencher os índices">
+          <p>
+            O PDF do histórico fica no topo da página. À mão, ponha cada matéria que você cursou <strong>depois de entrar no curso</strong>, com o
+            período, a média e a situação.
+          </p>
+          <p>As contas seguem o Regulamento dos Cursos de Graduação da UFRN (Resolução nº 016/2023-CONSEPE).</p>
+        </Info>
       </p>
 
       <section aria-labelledby="res-ind" className="space-y-3" data-resultado>
@@ -129,10 +135,10 @@ export function Indices({ g, st }: { g: Grade; st: GradeState }) {
             <input id="contar-atual" type="checkbox" checked={st.contarAtual} onChange={(e) => setGrade({ contarAtual: e.target.checked })} className="size-4 accent-[var(--primary)]" />
             <span>
               Contar com o semestre atual{atual ? ` (${atual})` : ""}
-              <span className="block text-xs text-muted-foreground">
-                O semestre em curso entra no P, e as matérias dele entram nos índices. Sem isso, ele fica de fora, como no SIGAA antes de o período ser consolidado.
-              </span>
             </span>
+            <Info titulo="Contar com o semestre atual">
+              <p>O semestre em curso entra no P, e as matérias dele entram nos índices. Sem isso, ele fica de fora, como no SIGAA antes de o período ser consolidado.</p>
+            </Info>
           </label>
           {st.pManual ? (
             <div className="flex flex-wrap items-end gap-2">

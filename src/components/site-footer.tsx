@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Info } from "@/components/ui/info";
 import { repositorio } from "@/content/apoio";
 
 // Rodapé de todas as páginas: aviso de origem do conteúdo e links "sobre o projeto".
@@ -8,14 +9,19 @@ export function SiteFooter() {
   return (
     <footer className="border-t">
       <div className="mx-auto max-w-shell space-y-2 px-3 py-6 text-xs text-muted-foreground sm:px-4 lg:flex lg:items-start lg:justify-between lg:gap-12 lg:space-y-0 lg:px-6">
-        <div className="max-w-2xl space-y-2">
-          <p>
-            O conteúdo foi escrito com ajuda de inteligência artificial, a partir de livros-texto, normas e textos
-            publicados. Por motivos legais, não usei os materiais disponibilizados pelos professores, só as bibliografias,
-            listadas na página de cada matéria. Pode ter erro: confira com o material oficial da disciplina.
-          </p>
-          <p>Projeto independente de um estudante, sem vínculo oficial com a UFRN ou a ECT.</p>
-        </div>
+        <p className="flex items-center gap-1">
+          Feito por um estudante, sem vínculo com a UFRN. Pode ter erro.
+          <Info titulo="Sobre o conteúdo">
+            <p>
+              O conteúdo foi escrito com ajuda de inteligência artificial, a partir de livros-texto, normas e textos publicados. Confira com o
+              material oficial da disciplina.
+            </p>
+            <p>
+              Por motivos legais, não usei os materiais disponibilizados pelos professores, só as bibliografias, listadas na página de cada
+              matéria.
+            </p>
+          </Info>
+        </p>
         <nav aria-label="Sobre o projeto" className="flex flex-wrap gap-x-3 gap-y-1 lg:shrink-0">
           <Link href="/sobre" className="underline-offset-2 hover:underline">
             Sobre

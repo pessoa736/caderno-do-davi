@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Heart } from "lucide-react";
+import { Info } from "@/components/ui/info";
 import { cn } from "@/lib/utils";
 import { MAX_PREFERIDOS, notaTexto, type BaseDocentes } from "@/lib/docentes";
 import { alternarProfessor } from "@/lib/grade-store";
@@ -71,9 +72,14 @@ export function ProfessoresPreferidos({ preferidos }: { preferidos: string[] }) 
         Professores de que você gosta{preferidos.length > 0 && ` (${preferidos.length})`}
       </summary>
       <div className="space-y-2 pb-3">
-        <p className="text-xs text-muted-foreground">
-          Toque no coração. As turmas deles passam na frente na Party e ganham o selo de sugerida no detalhe de cada matéria. As outras turmas são
-          sugeridas pela nota que os alunos dão no SIGAA.
+        <p className="flex items-center gap-1 text-xs text-muted-foreground">
+          Busque e toque no coração.
+          <Info titulo="Para que serve o coração">
+            <p>
+              As turmas de quem você marcou passam na frente na Party e ganham o selo de sugerida em cada matéria. As outras são sugeridas pela nota
+              que os alunos dão no SIGAA.
+            </p>
+          </Info>
         </p>
         {!base ? (
           <p className="text-sm text-muted-foreground">carregando…</p>

@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/utils";
+import { Info } from "@/components/ui/info";
 import { AVATARES, EMOJIS_PARTY, N_CORES, NOME_MAX, type Anuncio, type Avatar as AvatarT } from "@/lib/party-jogo";
 import { APELIDO_MAX } from "@/lib/party-link";
 import type { VisaoVitrine } from "@/lib/party-sessao";
@@ -16,8 +17,22 @@ export interface ResumoGrade {
   professores: number;
 }
 
-const AVISO_P2P =
-  "A party é P2P: seu navegador se conecta direto ao dos outros jogadores. Quem está no lobby ou na mesma party que você, inclusive desconhecidos, pode ver seu endereço IP. Relays públicos só apresentam os navegadores; nenhum servidor guarda a party.";
+/** O risco fica escrito antes do toque que conecta; o porquê vai no botão de info. */
+function AvisoP2P() {
+  return (
+    <span data-aviso-p2p>
+      Quem estiver no lobby ou na party, até desconhecidos, pode ver seu endereço IP.
+      <Info jogo titulo="Por que veem meu IP?">
+        <p>A party é P2P: seu navegador se conecta direto ao dos outros jogadores. Relays públicos só apresentam os navegadores, e nenhum servidor guarda a party.</p>
+        <p>
+          <Link href="/termos" className="underline underline-offset-2">
+            Termos e privacidade
+          </Link>
+        </p>
+      </Info>
+    </span>
+  );
+}
 
 // ---------------------------------------------------------------- título
 
@@ -65,11 +80,8 @@ export function TelaTitulo({ semestre, aoEntrar }: { semestre: string; aoEntrar:
           </Botao>
         </motion.div>
       </motion.div>
-      <motion.p className="max-w-sm text-xs text-[#8d816c]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6 }}>
-        {AVISO_P2P}{" "}
-        <Link href="/termos" className="underline underline-offset-2">
-          Termos
-        </Link>
+      <motion.p className="max-w-sm text-xs text-[#a99c84]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6 }}>
+        <AvisoP2P />
       </motion.p>
     </Tela>
   );
@@ -438,7 +450,9 @@ export function TelaConvite({
       <Botao onClick={() => aoEntrar(senha)} disabled={!ok} data-entrar-convite>
         Entrar na party
       </Botao>
-      <p className="text-xs text-[#8d816c]">{AVISO_P2P}</p>
+      <p className="text-xs text-[#a99c84]">
+        <AvisoP2P />
+      </p>
       <Botao variante="fantasma" onClick={aoVoltar}>
         Agora não, ir ao lobby
       </Botao>

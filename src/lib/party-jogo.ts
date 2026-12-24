@@ -2,7 +2,8 @@
 //
 // Fases, todas comandadas pelo host (o navegador de quem criou a party):
 //   sala      quem tem o convite entra; cada um aparece com apelido e avatar
-//   horarios  cada um pinta quando está livre e diz quantas horas aguenta; marca Pronto
+//   horarios  cada um pinta quando está livre, põe os limites dele e responde às perguntas sobre as turmas sugeridas
+//             (party-perguntas.ts, no navegador de cada um); marca Pronto
 //   votacao   o motor monta a grade de todos e propõe, uma de cada vez, uma turma que dá para pagar junto.
 //             Quem está nela vota Bora (pacto: essa turma entra na grade dela) ou Passo (não paga essa matéria agora).
 //             A cada voto fechado o motor roda de novo com os pactos e os vetos, e vem a próxima proposta.
@@ -10,6 +11,8 @@
 // O host é a autoridade: só ele muda a fase, conta os votos e roda o motor. Os outros só aceitam estado vindo dele.
 import type { Bloco, Periodo } from "./horario.ts";
 import { descreverHorario, lerCodigo, ordemBloco } from "./horario.ts";
+import { limparPreferidos } from "./docentes.ts";
+import { limparAjustes, type Ajustes } from "./party-ajustes.ts";
 import { montarParty, type Contexto, type PerfilParty, type ResultadoParty, type TurmaJunta } from "./party.ts";
 
 export const PROTO = 1;
@@ -118,7 +121,7 @@ export interface Anuncio {
 
 export type MsgCliente =
   | { t: "entrar"; v: number; perfil: string; avatar: Avatar }
-  | { t: "livre"; b: string; h: number; pronto: boolean }
+  | { t: "livre"; b: string; h: number; pronto: boolean; j?: Ajustes; p?: string[] }
   | { t: "voto"; n: number; sim: boolean };
 export type MsgHost = { t: "estado"; s: EstadoPub } | { t: "recusado"; motivo: string } | { t: "fim"; motivo: string } | { t: "pulso" };
 export type MsgReacao = { t: "reacao"; e: string };
@@ -143,7 +146,7 @@ export const ehAvatar = (x: unknown): x is Avatar => obj(x) && AVATARES.includes
 
 export function lerMsgCliente(x: unknown): MsgCliente | null {
   if (!obj(x)) return null;
-  if (x.t === "entrar") return int(x.v, 0, 99) && str(x.perfil, 4000) && /^[A-Za-z0-9_-]+$/.test(x.perfil) && ehAvatar(x.avatar) ? { t: "entrar", v: x.v, perfil: x.perfil, avatar: { e: x.avatar.e, c: x.avatar.c } } : null;
+  if (x.t === "entrar") return int(x.v, 0, 99) && str(x.perfil, 8000) && /^[A-Za-z0-9_-]+$/.test(x.perfil) && ehAvatar(x.avatar) ? { t: "entrar", v: x.v, perfil: x.perfil, avatar: { e: x.avatar.e, c: x.avatar.c } } : null;
   if (x.t === "livre") {
     if (!str(x.b, 400) || !int(x.h, 30, 600) || typeof x.pronto !== "boolean") return null;
     try {
@@ -151,7 +154,7 @@ export function lerMsgCliente(x: unknown): MsgCliente | null {
     } catch {
       return null;
     }
-    return { t: "livre", b: x.b, h: x.h, pronto: x.pronto };
+    return { t: "livre", b: x.b, h: x.h, pronto: x.pronto, ...(x.j === undefined ? {} : { j: limparAjustes(x.j) }), ...(x.p === undefined ? {} : { p: limparPreferidos(x.p) }) };
   }
   if (x.t === "voto") return int(x.n, 1, 999) && typeof x.sim === "boolean" ? { t: "voto", n: x.n, sim: x.sim } : null;
   return null;

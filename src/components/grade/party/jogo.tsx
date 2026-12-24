@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { lerGradeSalva, useGrade } from "@/lib/grade-store";
-import { lerParty, setParty, useParty } from "@/lib/party-store";
+import { semRespostas } from "@/lib/party-perguntas";
+import { lerParty, setParty, useParty, type PartyState } from "@/lib/party-store";
 import { componentes, estruturas } from "@/content/grade/dados";
 import { docentes, docentesConsulta, docentesDaTurma } from "@/content/grade/docentes";
 import { turmas, turmasConsulta } from "@/content/grade/turmas";
@@ -94,7 +95,7 @@ function meuPerfil(): { perfil: PerfilParty; avatar: AvatarT } {
   const p = lerParty();
   const g = lerGradeSalva();
   return {
-    perfil: { apelido: limparApelido(p.apelido) || "Eu", estrutura: g.estrutura, marcas: g.marcas, bloqueios: p.bloqueios, chMax: p.chMax, contarCursando: g.contarCursando, professores: g.professores },
+    perfil: { apelido: limparApelido(p.apelido) || "Eu", estrutura: g.estrutura, marcas: g.marcas, bloqueios: p.bloqueios, chMax: p.chMax, contarCursando: g.contarCursando, professores: g.professores, ajustes: p.ajustes },
     avatar: p.avatar,
   };
 }
@@ -167,6 +168,9 @@ export function PartyJogo() {
       setTela({ k: "convite", ...c });
     };
     doHash();
+    // respostas de outro semestre falam de turmas que não existem mais: ficam só os limites
+    const st = lerParty();
+    if (st.semestre && st.semestre !== turmasConsulta.semestre) setParty({ ajustes: semRespostas(st.ajustes), semestre: turmasConsulta.semestre });
     setMontado(true);
     window.addEventListener("hashchange", doHash);
     return () => window.removeEventListener("hashchange", doHash);
@@ -247,10 +251,13 @@ export function PartyJogo() {
 
   const envio = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mudarHorario = useCallback(
-    (bloqueios: string[], chMax: number) => {
-      setParty({ bloqueios, chMax });
+    (p: Partial<Pick<PartyState, "bloqueios" | "chMax" | "ajustes">>) => {
+      setParty({ ...p, semestre: turmasConsulta.semestre });
       if (envio.current) clearTimeout(envio.current);
-      envio.current = setTimeout(() => sessao?.livre(bloqueios, chMax, false), 250);
+      envio.current = setTimeout(() => {
+        const st = lerParty();
+        sessao?.livre(st.bloqueios, st.chMax, false, st.ajustes, lerGradeSalva().professores);
+      }, 250);
     },
     [sessao],
   );
@@ -259,7 +266,7 @@ export function PartyJogo() {
       if (envio.current) clearTimeout(envio.current);
       setPronto(p);
       const st = lerParty();
-      sessao?.livre(st.bloqueios, st.chMax, p);
+      sessao?.livre(st.bloqueios, st.chMax, p, st.ajustes, lerGradeSalva().professores);
     },
     [sessao],
   );
@@ -287,7 +294,7 @@ export function PartyJogo() {
     const comum = { estado, meuId: sessao.meuId, souHost: sessao.souHost, aoSair: voltarLobby };
     if (estado.fase === "sala") cena = <TelaSala key="sala" {...comum} link={link} aoComecar={() => sessao.comecar?.()} aoExpulsar={(id) => sessao.expulsar?.(id)} />;
     else if (estado.fase === "horarios")
-      cena = <TelaHorarios key="horarios" {...comum} bloqueios={party.bloqueios} chMax={party.chMax} pronto={pronto} aoMudar={mudarHorario} aoPronto={marcarPronto} aoRodar={() => sessao.rodar?.()} />;
+      cena = <TelaHorarios key="horarios" {...comum} motor={jogoCtx().motor} lim={jogoCtx().lim} perfil={{ ...meuPerfil().perfil, bloqueios: party.bloqueios, chMax: party.chMax, ajustes: party.ajustes, professores: grade.professores }} pronto={pronto} aoMudar={mudarHorario} aoPronto={marcarPronto} aoRodar={() => sessao.rodar?.()} />;
     else if (estado.fase === "votacao") cena = <TelaVotacao key="votacao" {...comum} aoVotar={(n, sim) => sessao.votar(n, sim)} aoPular={() => sessao.pular?.()} aoVerSemana={() => sessao.verSemana?.()} />;
     else cena = <TelaSemana key="semana" {...comum} />;
   } else if (tela.k === "titulo") cena = <TelaTitulo key="titulo" semestre={turmasConsulta.semestre} aoEntrar={() => abrirLobby(rede)} />;

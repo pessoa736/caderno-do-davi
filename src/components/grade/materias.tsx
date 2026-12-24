@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import type { Grade, Item } from "@/lib/grade";
 import type { Marca } from "@/lib/grade-store";
+import { Info } from "@/components/ui/info";
 import { Detalhe, MarcaBotoes } from "./comum";
 import { ProfessoresPreferidos } from "./professores";
 
@@ -54,10 +55,15 @@ export function Materias({ g, marcas, professores }: { g: Grade; marcas: Record<
 
   return (
     <div className="space-y-8">
-      <p className="text-sm text-muted-foreground">
-        Toque no nome para ver pré-requisitos, correquisitos, o que a matéria libera e a ementa. <strong>Paguei</strong> marca o que você já
-        foi aprovado; <strong>Pagando</strong>, o que está cursando agora; <strong>Quero</strong>, as optativas que pretende pagar. As marcas
-        valem para a árvore, o plano e os índices. Tocar de novo na marca ativa tira a marca.
+      <p className="flex items-center gap-1 text-sm text-muted-foreground">
+        Toque no nome para ver turmas e requisitos.
+        <Info titulo="Como marcar as matérias">
+          <p>
+            <strong>Paguei</strong>: você já foi aprovado. <strong>Pagando</strong>: está cursando agora. <strong>Quero</strong>: optativa que
+            pretende pagar. Tocar de novo tira a marca.
+          </p>
+          <p>As marcas valem para a árvore, o plano, os índices e a Party. O detalhe de cada matéria traz também a ementa e o que ela libera.</p>
+        </Info>
       </p>
       <ProfessoresPreferidos preferidos={professores} />
       <section aria-labelledby="obrig" className="space-y-4">

@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import { Info } from "@/components/ui/info";
 import { cn } from "@/lib/utils";
 import { entradasDosPerfis, planejar, satisfaz, PERFIS, type ContextoSugestao, type EntradaPlano, type Grade, type Item, type PerfilRitmo, type Plano as PlanoT, type Vaga } from "@/lib/grade";
 import { marcar, setGrade, type GradeState, type Marca } from "@/lib/grade-store";
@@ -8,12 +9,15 @@ import { MarcaBotoes } from "./comum";
 
 const semAcento = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-function Passo({ n, titulo, children }: { n: number; titulo: string; children: React.ReactNode }) {
+function Passo({ n, titulo, info, children }: { n: number; titulo: string; info?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section className="space-y-3 rounded-lg border bg-card/60 p-3 sm:p-4" aria-labelledby={`passo-${n}`}>
       <h2 id={`passo-${n}`} className="flex items-baseline gap-2 text-base font-semibold">
         <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-foreground text-xs text-background">{n}</span>
-        {titulo}
+        <span>
+          {titulo}
+          {info && <Info titulo={titulo}>{info}</Info>}
+        </span>
       </h2>
       {children}
     </section>
@@ -295,16 +299,19 @@ export function Plano({ g, st }: { g: Grade; st: GradeState }) {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">
-        Três passos: marque o que já pagou e o que está pagando, escolha as optativas que pretende pagar e o ritmo. O plano só aparece depois, e se
-        refaz sozinho quando você muda uma marca. O semestre 1 do plano é o próximo.
-      </p>
-
-      <Passo n={1} titulo="Obrigatórias que você já pagou ou está pagando">
-        <p className="text-xs text-muted-foreground">
-          Toque para marcar como paga. As que você está pagando (marque em Matérias ou pelo PDF do histórico) aparecem em azul; tocar nelas
-          também as marca como pagas.
-        </p>
+      <Passo
+        n={1}
+        titulo="Obrigatórias que você já pagou ou está pagando"
+        info={
+          <>
+            <p>
+              Toque para marcar como paga. As que você está pagando (marque em Matérias ou pelo PDF do histórico) aparecem em azul; tocar nelas
+              também as marca como pagas.
+            </p>
+            <p>O plano se refaz sozinho quando você muda uma marca. O semestre 1 dele é o próximo.</p>
+          </>
+        }
+      >
         <div className="flex flex-wrap gap-1.5" data-passo="feitas">
           {obrig.map((it) => {
             const m = marcas[it.code];
@@ -346,10 +353,10 @@ export function Plano({ g, st }: { g: Grade; st: GradeState }) {
           />
           <span>
             Contar o que estou pagando como pago a partir do próximo semestre
-            <span className="block text-xs text-muted-foreground">
-              Desmarque para planejar como se fosse reprovar: a matéria volta ao plano (optativa entra como &quot;quero&quot;).
-            </span>
           </span>
+          <Info titulo="Contar o que estou pagando">
+            <p>Desmarque para planejar como se fosse reprovar: a matéria volta ao plano (optativa entra como &quot;quero&quot;).</p>
+          </Info>
         </label>
       </Passo>
 
@@ -378,7 +385,22 @@ export function Plano({ g, st }: { g: Grade; st: GradeState }) {
         {q && <ul data-lista="busca">{optVis.length ? optVis.map(chipOpt) : <li className="py-2 text-sm text-muted-foreground">Nada encontrado.</li>}</ul>}
       </Passo>
 
-      <Passo n={3} titulo="Ritmo">
+      <Passo
+        n={3}
+        titulo="Ritmo"
+        info={
+          <>
+            <p>
+              O Humanamente impossível enche cada semestre até o teto de horas, na ordem. Os outros usam o máximo da faixa como teto, repartem as
+              matérias por igual e terminam pelo menos um semestre depois do ritmo anterior, quando a média ainda cabe na faixa. Optativa conta como
+              uma matéria.
+            </p>
+            <p>
+              O SIGAA deixa até {g.estrutura.chMaxPeriodo} h por semestre nesta estrutura. Prazo padrão do curso: {prazoPadrao} semestres; máximo: {prazoMax}.
+            </p>
+          </>
+        }
+      >
         <div role="radiogroup" aria-label="Ritmo do plano" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {PERFIS.map((p) => (
             <button
@@ -405,21 +427,12 @@ export function Plano({ g, st }: { g: Grade; st: GradeState }) {
             </button>
           ))}
         </div>
-        {perfil.id === "personalizado" ? (
+        {perfil.id === "personalizado" && (
           <div className="flex flex-wrap gap-6">
             <Stepper id="meta" rotulo="Semestres que faltam" valor={st.meta} min={1} max={14} passo={1} onChange={(v) => setGrade({ meta: v })} sufixo="semestres" />
             <Stepper id="teto" rotulo="Teto por semestre" valor={chMax} min={60} max={g.estrutura.chMaxPeriodo} passo={30} onChange={(v) => setGrade({ chMax: v })} sufixo="horas" />
           </div>
-        ) : (
-          <p className="text-xs text-muted-foreground">
-            O Humanamente impossível enche cada semestre até o teto de horas, na ordem. Os outros usam o máximo da faixa como teto, repartem as
-            matérias por igual e terminam pelo menos um semestre depois do ritmo anterior, quando a média ainda cabe na faixa. Optativa conta como
-            uma matéria.
-          </p>
         )}
-        <p className="text-xs text-muted-foreground">
-          O SIGAA deixa até {g.estrutura.chMaxPeriodo} h por semestre nesta estrutura. Prazo padrão do curso: {prazoPadrao} semestres; máximo: {prazoMax}.
-        </p>
         <button type="button" onClick={() => setMostrar(true)} className="min-h-11 rounded-md bg-foreground px-4 text-sm font-semibold text-background" data-acao="montar">
           {mostrar ? "Plano montado (atualiza sozinho)" : "Montar plano"}
         </button>
@@ -429,6 +442,17 @@ export function Plano({ g, st }: { g: Grade; st: GradeState }) {
         <section aria-labelledby="resultado" className="space-y-4" data-plano>
           <h2 id="resultado" className="text-lg font-semibold">
             Seu plano
+            <Info titulo="Como o plano é montado">
+              <p>
+                Ele respeita pré-requisito (semestre anterior) e correquisito (mesmo semestre ou antes), põe primeiro a cadeia mais longa para não
+                atrasar o fim e reparte o resto por igual. As {g.estrutura.chCompl} h de atividades complementares não entram.
+              </p>
+              <p data-criterio-sugestao>
+                As optativas sugeridas pesam, do mais forte ao mais fraco: continuar uma optativa ou eletiva sua; ser do mesmo departamento das suas,
+                com mais peso para as de nota maior; ser obrigatória na outra estrutura do curso; e liberar outras optativas. Cada sugestão a mais do
+                mesmo departamento vale menos. As notas vêm da aba Índices ou do PDF do histórico.
+              </p>
+            </Info>
           </h2>
           <div
             className={cn("space-y-2 rounded-lg border-2 p-3 text-sm", plano.metaPossivel ? "border-[var(--green)]" : "border-[var(--red)]")}
@@ -508,6 +532,7 @@ export function Plano({ g, st }: { g: Grade; st: GradeState }) {
             </p>
           ))}
 
+          <p className="text-xs text-muted-foreground">O plano não sabe quais turmas vão abrir: confira no SIGAA antes da matrícula.</p>
           <ol className="grid gap-3 lg:grid-cols-2">
             {plano.semestres.map((s, i) => {
               const ch = s.reduce((a, v) => a + v.ch, 0);
@@ -540,17 +565,6 @@ export function Plano({ g, st }: { g: Grade; st: GradeState }) {
               );
             })}
           </ol>
-          <p className="text-xs text-muted-foreground">
-            O plano respeita pré-requisito (semestre anterior) e correquisito (mesmo semestre ou antes), põe primeiro a cadeia mais longa para não
-            atrasar o fim e reparte o resto por igual. Não sabe quais turmas vão ser abertas nem o horário delas: confira a oferta no SIGAA antes da
-            matrícula. As {g.estrutura.chCompl} h de atividades complementares não entram no plano.
-          </p>
-          <p className="text-xs text-muted-foreground" data-criterio-sugestao>
-            As optativas sugeridas pesam, do mais forte ao mais fraco: continuar uma optativa ou eletiva sua, ser do mesmo departamento das suas,
-            com mais peso para as de nota maior, ser obrigatória na outra estrutura do curso e liberar outras optativas. Cada sugestão a mais do
-            mesmo departamento vale menos, para o plano não ficar todo num lugar só. Matéria equivalente a uma que você já pagou não entra. As notas
-            vêm das linhas da aba Índices ou do PDF do histórico.
-          </p>
         </section>
       )}
     </div>

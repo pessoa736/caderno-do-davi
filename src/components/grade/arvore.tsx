@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Info } from "@/components/ui/info";
 import { arvore, cadeia, codigosDe, posicoes, satisfaz, type Grade } from "@/lib/grade";
 import type { Marca } from "@/lib/grade-store";
 import { Detalhe, MarcaBotoes } from "./comum";
@@ -219,9 +220,13 @@ export function Arvore({ g, marcas }: { g: Grade; marcas: Record<string, Marca> 
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">
-        Da esquerda para a direita: a primeira coluna são as matérias sem pré-requisito, e cada coluna seguinte precisa de alguma da anterior.
-        Seta cheia é pré-requisito, tracejada é correquisito. Toque numa matéria para acender o que ela precisa e o que ela libera.
+      <p className="flex items-center gap-1 text-sm text-muted-foreground">
+        Toque numa matéria para ver o que ela precisa e o que libera.
+        <Info titulo="Como ler a árvore">
+          <p>A primeira coluna são as matérias sem pré-requisito; cada coluna seguinte precisa de alguma da anterior.</p>
+          <p>Seta cheia é pré-requisito, tracejada é correquisito. Contorno cheio é obrigatória, tracejado é optativa.</p>
+          <p>Arraste para mover; use dois dedos, ou a roda do mouse, para aproximar e afastar.</p>
+        </Info>
       </p>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
         <span className="flex items-center gap-1.5">
@@ -363,8 +368,7 @@ export function Arvore({ g, marcas }: { g: Grade; marcas: Record<string, Marca> 
         </div>
       </div>
       <p className="text-xs text-muted-foreground">
-        {nos.length} matérias. Contorno cheio = obrigatória, tracejado = optativa. Arraste para mover; use dois dedos (ou a roda do mouse) para
-        aproximar e afastar.
+        {nos.length} matérias
       </p>
 
       {sel2 && (

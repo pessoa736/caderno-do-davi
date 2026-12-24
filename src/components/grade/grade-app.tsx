@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Info } from "@/components/ui/info";
 import { montarGrade } from "@/lib/grade";
 import { setGrade, useGrade } from "@/lib/grade-store";
 import { componentes, consulta, estruturas } from "@/content/grade/dados";
@@ -48,15 +49,12 @@ export function GradeApp() {
       <div className="space-y-4 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_auto_auto_1fr] lg:gap-x-8 lg:gap-y-4 lg:space-y-0">
         <div className="space-y-2 lg:col-start-1">
           <h1 className="text-2xl font-bold lg:text-3xl">Grade curricular de C&amp;T</h1>
-          <p className="text-sm text-muted-foreground lg:text-base">
-            Bacharelado em Ciências e Tecnologia da UFRN, sem ênfase ou com qualquer uma das ênfases. Veja as matérias, os pré-requisitos em
-            árvore, monte um plano até o fim do curso e calcule seus índices. Tudo fica só neste navegador.
-          </p>
+          <p className="text-sm text-muted-foreground lg:text-base">Matérias, plano até o fim do curso e índices. Tudo fica só neste navegador.</p>
           <p className="text-sm">
             <Link href="/grade/party" className="font-medium underline underline-offset-2" data-link-party>
               Party da grade
             </Link>
-            : um jogo para montar o próximo semestre com os amigos. Cada um diz quando está livre, e vocês votam as turmas que pagam juntos.
+            : monte o próximo semestre com os amigos.
           </p>
         </div>
 
@@ -88,7 +86,10 @@ export function GradeApp() {
             </optgroup>
           </select>
         </label>
-        <p className="text-xs text-muted-foreground lg:col-start-1" data-estrutura-info>
+        <p className="text-xs text-muted-foreground lg:col-start-1">
+          {e.turno} · {e.chTotal} h · prazo de {e.prazoPadrao} semestres
+          <Info titulo="Sobre esta estrutura">
+            <p data-estrutura-info>
           {e.turno} · estrutura {e.codigo}, em vigor desde {e.vigor} · {e.chTotal} h no total, {e.obrigatorias.reduce((a, o) => a + (componentes[o.code]?.ch ?? 0), 0)} h
           obrigatórias ({e.obrigatorias.length} matérias), pelo menos {e.chOptMin} h de optativas e {e.chCompl} h de atividades complementares · prazo
           padrão de {e.prazoPadrao} semestres. Fonte:{" "}
@@ -96,6 +97,8 @@ export function GradeApp() {
             SIGAA público
           </a>
           , consultado em {dataConsulta}. A estrutura pode mudar: confira no SIGAA antes de decidir.
+            </p>
+          </Info>
         </p>
       </div>
 
