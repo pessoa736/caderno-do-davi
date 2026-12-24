@@ -135,6 +135,20 @@ Com Δx constante, A ≈ Δx·(h_0/2 + h_1 + … + h_(N−1) + h_N/2): é a **re
 
 Depois varie o expoente n e veja x_C/b se aproximar de 1 quando a curva "encosta" no lado direito. Por fim, troque para o meio-seno: a curva agora é côncava, e a soma erra para o lado oposto. Explique por quê.`,
   },
+  historia: {
+    marcos: [
+      { quando: "Século III a.C.", titulo: "Somar sem ter integral", texto: "Arquimedes calcula áreas e centros de gravidade de segmentos de parábola cortando a figura em pedaços cada vez menores e mostrando que o erro pode ser tão pequeno quanto se queira. É a ideia da integral, aplicada a uma figura de cada vez." },
+      { quando: "1615", titulo: "Kepler e os barris", texto: "Johannes Kepler vê os comerciantes medirem barris de vinho com uma regra prática e a deduz: volume a partir de três medidas, nas duas pontas e no meio, com o meio valendo por quatro. Em alemão ela ainda se chama *Keplersche Fassregel*, a regra do barril de Kepler." },
+      { quando: "1641", titulo: "O caminho do centroide", texto: "Paul Guldin publica, na *Centrobaryca*, que girar uma figura gera um volume igual à área vezes o caminho do centroide dela. Lido ao contrário, é um atalho deste tópico: quem conhece o volume da esfera descobre o centroide do semicírculo sem integrar." },
+      { quando: "Século XVII", titulo: "O elemento dA", texto: "Com o cálculo de Newton e de Leibniz, a soma de infinitos pedacinhos ganha regras. O problema muda de lugar: a dificuldade já não é inventar uma demonstração para cada figura, e sim escolher bem a faixa e os limites. O resto é a mesma integral para todas." },
+      { quando: "Século XVIII", titulo: "Simpson leva a fama", texto: "A regra dos barris passa a ter o nome do inglês Thomas Simpson, cerca de cem anos depois de Kepler. Ela troca a curva por arcos de parábola e é exata até para polinômios de terceiro grau. Serve para o que não tem fórmula: um casco medido em balizas, um terreno medido em campo." },
+      { quando: "2016", titulo: "Um trapézio da Babilônia", texto: "O historiador Mathieu Ossendrijver mostra que uma tábua de argila babilônica, de entre 350 e 50 a.C., calcula o deslocamento de Júpiter como a área de um trapézio sob um gráfico de velocidade. Medir área por trapézios é bem mais antigo do que se pensava." },
+    ],
+    alegorias: [
+      { titulo: "O pão fatiado", texto: "Quer saber onde está o meio do peso de um pão torto? Fatie. Cada fatia é simples: tem um tamanho e uma posição. Multiplique um pelo outro, some tudo e divida pelo tamanho do pão. Quanto mais finas as fatias, melhor. A integral é o pão com fatias de espessura $dx$.", ondeFalha: "fatia de pão tem espessura, e $dx$ não tem: a integral é o limite, e não uma soma muito grande. Outra diferença: o centroide da faixa vertical fica no *meio* dela, em $y/2$, e quem usa $y$ erra por um fator 2." },
+      { titulo: "Contar quadradinhos", texto: "Num papel quadriculado, some as posições de todos os quadradinhos dentro da figura e divida pela quantidade. Dá o centroide, e é assim que um programa acha o centro de um objeto numa foto: cada pixel é um voto. A regra dos trapézios é o mesmo voto, com faixas mais espertas.", ondeFalha: "o quadradinho cortado pela borda conta inteiro ou não conta, e isso dá um erro que só some com quadradinhos menores. A integral trata a borda exatamente, desde que ela tenha uma equação." },
+    ],
+  },
   mindmap: {
     label: "Centroide por integração",
     note: "Σ vira ∫: escolha um elemento dA cujo centroide seja fácil de escrever.",

@@ -112,6 +112,21 @@ O IoU pune os dois erros: pixel que sobra (falso positivo) aumenta a união, pix
       prompt: "Desloque e encolha a máscara prevista. Antes de mexer, preveja: um deslocamento de 2 células derruba o IoU para quanto?",
     },
   ],
+  historia: {
+    marcos: [
+      { quando: "1989", titulo: "Uma rede para uma tarefa", texto: "Yann LeCun e colegas treinam uma rede para ler códigos postais escritos à mão, e ela só sabe fazer isso. Durante muito tempo foi a regra: tarefa nova, rede nova, dados novos, rotulados um a um." },
+      { quando: "2012", titulo: "As camadas servem para outras coisas", texto: "A AlexNet vence a competição do ImageNet, com um conjunto enorme de fotos rotuladas. As primeiras camadas de redes assim detectam bordas, cores e texturas, úteis para quase qualquer imagem. Aproveitar uma rede já treinada passa a ser o ponto de partida." },
+      { quando: "2020–2021", titulo: "A imagem vira uma sequência", texto: "O ViT aplica o Transformer a imagens cortadas em pedaços de 16 × 16. Com dados suficientes, ele alcança as redes convolucionais. A arquitetura dos modelos de linguagem passa a servir também para a visão." },
+      { quando: "2021", titulo: "Rótulo é uma frase", texto: "O CLIP aprende com 400 milhões de pares de imagem e texto da internet, sem uma lista fixa de classes. O trabalho de rotular à mão deixa de ser o gargalo: o que falta agora é escolher bem os dados." },
+      { quando: "Abril de 2023", titulo: "Segmentar qualquer coisa", texto: "A Meta publica o SAM, treinado com 11 milhões de imagens e mais de 1 bilhão de máscaras, a maior parte gerada com ajuda do próprio modelo. Um clique basta para separar um objeto que ele nunca viu." },
+      { quando: "Abril de 2023", titulo: "Aprender sem nenhum rótulo", texto: "No mesmo mês sai o DINOv2, que aprende com 142 milhões de imagens sem legenda, sem classe e sem máscara. Uma rede ensina a outra, e a professora é uma média da aluna. Congelado, ele já serve para classificar com uma camada linear em cima." },
+      { quando: "2024", titulo: "Do quadro ao filme", texto: "O SAM 2 leva a segmentação ao vídeo, com uma memória que acompanha o objeto de um quadro para o outro. O padrão se repete: treinar uma vez, em escala, e usar em tarefas que ninguém previu." },
+    ],
+    alegorias: [
+      { titulo: "Contratar quem já é formado", texto: "Você pode ensinar tudo a uma criança ou contratar alguém formado e ensinar só o que a sua empresa faz de diferente. O modelo pré-treinado é o profissional; a cabeça linear é o treinamento da primeira semana. Com 185 fotos, só a segunda opção existe.", ondeFalha: "o profissional pergunta quando não entende. O modelo responde sempre, mesmo fora do que viu no treino, e sem avisar. Se as suas imagens forem muito diferentes das dele, a formação ajuda pouco." },
+      { titulo: "O recorte de revista", texto: "O DINOv2 é quem folheia a revista e diz *estas duas fotos se parecem*. O SAM é quem tem a tesoura e corta exatamente em volta do que você apontar. Um sabe descrever, o outro sabe contornar, e muitos projetos usam os dois.", ondeFalha: "a tesoura do SAM não sabe o nome do que cortou, e às vezes pergunta de volta: a camisa ou a pessoa inteira? Por isso ele devolve mais de uma máscara. E o DINOv2 também não dá nomes, só distâncias." },
+    ],
+  },
   mindmap: {
     label: "Modelos pré-treinados",
     note: "Reaproveitar o que outra rede aprendeu.",

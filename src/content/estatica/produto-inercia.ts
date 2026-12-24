@@ -131,6 +131,19 @@ Girar os eixos de θ gira o diâmetro de **2θ**, no mesmo sentido: o novo par d
 
 Depois gire os eixos com θ e observe o círculo de Mohr: girar os eixos de θ gira o ponto de 2θ, e I_uv = 0 quando o ponto cai sobre o eixo horizontal. Mude os comprimentos das abas (abas diferentes) e veja o ângulo principal deixar de ser 45°.`,
   },
+  historia: {
+    marcos: [
+      { quando: "1673", titulo: "Um número para um eixo", texto: "No estudo do pêndulo composto, Christiaan Huygens usa a soma das massas vezes a distância ao quadrado. É um número para cada eixo. A pergunta que faltava: se o eixo gira, como o número muda, e em que direção ele é o maior?" },
+      { quando: "1765", titulo: "Euler e os eixos principais", texto: "Em *Theoria motus corporum solidorum seu rigidorum*, Leonhard Euler dá nome ao momento de inércia e apresenta os eixos principais. Todo corpo, por mais torto que seja, tem três direções perpendiculares em que ele gira sem tentar mudar de eixo. Numa área plana, são duas." },
+      { quando: "1765", titulo: "A Terra balança, prevê Euler", texto: "No mesmo ano, ele aplica a ideia ao planeta. Se o eixo de rotação não coincide com um eixo principal, um vai rodar em volta do outro, com período de cerca de 305 dias, se a Terra for rígida. Era uma previsão, sem nenhuma medida." },
+      { quando: "1882", titulo: "Mohr desenha um círculo", texto: "Karl Culmann tinha sido o primeiro a pôr num gráfico as tensões de uma viga. Christian Otto Mohr leva a ideia adiante, e tudo o que acontece ao girar os eixos cabe num círculo. Ele pensava em tensões, mas o desenho serve igual para $I_x$, $I_y$ e $I_{xy}$, porque os três giram pela mesma regra." },
+      { quando: "1891", titulo: "Chandler mede o balanço", texto: "Seth Chandler, astrônomo, encontra a oscilação do eixo da Terra. O período real, hoje medido em 433 dias, é maior que o de Euler porque a Terra não é rígida. Um conceito de eixos principais tinha virado observação de telescópio." },
+    ],
+    alegorias: [
+      { titulo: "O carrinho de mercado que puxa para o lado", texto: "Você empurra reto, e o carrinho desvia. Uma viga com perfil em L faz o mesmo: carregada na vertical, ela desce e também anda de lado. Quem mede esse desvio é o produto de inércia. Se a carga for posta na direção de um eixo principal, o desvio some.", ondeFalha: "o carrinho tem uma roda com defeito, e o perfil L não tem defeito nenhum: é a forma dele. E basta girar os eixos para $I_{xy}$ zerar, coisa que não conserta roda." },
+      { titulo: "A câmera torta", texto: "Uma foto do horizonte saiu inclinada. Você gira a imagem até a linha ficar reta, e de repente a descrição fica simples: céu em cima, mar embaixo. Achar os eixos principais é girar a régua até a seção ficar *reta* para ela mesma, e o ângulo é o do círculo de Mohr.", ondeFalha: "na foto existe um só jeito certo. Na seção há sempre dois, com 90° entre eles, o do máximo e o do mínimo. E, se $I_x = I_y$ e $I_{xy} = 0$, como no quadrado, qualquer giro serve." },
+    ],
+  },
   mindmap: {
     label: "Produto de inércia",
     note: "I_xy = ∫ x·y dA: mede a assimetria da área em relação aos eixos.",

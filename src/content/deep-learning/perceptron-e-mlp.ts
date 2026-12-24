@@ -109,6 +109,21 @@ $$ z^l = W^l a^{l-1} + b^l \\qquad a^l = \\sigma(z^l) \\qquad a^0 = x
     prompt:
       "Leve a reta à mão até acertar os quatro pontos do AND. Depois escolha o XOR: antes de tentar, diga por que uma reta só não vai bastar.",
   },
+  historia: {
+    marcos: [
+      { quando: "1943", titulo: "Um neurônio no papel", texto: "Warren McCulloch e Walter Pitts descrevem o neurônio como uma chave lógica: soma as entradas e dispara se o total passar de um limite. Uma rede deles faz contas lógicas. Mas ela não aprende: alguém tem de escolher as ligações." },
+      { quando: "1949", titulo: "Hebb e o aprendizado", texto: "No livro *The organization of behavior*, o psicólogo Donald Hebb propõe que aprender é mudar a força das conexões entre neurônios. Faltava uma regra que uma máquina pudesse seguir, mas a ideia de que o conhecimento está nos pesos é essa." },
+      { quando: "1957–1958", titulo: "Rosenblatt e o perceptron", texto: "Frank Rosenblatt, no Laboratório Aeronáutico de Cornell, cria o perceptron e o simula num IBM 704. Depois vem a máquina, com 400 fotocélulas e pesos girados por motores. Agora os pesos se ajustavam sozinhos, a partir dos erros." },
+      { quando: "1967", titulo: "Uma rede com camada escondida", texto: "Shun'ichi Amari treina uma rede de várias camadas com descida de gradiente estocástica, e ela separa classes que uma reta não separa. Pouco antes, Ivakhnenko e Lapa já treinavam redes profundas por outro método. A saída já existia dois anos antes do livro que esfriou a área." },
+      { quando: "1969", titulo: "O livro do XOR", texto: "Marvin Minsky e Seymour Papert publicam *Perceptrons* e mostram o que uma camada só não consegue fazer, com o XOR como exemplo famoso. O dinheiro para pesquisa em redes neurais diminui, e a área esfria por anos." },
+      { quando: "1986", titulo: "As camadas voltam a aprender", texto: "David Rumelhart, Geoffrey Hinton e Ronald Williams mostram, na *Nature*, redes com camadas escondidas treinadas por backpropagation. As camadas do meio descobrem sozinhas representações úteis. O limite do livro de 1969 era de uma camada, não das redes." },
+      { quando: "2012", titulo: "A profundidade compensa", texto: "Em outubro, a AlexNet vence com folga a competição de reconhecimento de imagens ImageNet, treinada em placas de vídeo. A ideia básica tinha mais de vinte anos. O que mudou foi a quantidade de dados e de computação." },
+    ],
+    alegorias: [
+      { titulo: "O júri com pesos", texto: "Cada jurado dá uma nota, uns valem mais que outros, e o candidato passa se o total superar um mínimo. É um neurônio: entradas, pesos e viés. Treinar é ajustar quanto vale cada jurado depois de ver decisões erradas.", ondeFalha: "um júri assim só traça uma linha reta entre aprovados e reprovados. Regras do tipo *um ou outro, mas não os dois* não cabem em nenhuma escolha de pesos: é o XOR, e pede uma segunda camada." },
+      { titulo: "Dobrar o papel", texto: "Desenhe dois pontos azuis em cantos opostos e dois vermelhos nos outros cantos. Nenhum corte reto separa as cores. Dobre a folha, e um corte só resolve. A camada escondida faz isso: deforma o espaço até a separação ficar reta.", ondeFalha: "o papel se dobra em linhas nítidas, como a ReLU faz. Com sigmoide a deformação é suave. E a rede não sabe onde dobrar: descobre por tentativa, e pode ficar presa numa dobra ruim." },
+    ],
+  },
   mindmap: {
     label: "Perceptron → MLP",
     note: "De uma reta a fronteiras arbitrárias.",

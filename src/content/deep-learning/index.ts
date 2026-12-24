@@ -24,6 +24,7 @@ export const deepLearning: Subject = {
     "SHAO, Zhihong et al. **DeepSeekMath**: pushing the limits of mathematical reasoning in open language models. [S. l.]: arXiv, 2024. Disponível em: https://arxiv.org/abs/2402.03300. Acesso em: 16 dez. 2026.",
     "SUTTON, Richard S.; BARTO, Andrew G. **Reinforcement learning**: an introduction. 2. ed. Cambridge, MA: MIT Press, 2018. Disponível em: http://incompleteideas.net/book/the-book-2nd.html. Acesso em: 16 dez. 2026.",
     "VASWANI, Ashish et al. Attention is all you need. In: CONFERENCE ON NEURAL INFORMATION PROCESSING SYSTEMS, 31., 2017, Long Beach. **Advances in neural information processing systems 30**. Red Hook: Curran Associates, 2017. p. 5998-6008. Disponível em: https://arxiv.org/abs/1706.03762. Acesso em: 16 dez. 2026.",
+    "WIKIPEDIA. **Wikipedia**: the free encyclopedia. [S. l.]: Wikimedia Foundation, 2026. Disponível em: https://en.wikipedia.org. Acesso em: 24 dez. 2026.",
   ],
   code: "ECT3695",
   category: "optativa",

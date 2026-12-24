@@ -148,6 +148,20 @@ Ka grande implica Kb pequeno, e vice-versa. O íon acetato (CH₃COO⁻), base c
     prompt:
       "Com o ácido acético a 0,10 mol/L, preveja: se você diluir 100 vezes (0,0010 mol/L), o pH sobe 2 unidades, como no ácido forte? E a porcentagem ionizada, sobe ou desce? Mova o controle de concentração e confira. Depois olhe a leitura 'x/C₀ aprox.': em que concentração o critério de 5 % deixa de valer? Por fim troque para o HCl e compare como o pH muda com a diluição.",
   },
+  historia: {
+    marcos: [
+      { quando: "1778–1779", titulo: "Lavoisier erra com estilo", texto: "Antoine Lavoisier conclui que a parte do ar responsável pela combustão é também a origem da acidez, e a batiza de *oxigênio*, do grego *formador de ácidos*. A teoria estava errada, e o nome ficou. É por isso que o elemento se chama assim." },
+      { quando: "1810", titulo: "Davy e um ácido sem oxigênio", texto: "Humphry Davy argumenta que o cloro é um elemento, e lhe dá o nome atual. A consequência é séria: se o cloro é elemento, o ácido clorídrico é só hidrogênio e cloro. Havia ácido sem oxigênio nenhum." },
+      { quando: "1838", titulo: "Liebig aponta para o hidrogênio", texto: "Justus von Liebig propõe que ácido é um composto com hidrogênio que pode ser trocado por um metal. É o que se vê quando o zinco borbulha num ácido e solta $\\ce{H2}$. O hidrogênio assume o papel que era do oxigênio." },
+      { quando: "1884", titulo: "Arrhenius e os íons soltos", texto: "Svante Arrhenius explica por que certas soluções conduzem eletricidade: a substância já está separada em íons na água. Ácido é o que libera $\\ce{H+}$; base, o que libera $\\ce{OH-}$. Na mesma teoria, a própria água se ioniza um pouco, e daí vem o $K_w$." },
+      { quando: "1909", titulo: "Sørensen inventa o pH", texto: "No Laboratório Carlsberg, na Dinamarca, Søren Sørensen precisa falar de concentrações como 0,0000001 sem contar zeros. A solução é usar o expoente. Em 1924 a definição foi revista, para combinar com as medidas feitas com eletrodos." },
+      { quando: "1923", titulo: "Três nomes no mesmo ano", texto: "Johannes Brønsted, na Dinamarca, e Thomas Martin Lowry, na Inglaterra, propõem em separado que ácido doa próton e base recebe. No mesmo ano, Gilbert N. Lewis amplia: ácido é quem aceita um par de elétrons. As duas definições se completam, e as duas estão na primeira seção deste tópico." },
+    ],
+    alegorias: [
+      { titulo: "Batata quente", texto: "O próton é a batata: o ácido é quem está com ela e quer passar, e a base é quem aceita pegar. Quem passou a batata agora pode recebê-la de volta: virou a base conjugada. Se o ácido passa com muita facilidade, a base conjugada dele quase não a quer de volta.", ondeFalha: "na brincadeira a batata para com alguém. Na solução ela passa sem parar, nos dois sentidos, e o que fica constante é quantas estão de cada lado." },
+      { titulo: "A escala dos terremotos", texto: "Um terremoto de magnitude 7 não é um pouco mais forte que um de 5: a amplitude do tremor é 100 vezes maior, porque a escala é logarítmica. O pH também: pH 3 tem 100 vezes mais $\\ce{H+}$ que pH 5. Passar de 6 para 5 numa lagoa parece pouco, e é 10 vezes mais ácido.", ondeFalha: "na magnitude, número maior é tremor mais forte. No pH é o contrário: número menor é mais ácido, por causa do sinal de menos na definição." },
+    ],
+  },
   mindmap: {
     label: "Ácido-base e pH",
     note: "Transferência de prótons em água; o equilíbrio vai para o ácido e a base mais fracos.",

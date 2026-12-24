@@ -127,6 +127,20 @@ A escala principal vai na legenda. Um detalhe ampliado leva a sua própria escal
     prompt:
       "Antes de trocar para o 3º diedro, diga para onde vai a vista superior e qual lateral passa a aparecer à direita da frontal. Depois escolha “canal escondido” e tente dizer quais linhas da frontal ficam tracejadas.",
   },
+  historia: {
+    marcos: [
+      { quando: "Antiguidade", titulo: "A planta antes da obra", texto: "Egípcios e mesopotâmios já desenhavam o que iam construir, e o romano Vitrúvio escreveu sobre o assunto. Uma planta é uma vista ortográfica de cima: sem perspectiva, com cada medida no lugar. Uma vista só, porém, não conta a altura." },
+      { quando: "Século XV", titulo: "Máquinas que se explicam sozinhas", texto: "Em cadernos de máquinas, o engenheiro Taccola (1382–1453) desenha mecanismos abertos e desmontados, e Francesco di Giorgio e Leonardo da Vinci aperfeiçoam a técnica. Os desenhos mostram muito bem como a máquina funciona. Fabricar a partir deles é outra história: na perspectiva, as medidas se deformam." },
+      { quando: "1525", titulo: "Dürer junta as vistas", texto: "Albrecht Dürer publica em Nuremberg o *Underweysung der Messung*, um manual sobre a arte de medir. É a publicação mais antiga que se conhece com a técnica de representar um objeto por várias vistas. Com duas delas alinhadas, toda medida aparece em algum lugar." },
+      { quando: "Fim do século XVIII", titulo: "Monge e o segredo militar", texto: "Gaspard Monge cria a geometria descritiva: dois planos perpendiculares, um horizontal e um vertical, e regras para ir de um ao outro. O método resolvia problemas de fortificação sem contas longas, e a França o guardou como segredo militar. O historiador L. T. C. Rolt vê ali o nascimento do desenho de engenharia." },
+      { quando: "Depois de Monge", titulo: "Quatro cantos, dois sobreviventes", texto: "Os dois planos dividem o espaço em quatro diedros. No 1º e no 3º, as vistas se abrem lado a lado; no 2º e no 4º, uma delas sai virada. Sobraram dois métodos: o do 1º diedro, comum na Europa e no Brasil, e o do 3º, nos Estados Unidos. Por isso a legenda precisa do símbolo que diz qual foi usado." },
+      { quando: "2021–2022", titulo: "A ABNT renova as normas", texto: "A Associação Brasileira de Normas Técnicas publica a NBR 17006, sobre os métodos de projeção, e a NBR 17067, sobre as representações ortográficas. A geometria é a de Monge. O que a norma fixa é a convenção, para que duas pessoas que nunca se falaram leiam a mesma peça." },
+    ],
+    alegorias: [
+      { titulo: "A caixa de vidro", texto: "Ponha a peça dentro de uma caixa de vidro e desenhe, em cada face, o que se vê através dela. Depois abra a caixa sobre a mesa: a face de cima desce, a do lado vira. As vistas saem alinhadas, porque estavam presas pelas arestas.", ondeFalha: "essa caixa é a do 3º diedro, em que o vidro fica entre você e a peça. No 1º diedro a peça fica entre você e a parede: a vista cai do outro lado, e é por isso que a superior aparece embaixo." },
+      { titulo: "A sombra ao meio-dia", texto: "Com o sol a pino, a sombra de uma cadeira no chão tem o tamanho certo do assento e não diz nada sobre a altura do encosto. É uma vista superior. Vire a cadeira para uma parede, com uma luz vinda de longe, e sai a frontal. Duas sombras quase descrevem a cadeira.", ondeFalha: "a sombra é uma mancha só: não mostra arestas internas nem furos que não atravessam. O desenho técnico mostra, com linha contínua o que é visível e com tracejada o que está escondido." },
+    ],
+  },
   mindmap: {
     label: "Vistas ortográficas",
     note: "Projeções perpendiculares em verdadeira grandeza.",

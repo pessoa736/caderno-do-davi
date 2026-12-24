@@ -120,6 +120,21 @@ Uma política comum (de Gao e Rexford): rotas de clientes são anunciadas a todo
     prompt:
       "A rota C tem o caminho mais longo das três. Por que ela é a escolhida? Se as três tiverem o mesmo LOCAL_PREF, qual ganha?",
   },
+  historia: {
+    marcos: [
+      { quando: "Outubro de 1982", titulo: "Uma rede de redes precisa de fronteiras", texto: "A BBN desenvolve o EGP, descrito por Eric Rosen na RFC 827. A função dele é ligar sistemas autônomos diferentes: dentro de casa, cada rede usa o protocolo que quiser; na porta, todas falam o mesmo. A divisão entre roteamento interior e exterior vem daí, e o EGP dura até meados dos anos 1990." },
+      { quando: "Janeiro de 1989", titulo: "Dois guardanapos", texto: "Numa reunião do IETF em Austin, no Texas, Yakov Rekhter, Len Bosack e Kirk Lougheed sentam à mesa e desenham um protocolo novo em guardanapos. Os guardanapos viraram três folhas de papel, e as folhas viraram o primeiro BGP. Em junho sai a RFC 1105." },
+      { quando: "1994", titulo: "O BGP assume", texto: "A versão 4 entra em uso na internet, e o EGP sai de cena. Cada anúncio leva a lista dos sistemas por onde passou. Se um deles vê o próprio número na lista, descarta o anúncio, e assim não se forma laço entre sistemas." },
+      { quando: "25 de abril de 1997", titulo: "O AS 7007 engole a internet", texto: "Um roteador do AS 7007 anuncia, por engano, boa parte da própria tabela, em prefixos /24 e com o caminho reescrito como se começasse nele. O prefixo mais específico ganha, e o tráfego corre para um lugar que não tem como entregá-lo. Ninguém atacou nada: o BGP acreditou." },
+      { quando: "2006", titulo: "As regras escritas de novo", texto: "Em janeiro sai a RFC 4271, a definição atual do BGP-4, com a ordem de decisão que se estuda aqui. Em abril, a RFC 4456 trata dos refletores de rota, para que uma rede grande não precise ligar cada roteador interno a todos os outros." },
+      { quando: "24 de fevereiro de 2008", titulo: "O YouTube some por engano", texto: "A Pakistan Telecom queria bloquear o YouTube no país e anunciou para fora um /24 dele. O provedor de trânsito repassou. O YouTube reagiu com o mesmo /24 e depois com dois /25. Onze anos depois do AS 7007, a regra do prefixo mais longo foi o problema e a solução." },
+      { quando: "Dezembro de 2012", titulo: "Acabaram os números", texto: "Os números de sistema autônomo tinham 16 bits, cerca de 65 mil. A RFC 6793 define os de 32 bits, com mais de 4 bilhões. A internet já tinha redes independentes demais para o espaço que se reservou no começo." },
+    ],
+    alegorias: [
+      { titulo: "O passaporte carimbado", texto: "Cada anúncio de rota é um passaporte, e cada sistema por onde ele passa põe um carimbo. Quem recebe um passaporte com o próprio carimbo sabe que ele deu a volta e o recusa. Entre dois passaportes para o mesmo destino, em igualdade de condições, o de menos carimbos ganha.", ondeFalha: "na fronteira há um guarda que confere os carimbos. No BGP básico não há: qualquer um pode escrever o que quiser, e foi assim em 1997 e em 2008. Por isso existem filtros e validação de origem, por fora do protocolo." },
+      { titulo: "A escolha da transportadora", texto: "Uma loja não manda tudo pela rota mais curta. Primeiro vem o contrato: com esta transportadora ela ganha, com aquela ela paga. Só entre contratos iguais ela olha a distância. O BGP decide assim: a preferência local vem antes do tamanho do caminho.", ondeFalha: "a loja escolhe a entrega inteira. Um sistema autônomo escolhe só o próximo passo, e o seguinte decide de novo pelos contratos dele. O caminho de ida e o de volta podem ser diferentes." },
+    ],
+  },
   mindmap: {
     label: "BGP",
     note: "Vetor de caminho entre ASes, guiado por política.",

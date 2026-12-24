@@ -133,6 +133,20 @@ Espécies com o mesmo número de elétrons de valência e a mesma ordem dos nív
     prompt:
       "Escolha uma molécula e **preveja** se ela é paramagnética antes de ver o diagrama. Comece pelo O₂ e pelo N₂. Depois percorra O₂⁺, O₂⁻ e O₂²⁻: o que acontece com a ordem de ligação quando entra um elétron num π*? Por fim, no B₂ e no C₂, use o botão de trocar a ordem dos níveis e veja qual ordem bate com o magnetismo medido.",
   },
+  historia: {
+    marcos: [
+      { quando: "1925", titulo: "Hund olha para fora", texto: "Friedrich Hund publica a regra da máxima multiplicidade e observa que são os elétrons de valência, e não os internos, que ocupam os orbitais da molécula. As duas ideias estão neste tópico: Hund decide como encher os π* do $\\ce{O2}$, e os elétrons do 1s ficam de fora do diagrama." },
+      { quando: "1926", titulo: "Uma equação para o elétron", texto: "Erwin Schrödinger escreve a equação de onda e recupera o espectro do hidrogênio. Ondas se somam e se cancelam. Se o elétron é descrito por uma, dois átomos próximos têm de interferir um no outro: é a semente dos orbitais ligante e antiligante." },
+      { quando: "1927", titulo: "Os elétrons são da molécula", texto: "Robert Mulliken, com Hund, desenvolve a teoria do orbital molecular. A mudança é de ponto de vista: em vez de elétrons presos entre dois átomos, estados que se espalham pela molécula inteira. No mesmo ano saía a descrição rival, a ligação de valência de Heitler e London." },
+      { quando: "1929", titulo: "Somar orbitais atômicos", texto: "John Lennard-Jones apresenta a aproximação usada até hoje para montar o diagrama: o orbital molecular como combinação linear de orbitais atômicos. É daí que vem a regra de que $n$ orbitais atômicos dão $n$ orbitais moleculares." },
+      { quando: "1938", titulo: "A primeira conta precisa", texto: "Charles Coulson faz o primeiro cálculo preciso de uma função de onda de orbital molecular, para a molécula mais simples, o $\\ce{H2}$. Tinham se passado mais de dez anos desde a ideia. O problema não era a teoria, era a conta, feita sem computador." },
+      { quando: "1951–1966", titulo: "Do papel ao computador", texto: "Clemens Roothaan e George Hall chegam, em separado, às equações que dão base firme ao método e o deixam pronto para ser programado. Em 1966 Mulliken recebe o Nobel de Química. Hoje, calcular orbitais moleculares é rotina em qualquer laboratório." },
+    ],
+    alegorias: [
+      { titulo: "Duas ondas na mesma piscina", texto: "Jogue duas pedras. Onde as cristas se encontram, a água sobe mais: é o orbital ligante, com mais elétron entre os núcleos. Onde a crista de uma encontra o vale da outra, a água fica parada: é o plano nodal do antiligante.", ondeFalha: "na piscina as ondas passam e acabam. No orbital elas são estacionárias, e não é água que sobe: é a chance de achar o elétron. Além disso, a interferência muda a energia, e é isso que segura ou separa os átomos." },
+      { titulo: "A república", texto: "Numa república, a geladeira e a sala são de todos, e não de quem dorme mais perto. Na TOM, os elétrons de valência moram na molécula. Alguns moradores ajudam a manter a casa de pé (ligantes), outros atrapalham (antiligantes), e a ordem de ligação é o saldo.", ondeFalha: "morador muda de quarto quando quer. O elétron só pode ocupar os níveis permitidos, no máximo dois por orbital, e sempre a partir do mais baixo." },
+    ],
+  },
   mindmap: {
     label: "Orbital molecular",
     note: "Orbitais da molécula inteira, formados pela combinação de orbitais atômicos.",

@@ -15,6 +15,7 @@ export const expressaoGrafica: Subject = {
     "ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. **NBR 17006**: desenho técnico: requisitos para representação dos métodos de projeção. Rio de Janeiro: ABNT, 2021.",
     "ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. **NBR 17067**: desenho técnico: requisitos para as especificidades das representações ortográficas. Rio de Janeiro: ABNT, 2022.",
     "ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. **NBR 17068**: desenho técnico: requisitos para representação de dimensões e tolerâncias. Rio de Janeiro: ABNT, 2022.",
+    "WIKIPEDIA. **Wikipedia**: the free encyclopedia. [S. l.]: Wikimedia Foundation, 2026. Disponível em: https://en.wikipedia.org. Acesso em: 24 dez. 2026.",
   ],
   code: "ECT3414",
   category: "optativa",

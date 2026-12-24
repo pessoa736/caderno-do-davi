@@ -162,6 +162,19 @@ A mesma relação reaparece em Eletroquímica 2, onde ΔG° = −nFE°: por isso
     prompt:
       "Com a síntese da amônia em equilíbrio (N₂ + 3 H₂ ⇌ 2 NH₃), preveja: se você **adicionar H₂**, para onde vai a reação? E se **comprimir** o gás (V ÷ 2)? E se **aquecer** (T + 50 K)? Toque numa perturbação, dê o palpite e só depois veja o Q. Troque para N₂O₄ ⇌ 2 NO₂ e repita a compressão: o resultado inverte? Por quê? Por fim, diga qual das perturbações mudou o valor de K.",
   },
+  historia: {
+    marcos: [
+      { quando: "1864", titulo: "Guldberg e Waage escrevem a lei", texto: "Os noruegueses Cato Guldberg e Peter Waage propõem a lei da ação das massas, a partir das ideias de Claude Louis Berthollet: o que uma reação faz depende das quantidades presentes, e não só da afinidade entre as substâncias. É a origem da fração com produtos em cima e reagentes embaixo." },
+      { quando: "1876", titulo: "Gibbs e a energia livre", texto: "Josiah Willard Gibbs publica *On the Equilibrium of Heterogeneous Substances* e introduz a energia livre. O equilíbrio passa a ter um motivo: é o ponto mais baixo dela. É dessa ideia que vem $\\Delta G^\\circ = -RT\\ln K$, a conta que fecha este tópico." },
+      { quando: "1884", titulo: "Van 't Hoff olha o movimento", texto: "Jacobus van 't Hoff publica *Études de dynamique chimique*. Ele trata o equilíbrio como algo que se move, com a reação indo nos dois sentidos, e estuda o que a temperatura faz com ele. A seta dupla ⇌ carrega essa ideia." },
+      { quando: "1884–1885", titulo: "Le Chatelier generaliza", texto: "Henry Louis Le Chatelier estende o raciocínio de van 't Hoff da temperatura para a pressão e dá ao princípio uma forma geral: perturbado, o sistema se ajusta contra a perturbação. É uma frase fácil de lembrar, e que às vezes engana. Comparar $Q$ com $K$ não engana." },
+      { quando: "1909–1913", titulo: "Haber e Bosch tiram pão do ar", texto: "Fritz Haber mostra a síntese da amônia em laboratório em 1909, e Carl Bosch a leva à escala industrial; a fábrica de Oppau abre em 1913. O projeto é um exercício deste tópico: pressão alta desloca para o $\\ce{NH3}$, calor desloca para o lado errado mas acelera, e um catalisador compra tempo." },
+    ],
+    alegorias: [
+      { titulo: "Subir a escada rolante que desce", texto: "Você sobe os degraus na mesma velocidade em que eles descem. Quem olha de fora vê uma pessoa parada no meio, mas ninguém está parado. É o equilíbrio dinâmico: as duas reações continuam, e a composição não muda. Se a escada acelera, você sai do lugar até achar outro ritmo.", ondeFalha: "na escada, a altura em que você fica é qualquer uma. Na reação não é: $K$ decide o ponto, e se chega ao mesmo lugar partindo de cima ou de baixo." },
+      { titulo: "Dois quartos e uma porta", texto: "Num quarto há 100 pessoas, no outro, nenhuma, e a porta fica aberta. No começo quase todos os que passam vão num sentido só. Com o tempo as passagens empatam. Se um quarto é mais agradável, o empate acontece com mais gente nele: é o $K$ grande.", ondeFalha: "as pessoas não se transformam ao passar pela porta, e uma vale uma. Na reação os coeficientes contam: em $\\ce{N2O4 <=> 2NO2}$, cada um que passa vira dois, e por isso o tamanho do recipiente muda o resultado." },
+    ],
+  },
   mindmap: {
     label: "Equilíbrio químico",
     note: "Reação reversível em sistema fechado: velocidades iguais e concentrações constantes.",

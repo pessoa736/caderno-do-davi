@@ -173,10 +173,11 @@ export default function CorteBucha() {
         </text>
       </svg>
       <Knob label="posição do plano A–A" value={xs} set={setPos} min={0} max={L - 1} step={1} unit="mm" />
+      <p className="text-xs text-muted-foreground">Área com hachura, na peça real:</p>
       <Readout
         items={[
-          ["área na vista", area === null ? "só ponta" : area === 0 ? "nenhuma" : `${fmt(area, 4)} mm²`],
-          ["área em A\u2060–\u2060A", `${fmt(areaSecao(r, xs), 4)} mm²`],
+          ["vista", area === null ? "só ponta" : area === 0 ? "nenhuma" : `${fmt(area, 4)} mm²`],
+          ["seção\u00A0A\u2060–\u2060A", `${fmt(areaSecao(r, xs), 4)} mm²`],
         ]}
       />
       <p className="text-xs text-muted-foreground">

@@ -127,6 +127,22 @@ Esse gradiente é muito ruidoso. Subtrair uma **linha de base** b(s) de Gₜ nã
       prompt: "Escolha um cenário e mexa em γ. Com γ pequeno, só o que vem logo importa; perto de 1, o prêmio do fim domina.",
     },
   ],
+  historia: {
+    marcos: [
+      { quando: "Anos 1950", titulo: "Bellman divide o problema", texto: "Richard Bellman cria a programação dinâmica: o valor de uma situação é a recompensa de agora mais o valor da próxima. Um problema longo vira muitos problemas de um passo. É a equação que leva o nome dele, e o resto deste tópico é jeito de resolvê-la." },
+      { quando: "1959", titulo: "Samuel joga damas com a máquina", texto: "Arthur Samuel publica o trabalho sobre um programa de damas que melhora jogando, na IBM, e cria o termo *machine learning*. O programa ajustava a própria avaliação das posições. Chegou a dar trabalho a um bom amador." },
+      { quando: "1963", titulo: "Caixas de fósforo que aprendem", texto: "Donald Michie monta uma *máquina* com 304 caixas de fósforo e contas, que aprende a jogar o jogo da velha. É aprendizado por reforço sem nenhum computador: a ideia não depende de eletrônica, só de guardar o que deu certo em cada situação." },
+      { quando: "1989", titulo: "Watkins e o Q-learning", texto: "Na tese *Learning from delayed rewards*, Chris Watkins propõe aprender direto o valor de cada ação em cada estado, sem conhecer as regras do ambiente. Em 1992, ele e Peter Dayan provam que o método converge." },
+      { quando: "1992", titulo: "O gamão ensina teoria aos humanos", texto: "Gerald Tesauro, na IBM, treina o TD-Gammon jogando contra si mesmo. Ele chega ao nível dos melhores jogadores e usa jogadas que as pessoas não tinham explorado. É dos primeiros sucessos de reforço com rede neural." },
+      { quando: "2015", titulo: "Atari pelos pixels", texto: "O DQN, publicado na *Nature*, aprende 49 jogos de Atari vendo só a tela e o placar, com a mesma rede em todos. É o Q-learning de 1989 com uma rede profunda no lugar da tabela." },
+      { quando: "2016", titulo: "AlphaGo", texto: "O programa da DeepMind vence Lee Sedol por 4 a 1 no go, combinando redes neurais, busca em árvore e aprendizado por reforço. O jogo tem posições demais para qualquer tabela: o valor precisa ser estimado, e não guardado." },
+      { quando: "2017–2022", titulo: "Do videogame à conversa", texto: "Em 2017 sai o PPO, um jeito estável de melhorar uma política aos poucos. Em 2022, o InstructGPT o usa para ajustar um modelo de linguagem, com uma recompensa aprendida de comparações feitas por pessoas. O placar virou a opinião de gente." },
+    ],
+    alegorias: [
+      { titulo: "Ensinar um cachorro", texto: "O cachorro senta, ganha petisco. Ninguém explica a regra: ele tenta coisas e repete o que deu certo. O petisco é a recompensa, sentar é a ação, e o comando é o estado. Se o petisco demora, fica difícil saber por que ele veio, e esse é o problema da recompensa atrasada.", ondeFalha: "o cachorro já nasce sabendo muita coisa e aprende com poucas tentativas. Um agente começa do zero e pode precisar de milhões. E ele maximiza exatamente o que foi medido, mesmo que não seja o que você queria." },
+      { titulo: "Escolher restaurante", texto: "Ir sempre ao favorito é explorar o que já se sabe. Experimentar um novo pode dar errado, e é o único jeito de descobrir um melhor. O $\\varepsilon$-guloso é a regra de quem vai ao favorito em 9 de cada 10 noites e, na outra, sorteia.", ondeFalha: "o restaurante de hoje não muda os que existem amanhã. No aprendizado por reforço, a ação muda o estado: uma escolha ruim agora pode fechar portas, e por isso o valor olha para o futuro." },
+    ],
+  },
   mindmap: {
     label: "Aprendizado por reforço",
     note: "Aprender a agir pela recompensa, sem rótulo.",

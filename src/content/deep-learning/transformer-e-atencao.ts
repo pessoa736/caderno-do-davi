@@ -127,6 +127,20 @@ Para **usar**, há dois caminhos. Por **API**, o texto vai para o servidor de qu
         "Aumente a dimensão dₖ com e sem a divisão por √dₖ e acompanhe o peso máximo médio. Depois ligue a máscara causal e veja o triângulo de cima zerar.",
     },
   ],
+  historia: {
+    marcos: [
+      { quando: "1991", titulo: "A memória curta das redes recorrentes", texto: "Sepp Hochreiter mostra que, numa rede que lê uma palavra por vez, o gradiente some com a distância. Na prática, ela esquece o começo da frase. Boa parte do que veio depois foi tentativa de consertar isso." },
+      { quando: "1995–1997", titulo: "A LSTM guarda o que importa", texto: "Hochreiter e Jürgen Schmidhuber criam a LSTM, com uma memória protegida por portas que decidem o que entra e o que sai; a porta de esquecer é de 1999. Ela virou a escolha padrão entre as redes recorrentes." },
+      { quando: "2014", titulo: "A atenção aparece", texto: "Dzmitry Bahdanau, Kyunghyun Cho e Yoshua Bengio trabalham com tradução. Em vez de espremer a frase num vetor só, deixam a rede olhar de novo para as palavras de origem a cada palavra que escreve. A atenção nasceu como ajudante de uma rede recorrente." },
+      { quando: "2015", titulo: "Atenção em imagens", texto: "Kelvin Xu e colegas usam a mesma ideia para descrever fotos: a cada palavra da legenda, a rede olha para uma parte da imagem. Os pesos podem ser desenhados por cima da foto, e dá para ver *onde* ela estava olhando em cada palavra." },
+      { quando: "2017", titulo: "Só a atenção", texto: "*Attention is all you need*, de Vaswani e colegas, joga fora a recorrência. Todas as palavras são processadas ao mesmo tempo, o que combina com placas de vídeo. O modelo base treinou em cerca de 12 horas, em 8 delas. O preço é a conta crescer com o quadrado do tamanho do texto." },
+      { quando: "2022", titulo: "O mesmo bloco conversa", texto: "O InstructGPT, antecessor direto do ChatGPT, é um Transformer só com decodificador, treinado para prever a próxima palavra e depois ajustado com a opinião de pessoas. A arquitetura é, em essência, a de cinco anos antes." },
+    ],
+    alegorias: [
+      { titulo: "A pergunta na biblioteca", texto: "Você chega com uma pergunta (*query*). Cada livro tem uma etiqueta na lombada (*key*) e um conteúdo (*value*). Você compara a pergunta com todas as etiquetas e leva para casa uma mistura dos conteúdos, com mais peso nos que combinam.", ondeFalha: "na biblioteca você leva um ou dois livros. Na atenção leva um pouco de todos, com pesos que somam 1. E aqui as etiquetas não foram escritas por ninguém: a rede aprende a perguntar e a etiquetar ao mesmo tempo." },
+      { titulo: "A mesa redonda", texto: "Numa rede recorrente a frase passa de pessoa em pessoa, em fila, e a última só sabe o que chegou até ela. No Transformer todos sentam à mesma mesa e cada um ouve quem quiser. Por isso é rápido. E por isso é preciso um crachá com o número da cadeira: sem ele, ninguém sabe a ordem.", ondeFalha: "na mesa, dobrar o número de pessoas não atrapalha tanto. Na atenção, dobrar o texto quadruplica o número de pares a comparar, e é isso que limita o tamanho do contexto." },
+    ],
+  },
   mindmap: {
     label: "Transformer e atenção",
     note: "Cada token busca os tokens que importam para ele.",

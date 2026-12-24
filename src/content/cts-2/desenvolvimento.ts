@@ -112,6 +112,22 @@ export const topic: Topic = {
         "Um mundo de brinquedo em que 20 % da população consome várias vezes mais que o resto. **Preveja** quantas Terras seriam precisas se todo o resto alcançasse o padrão dos ricos; depois mexa na adoção e no padrão e confira. É o \"quantos planetas a Índia precisaria?\" de Lisboa.",
     },
   ],
+  historia: {
+    marcos: [
+      { quando: "Revolução Industrial", titulo: "A dupla nasce junta", texto: "Para Armando Lisboa, desenvolvimento e subdesenvolvimento surgem ao mesmo tempo, com a industrialização. O nome dado aos outros muda com a época: *rudes e bárbaros* no século XVIII, *atrasados* no XIX, *subdesenvolvidos* no XX. O desprezo, escreve ele, só ficou mais discreto." },
+      { quando: "1934", titulo: "O PIB nasce com um aviso", texto: "Num relatório para o Congresso dos Estados Unidos, o economista Simon Kuznets dá forma ao conceito moderno de PIB. No mesmo texto ele avisa que o número não deve ser usado como medida de bem-estar." },
+      { quando: "1944", titulo: "O aviso fica para trás", texto: "Depois da conferência de Bretton Woods, o produto passa a ser a principal medida da economia de um país, e o seu crescimento, um indicador de progresso. Crescer e desenvolver começam a soar como a mesma palavra." },
+      { quando: "1949", titulo: "O Ponto Quatro", texto: "No discurso de posse, em 20 de janeiro, o presidente Harry Truman anuncia um programa de ajuda às áreas *subdesenvolvidas*. O termo se espalha. Lisboa lê esse discurso como o marco de um projeto neocolonial, porque ali a maior parte do mundo passa a ser definida pelo que lhe falta." },
+      { quando: "1974", titulo: "A Belíndia", texto: "O economista Edmar Bacha conta a fábula de um país com leis e impostos de Bélgica e vida de Índia. Era o Brasil do crescimento acelerado. Lisboa retoma a imagem: a média do país crescia, e a média escondia dois países." },
+      { quando: "1990", titulo: "O índice de desenvolvimento humano", texto: "O paquistanês Mahbub ul Haq lança o Relatório de Desenvolvimento Humano da ONU, com a colaboração de Amartya Sen. O IDH junta renda, educação e expectativa de vida. A intenção era tirar o foco das contas nacionais e pô-lo nas pessoas." },
+      { quando: "1996", titulo: "Lisboa propõe largar a palavra", texto: "Nos *Cadernos do CEAS*, Armando Lisboa argumenta que trocar o adjetivo, para *sustentável* ou *humano*, não resolve, porque o problema está no substantivo. A alternativa dele é o ecoenvolvimento." },
+      { quando: "1998–2000", titulo: "Sen propõe redefinir a palavra", texto: "Amartya Sen recebe o Nobel de Economia em 1998, e *Desenvolvimento como liberdade* sai no Brasil em 2000. Para ele a palavra se salva, desde que meça o que as pessoas podem de fato ser e fazer. É com esses dois textos lado a lado que se estuda este tópico." },
+    ],
+    alegorias: [
+      { titulo: "O velocímetro", texto: "O PIB é como o velocímetro: diz a que velocidade o carro anda. Não diz para onde, nem quantas pessoas ficaram na estrada, nem se o tanque está no fim. Sen diria que é preciso olhar para os passageiros. Lisboa perguntaria quem escolheu a estrada.", ondeFalha: "o velocímetro pelo menos mede bem o que promete. O PIB conta como ganho o que se gasta para consertar um desastre e não conta o trabalho feito em casa sem salário. E uma viagem tem um destino só; uma sociedade tem vários, em disputa." },
+      { titulo: "Duas pessoas, a mesma bicicleta", texto: "Dê a mesma bicicleta a duas pessoas. Uma sabe pedalar e tem uma rua calma. A outra nunca aprendeu, ou não pode sair sozinha. O bem é igual, e o que cada uma consegue fazer com ele não é. Essa diferença é o que Sen chama de capacidade.", ondeFalha: "na história da bicicleta parece fácil dizer quem está melhor. Com liberdades de tipos diferentes, votar, ler, não passar fome, é preciso decidir quanto vale cada uma, e Sen insiste que isso se faz em debate público, não numa fórmula." },
+    ],
+  },
   mindmap: {
     label: "Desenvolvimento",
     note: "Crescer não é o mesmo que desenvolver.",

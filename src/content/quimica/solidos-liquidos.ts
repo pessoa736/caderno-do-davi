@@ -161,6 +161,20 @@ O modelo mais completo é o de **bandas**: os orbitais de muitos átomos formam 
         "**Preveja** a temperatura de ebulição da água no topo do Everest. Depois teste a panela de pressão e arraste a pressão: a curva é a pressão de vapor, e o líquido ferve onde ela cruza a linha da pressão externa. Troque para o etanol: por que a curva dele fica acima da da água?",
     },
   ],
+  historia: {
+    marcos: [
+      { quando: "1611", titulo: "Kepler e o floco de neve", texto: "Johannes Kepler dá a um amigo um livrinho de Ano-Novo sobre a neve de seis pontas. A hipótese dele: o floco é hexagonal porque a água é feita de esferas pequenas, empilhadas de um jeito regular. A ideia de que a forma de fora vem do arranjo de dentro estava ali, sem prova possível." },
+      { quando: "1669", titulo: "Steno mede ângulos", texto: "Nicolas Steno compara cristais do mesmo material e nota que o tamanho e o número de faces mudam, mas os ângulos entre faces correspondentes são sempre os mesmos. É a primeira lei da cristalografia, e ela só faz sentido se houver uma ordem escondida." },
+      { quando: "1784", titulo: "Haüy empilha tijolinhos", texto: "René Just Haüy mostra que toda face de um cristal pode ser montada empilhando blocos idênticos, com degraus pequenos demais para se ver. É o começo da célula unitária deste tópico: um pedaço que, repetido, reconstrói o cristal inteiro." },
+      { quando: "1850", titulo: "Bravais conta as redes", texto: "Auguste Bravais prova que há só 14 maneiras de repetir pontos no espaço com regularidade. As três cúbicas que se estudam aqui estão entre elas. A matemática das redes ficou pronta mais de sessenta anos antes de alguém ver uma." },
+      { quando: "1912", titulo: "Raios X atravessam o cristal", texto: "Numa conversa com Paul Ewald num parque de Munique, Max von Laue percebe que os raios X podem ter comprimento de onda parecido com a distância entre os átomos. Com Walter Friedrich e Paul Knipping, ele faz o teste e aparece uma figura de manchas: o cristal era mesmo uma grade regular." },
+      { quando: "1913", titulo: "Os Bragg abrem o sal de cozinha", texto: "William Lawrence Bragg acha a lei que liga as manchas à distância entre planos, e com o pai, William Henry, resolve a estrutura do $\\ce{NaCl}$. A surpresa: cada íon tem seis vizinhos iguais, e não há molécula de NaCl. Em 1915 os dois dividem o Nobel de Física." },
+    ],
+    alegorias: [
+      { titulo: "Laranjas na feira", texto: "O feirante que quer pôr mais laranjas na banca as encaixa nos vãos da camada de baixo. Sem saber, ele faz o empacotamento mais denso, 74 %, o do cobre e o do alumínio. Empilhar uma laranja exatamente em cima da outra seria a cúbica simples: 52 %, e a pilha cai.", ondeFalha: "a laranja é dura e tem borda. O átomo não tem superfície definida: o raio é a metade da distância entre vizinhos. E o que mantém os átomos no lugar é a ligação, e não a gravidade." },
+      { titulo: "A festa com a porta aberta", texto: "Numa festa, sai gente o tempo todo, e quem está fora também entra. Quando a saída e a entrada empatam, a calçada fica com um número constante de pessoas. É a pressão de vapor: moléculas escapam do líquido e voltam, até empatar. Música mais animada lá dentro, forças mais fortes, menos gente na calçada.", ondeFalha: "na festa, dobrar a calçada não muda a vontade de sair. No frasco fechado, com mais espaço, evapora mais líquido até a pressão voltar ao mesmo valor. E quem manda na saída é a temperatura, não a vontade." },
+    ],
+  },
   mindmap: {
     label: "Matéria condensada",
     note: "Líquidos e sólidos: partículas próximas, unidas por forças.",

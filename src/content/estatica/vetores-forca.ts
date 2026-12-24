@@ -129,6 +129,20 @@ Note que i·i = j·j = k·k = 1 e i·j = j·k = k·i = 0, porque os eixos são o
     id: "soma-vetores",
     prompt: `Antes de mexer: coloque F₁ = 100 N a 0°. Qual ângulo de F₂ = 100 N deixa a resultante com exatamente 100 N? E qual a anula? Escreva sua previsão, depois teste os ângulos e explique pelo triângulo de forças por que a resultante nunca passa de F₁ + F₂. Por fim, adicione F₃ e observe que a ordem da soma não altera R.`,
   },
+  historia: {
+    marcos: [
+      { quando: "1586", titulo: "Stevin e a corrente de esferas", texto: "O flamengo Simon Stevin imagina uma corrente de esferas apoiada em dois planos inclinados. Se ela andasse sozinha, nunca mais pararia; como isso é impossível, está em equilíbrio. Dali ele tira quanto do peso cada rampa segura. É a base da decomposição de forças: a mesma força, repartida em direções." },
+      { quando: "1687", titulo: "A força ganha leis", texto: "Isaac Newton publica os *Principia*, com as leis do movimento. No mesmo ano, Pierre Varignon apresenta o *Projet d'une nouvelle mécanique*. A partir dali força é uma grandeza com tamanho e direção, que muda o movimento dos corpos. O desenho com setas já servia; faltava a álgebra das setas." },
+      { quando: "1725", titulo: "Varignon encadeia as setas", texto: "Num livro de Varignon publicado em 1725 aparece o polígono de forças: desenhe uma força na ponta da outra, e o que falta para fechar a figura é a resultante, com o sinal trocado. É a regra da ponta com a cauda deste tópico, feita só com régua." },
+      { quando: "1835", titulo: "Bellavitis solta a seta do lugar", texto: "Giusto Bellavitis chama de *equipolentes* dois segmentos com o mesmo tamanho, a mesma direção e o mesmo sentido, onde quer que estejam. Parece detalhe, e é a licença para arrastar vetores no papel antes de somá-los." },
+      { quando: "1843", titulo: "Hamilton risca uma ponte", texto: "Em 16 de outubro, passeando por Dublin, William Rowan Hamilton acha a regra de multiplicação dos quatérnios e a grava na pedra da ponte de Brougham. Um quatérnio tem uma parte sem direção e outra com direção. Ele deu nome às duas: *escalar* e *vetor*." },
+      { quando: "1878–1885", titulo: "O vetor se separa do quatérnio", texto: "William Clifford simplifica a teoria e separa os dois produtos que ela misturava: o escalar e o vetorial. Em Yale, Josiah Willard Gibbs dá a eles a notação usada até hoje. A partir de meados dos anos 1880, a análise vetorial vai tomando o lugar dos quatérnios." },
+    ],
+    alegorias: [
+      { titulo: "Dois amigos e uma caixa", texto: "Dois amigos puxam a mesma caixa com cordas, cada um para um lado. Ela não vai para nenhum dos dois: vai para o meio, mais perto de quem puxa mais forte. Se eles puxam no mesmo sentido, as forças se somam inteiras; em sentidos opostos, se descontam. A regra do paralelogramo faz essa conta para qualquer ângulo.", ondeFalha: "as cordas só puxam, e um vetor força pode empurrar. Além disso, uma caixa real gira se as cordas não apontam para o mesmo ponto, e a soma de vetores não diz nada sobre isso: é assunto do tópico de momento." },
+      { titulo: "Endereço em quarteirões", texto: "Para ir à padaria, você anda 3 quadras para leste e 4 para norte. O caminho direto teria 5. As 3 e as 4 são as componentes, as 5 são o módulo, e quem diz *3 para leste e 4 para norte* já disse o vetor inteiro, sem falar de ângulo.", ondeFalha: "na cidade a ordem das ruas importa, porque há prédios no caminho. Com vetores não importa: 3 e depois 4 dá o mesmo que 4 e depois 3. E as duas componentes agem ao mesmo tempo, não uma depois da outra." },
+    ],
+  },
   mindmap: {
     label: "Vetores força",
     note: "Força tem módulo, direção, sentido e ponto de aplicação.",

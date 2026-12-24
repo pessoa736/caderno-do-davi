@@ -150,6 +150,20 @@ A tensão máxima cai com I, e a curvatura (a flecha) também. O produto **E·I*
 
 Depois compare a barra do perfil com a do retângulo de mesma área e mesma altura. Atenção: mudar a espessura das mesas muda a altura total, e o retângulo equivalente já leva isso em conta.`,
   },
+  historia: {
+    marcos: [
+      { quando: "1493", titulo: "Leonardo desenha a viga dobrada", texto: "Num caderno, Leonardo da Vinci nota que, ao curvar uma viga, as fibras de um lado se esticam, as do outro encolhem e as do meio ficam como estavam. A linha neutra estava ali. Faltavam a ele a lei de Hooke e o cálculo para transformar o desenho em conta." },
+      { quando: "1638", titulo: "Galileu e os tubos", texto: "Nas *Duas novas ciências*, Galileu compara um tubo oco com uma barra maciça de mesma massa e conclui que o tubo resiste mais. Ele não tinha o momento de inércia de área, mas já tinha a ideia que ele mede: material longe do centro trabalha mais." },
+      { quando: "1673", titulo: "Huygens e o pêndulo que é um corpo", texto: "Christiaan Huygens estuda o pêndulo composto, um corpo inteiro que balança, e precisa de uma grandeza que some cada massa vezes a distância ao quadrado. É o $r^2$ que aparece neste tópico, ali com massa no lugar de área." },
+      { quando: "c. 1750", titulo: "Euler e Bernoulli dobram a viga", texto: "Leonhard Euler e Daniel Bernoulli chegam à equação que liga a curvatura de uma viga ao momento que a dobra. No meio dela está o produto $E\\,I$: o $E$ vem do material, o $I$ vem só da forma da seção." },
+      { quando: "1765", titulo: "O nome", texto: "Euler batiza a grandeza de Huygens de *momentum inertiae*, no livro sobre o movimento dos corpos rígidos. O nome fala de massa e de giro. Na engenharia ele foi emprestado para a área, e a confusão entre os dois momentos de inércia dura até hoje." },
+      { quando: "Fim do século XIX", titulo: "A torre e a roda-gigante", texto: "A teoria das vigas ficou mais de cem anos vista com desconfiança. Foi com obras como a Torre Eiffel e a roda-gigante que ela passou a ser usada em grande escala. Perfis com quase todo o material nas mesas são essa conta virando aço." },
+    ],
+    alegorias: [
+      { titulo: "Folhas soltas e folhas coladas", texto: "Um bloco de papel solto se curva com um dedo. Cole as folhas, e ele vira uma tábua. O papel é o mesmo. Solta, cada folha resiste só com a própria espessura, que é quase nada. Colada, a folha de cima fica longe do eixo do conjunto, e o termo $A\\,d^2$ do teorema dos eixos paralelos domina tudo.", ondeFalha: "o que muda no bloco é a cola, que impede as folhas de escorregarem. O teorema não vê isso: ele supõe que a seção já trabalha unida. Somar $A\\,d^2$ de peças só encostadas dá um número bonito e falso." },
+      { titulo: "A patinadora", texto: "Braços abertos, ela gira devagar; braços fechados, gira depressa. A massa é a mesma, e o que mudou foi a distância ao eixo, que entra ao quadrado. Na viga é parecido: a mesma área, posta longe da linha neutra, resiste muito mais.", ondeFalha: "são dois momentos de inércia diferentes. O da patinadora soma massa e resiste a *girar*, em kg·m². O deste tópico soma área e resiste a *dobrar*, em m⁴. Ninguém gira a viga." },
+    ],
+  },
   mindmap: {
     label: "Momento de inércia",
     note: "Segundo momento de área, I = ∫ d² dA: mede quanto a área está longe do eixo.",

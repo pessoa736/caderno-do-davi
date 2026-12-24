@@ -17,6 +17,7 @@ export const estatica: Subject = {
   referencias: [
     "BEER, Ferdinand P.; JOHNSTON JR., E. Russell; MAZUREK, David F. **Mecânica vetorial para engenheiros**: estática. 11. ed. Porto Alegre: AMGH, 2019.",
     "HIBBELER, R. C. **Estática**: mecânica para engenharia. 14. ed. São Paulo: Pearson Education do Brasil, 2017.",
+    "WIKIPEDIA. **Wikipedia**: the free encyclopedia. [S. l.]: Wikimedia Foundation, 2026. Disponível em: https://en.wikipedia.org. Acesso em: 24 dez. 2026.",
   ],
   code: "ECT3307",
   category: "obrigatoria",

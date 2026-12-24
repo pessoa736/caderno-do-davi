@@ -129,6 +129,20 @@ Isso não atrapalha nenhum cálculo: só precisamos das coordenadas. Mas serve d
 
 Depois mexa nos controles. Observe o resíduo Σ A·(x − x_C): ele é sempre zero, porque o centroide é exatamente o ponto onde os momentos estáticos se anulam. Por fim, troque "furo" por "reforço" e explique por que o centroide passa para o outro lado.`,
   },
+  historia: {
+    marcos: [
+      { quando: "Século III a.C.", titulo: "Arquimedes equilibra figuras", texto: "Em *Sobre o equilíbrio dos planos*, Arquimedes acha o centro de gravidade do triângulo e do trapézio e dedica o livro II, com dez proposições, aos segmentos de parábola. A ferramenta é a lei da alavanca: ele pesa figuras em pensamento. O cálculo integral só viria quase dois mil anos depois." },
+      { quando: "Século IV", titulo: "Papo define e avança", texto: "Papo de Alexandria descreve o centro de gravidade como o ponto por onde o corpo, pendurado, fica parado em qualquer posição. Também é dele o teorema que liga o centroide de uma figura ao volume que ela varre ao girar." },
+      { quando: "Séculos XVI e XVII", titulo: "A redescoberta", texto: "Commandino traduz os antigos, e Maurolico, Stevin e Luca Valerio retomam o problema, agora para os sólidos. Cada figura pedia uma demonstração própria. A ideia de cortar a peça em partes conhecidas e tirar a média, a deste tópico, é o que sobreviveu na prática." },
+      { quando: "1641", titulo: "Guldin e uma briga de autoria", texto: "O jesuíta Paul Guldin publica, na *Centrobaryca*, que o volume de um sólido de revolução é a área vezes o caminho do centroide. Kepler já conhecia o resultado em 1615, e o enunciado de Papo foi impresso em 1659. Se Guldin tinha lido Papo ainda é assunto de discussão." },
+      { quando: "1814", titulo: "A palavra centroide", texto: "O termo *centroide* é criado para separar duas coisas que se confundiam. O centro de gravidade depende do peso; o centroide só depende da forma. Numa chapa homogênea os dois coincidem, e é por isso que dá para calcular um pelo outro." },
+      { quando: "1968", titulo: "O centro que passa por baixo", texto: "Dick Fosbury ganha o ouro olímpico no salto em altura passando a barra de costas. Com o corpo arqueado, o centro de massa fica fora dele, na concavidade, e em teoria pode passar por baixo da barra. É o mesmo efeito de uma chapa em L." },
+    ],
+    alegorias: [
+      { titulo: "A média das notas com pesos", texto: "Prova com peso 3 e trabalho com peso 1: a média fica mais perto da nota da prova. No centroide, o peso é a área de cada parte e a nota é a coordenada dela. $\\bar x = \\sum A_i x_i / \\sum A_i$ é uma média ponderada, e nada além disso.", ondeFalha: "nota não tem peso negativo, e área tem: um furo entra na conta com sinal de menos. É por isso que o centroide pode cair no vazio, enquanto a média das notas nunca sai do intervalo entre elas." },
+      { titulo: "A bandeja na ponta do dedo", texto: "O garçom acha com o dedo o ponto em que a bandeja vazia fica parada. Se põe uma garrafa de um lado, o ponto anda para lá, e anda mais quanto mais pesada e mais longe ela estiver. Peso vezes distância: é o momento estático.", ondeFalha: "a bandeja tem de ser apoiada por dentro, e o centroide de um anel ou de um L pode ficar onde não há material. E o garçom equilibra peso, enquanto o centroide é de forma: com uma garrafa em cima, os dois se separam." },
+    ],
+  },
   mindmap: {
     label: "Centroide",
     note: "Posição média da área: o ponto onde os momentos estáticos se anulam.",

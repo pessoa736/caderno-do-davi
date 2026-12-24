@@ -106,6 +106,19 @@ Quanto mais inclinado o eixo de fuga, mais se reduz.
     prompt:
       "Em qual dos três desenhos a diagonal da face da frente sai com a medida real? Escolha um antes de olhar os números. Depois compare o furo nos três.",
   },
+  historia: {
+    marcos: [
+      { quando: "Séculos sem regra", titulo: "Três faces a olho", texto: "A isometria existiu por séculos de forma aproximada, sem teoria escrita: quem desenhava inclinava as linhas até a coisa *parecer certa*. Funcionava para mostrar um objeto. Não funcionava para medir nada nele." },
+      { quando: "Século XV", titulo: "A máquina em pedaços", texto: "Taccola desenha máquinas com as peças afastadas, na ordem em que se encaixam, e Francesco di Giorgio e Leonardo da Vinci levam a técnica adiante. É a vista explodida dos manuais de montagem de hoje, feita à mão livre." },
+      { quando: "1525", titulo: "A perspectiva do pintor não serve", texto: "No *Underweysung der Messung*, Albrecht Dürer ensina a desenhar medindo. Na perspectiva dos pintores, o que está longe encolhe, como no olho. Para uma parede, é realismo. Para uma peça, é um problema: duas arestas iguais saem com tamanhos diferentes." },
+      { quando: "Fim do século XVIII", titulo: "Monge é exato e pouco amigável", texto: "Com a geometria descritiva de Gaspard Monge, qualquer peça cabe em duas ou três vistas, com todas as medidas. O preço é a leitura: quem não foi treinado olha três desenhos chatos e não vê o sólido. Faltava uma figura só, que se entendesse de primeira e ainda se medisse." },
+      { quando: "1822", titulo: "Farish escreve a isométrica", texto: "William Farish, professor em Cambridge, usava nas aulas modelos de máquinas que precisavam ser remontados toda vez, e desenhava para os ajudantes saberem como. Em *On isometrical perspective* ele publica as regras: os três eixos com a mesma escala, sem distorção óptica. É a isométrica deste tópico." },
+    ],
+    alegorias: [
+      { titulo: "O cubo visto pela quina", texto: "Segure um dado e gire até enxergar três faces iguais, com uma quina apontada para o seu olho. O contorno vira um hexágono, e as três arestas do centro fazem 120° entre si. É a isométrica: nenhum eixo tem privilégio, e por isso os três usam a mesma escala.", ondeFalha: "seu olho está perto, e as arestas do fundo encolhem um pouco. A isométrica supõe que o observador está infinitamente longe: paralelas continuam paralelas, e o fundo tem o mesmo tamanho da frente." },
+      { titulo: "Empurrar a folha para trás", texto: "Desenhe a frente da peça em verdadeira grandeza e puxe cada canto para trás, numa mesma direção inclinada. É a cavaleira. É fácil de fazer porque a frente não muda: círculo continua círculo. O que vai para o fundo é encurtado, para não parecer comprido demais.", ondeFalha: "nenhum observador de verdade vê uma face sem deformação e ainda enxerga a lateral. A cavaleira é um acordo útil, e não uma fotografia: por isso o encurtamento é escolhido por convenção." },
+    ],
+  },
   mindmap: {
     label: "Perspectivas",
     note: "Uma vista só, com as três dimensões.",

@@ -135,6 +135,20 @@ Exemplos: no etano (C₂H₆) os C são sp³; no eteno (C₂H₄), sp², molécu
     prompt:
       "Antes de mexer, preveja a classificação de C–O, de H–F e de Na–Cl e anote. Agora selecione cada par e compare. Depois procure um par com Δχ perto de 1,7 e responda: faz sentido uma ligação mudar de 'polar' para 'iônica' quando Δχ passa de 1,69 para 1,71? Explique por que o HF, classificado como iônico pelo número, é uma substância molecular.",
   },
+  historia: {
+    marcos: [
+      { quando: "1857–1858", titulo: "Kekulé dá quatro mãos ao carbono", texto: "August Kekulé publica a ideia de que o carbono faz sempre quatro ligações e pode se ligar a outros carbonos, em cadeia. De repente dava para desenhar a estrutura de uma molécula orgânica, e não só contar os átomos dela. O que era a ligação, ninguém sabia dizer." },
+      { quando: "1865", titulo: "O anel do benzeno", texto: "Kekulé propõe para o benzeno um anel de seis carbonos, com ligações simples e duplas alternadas. A figura resolvia a fórmula $\\ce{C6H6}$ e criava outro problema: as seis ligações são iguais, nem simples nem duplas. A saída veio mais de sessenta anos depois, com a ressonância." },
+      { quando: "1916", titulo: "Lewis desenha os pontinhos", texto: "Gilbert N. Lewis publica *The Atom and the Molecule* e representa a ligação como um par de elétrons compartilhado. As estruturas de pontos que se usam até hoje são dele. Pela primeira vez a ligação tinha um mecanismo: os dois átomos usam os mesmos elétrons." },
+      { quando: "1919", titulo: "A palavra covalente", texto: "Irving Langmuir divulga e amplia a ideia de Lewis e cria o termo *covalência*. Ele também descreve a ligação em que os dois elétrons do par vêm do mesmo átomo, a coordenada, que reaparece no tópico de ácidos e bases de Lewis." },
+      { quando: "1927", titulo: "A mecânica quântica entra na química", texto: "Walter Heitler e Fritz London aplicam a equação de Schrödinger à molécula de hidrogênio e mostram por que dois átomos de H ficam mais estáveis juntos. A ligação covalente deixa de ser uma regra de desenho e vira resultado de conta. Costuma ser apontado como o primeiro marco da química quântica." },
+      { quando: "1928–1934", titulo: "Pauling e Mulliken medem a atração", texto: "Linus Pauling parte do trabalho de Heitler para descrever moléculas maiores e propõe a ressonância. Entre 1932 e 1934, ele e Robert Mulliken criam, cada um a sua, uma escala de eletronegatividade. A de Pauling é a da tabela deste tópico, com o flúor em 3,98." },
+    ],
+    alegorias: [
+      { titulo: "Cabo de guerra", texto: "O par de elétrons é a corda, e os átomos puxam com forças diferentes. Forças iguais: a corda fica no meio, ligação apolar. Forças pouco diferentes: ela pende para um lado, ligação polar. Diferença enorme: um dos lados leva a corda, ligação iônica.", ondeFalha: "no cabo de guerra alguém ganha e o jogo acaba. Na ligação os dois lados ficam, e é a disputa parada que os mantém juntos. E não há um ponto exato em que polar vira iônica: o caráter muda aos poucos." },
+      { titulo: "Balões amarrados", texto: "Amarre balões pelo bico: com 2, eles apontam para lados opostos; com 3, abrem um triângulo; com 4, formam um tetraedro. Ninguém mandou: cada um só quer espaço. É o VSEPR, em que os balões são os pares de elétrons em volta do átomo central.", ondeFalha: "os balões são todos iguais, e os pares não. Um par livre ocupa mais espaço que um par ligante e aperta os vizinhos: é por isso que a água tem 104,5°, e não os 109,5° do tetraedro perfeito." },
+    ],
+  },
   mindmap: {
     label: "Ligações Químicas",
     note: "Tipo de ligação, forma e polaridade decidem as propriedades das substâncias.",

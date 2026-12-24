@@ -59,6 +59,17 @@ function close(a: Json, b: Json, tol: number): boolean {
 
 // quem dá a matéria e de onde veio o material: aparece na página da matéria
 const { cursadas } = await import("../src/content/cursadas.ts");
+/** Anos que um marco pode cobrir ("1857–1858", "Século III a.C.", "Fim do século XVIII", "Abril de 2023"); null quando não há número. */
+function anosDe(quando: string): [number, number] | null {
+  const anos = [...quando.matchAll(/\b(1\d{3}|20\d{2})\b/g)].map((m) => +m[1]);
+  if (anos.length) return [anos[0], anos.at(-1)!];
+  const sec = quando.match(/[Ss]éculos? ([IVX]+)(?: e ([IVX]+))?/);
+  if (!sec) return null;
+  const valor: Record<string, number> = { I: 1, V: 5, X: 10 };
+  const num = (r: string) => [...r].reduce((t, c, i, a) => t + (valor[a[i + 1]] > valor[c] ? -valor[c] : valor[c]), 0);
+  const [a, b] = [num(sec[1]), num(sec[2] ?? sec[1])];
+  return /a\.C\./.test(quando) ? [-100 * a, -100 * (b - 1)] : [100 * (a - 1) + (/^Fim/.test(quando) ? 80 : 0), 100 * b];
+}
 const codigos = new Set<string>();
 for (const s of subjects) {
   if (!/^[A-Z]{3}\d{4}$/.test(s.code)) err(`${s.id}: código do SIGAA inválido (${s.code})`);
@@ -75,17 +86,18 @@ for (const s of subjects) {
     if (/Disponível em:/.test(r) && !/Acesso em: \d{1,2} [a-z]{3,4}\. \d{4}\.$/.test(r)) err(`${s.id}: documento online sem "Acesso em: d mmm. aaaa.": ${r.slice(0, 60)}`);
     if (!/^[A-ZÀ-Ý][A-ZÀ-Ý .,;()&'-]*[.,]/.test(r)) err(`${s.id}: a entrada deve começar pelo autor em maiúsculas: ${r.slice(0, 60)}`);
   }
-  // "Como isso surgiu": obrigatória nas matérias já feitas; quando existe, 4 a 8 marcos e 2+ alegorias completas
-  const comHistoria = ["calculo-2"];
+  // "Como isso surgiu": obrigatória em todo tópico, com 4 a 8 marcos em ordem de data e 2+ alegorias completas
   for (const t of s.topics) {
     const h = t.historia;
     if (!h) {
-      if (comHistoria.includes(s.id)) err(`${s.id}/${t.slug}: falta a seção "Como isso surgiu"`);
+      err(`${s.id}/${t.slug}: falta a seção "Como isso surgiu"`);
       continue;
     }
     if (h.marcos.length < 4 || h.marcos.length > 8) err(`${s.id}/${t.slug}: história com ${h.marcos.length} marcos (esperado 4 a 8)`);
     if (h.alegorias.length < 2) err(`${s.id}/${t.slug}: história com ${h.alegorias.length} alegoria(s) (esperado 2+)`);
     for (const m of h.marcos) if (!m.quando.trim() || !m.titulo.trim() || m.texto.length < 80) err(`${s.id}/${t.slug}: marco incompleto "${m.titulo}"`);
+    const datas = h.marcos.map((m) => ({ q: m.quando, anos: anosDe(m.quando) })).filter((d) => d.anos) as { q: string; anos: [number, number] }[];
+    datas.forEach((d, i) => { if (i && d.anos[1] < datas[i - 1].anos[0]) err(`${s.id}/${t.slug}: marco "${d.q}" depois de "${datas[i - 1].q}"`); });
     for (const a of h.alegorias) if (!a.titulo.trim() || a.texto.length < 80 || a.ondeFalha.length < 40) err(`${s.id}/${t.slug}: alegoria incompleta "${a.titulo}"`);
   }
   const ord = [...s.referencias].sort((a, b) => (chave(a) < chave(b) ? -1 : chave(a) > chave(b) ? 1 : 0)); // ordem de código: autor sozinho antes do mesmo autor com coautores

@@ -132,6 +132,21 @@ A conclusão dos autores é a tese central do texto: **soluções tecnológicas 
         "Dois bairros com a mesma taxa real de ocorrências e um sistema que manda patrulhas para onde há mais registros. **Preveja** se a divisão se corrige sozinha; depois mude a concentração k e a diferença inicial.",
     },
   ],
+  historia: {
+    marcos: [
+      { quando: "1888", titulo: "Uma abolição sem o dia seguinte", texto: "Em 13 de maio o Brasil acaba com a escravidão, depois de mais de três séculos e meio, o último país das Américas a fazê-lo. O que veio foi controle: criminalização da capoeira e do samba, apoiada no racismo científico da época. Para Oliveira e Cerqueira, é nessa sociedade que os dados de hoje foram gerados." },
+      { quando: "1976", titulo: "Weizenbaum avisa cedo", texto: "No livro *Computer power and human reason*, o cientista da computação Joseph Weizenbaum diz que o viés pode vir dos dados e também do modo como o programa é escrito. Um programa, para ele, é um conjunto de regras feito por gente, que impõe um jeito de resolver o problema." },
+      { quando: "1988", titulo: "A pergunta em forma de samba", texto: "No centenário da Abolição, a Mangueira leva para a avenida um enredo que pergunta se a liberdade foi realidade ou ilusão. Os autores usam o samba como epígrafe: o que ele cantava sobre a rua, eles perguntam sobre o código." },
+      { quando: "2016", titulo: "O risco que errava para um lado", texto: "A ProPublica investiga o COMPAS, programa que tribunais dos Estados Unidos usavam para prever reincidência. A taxa geral de acerto era parecida entre os grupos, mas réus negros eram marcados por engano como de alto risco quase duas vezes mais que réus brancos. Desde então, a pesquisa sobre justiça em algoritmos disparou." },
+      { quando: "2018", titulo: "Gender Shades", texto: "Joy Buolamwini e Timnit Gebru testam sistemas comerciais que adivinham o gênero por fotos. Para homens de pele clara, o erro fica abaixo de 1 %; para mulheres de pele escura, chega a 34,7 %. A média alta escondia isso, e só apareceu quando alguém separou os números por grupo." },
+      { quando: "Julho de 2018", titulo: "Parlamentares na lista de presos", texto: "A ACLU, uma organização de direitos civis, passa fotos do Congresso dos Estados Unidos por um serviço comercial de reconhecimento facial. Ele confunde 28 parlamentares com fotos de pessoas presas, e os não brancos aparecem mais do que a sua proporção." },
+      { quando: "2019–2021", titulo: "As primeiras regras", texto: "A Comissão Europeia publica em 2019 os três pilares de uma IA de confiança: legal, ética e sólida. O Brasil lança a sua estratégia de inteligência artificial em 2021. Os autores acham necessário, e insuficiente: a técnica não corrige sozinha a sociedade que a alimenta." },
+    ],
+    alegorias: [
+      { titulo: "O estagiário que só imita", texto: "Um estagiário aprende o serviço olhando quinze anos de decisões do setor. Ninguém lhe diz *prefira estes*. Ele percebe o padrão e o repete, com zelo e mais depressa. Se as decisões eram injustas, ele fica injusto sem nunca ter ouvido uma ordem.", ondeFalha: "o estagiário pode estranhar, perguntar ou se recusar. O modelo não estranha nada. E um estagiário atende dezenas de pessoas, enquanto o sistema atende milhões do mesmo jeito e no mesmo dia." },
+      { titulo: "A régua feita num só tamanho", texto: "Uma fábrica testa cadeiras com pessoas de uma altura só. A nota média de conforto é ótima. Quem tem outra altura sente dor, e o relatório não mostra, porque a média foi tirada de quem estava na sala. Separar as notas por grupo é o que revela o problema.", ondeFalha: "consertar a cadeira resolve a cadeira. Com algoritmos, corrigir a amostra não basta se o sistema foi feito para vigiar um grupo: ele passaria a vigiar com mais precisão." },
+    ],
+  },
   mindmap: {
     label: "Modulação algorítmica",
     note: "Sistemas técnicos reproduzem estruturas sociais racializadas.",

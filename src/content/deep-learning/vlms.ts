@@ -114,6 +114,21 @@ Limitações que aparecem na prática:
       prompt: "Troque o tamanho da imagem e do patch e veja o número de tokens e o tamanho da matriz de atenção. Qual combinação custa menos e vê mais?",
     },
   ],
+  historia: {
+    marcos: [
+      { quando: "1989–1998", titulo: "A rede que lê cheques", texto: "Yann LeCun e colegas treinam redes convolucionais para ler códigos postais e, com a LeNet-5, de 1998, cheques de banco. A máquina ligava imagem a símbolo, mas só a dez símbolos: os algarismos." },
+      { quando: "2012", titulo: "Mil nomes para mil coisas", texto: "A AlexNet vence o ImageNet. A lista de respostas possíveis cresce para mil classes e continua fechada: se a foto for de algo fora da lista, a rede escolhe a classe menos errada." },
+      { quando: "2015", titulo: "Uma frase no lugar da classe", texto: "Kelvin Xu e colegas geram legendas palavra por palavra, com atenção sobre partes da imagem. A resposta deixa de vir de uma lista. Os dois lados, visão e texto, passam a treinar juntos." },
+      { quando: "2017", titulo: "O Transformer", texto: "A arquitetura feita para tradução só pede uma coisa da entrada: que seja uma sequência de vetores. Se uma imagem puder virar uma sequência, o mesmo bloco serve para os dois. É a porta por onde a visão entra." },
+      { quando: "2020", titulo: "Uma imagem vale 16 × 16 palavras", texto: "Alexey Dosovitskiy e colegas cortam a imagem em quadradinhos e tratam cada um como uma palavra. O título do artigo do ViT é um trocadilho com *uma imagem vale mais que mil palavras*. A imagem finalmente fala a língua do Transformer." },
+      { quando: "2021", titulo: "CLIP: o mesmo espaço", texto: "Alec Radford e colegas treinam dois codificadores, um de imagem e um de texto, para que os pares verdadeiros fiquem próximos. Classificar vira comparar a foto com frases. Sem exemplo rotulado do ImageNet, ele acerta 76,2 %." },
+      { quando: "2023", titulo: "LLaVA: perguntar à imagem", texto: "Uma camada linear liga o codificador do CLIP a um modelo de linguagem aberto, e a foto entra na conversa como se fosse texto. Os dois lados já estavam prontos. O que se treinou primeiro foi a ponte entre eles." },
+    ],
+    alegorias: [
+      { titulo: "O dicionário de duas línguas", texto: "Imagine um mapa em que a foto de um cachorro e a frase *foto de um cachorro* são postas no mesmo lugar. Para traduzir de uma língua para a outra, basta ver o que está perto. O CLIP desenha esse mapa, puxando os pares certos e afastando os errados.", ondeFalha: "um dicionário define. O mapa só diz o que costuma aparecer junto na internet, com os erros e os preconceitos de lá. E ele é ruim em contar e em ordem: *cão mordendo homem* e *homem mordendo cão* ficam quase no mesmo ponto." },
+      { titulo: "O tradutor na reunião", texto: "O modelo de linguagem é um especialista que só lê português. O codificador de imagem só fala em vetores. A projeção é o tradutor no meio: não entende de visão nem de texto, só passa de um idioma para o outro. Por isso ela pode ser pequena.", ondeFalha: "um tradutor humano avisa quando algo não tem tradução. A projeção sempre entrega alguma coisa, e o modelo de linguagem completa o que faltou com o que é provável. É uma das origens da alucinação visual." },
+    ],
+  },
   mindmap: {
     label: "VLMs",
     note: "Imagem e texto no mesmo espaço de vetores.",

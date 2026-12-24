@@ -31,6 +31,7 @@ export const redes2: Subject = {
     "REKHTER, Y.; LI, T.; HARES, S. (ed.). **A border gateway protocol 4 (BGP-4)**. [S. l.]: IETF, jan. 2006. (RFC 4271). Disponível em: https://www.rfc-editor.org/rfc/rfc4271. Acesso em: 4 dez. 2026.",
     "RIPE NCC. **YouTube hijacking**: a RIPE NCC RIS case study. Amsterdam, 2008. Disponível em: https://www.ripe.net/about-us/news/youtube-hijacking-a-ripe-ncc-ris-case-study/. Acesso em: 4 dez. 2026.",
     "VOHRA, Q.; CHEN, E. **BGP support for four-octet autonomous system (AS) number space**. [S. l.]: IETF, dez. 2012. (RFC 6793). Disponível em: https://www.rfc-editor.org/rfc/rfc6793. Acesso em: 4 dez. 2026.",
+    "WIKIPEDIA. **Wikipedia**: the free encyclopedia. [S. l.]: Wikimedia Foundation, 2026. Disponível em: https://en.wikipedia.org. Acesso em: 24 dez. 2026.",
   ],
   code: "DCO3077",
   category: "eletiva",

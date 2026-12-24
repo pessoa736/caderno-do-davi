@@ -125,6 +125,20 @@ Em processos em várias etapas, os rendimentos se multiplicam: três etapas de 9
     prompt:
       "Escolha N₂ + 3 H₂ → 2 NH₃. Antes de mexer, preveja: com 2 mol de N₂ e 3 mol de H₂, quem limita e quantos mols de NH₃ se formam? Anote, ajuste os valores e confira. Depois, sem calcular, encontre uma combinação em que nada sobre e explique a regra. Por fim, na combustão do CH₄, descubra quanto O₂ é preciso para queimar 1,5 mol de CH₄ sem sobra.",
   },
+  historia: {
+    marcos: [
+      { quando: "1789", titulo: "Lavoisier pesa antes e depois", texto: "Antoine Lavoisier publica o *Traité élémentaire de chimie*, considerado o primeiro livro-texto moderno de química, e nele enuncia a conservação da massa. Fazer química passa a exigir balança. Toda equação balanceada deste tópico é essa lei escrita com símbolos." },
+      { quando: "1797–1804", titulo: "Proust e a receita fixa", texto: "Joseph Proust repete análises e chega sempre à mesma proporção: um composto tem os elementos em razões de massa definidas, venha de onde vier. Parece óbvio hoje. Na época havia quem defendesse que a composição podia variar aos poucos." },
+      { quando: "1808", titulo: "Dalton e os números inteiros", texto: "No *New System of Chemical Philosophy*, John Dalton descreve as proporções múltiplas: quando dois elementos formam mais de um composto, as massas que se combinam estão em razões de números pequenos. Com átomos, isso fica natural: ou entra 1, ou entram 2." },
+      { quando: "1808", titulo: "Gay-Lussac mede em volumes", texto: "No mesmo ano, Joseph Louis Gay-Lussac anuncia que os gases reagem em volumes de razão simples: duas partes de hidrogênio para uma de oxigênio na água. As massas não davam números bonitos; os volumes davam. Faltava entender por quê." },
+      { quando: "1811", titulo: "Avogadro conta sem ver", texto: "Amedeo Avogadro propõe que volumes iguais de gases, na mesma temperatura e pressão, têm o mesmo número de moléculas. Então comparar volumes é contar moléculas. A ideia ficou décadas sem ser aceita, e cada químico usava os seus pesos atômicos." },
+      { quando: "1860", titulo: "O congresso que arrumou as contas", texto: "Em setembro, químicos se reúnem em Karlsruhe para pôr ordem em fórmulas e pesos atômicos. Circula ali um folheto de 1858 em que Stanislao Cannizzaro mostra que a hipótese de Avogadro resolve quase tudo. A adesão veio em seguida, e as massas da tabela periódica passaram a ser as mesmas para todos." },
+    ],
+    alegorias: [
+      { titulo: "Sanduíches para a turma", texto: "Cada misto leva 2 fatias de pão e 1 de queijo. Com 20 fatias de pão e 7 de queijo, saem 7 sanduíches e sobram 6 fatias de pão. O queijo é o limitante, mesmo havendo menos queijo que pão desde o começo: o que decide é a razão com a receita.", ondeFalha: "na cozinha dá para fazer meio sanduíche ou caprichar no queijo. Na reação a proporção não muda. E quase nunca a reação chega a 100 %: por isso existe o rendimento." },
+      { titulo: "Parafusos no quilo", texto: "Quem compra mil parafusos não conta: pesa. Se 10 pesam 25 g, mil pesam 2,5 kg. A massa molar faz isso com átomos: transforma uma contagem impossível numa pesagem.", ondeFalha: "parafuso dá para contar, se alguém tiver paciência. Átomos numa pitada de sal são tantos que contar um por segundo levaria muito mais que a idade do universo." },
+    ],
+  },
   mindmap: {
     label: "Mol e Estequiometria",
     note: "Contar partículas pesando, e prever quanto se forma.",

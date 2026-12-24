@@ -141,6 +141,20 @@ O parâmetro *a* mede as atrações (grande para gases polares ou com muitos el�
     prompt:
       "Antes de mexer, com n e V fixos, preveja: se T passar de 300 K para 600 K, o que acontece com P? E a velocidade das partículas, dobra também? Anote. Agora mova o slider de T e observe a pressão e as partículas. Explique por que P dobra, mas a velocidade cresce só √2 ≈ 1,41 vez. Depois, mantendo T, reduza V à metade e compare o efeito com o de dobrar n.",
   },
+  historia: {
+    marcos: [
+      { quando: "1662", titulo: "Boyle aperta o ar", texto: "Robert Boyle apresenta a relação entre pressão e volume de um gás a temperatura constante: um dobra, o outro cai à metade. O ar deixa de ser um assunto de filosofia e vira medida em tubo de vidro. É a primeira peça da equação $PV = nRT$." },
+      { quando: "1801–1802", titulo: "Gay-Lussac aquece o ar", texto: "Joseph Louis Gay-Lussac conclui que todos os gases se expandem igualmente com o mesmo aumento de temperatura. A lei levou depois o nome de Jacques Charles. Em 1804 Gay-Lussac sobe num balão a mais de 7 000 metros para estudar a atmosfera de perto." },
+      { quando: "1803", titulo: "Dalton separa a mistura", texto: "John Dalton propõe que, numa mistura, cada gás faz a sua própria pressão, como se os outros não estivessem lá. A pressão total é a soma. É a lei das pressões parciais, que se usa sempre que um gás é coletado sobre água." },
+      { quando: "1811", titulo: "Avogadro põe o n na conta", texto: "Amedeo Avogadro propõe que volumes iguais, na mesma pressão e temperatura, têm o mesmo número de moléculas, seja qual for o gás. O que importa é quantas são, e não o que são. É por isso que $R$ é a mesma constante para o hélio e para o gás carbônico." },
+      { quando: "1848", titulo: "Kelvin acha o zero", texto: "William Thomson, o Lord Kelvin, estabelece o conceito de zero absoluto, a temperatura em que o movimento das moléculas cessaria. Medida a partir dali, a temperatura finalmente é proporcional ao volume. É o motivo de toda conta deste tópico pedir kelvin." },
+      { quando: "1910", titulo: "O Nobel dos gases de verdade", texto: "Johannes Diderik van der Waals recebe o Nobel de Física pela equação de estado que leva o seu nome. Ela admite o que o gás ideal ignora: moléculas ocupam espaço e se atraem. Com duas correções, a mesma equação dá conta de o gás virar líquido." },
+    ],
+    alegorias: [
+      { titulo: "Bolinhas numa caixa agitada", texto: "Imagine uma caixa com bolinhas de pingue-pongue, sacudida sem parar. A pressão é o barulho das batidas na parede. Caixa menor: elas batem mais vezes. Sacudir mais forte: cada batida é mais forte. Mais bolinhas: mais batidas. São as três leis juntas.", ondeFalha: "as bolinhas param quando a mão para, porque perdem energia nas batidas. As moléculas não param: as colisões são elásticas, e o movimento é a própria temperatura." },
+      { titulo: "O estacionamento", texto: "Num estacionamento enorme com três carros, o tamanho dos carros não importa: é o gás ideal. Lotado, cada carro ocupa um espaço que os outros não têm: é o $b$ de van der Waals. E, se amigos tendem a parar perto uns dos outros, isso é o $a$.", ondeFalha: "carro parado não faz pressão. No gás o que se sente na parede são moléculas em movimento, e a atração entre elas diminui a força de cada batida em vez de juntar grupos fixos." },
+    ],
+  },
   mindmap: {
     label: "Gases Ideais",
     note: "PV = nRT liga as quatro variáveis de estado de um gás.",

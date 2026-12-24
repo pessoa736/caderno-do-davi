@@ -120,6 +120,20 @@ Para íons de metais de transição, remova primeiro os elétrons ns: Cu⁺ = [A
     prompt:
       "Antes de mexer, preveja: o 19º elétron (K, Z = 19) vai para o 3d ou para o 4s? E qual será a configuração do Cr (Z = 24) — [Ar] 3d⁴ 4s² como manda o diagrama? Anote as previsões. Agora mova o slider até 19 e depois até 24 e compare. Explique o primeiro caso com a regra n + l e o segundo com a estabilidade do subnível d semipreenchido. Por fim, encontre outro Z com exceção do mesmo tipo.",
   },
+  historia: {
+    marcos: [
+      { quando: "1803–1808", titulo: "Dalton volta ao átomo", texto: "John Dalton propõe que a matéria é feita de átomos indivisíveis, e que os de cada elemento têm o seu próprio peso. Em 1808 ele publica a ideia no *New System of Chemical Philosophy*. O átomo de Dalton é uma bolinha sem partes. Servia para fazer contas de massa, mas não dizia por que o sódio e o cloro são tão diferentes." },
+      { quando: "1869", titulo: "Mendeleev arruma o que ainda não se entendia", texto: "Dmitri Mendeleev publica uma tabela com os 66 elementos conhecidos. Em 1871 ele aposta alto: descreve elementos que ninguém tinha visto, nos lugares vazios. O gálio aparece em 1875, o escândio em 1879 e o germânio em 1886. A tabela acertava, e ninguém sabia o motivo da repetição. A resposta estava nos elétrons, que ainda não tinham sido descobertos." },
+      { quando: "1897", titulo: "Thomson acha um pedaço do átomo", texto: "J. J. Thomson mostra que os raios catódicos se desviam em campos elétricos e magnéticos, e conclui que são partículas negativas: os elétrons. O átomo tinha partes. Em 1904 ele propõe o modelo do pudim de ameixas, com os elétrons espalhados dentro de uma carga positiva." },
+      { quando: "1913", titulo: "Bohr só permite algumas órbitas", texto: "Depois de Planck (1900) mostrar que a energia vem em pacotes, $E = h\\nu$, e de Rutherford achar um núcleo pequeno e positivo, Niels Bohr junta as duas coisas: o elétron só pode estar a certas distâncias do núcleo, cada uma com a sua energia. É daí que sai o $n$ das contas deste tópico." },
+      { quando: "1925", titulo: "Pauli e Hund escrevem as regras da casa", texto: "Wolfgang Pauli enuncia a exclusão: dois elétrons não podem ocupar o mesmo estado, e o estado tem quatro números quânticos. No mesmo ano, Friedrich Hund publica a regra da máxima multiplicidade. As duas regras que se usam para preencher orbitais têm a mesma idade." },
+      { quando: "1926", titulo: "Schrödinger troca a órbita pela onda", texto: "Louis de Broglie tinha sugerido, em 1923, que o elétron em movimento se associa a uma onda. Erwin Schrödinger escreve a equação dessa onda, e ela devolve as linhas do espectro do hidrogênio. A órbita vira orbital: em vez de um caminho, uma região. Os números $n$, $l$ e $m_l$ saem da equação, sem serem postos à mão." },
+    ],
+    alegorias: [
+      { titulo: "O endereço num prédio", texto: "Os números quânticos são um endereço: $n$ é o andar, $l$ o tipo de apartamento, $m_l$ a porta e $m_s$ qual das duas camas. A exclusão de Pauli diz que não há dois moradores com o mesmo endereço completo. E o andar $n$ só tem $n$ tipos de apartamento: por isso não existe 2d.", ondeFalha: "o morador está num lugar do quarto, mesmo que ninguém saiba qual. O elétron não tem posição definida: o orbital é a própria descrição dele. E no prédio os andares são igualmente espaçados; no átomo, ficam cada vez mais juntos." },
+      { titulo: "Bancos de ônibus", texto: "Num ônibus com bancos duplos vazios, cada pessoa que entra senta sozinha. Só quando todos os bancos têm alguém é que começam a dividir. É a regra de Hund: um elétron em cada orbital de mesma energia antes de emparelhar.", ondeFalha: "no ônibus é gosto; no átomo é energia, porque dois elétrons no mesmo orbital se repelem mais. E a regra exige spins paralelos, que não têm nada de parecido entre passageiros." },
+    ],
+  },
   mindmap: {
     label: "Estrutura Atômica",
     note: "A configuração eletrônica explica a posição e as propriedades dos elementos.",

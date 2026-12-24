@@ -140,6 +140,20 @@ Características do diagrama:
     id: "viga-biapoiada",
     prompt: `Antes de mexer: com uma única carga P bem perto de A, qual reação fica maior, R_A ou R_B? Onde estará o momento fletor máximo? E se a carga ficar exatamente sobre o apoio B, qual será o momento fletor na viga? Anote, teste na simulação e explique cada resultado com ΣM_A = 0.`,
   },
+  historia: {
+    marcos: [
+      { quando: "Século III a.C.", titulo: "O peso num ponto só", texto: "Arquimedes mostra que os pesos espalhados numa alavanca agem como se estivessem todos no centro de gravidade. Foi essa troca que tornou o corpo rígido tratável: milhões de pesos viram uma seta só no diagrama de corpo livre." },
+      { quando: "1687", titulo: "Duas condições, não uma", texto: "No ano em que Newton publica as leis do movimento, Pierre Varignon apresenta o seu projeto de uma nova mecânica, com o teorema dos momentos. Juntas, as duas peças dão as condições deste tópico: soma das forças igual a zero, para não sair do lugar, e soma dos momentos igual a zero, para não girar." },
+      { quando: "1765", titulo: "Euler e o corpo que não se deforma", texto: "Leonhard Euler publica *Theoria motus corporum solidorum seu rigidorum*, sobre o movimento dos corpos sólidos ou *rígidos*. Rígido é um corpo inventado: nenhum é. A invenção vale a pena, porque deixa calcular as reações sem saber de que material a viga é feita." },
+      { quando: "1826", titulo: "Navier e o que a rigidez esconde", texto: "Claude-Louis Navier publica um tratado sobre o comportamento elástico das estruturas. Quando há apoios demais, as três equações do equilíbrio não bastam, e é preciso saber quanto a peça cede. É a fronteira entre a isostática, deste tópico, e a hiperestática." },
+      { quando: "1887", titulo: "Dois homens e uma ponte", texto: "Para explicar a ponte Forth, na Escócia, os engenheiros sentam dois homens de braços abertos, com escoras, e penduram entre eles o engenheiro japonês Kaichi Watanabe. A foto é um diagrama de corpo livre com gente: braços puxam, escoras empurram, e os contrapesos impedem o giro." },
+      { quando: "1940", titulo: "Equilíbrio não basta", texto: "A ponte de Tacoma Narrows, nos Estados Unidos, cai com o vento por instabilidade aeroelástica. As contas estáticas estavam certas. O equilíbrio é necessário, mas não garante nada quando a estrutura começa a oscilar." },
+    ],
+    alegorias: [
+      { titulo: "O segurança na porta", texto: "Um apoio só faz força no sentido em que proíbe o movimento, como um segurança que só barra quem tenta entrar. O rolete proíbe descer: uma reação, vertical. O pino proíbe andar para os lados e descer: duas. O engaste proíbe isso e ainda o giro: duas forças e um momento.", ondeFalha: "o segurança decide quando agir. O apoio reage com exatamente o que falta para o equilíbrio, nem mais nem menos, e a força dele muda sozinha quando a carga muda de lugar." },
+      { titulo: "Carregar a escada em dupla", texto: "Duas pessoas carregam uma escada, uma em cada ponta: metade do peso para cada uma. Pendure um balde perto da pessoa da frente, e ela sente quase todo o balde. É a viga biapoiada: a soma das reações dá a carga total, e o momento diz como ela se divide.", ondeFalha: "as pessoas se ajustam, cedem e trocam de mão. Na viga ideal nada cede. E, com três pessoas na mesma escada, já não dá para saber quanto cada uma carrega só com as equações do equilíbrio." },
+    ],
+  },
   mindmap: {
     label: "Equilíbrio corpo rígido",
     note: "Forças e momentos resultantes nulos.",

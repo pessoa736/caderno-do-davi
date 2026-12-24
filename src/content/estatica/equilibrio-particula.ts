@@ -134,6 +134,21 @@ Isso dá um sistema linear 3×3 nas trações. Resolva por substituição, Crame
     id: "equilibrio-cabos",
     prompt: `Antes de mexer: com os dois cabos quase horizontais (θ₁ = θ₂ = 5°), a tração fica maior ou menor que o peso? E se um cabo estiver a 80° e o outro a 20°, qual carrega mais? Anote as previsões, teste na simulação e explique com ΣFy = 0 por que T cresce sem limite quando os ângulos → 0.`,
   },
+  historia: {
+    marcos: [
+      { quando: "Século III a.C.", titulo: "Arquimedes e o navio", texto: "Plutarco conta que Arquimedes moveu sozinho um navio carregado, com um sistema de polias, para mostrar ao rei Hierão quanto uma força pode ser multiplicada. Verdade ou lenda, o truque é o deste tópico: cada trecho do mesmo cabo puxa com a mesma tração, e vários trechos somam." },
+      { quando: "1586", titulo: "Stevin proíbe o movimento perpétuo", texto: "Simon Stevin apoia uma corrente de esferas em duas rampas de inclinações diferentes e pergunta para que lado ela anda. Para nenhum, porque andaria para sempre. É um equilíbrio deduzido sem medir nada: na rampa mais íngreme, menos esferas seguram mais esferas." },
+      { quando: "1660", titulo: "Hooke e a mola", texto: "Robert Hooke descobre que a deformação de uma mola é proporcional à força. Com isso a força deixa de ser só uma sensação e passa a ser lida numa régua. A conta $F = k\\,s$ deste tópico é dele, com $s$ medido a partir do comprimento natural." },
+      { quando: "1687", titulo: "Parado também é um caso", texto: "Nos *Principia*, Isaac Newton trata o repouso e o movimento uniforme como a mesma situação: a de resultante nula. $\\sum F = 0$ não é uma lei à parte da estática; é a segunda lei com aceleração zero." },
+      { quando: "1690–1691", titulo: "O desafio do fio pendurado", texto: "Galileu achava que um fio preso pelas pontas formava uma parábola. Jakob Bernoulli lança o problema em 1690 e, no ano seguinte, Leibniz, Huygens e Johann Bernoulli respondem: é a catenária. A solução parte do equilíbrio de um pedacinho do fio, com duas trações e um peso." },
+      { quando: "1725", titulo: "Varignon e o polígono funicular", texto: "Uma corda com pesos pendurados forma uma linha quebrada. Na obra de Pierre Varignon, cada nó dela é tratado como uma partícula em equilíbrio, e as trações saem do desenho. O método gráfico foi usado por gerações de engenheiros." },
+      { quando: "1981", titulo: "O nó que ninguém isolou", texto: "As passarelas suspensas do hotel Hyatt Regency, em Kansas City, desabam e matam 114 pessoas. Uma mudança no detalhe dos tirantes tinha posto o dobro da carga numa porca. Desenhar o diagrama de corpo livre daquele nó mostraria isso." },
+    ],
+    alegorias: [
+      { titulo: "Cabo de guerra a três", texto: "Três times puxam cordas presas à mesma argola, e a argola não sai do lugar. Ninguém precisa puxar igual: basta que a soma das três setas dê zero. Se um time sabe a própria força e os ângulos, consegue calcular a dos outros dois. São duas equações, $x$ e $y$, e por isso duas incógnitas.", ondeFalha: "a argola parada não prova que os times estão parados: ela poderia andar em velocidade constante, e a soma também seria zero. E, se houver quatro times desconhecidos no plano, as duas equações não bastam." },
+      { titulo: "A rede esticada demais", texto: "Quem dorme em rede sabe: com os punhos frouxos, ela faz um V fundo e ninguém reclama. Esticada quase reta, os ganchos sofrem. O peso é o mesmo, mas só a parte vertical da tração o segura. Quanto mais deitada a corda, menor essa parte, e maior a tração necessária.", ondeFalha: "numa rede de verdade o tecido se deforma e distribui o peso, e o corpo não é um ponto. O modelo da partícula vale para o gancho e para o nó, não para quem está deitado." },
+    ],
+  },
   mindmap: {
     label: "Equilíbrio de partícula",
     note: "Forças concorrentes: basta ΣF = 0.",

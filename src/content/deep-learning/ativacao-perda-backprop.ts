@@ -107,6 +107,21 @@ Otimizadores como **momentum** e **Adam** ajustam o passo usando a história dos
     prompt:
       "O peso começa em −4, com a previsão muito errada. Com qual das duas perdas o neurônio se corrige primeiro, usando a mesma taxa? Arrisque antes de dar os 10 passos.",
   },
+  historia: {
+    marcos: [
+      { quando: "1960", titulo: "Um parente na teoria de controle", texto: "Henry Kelley, na teoria de controle, trabalha com um precursor do método, que leva a informação do fim para o começo. O problema é o mesmo do treino: saber como um ajuste no começo muda o resultado no fim." },
+      { quando: "1969", titulo: "A primeira ReLU", texto: "Kunihiko Fukushima usa, em redes para visão, uma ativação que zera os negativos e deixa passar os positivos. Só viraria padrão mais de quarenta anos depois; até lá, a sigmoide foi a escolha comum." },
+      { quando: "1970", titulo: "Linnainmaa publica o algoritmo", texto: "Na dissertação de mestrado, Seppo Linnainmaa descreve o modo reverso da diferenciação automática, com um programa em FORTRAN. É o backpropagation, sem falar de redes neurais: calcular todas as derivadas numa única passada para trás." },
+      { quando: "1974–1982", titulo: "Werbos liga as duas coisas", texto: "Paul Werbos trabalha com a ideia na tese de doutorado, em 1974, e em 1982 a aplica a redes neurais. A peça que faltava estava pronta quatro anos antes do artigo que a tornou famosa." },
+      { quando: "1986", titulo: "O artigo da Nature", texto: "Rumelhart, Hinton e Williams publicam *Learning representations by back-propagating errors* e popularizam o método. Em 1989, Yann LeCun e colegas o usam para ler códigos postais escritos à mão. O treino levou três dias." },
+      { quando: "1991", titulo: "O gradiente some", texto: "Sepp Hochreiter analisa por que redes profundas não treinavam: a cada camada com sigmoide o gradiente é multiplicado por um número menor que 1. Depois de muitas, não sobra quase nada. É a conta do $0{,}25^{n}$ deste tópico." },
+      { quando: "2011", titulo: "A ReLU volta", texto: "Xavier Glorot e colegas mostram que redes profundas treinam melhor com a ReLU, que tem derivada 1 na parte ativa. Uma função de uma linha, conhecida desde 1969, resolve boa parte do problema de vinte anos antes." },
+    ],
+    alegorias: [
+      { titulo: "O telefone sem fio ao contrário", texto: "A última pessoa da fila descobre o erro e conta para a de trás quanto cada uma contribuiu, e assim por diante até a primeira. Cada uma só precisa saber o recado que recebeu e a própria parte. É a regra da cadeia: o erro volta multiplicado, uma camada por vez.", ondeFalha: "no telefone sem fio a mensagem se estraga. No backpropagation ela é exata, sem ruído nenhum. O que acontece é outra coisa: com sigmoides, o recado fica cada vez mais baixo, até não se ouvir." },
+      { titulo: "Descer a serra na neblina", texto: "Você quer chegar ao vale e só enxerga o chão debaixo dos pés. A inclinação ali diz para onde descer: é o gradiente. O tamanho do passo é a taxa de aprendizado. Passo curto demais, você leva o dia; longo demais, pula o vale e sobe do outro lado.", ondeFalha: "a serra tem duas direções, e uma rede tem milhões. Em tantas dimensões, ficar preso num buraco é menos comum do que parece; o problema mais frequente são regiões quase planas." },
+    ],
+  },
   mindmap: {
     label: "Ativação, perda, backprop",
     note: "Como a rede aprende com o erro.",

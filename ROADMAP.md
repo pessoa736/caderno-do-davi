@@ -203,17 +203,20 @@ O objetivo: cada matéria começa do nada absoluto, supondo que a pessoa não sa
 
 Em cada tópico, na aba Ler, entre "Antes de ler: preveja" e o mapa mental, uma seção em slides dentro da própria página, sem modo novo de visualização: primeiro a linha do tempo, um marco por slide, com data, pessoas e o que mudou; depois 2 ou mais alegorias, cada uma com "onde a comparação falha". No modo livro, a seção vira a página `historia` do tópico.
 
-- Campo `historia` em `Topic` (`src/content/types.ts`), componente `src/components/topic/historia.tsx`. O `npm test` exige 4 a 8 marcos e 2+ alegorias completas nas matérias da lista `comHistoria` em `check-content.ts`; acrescente a matéria lá quando terminar.
+- Campo `historia` em `Topic` (`src/content/types.ts`), componente `src/components/topic/historia.tsx`. O `npm test` exige 4 a 8 marcos, em ordem de data, e 2+ alegorias completas em todo tópico.
 - Regra: todo fato e toda data conferidos numa obra das referências da matéria; nada de memória. Se a fonte não confirma, sai do texto. Alegoria é texto próprio e sempre diz onde deixa de valer.
 - Ordem pedida pelo Davi: Cálculo e CTS primeiro, depois Estática e Química; as demais em seguida.
 
 - [x] Cálculo II, 6 tópicos (04/12): fatos conferidos no MacTutor, da Univ. de St Andrews, e na Wikipédia em inglês, as duas nas referências. Cortados por falta de confirmação: a data do método dos multiplicadores, a lenda do couro de boi de Dido, a data do operador de Hamilton.
-- [ ] CTS II
-- [ ] Estática
-- [ ] Química Geral
-- [ ] Deep Learning
-- [ ] Expressão Gráfica
-- [ ] Redes II
+- [x] Química Geral, 10 tópicos (24/12)
+- [x] Estática, 8 tópicos (24/12)
+- [x] Expressão Gráfica, 3 tópicos (24/12)
+- [x] Deep Learning, 6 tópicos (24/12)
+- [x] CTS II, 3 tópicos (24/12)
+- [x] Redes II, 2 tópicos (24/12)
+- **Fontes das seis:** Wikipédia em inglês, agora nas referências de cada matéria, e as obras que já estavam nelas (os textos de CTS, as RFCs, os artigos de Deep Learning, as normas da ABNT). Cortados por falta de confirmação: a data de *Le mecaniche*, de Galileu, a rede em árvore do EGP, como o jogo da velha de Michie premiava as jogadas, quando a isométrica entrou nos cursos de engenharia.
+- [x] **Ordem das datas (24/12):** o `npm test` lê o "quando" de cada marco, inclusive século e intervalo, e acusa marco fora de ordem. Achou um em Cálculo (Cauchy, 1847, depois de Gibbs, 1881), já corrigido. A lista `comHistoria` saiu: a seção vale para todo tópico.
+- [ ] Revisão humana dos textos de história: a fonte foi conferida, a escolha do que contar é minha.
 
 ### Etapa E2 — fórmulas no texto corrido
 - [ ] Passar para `$...$` a notação matemática que ainda está em ASCII/Unicode no meio do texto, como `I_x`, `x_C`, `ΣF = 0` e `σ′(z)`. São cerca de 440 trechos com sublinhado. Os que mais têm: Estática/produto de inércia (130), exercises.ts (60) e os centroides (83). Nem todo sublinhado é fórmula: `LOCAL_PREF` e `AS_PATH` do BGP são nomes e ficam como `código`. Fazer arquivo por arquivo, olhando a página depois, e não por substituição automática.

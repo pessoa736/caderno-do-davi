@@ -19,6 +19,7 @@ export const quimica: Subject = {
   referencias: [
     "ATKINS, Peter; JONES, Loretta; LAVERMAN, Leroy. **Princípios de química**: questionando a vida moderna e o meio ambiente. 7. ed. Porto Alegre: Bookman, 2018.",
     "BROWN, Theodore L. et al. **Química**: a ciência central. 13. ed. São Paulo: Pearson, 2016.",
+    "WIKIPEDIA. **Wikipedia**: the free encyclopedia. [S. l.]: Wikimedia Foundation, 2026. Disponível em: https://en.wikipedia.org. Acesso em: 24 dez. 2026.",
   ],
   code: "ECT3206",
   category: "obrigatoria",

@@ -136,6 +136,20 @@ Por trás das agendas está o **modelo cognitivo** da política: o jeito como o 
         "Quatro gerações de uma tecnologia, cada uma mais cara de instalar e mais barata por unidade. **Preveja** qual geração sai mais barata para uma cooperativa que produz 5 unidades por semana; depois leve o volume até o da grande empresa e veja a resposta mudar.",
     },
   ],
+  historia: {
+    marcos: [
+      { quando: "1965–1966", titulo: "Schumacher critica a ajuda em grande escala", texto: "No jornal *The Observer*, o economista E. F. Schumacher aponta o problema de transferir tecnologia de grande porte para países sem recursos para absorvê-la. No ano seguinte ele funda um grupo para desenvolver tecnologia *intermediária*, a organização que hoje se chama Practical Action." },
+      { quando: "1973", titulo: "O pequeno é bonito", texto: "Schumacher publica *Small is beautiful* e leva a ideia de tecnologia apropriada ao grande público: pequena, barata, que use gente em vez de dispensá-la e que caiba no lugar. Ele creditava parte dessas ideias a Gandhi." },
+      { quando: "1983", titulo: "Técnica é mais que máquina", texto: "Em *The culture of technology*, Arnold Pacey descreve a prática tecnológica com três lados: o técnico, o organizacional e o cultural. Olhar só para o primeiro faz a tecnologia parecer neutra. Os outros dois mostram de quem ela é." },
+      { quando: "1999–2003", titulo: "Um milhão de cisternas", texto: "A Articulação Semiárido propõe em 1999, e começa em julho de 2003, um programa de cisternas para o sertão. Cada uma guarda 16 mil litros de chuva, o bastante para uma família de cinco pessoas atravessar até oito meses de seca. Quem constrói são pedreiros da própria comunidade, capacitados pelo programa." },
+      { quando: "2004", titulo: "Dagnino e os desafios", texto: "Renato Dagnino publica *A tecnologia social e seus desafios*. Para ele, não basta que a tecnologia seja pequena e barata. Ela precisa tornar viável o empreendimento sem patrão, e as universidades, do jeito que são, não sabem fazer isso." },
+      { quando: "2007–2010", titulo: "Quanto vale na conta", texto: "Na distribuição de recursos prevista pelo ministério em 2007, a parte de ciência e tecnologia para o desenvolvimento social fica com cerca de 2 %. Dagnino e Carolina Bagattolli tratam disso no capítulo publicado em 2010: para virar política pública, a tecnologia social precisa disputar a agenda." },
+    ],
+    alegorias: [
+      { titulo: "Roupa de loja e roupa sob medida", texto: "A tecnologia convencional é uma roupa feita para um corpo só, o da grande empresa. Quem tem outro corpo recebe a mesma peça com a barra feita. A tecnologia social tira as medidas de quem vai vestir e costura junto com ele.", ondeFalha: "a costureira faz a roupa e entrega. Na tecnologia social, quem usa também desenha, produz e decide; se só recebe pronto, mesmo que sirva bem, voltou a ser cliente." },
+      { titulo: "A receita do restaurante", texto: "Uma receita feita para um fogão industrial, com dez ajudantes, não dá certo na cozinha de casa cortando as quantidades por vinte. Muda o forno, muda o tempo, muda quem lava a louça. É a adequação sociotécnica: refazer a receita, e não encolhê-la.", ondeFalha: "na cozinha o objetivo é o mesmo prato. Dagnino diz que o objetivo também muda: uma técnica pensada para dar lucro e dispensar gente carrega isso no desenho, e trocar o tamanho não troca o propósito." },
+    ],
+  },
   mindmap: {
     label: "Tecnologia social",
     note: "Dagnino: TC não serve à inclusão; TS exige outro substrato e outra agenda.",

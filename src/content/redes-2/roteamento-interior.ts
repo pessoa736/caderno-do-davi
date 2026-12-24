@@ -126,6 +126,21 @@ Resumo:
     prompt:
       "Qual roteador é fixado logo depois de R1? E o caminho final até R5 passa pelo enlace direto R1–R2? Responda antes de avançar os passos.",
   },
+  historia: {
+    marcos: [
+      { quando: "1956–1959", titulo: "Dijkstra num café", texto: "Edsger Dijkstra acha o algoritmo do menor caminho em uns vinte minutos, num café de Amsterdam, sem papel, e o publica em 1959. Trinta anos depois, OSPF e IS-IS rodariam essa conta em cada roteador." },
+      { quando: "1969", titulo: "A ARPANET pergunta ao vizinho", texto: "A rede que deu origem à internet começa a funcionar e usa roteamento por vetor de distância, com a ideia de Bellman e Ford: cada nó pergunta aos vizinhos a que distância estão os destinos e soma um passo. É simples, e a má notícia demora a chegar." },
+      { quando: "Meados dos anos 1970", titulo: "A Xerox cria o avô do RIP", texto: "Para a sua rede experimental, a Xerox desenvolve um protocolo de informação de gateways, o GWINFO, que depois vira o RIP da família de protocolos XNS. É dele que descende o RIP das redes IP, com a mesma ideia: contar saltos e contar aos vizinhos." },
+      { quando: "Junho de 1988", titulo: "O RIP vira documento", texto: "A RFC 1058 descreve o que já estava em uso: anúncio a cada 30 segundos, contagem de saltos e o 16 como infinito. O limite de 15 saltos já estava ali, e é o que tira o RIP das redes grandes." },
+      { quando: "1989", titulo: "OSPF: todos com o mesmo mapa", texto: "Sai a primeira versão do OSPF, na RFC 1131. Em vez de repetir o que ouviu dizer, cada roteador conta a todos quais são as próprias ligações. Com o mapa completo, cada um calcula o seu caminho com Dijkstra." },
+      { quando: "1990–1992", titulo: "IS-IS chega por outro caminho", texto: "Na Digital, uma equipe cria o IS-IS para a DECnet, e a ISO o padroniza em 1992. Uma RFC de 1990 tinha publicado um rascunho em vez da versão final, e acabou marcada como histórica. Ele nasceu para a pilha OSI, não para o IP, e acabou nas redes de grandes provedores." },
+      { quando: "1998", titulo: "As versões de hoje", texto: "Em abril sai a RFC 2328, do OSPF versão 2; em novembro, a RFC 2453, do RIP versão 2. Os dois documentos continuam sendo a referência do que um roteador faz numa rede IPv4." },
+    ],
+    alegorias: [
+      { titulo: "Placas de estrada e mapa", texto: "Com vetor de distância, você anda pelas placas: *Natal, 120 km, por ali*. Não sabe o que há no caminho e confia em quem pôs a placa. Com estado de enlace, cada motorista tem o mapa inteiro e traça a própria rota. Se uma ponte cai, quem tem mapa desvia na hora; quem segue placas espera que alguém as troque.", ondeFalha: "placa de estrada não conversa com placa. No RIP, elas se copiam umas às outras, e é daí que vem a contagem ao infinito: duas placas podem apontar uma para a outra. E o mapa do OSPF precisa ser igual para todos, senão as rotas se cruzam em laço." },
+      { titulo: "O boato no corredor", texto: "*Ouvi dizer que a sala 9 fica a três portas daqui.* Você passa adiante: *a quatro*. Se a sala 9 fecha, alguém ainda diz *a três*, você corrige para quatro, ele ouve você e corrige para cinco. Ninguém mente, e o número cresce sozinho. O horizonte dividido é a regra de não contar a novidade para quem a contou a você.", ondeFalha: "no corredor alguém acaba indo ver. No RIP ninguém vai: só o limite de 16 encerra a conversa. E a regra do horizonte dividido resolve o boato entre dois vizinhos, mas não entre três em volta." },
+    ],
+  },
   mindmap: {
     label: "Roteamento interior",
     note: "IGPs: o melhor caminho dentro de um AS.",

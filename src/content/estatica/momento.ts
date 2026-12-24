@@ -135,6 +135,19 @@ Em 2D, se F_R ≠ 0, o sistema pode ainda ser reduzido a uma **única força** c
     id: "momento-forca",
     prompt: `Antes de mexer: com F e d fixos, em que ângulo θ entre a barra e a força o momento é máximo? E se θ = 150°, o momento é maior ou menor que em θ = 30°? Preveja, varie θ e observe o braço de alavanca desenhado. Explique por que θ = 0° e θ = 180° dão momento nulo, e quando o sinal muda.`,
   },
+  historia: {
+    marcos: [
+      { quando: "Século III a.C.", titulo: "A lei da alavanca", texto: "No livro I de *Sobre o equilíbrio dos planos*, Arquimedes demonstra que dois pesos se equilibram quando as distâncias ao apoio são inversamente proporcionais a eles. Dobrar o braço vale por dobrar o peso. Escrita com um produto, é a mesma regra deste tópico: a soma dos momentos é zero." },
+      { quando: "Século IV", titulo: "A frase do ponto de apoio", texto: "Papo de Alexandria registra a frase que se atribui a Arquimedes: *dê-me um ponto de apoio, e moverei a Terra*. A conta está certa e tem um preço que a frase não conta: quanto maior o braço, maior o caminho que a mão percorre." },
+      { quando: "1638", titulo: "Galileu e a viga na parede", texto: "Galileu já tinha usado a palavra *momento*, em *Le mecaniche*, para o efeito de um peso que também depende da distância. Nas *Duas novas ciências*, ele faz a primeira tentativa de uma teoria das vigas. Errou uma das hipóteses, e a pergunta ficou: quanto o apoio precisa segurar?" },
+      { quando: "1687", titulo: "O teorema de Varignon", texto: "Pierre Varignon mostra que o momento de uma força é a soma dos momentos das componentes dela. É o que permite trocar uma distância perpendicular chata de achar por duas contas fáceis, com $F_x$ e $F_y$. É o atalho mais usado deste tópico." },
+      { quando: "1878", titulo: "O produto vetorial ganha vida própria", texto: "William Clifford separa, dentro da teoria dos quatérnios, os dois produtos entre vetores. Josiah Willard Gibbs lhes dá a notação usada até hoje. O momento em três dimensões vira uma linha: $\\vec M = \\vec r \\times \\vec F$, com a direção do eixo de giro incluída." },
+    ],
+    alegorias: [
+      { titulo: "A porta e a dobradiça", texto: "Empurre uma porta pela maçaneta: ela abre com um dedo. Empurre a um palmo da dobradiça: é preciso o braço inteiro. Empurre a borda na direção da dobradiça: não abre nunca. São os três casos do momento: braço grande, braço pequeno e braço zero.", ondeFalha: "a porta só gira num eixo, o das dobradiças, e por isso qualquer força nela parece um problema de um número só. Um corpo solto pode girar em torno de qualquer eixo, e aí o momento precisa de direção: é vetor." },
+      { titulo: "O volante com duas mãos", texto: "Uma mão sobe, a outra desce, com a mesma força. O volante não vai para lado nenhum e gira. É o binário: resultante zero e momento $F\\,d$. O curioso é que o efeito é o mesmo em qualquer ponto do corpo, porque só a distância entre as mãos conta.", ondeFalha: "no carro, a coluna de direção segura o volante no lugar, então até uma mão só o faz girar. Num corpo livre, uma força sozinha empurra e gira ao mesmo tempo; só o par faz girar sem empurrar." },
+    ],
+  },
   mindmap: {
     label: "Momento",
     note: "Tendência de girar: força vezes braço perpendicular.",

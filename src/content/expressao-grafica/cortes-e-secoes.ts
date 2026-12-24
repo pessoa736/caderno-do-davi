@@ -144,6 +144,20 @@ Folga mínima positiva é ajuste com folga (o eixo gira). Se as duas saem negati
     prompt:
       "No meio corte da bucha, que parte do desenho vai receber hachura? E na polia, as nervuras são hachuradas no corte total? E na seção A–A passando por elas?",
   },
+  historia: {
+    marcos: [
+      { quando: "Século XV", titulo: "Taccola abre a máquina", texto: "O engenheiro italiano Taccola (1382–1453) desenha mecanismos com um pedaço da parede retirado, para mostrar o que acontece dentro. É o começo do desenho em corte. A pergunta é a mesma de hoje: como mostrar o interior sem um emaranhado de linhas tracejadas?" },
+      { quando: "Fim do século XV", titulo: "Francesco di Giorgio e Leonardo", texto: "Francesco di Giorgio (1439–1502) e Leonardo da Vinci (1452–1519) aperfeiçoam o corte e a vista explodida. O corte passa a ser uma escolha: retira-se só o que atrapalha, e o que sobra continua inteiro. A mesma liberdade existe no meio-corte e no corte parcial." },
+      { quando: "1525", titulo: "Medir é parte do desenho", texto: "Albrecht Dürer publica o *Underweysung der Messung*, sobre a arte de medir com régua e compasso. A ideia de que um desenho serve para tirar medidas, e não só para olhar, é o que separa um desenho técnico de uma ilustração. A cotagem nasce dessa exigência." },
+      { quando: "Fim do século XVIII", titulo: "O plano que corta tem método", texto: "A geometria descritiva de Gaspard Monge trata planos e sólidos com régua e compasso, inclusive a figura que aparece quando um atravessa o outro. O corte deixa de ser um recurso de artista e passa a ter construção exata." },
+      { quando: "1822", titulo: "Desenhar para montar", texto: "Em Cambridge, William Farish desenha as máquinas das suas aulas para que os ajudantes consigam remontá-las. É o papel do desenho de conjunto: cada peça identificada, na posição em que trabalha. No corte de um conjunto, é a hachura que faz essa separação." },
+      { quando: "2022", titulo: "A norma das cotas e das tolerâncias", texto: "A ABNT publica a NBR 17068, com os requisitos para representar dimensões e tolerâncias. Nenhuma peça sai com a medida exata; a norma diz como escrever quanto ela pode errar. É o assunto da última seção deste tópico." },
+    ],
+    alegorias: [
+      { titulo: "O bolo recheado", texto: "De fora, o bolo não conta quantas camadas tem. Corte uma fatia, tire e olhe a face: as camadas aparecem. A hachura marca exatamente onde a faca passou. O que está atrás da fatia e não foi cortado aparece sem hachura.", ondeFalha: "na cozinha o bolo fica cortado. No desenho a peça continua inteira: o corte é imaginado para uma vista só, e as outras mostram a peça completa. E a norma ainda manda não hachurar nervuras, coisa que nenhuma faca respeitaria." },
+      { titulo: "A corrente de clipes", texto: "Junte dez clipes, cada um com um erro de 0,1 mm. No pior caso, a corrente erra 1 mm. É a cotagem em série: os erros se somam. Se cada ponto for medido a partir da mesma ponta, nenhum erro passa de 0,1 mm: é a cotagem em paralelo.", ondeFalha: "com clipes de verdade os erros costumam se compensar em parte. A conta do pior caso supõe todos errando para o mesmo lado, e é essa que se usa quando a peça precisa encaixar sempre." },
+    ],
+  },
   mindmap: {
     label: "Cortes e seções",
     note: "Mostrar o interior sem linhas tracejadas.",

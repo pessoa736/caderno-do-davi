@@ -16,6 +16,7 @@ export const cts2: Subject = {
     "OLIVEIRA, Max Fabiano Rodrigues de; CERQUEIRA, Diego André. Como sociedades fundadas na escravidão modulam o comportamento algorítmico. In: BARBOSA, Bia; TRESCA, Laura; LAUSCHNER, Tanara (org.). **TIC, governança da internet, gênero, raça e diversidade**: tendências e desafios. São Paulo: Comitê Gestor da Internet no Brasil, 2023. p. 281-299.",
     "PACEY, Arnold. **The culture of technology**. Cambridge, MA: MIT Press, 1983.",
     "SEN, Amartya. **Desenvolvimento como liberdade**. Tradução: Laura Teixeira Motta. São Paulo: Companhia das Letras, 2000.",
+    "WIKIPEDIA. **Wikipedia**: the free encyclopedia. [S. l.]: Wikimedia Foundation, 2026. Disponível em: https://en.wikipedia.org. Acesso em: 24 dez. 2026.",
   ],
   code: "ECT3308",
   category: "obrigatoria",

@@ -233,6 +233,20 @@ Na **proteção catódica** um metal **mais ativo** que o ferro (zinco, magnési
         "**Preveja** o efeito de dobrar a corrente e confira. Depois resolva o desafio: com a corrente marcada, quanto tempo é preciso para depositar 10 g? Faça a conta no papel (t = m · z · F / (M · I)) e use o botão de conta só para conferir. Troque de metal e veja por que o alumínio exige tanta carga por grama.",
     },
   ],
+  historia: {
+    marcos: [
+      { quando: "1800", titulo: "Volta empilha discos", texto: "Alessandro Volta alterna discos de cobre ou prata com discos de zinco, separados por pano molhado em salmoura, e liga as pontas com um fio: passa corrente. Ele tinha investigado a *eletricidade animal* de Luigi Galvani e concluído que ela vinha do contato entre dois metais, e que a perna da rã só a denunciava. O nome *pilha* vem do empilhamento." },
+      { quando: "1800", titulo: "A água se parte em dois gases", texto: "No mesmo ano, William Nicholson e Anthony Carlisle ligam uma pilha à água e veem sair hidrogênio de um fio e oxigênio do outro. É a primeira eletrólise: a mesma química, empurrada no sentido contrário." },
+      { quando: "1833", titulo: "Faraday conta elétrons sem saber", texto: "Michael Faraday anuncia que a quantidade de substância decomposta é proporcional à carga que passou. O elétron só seria descoberto em 1897, mas a lei já dizia que a eletricidade vem em porções. As contas de massa depositada deste tópico são dele." },
+      { quando: "1836", titulo: "Daniell faz uma pilha que não cansa", texto: "A pilha de Volta perdia força depressa. John Frederic Daniell separa o zinco e o cobre em duas soluções e obtém uma tensão estável. É a pilha dos exercícios, com $E^\\circ = 1{,}10$ V." },
+      { quando: "1859", titulo: "Planté recarrega", texto: "O físico francês Gaston Planté inventa a bateria de chumbo-ácido, o primeiro tipo recarregável. A mesma célula ora é galvânica, ora é eletrolítica, conforme quem empurra os elétrons. Ela ainda dá a partida em muitos carros." },
+      { quando: "1886", titulo: "O alumínio fica barato", texto: "Charles Martin Hall, nos Estados Unidos, e Paul Héroult, na França, os dois com 22 anos, descobrem em separado como obter alumínio por eletrólise da alumina dissolvida em criolita fundida. São 3 mols de elétrons para cada mol de metal, e é isso que faz do alumínio um grande consumidor de energia elétrica." },
+    ],
+    alegorias: [
+      { titulo: "Desnível de um rio", texto: "O potencial é a altura do terreno. A água desce sozinha do alto para o baixo, e no caminho gira uma roda: é a pilha. Bombear de volta para cima gasta energia: é a eletrólise. O $E^\\circ$ da célula é a diferença entre as duas alturas, e por isso não se multiplica quando se dobra a quantidade de água.", ondeFalha: "a altura do terreno não muda enquanto a água corre. Na pilha as concentrações mudam, o desnível diminui e chega a zero: é a equação de Nernst, e a pilha que acabou." },
+      { titulo: "O pedágio", texto: "Faraday cobra por elétron, como um pedágio que cobra por eixo. Um íon $\\ce{Ag+}$ paga 1, um $\\ce{Cu^2+}$ paga 2 e um $\\ce{Al^3+}$ paga 3. Com a mesma arrecadação, a mesma carga, passam 6 pratas, 3 cobres ou 2 alumínios.", ondeFalha: "o pedágio conta veículos, e a balança pesa. Para ir de mols a gramas ainda falta a massa molar: 6 mols de prata pesam muito mais que 2 de alumínio." },
+    ],
+  },
   mindmap: {
     label: "Eletroquímica",
     note: "Energia química ↔ energia elétrica, sempre por reações redox.",

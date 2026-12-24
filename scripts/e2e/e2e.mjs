@@ -155,7 +155,7 @@ await shot("home-unidades");
   check("home: legenda dos tipos de matéria", /Obrigatória/.test(leg) && /Optativa/.test(leg) && /Eletiva/.test(leg), leg);
   await go("/cts-2");
   const f = await ev(`(()=>{const t=document.body.innerText;const s=document.querySelector('[aria-labelledby="fontes"]');const li=s?[...s.querySelectorAll("[data-referencias] li")]:[];return {turma:/ECT3308, obrigatória, cursada em 2026.2/.test(t), semNome:!/prof\\.|permiss/i.test(t), motivo:/Por motivos legais, não usei os materiais disponibilizados pelos professores/.test(s?.innerText||""), refs:li.length, destaque:li.every(l=>l.querySelectorAll("strong").length===1), abnt:/NBR 6023/.test(s?.innerText||"")}})()`);
-  check("matéria: motivo legal, sem nome de professor, 6 referências ABNT com título em destaque", f && f.turma && f.semNome && f.motivo && f.refs === 6 && f.destaque && f.abnt, JSON.stringify(f));
+  check("matéria: motivo legal, sem nome de professor, 7 referências ABNT com título em destaque", f && f.turma && f.semNome && f.motivo && f.refs === 7 && f.destaque && f.abnt, JSON.stringify(f));
   // simulações de Cálculo II: as duas de cada tópico aparecem já com gráfico (sem palpite), e um botão muda a leitura como a conta diz
   for (const [t, botao, espera] of [["sequencias", null, null], ["series-e-testes", null, null], ["series-de-potencia-e-taylor", "x = R", "diverge (extremo)"], ["derivadas-parciais", null, null], ["gradiente-e-plano-tangente", null, null], ["extremos-e-lagrange", "Sela", "sela"]]) {
     await go(`/calculo-2/${t}#simular`, 3000);
@@ -366,6 +366,9 @@ await shot("home-unidades");
   await sleep(300);
   const h1 = await ev(`(()=>{const d=document.querySelector("[data-historia]");const v=[...d.querySelectorAll("article")].filter(a=>!a.hidden);return {cont:d.querySelector("[aria-live]").textContent.trim(),falha:/Onde a comparação falha/.test(v[0]?.innerText||""),fim:document.querySelector('[aria-label="Próximo slide"]').disabled}})()`);
   check("tópico: história em slides, um por vez, avança até a alegoria com onde falha", h0 && h0.vis === 1 && h0.cont === `1 / ${h0.n}` && h1.cont === `${h0.n} / ${h0.n}` && h1.falha && h1.fim, JSON.stringify([h0, h1]));
+  await go("/quimica/eletroquimica-2");
+  const h2 = await ev(`(()=>{const d=document.querySelector("[data-historia]");return d&&{katex:d.querySelectorAll(".katex").length,erro:d.querySelectorAll(".katex-error").length,cru:/\\\\ce|\\$/.test([...d.querySelectorAll("article")].map(a=>{const c=a.cloneNode(true);c.querySelectorAll("annotation").forEach(x=>x.remove());return c.textContent}).join(" "))}})()`);
+  check("tópico: história com fórmula química desenhada, sem TeX cru", h2 && h2.katex >= 3 && h2.erro === 0 && !h2.cru, JSON.stringify(h2));
   await shot("materia-fontes");
   await go("/");
   const aviso = await ev(`[...document.querySelectorAll("p")].find(p=>p.innerText.startsWith("Aviso:"))?.innerText||""`);
@@ -787,12 +790,12 @@ if (only("sims")) {
     check("sim perspectivas: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || ")); }
   { const e0 = errCount(); await openSim("expressao-grafica/cortes-e-secoes");
     await noWrap("cortes"); await noWrapLabels("cortes");
-    check("sim cortes: sem corte não há hachura na vista", (await readout("área na vista")) === "nenhuma", await readout("área na vista"));
+    check("sim cortes: sem corte não há hachura na vista", (await readout("vista")) === "nenhuma", await readout("vista"));
     await tapText("meio corte"); await sleep(300);
-    check("sim cortes: meio corte da bucha tem 1.375 mm² (exercício ex-cor-11)", (await readout("área na vista")) === "1.375 mm²", await readout("área na vista"));
+    check("sim cortes: meio corte da bucha tem 1.375 mm² (exercício ex-cor-11)", (await readout("vista")) === "1.375 mm²", await readout("vista"));
     await shot("sim-cortes");
     await tapText("polia com nervuras"); await tapText("corte total"); await sleep(300);
-    check("sim cortes: no corte total da polia as nervuras ficam fora da hachura (1.680 mm²)", (await readout("área na vista")) === "1.680 mm²", await readout("área na vista"));
+    check("sim cortes: no corte total da polia as nervuras ficam fora da hachura (1.680 mm²)", (await readout("vista")) === "1.680 mm²", await readout("vista"));
     check("sim cortes: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || ")); }
 
   // Deep Learning e Redes II: contagens de correções feitas à mão, 10 passos de descida e o exemplo de Dijkstra e do BGP

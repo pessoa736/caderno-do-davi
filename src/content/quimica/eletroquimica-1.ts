@@ -203,6 +203,20 @@ Os íons espectadores (Na⁺, K⁺) entram na massa molar do composto, mas não 
         "Escolha um metal sólido e uma solução (um íon ou um ácido) e **preveja** se há reação olhando só a ordem da série. Teste alguns pares: Cu + Zn²⁺, Cu + Ag⁺, Fe + Cu²⁺ e Fe + Al³⁺. Depois escolha H⁺ (ácido) como solução e descubra quais metais reagem com ácido: em que ponto da série fica o limite?",
     },
   ],
+  historia: {
+    marcos: [
+      { quando: "1779", titulo: "Oxidar era juntar oxigênio", texto: "Antoine Lavoisier dá nome ao oxigênio e usa *oxidação* para a reação de uma substância com ele. Por muito tempo o termo quis dizer só isso. A palavra ficou, o sentido cresceu, e é por isso que hoje se fala em oxidação sem nenhum oxigênio por perto." },
+      { quando: "1783", titulo: "O fim do flogisto", texto: "Nas *Réflexions sur le phlogistique*, Lavoisier mostra que a teoria aceita da combustão se contradiz. Ela dizia que o metal, ao queimar, perdia uma substância, o flogisto. Mas ele fica mais pesado. A explicação que sobra é que ele ganha alguma coisa do ar." },
+      { quando: "1807", titulo: "Davy usa a pilha como redutor", texto: "Humphry Davy passa corrente por soda e potassa cáusticas e isola o sódio e o potássio. Nenhum redutor químico da época conseguia tirá-los dos compostos. Com a eletricidade fornecendo os elétrons, conseguiu-se: os dois estão no topo da série de atividade." },
+      { quando: "1897", titulo: "O elétron aparece", texto: "J. J. Thomson mostra que os raios catódicos são partículas negativas. Só depois disso dá para dizer o que a oxidação é de verdade: perder elétrons, com ou sem oxigênio na história. As semirreações deste tópico, com o $\\ce{e-}$ escrito, dependem dessa descoberta." },
+      { quando: "1938", titulo: "O estado de oxidação ganha nome", texto: "Wendell Latimer populariza, num livro sobre potenciais eletroquímicos, a expressão *oxidation state*. A contabilidade que se faz com o Nox é essa: uma carga de mentira que serve para achar quantos elétrons trocaram de mão." },
+      { quando: "1990", titulo: "As regras em ordem", texto: "A IUPAC, que cuida da linguagem da química, adota um conjunto de regras para determinar o estado de oxidação. É a lista deste tópico, em que a regra de cima vence a de baixo. É uma convenção, e por isso dá para aplicá-la sem conhecer a molécula por dentro." },
+    ],
+    alegorias: [
+      { titulo: "A transferência bancária", texto: "Todo valor que sai de uma conta entra em outra. O redutor é quem paga, o oxidante é quem recebe, e o extrato só fecha se a soma dos débitos for igual à dos créditos. Balancear pelas semirreações é conferir os dois extratos.", ondeFalha: "dinheiro pode ficar parado no meio do caminho. Elétron, em solução, não: não existe elétron sobrando na equação final. E o nome confunde: quem paga elétrons é o que *oxida*." },
+      { titulo: "Dividir a conta do restaurante", texto: "No Nox, cada ligação é uma conta que, em vez de dividida, vai inteira para o mais eletronegativo. É injusto, mas é simples, e todos fazem do mesmo jeito. No fim, a soma tem de bater com a carga da espécie.", ondeFalha: "na molécula de verdade a conta é dividida. O carbono do $\\ce{CO2}$ não tem carga 4+: o Nox +4 é o resultado de uma regra, e não uma medida." },
+    ],
+  },
   mindmap: {
     label: "Reação redox",
     note: "Transferência de elétrons: oxidação e redução sempre juntas.",
