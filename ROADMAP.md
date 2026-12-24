@@ -219,7 +219,9 @@ Em cada tópico, na aba Ler, entre "Antes de ler: preveja" e o mapa mental, uma 
 - [ ] Revisão humana dos textos de história: a fonte foi conferida, a escolha do que contar é minha.
 
 ### Etapa E2 — fórmulas no texto corrido
-- [ ] Passar para `$...$` a notação matemática que ainda está em ASCII/Unicode no meio do texto, como `I_x`, `x_C`, `ΣF = 0` e `σ′(z)`. São cerca de 440 trechos com sublinhado. Os que mais têm: Estática/produto de inércia (130), exercises.ts (60) e os centroides (83). Nem todo sublinhado é fórmula: `LOCAL_PREF` e `AS_PATH` do BGP são nomes e ficam como `código`. Fazer arquivo por arquivo, olhando a página depois, e não por substituição automática.
+- [x] **Índice e expoente desenhados no texto corrido (24/12).** Eram 1.188 trechos com sublinhado, e não 440, porque o conteúdo cresceu. Em vez de reescrever um por um em `$...$`, o site passou a desenhar o que já estava escrito: `I_x` sai com o x embaixo e `e^(−x²)` com o expoente em cima, na letra do texto, igual ao resto da expressão. Vale em parágrafo, alternativa, objetivo, erro comum, curiosidade, mapa mental, simulação e enunciado do Lua Lab (`src/lib/indices.ts` separa, `src/lib/idx.tsx` e `md.tsx` desenham). Nome de programa, como `AS_PATH`, vai em `código`. Fração, integral com limites e afins continuam em TeX.
+- [x] **Dois defeitos que apareceram no caminho:** em orbital molecular, `σ*2s² … π*2p³` perdia os asteriscos e virava itálico, então o antiligante aparecia igual ao ligante; e os erros comuns de eletroquímica mostravam `**` na tela.
+- [x] O `npm test` acusa sublinhado, circunflexo ou marca que sobre crua, e o E2E varre a tela em cada aba de cada tópico, SVG incluído.
 
 ### Etapa F — organização, semestres anteriores e biblioteca Lua
 Ordem prevista: navegação primeiro, porque com 7 matérias a home já ficou longa, e os semestres anteriores multiplicam isso.

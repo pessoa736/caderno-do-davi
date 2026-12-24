@@ -1,6 +1,8 @@
 // Largura de cada letra da IBM Plex Sans (peso 400), em em, medida no arquivo da fonte.
 // Serve para quebrar rótulo de SVG antes de desenhar: no servidor não há tela para medir.
 // Número e sinal têm todos 0,6; quem não está na lista também conta 0,6.
+import { partes } from "./indices.ts";
+
 const GRUPOS: [number, string][] = [
   [0.24, "' ′"],
   [0.25, "ijí"],
@@ -53,8 +55,13 @@ const GRUPOS: [number, string][] = [
 ];
 const LARGURA = new Map(GRUPOS.flatMap(([w, letras]) => [...letras].map((c) => [c, w] as const)));
 
-/** Largura aproximada de um texto em px, no tamanho de letra dado. */
-export const larguraTexto = (s: string, px: number) => [...s].reduce((t, c) => t + (LARGURA.get(c) ?? 0.6), 0) * px;
+/** O índice e o expoente saem neste tamanho, em relação à letra do texto. */
+export const REDUZ = 0.75;
+
+const soma = (s: string) => [...s].reduce((t, c) => t + (LARGURA.get(c) ?? 0.6), 0);
+
+/** Largura aproximada de um texto em px, no tamanho de letra dado, já com I_x e e^(x) desenhados como índice e expoente. */
+export const larguraTexto = (s: string, px: number) => partes(s).reduce((t, p) => t + soma(p.t) * (p.pos ? REDUZ : 1), 0) * px;
 
 /** Quebra nos espaços para caber em `max` px. Palavra maior que `max` fica sozinha na linha, e quem desenha a aperta. */
 export function quebrar(texto: string, max: number, px: number): string[] {

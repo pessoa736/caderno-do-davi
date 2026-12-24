@@ -4,6 +4,7 @@ import { Btn, Readout } from "./controls";
 import { fmt } from "@/lib/compare";
 import { cn } from "@/lib/utils";
 import { densidadeDeAresta, empacotamento, metaisCristal, raio, REDES, type Rede } from "@/lib/cristal";
+import { Idx } from "@/lib/idx";
 
 const selectCls = "h-10 w-full rounded-lg border bg-background px-2 text-sm";
 const CONTA: Record<Rede, string> = {
@@ -110,8 +111,10 @@ export default function CelulaUnitaria() {
             ]}
           />
           <p className="text-xs text-muted-foreground">
-            ρ = Z · M / (N_A · a³) = {info.Z} × {fmt(m.M)} / (6,022 × 10²³ × ({fmt(m.a)} × 10⁻¹⁰ cm)³) = {fmt(rho)} g/cm³. Tabelada: {fmt(m.rho)} g/cm³ ({erro >= 0 ? "+" : "−"}
-            {fmt(Math.abs(erro), 2)} %).
+            <Idx>
+              ρ = Z · M / (N_A · a³) = {info.Z} × {fmt(m.M)} / (6,022 × 10²³ × ({fmt(m.a)} × 10⁻¹⁰ cm)³) = {fmt(rho)} g/cm³. Tabelada: {fmt(m.rho)} g/cm³ ({erro >= 0 ? "+" : "−"}
+              {fmt(Math.abs(erro), 2)} %).
+            </Idx>
           </p>
         </>
       )}

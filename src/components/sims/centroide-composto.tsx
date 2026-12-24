@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Knob, Readout } from "./controls";
 import { fmt } from "@/lib/compare";
 import { cn } from "@/lib/utils";
+import { Idx, IdxSvg } from "@/lib/idx";
 
 const W = 40; // largura da chapa (cm)
 const H = 30; // altura da chapa (cm)
@@ -52,10 +53,10 @@ export default function CentroideComposto() {
         <line x1={px(xC)} y1={py(yC)} x2={px(0)} y2={py(yC)} className="stroke-hl" strokeDasharray="3 3" />
         <circle cx={px(xC)} cy={py(yC)} r={5.5} className="fill-hl stroke-foreground" strokeWidth={1.5} />
         <text x={px(xC)} y={py(0) + 13} textAnchor="middle" className="fill-foreground text-[10px] font-bold">
-          x_C = {fmt(xC)}
+          <IdxSvg texto={`x_C = ${fmt(xC)}`} px={10} />
         </text>
         <text x={px(0) + 3} y={py(yC) - 4} className="fill-foreground text-[10px] font-bold">
-          y_C = {fmt(yC)}
+          <IdxSvg texto={`y_C = ${fmt(yC)}`} px={10} />
         </text>
         <text x={px(0)} y={py(H) - 5} className="fill-muted-foreground text-[10px]">
           y
@@ -90,9 +91,11 @@ export default function CentroideComposto() {
         ]}
       />
       <p className="text-xs text-muted-foreground">
-        A tabela tem duas linhas: a placa cheia (A = 1200 cm², centroide no centro) e o círculo (A = ±π·r², centroide no centro do círculo). Com <b>furo</b> a área do círculo
-        é negativa e o ponto C sai do segmento entre os dois centroides, para o lado oposto ao furo. Com <b>reforço</b> (um disco de mesma espessura soldado por cima) C fica entre
-        eles. O resíduo Σ A·(x − x_C) é zero nos dois casos: é a definição de centroide.
+        <Idx>
+          A tabela tem duas linhas: a placa cheia (A = 1200 cm², centroide no centro) e o círculo (A = ±π·r², centroide no centro do círculo). Com <b>furo</b> a área do círculo
+          é negativa e o ponto C sai do segmento entre os dois centroides, para o lado oposto ao furo. Com <b>reforço</b> (um disco de mesma espessura soldado por cima) C fica entre
+          eles. O resíduo Σ A·(x − x_C) é zero nos dois casos: é a definição de centroide.
+        </Idx>
       </p>
     </div>
   );

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Subject } from "@/content/types";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { TopicProgress } from "@/components/topic-progress";
+import { Linha } from "@/lib/md";
 
 const FOCO = { alta: "Foco", media: "Atenção" } as const;
 
@@ -41,7 +42,7 @@ export function UnitSection({ subject: s, unit: u }: { subject: Subject; unit: S
                       </span>
                       <TopicProgress k={`${s.id}/${slug}`} />
                     </CardTitle>
-                    <CardDescription>{t.summary}</CardDescription>
+                    <CardDescription><Linha text={t.summary} /></CardDescription>
                   </CardHeader>
                 </Card>
               </Link>

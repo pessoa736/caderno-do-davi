@@ -4,6 +4,7 @@ import { Arrow, Chip, Knob, Readout, rad, deg } from "./controls";
 import { MapaCampo } from "./campo";
 import { fmt } from "@/lib/compare";
 import { campos, caminho } from "@/lib/calculo";
+import { Idx } from "@/lib/idx";
 
 const W = 240;
 const L = 2; // janela de −2 a 2 nos dois eixos
@@ -60,13 +61,17 @@ export default function GradienteDirecional() {
         ]}
       />
       <p className="text-xs text-muted-foreground">
-        Seta vermelha: direção do gradiente. Seta preta: u. Faixas de tom: curvas de nível. Embaixo, D_u f para cada ângulo de 0° a 360°: o máximo é |∇f|, quando u aponta
-        como o gradiente.
+        <Idx>
+          Seta vermelha: direção do gradiente. Seta preta: u. Faixas de tom: curvas de nível. Embaixo, D_u f para cada ângulo de 0° a 360°: o máximo é |∇f|, quando u aponta
+          como o gradiente.
+        </Idx>
       </p>
       <details className="text-xs text-muted-foreground">
         <summary className="cursor-pointer select-none">Resposta do desafio</summary>
         <p className="pt-1">
-          <strong>U perpendicular a ∇f.</strong> D_u f = ∇f · u = |∇f| cos θ, e o cosseno zera a 90°. Andar perpendicular ao gradiente é andar sobre a curva de nível: a função não muda.
+          <Idx>
+            <strong>U perpendicular a ∇f.</strong> D_u f = ∇f · u = |∇f| cos θ, e o cosseno zera a 90°. Andar perpendicular ao gradiente é andar sobre a curva de nível: a função não muda.
+          </Idx>
         </p>
       </details>
     </div>

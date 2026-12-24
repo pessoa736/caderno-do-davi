@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Knob, Readout } from "./controls";
 import { fmt } from "@/lib/compare";
+import { Idx } from "@/lib/idx";
 
 // Perfil I simétrico (medidas em mm): duas mesas bf × tf e uma alma tw × hw.
 export default function PerfilI() {
@@ -113,8 +114,10 @@ export default function PerfilI() {
         ]}
       />
       <p className="text-xs text-muted-foreground">
-        Ī_x = 2·(b_f·t_f³/12 + b_f·t_f·d²) + t_w·h_w³/12, com d = (h_w + t_f)/2. O retângulo de comparação tem a mesma área e a mesma altura total, então usa a mesma quantidade
-        de material. Repare quanto do I_x vem do termo A·d² das mesas: é o material longe do eixo.
+        <Idx>
+          Ī_x = 2·(b_f·t_f³/12 + b_f·t_f·d²) + t_w·h_w³/12, com d = (h_w + t_f)/2. O retângulo de comparação tem a mesma área e a mesma altura total, então usa a mesma quantidade
+          de material. Repare quanto do I_x vem do termo A·d² das mesas: é o material longe do eixo.
+        </Idx>
       </p>
     </div>
   );

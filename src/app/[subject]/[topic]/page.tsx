@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getTopic, subjects, subjectColor } from "@/content/registry";
-import { Md } from "@/lib/md";
+import { Linha, Md } from "@/lib/md";
+import { semMarcas } from "@/lib/indices";
 import { MindMap } from "@/components/topic/mind-map";
 import { Hook } from "@/components/topic/hook";
 import { HistoriaSlides } from "@/components/topic/historia";
@@ -35,7 +36,7 @@ type P = { params: Promise<{ subject: string; topic: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { subject, topic } = await params;
   const r = getTopic(subject, topic);
-  return { title: r ? `${r.topic.title} — ${r.subject.short}` : undefined, description: r?.topic.summary };
+  return { title: r ? `${r.topic.title} — ${r.subject.short}` : undefined, description: r && semMarcas(r.topic.summary) };
 }
 
 function H2({ children }: { children: React.ReactNode }) {
@@ -88,7 +89,7 @@ export default async function TopicPage({ params }: P) {
           {s.title} · tópico {index + 1}/{s.topics.length}
         </Link>
         <h1 className="text-2xl font-bold leading-tight">{t.title}</h1>
-        <p className="text-sm text-muted-foreground">{t.summary}</p>
+        <p className="text-sm text-muted-foreground"><Linha text={t.summary} /></p>
       </header>
 
       <LeituraProvider chave={key} meta={tempoLeitura(t)}>
@@ -101,7 +102,7 @@ export default async function TopicPage({ params }: P) {
             <summary className="cursor-pointer font-medium">Ao final você deve conseguir…</summary>
             <ul className="mt-2 list-disc space-y-1 pl-5">
               {t.objectives.map((o) => (
-                <li key={o}>{o}</li>
+                <li key={o}><Linha text={o} /></li>
               ))}
             </ul>
             {t.prerequisites?.length ? <p className="mt-2 text-xs text-muted-foreground">Pré-requisitos: {t.prerequisites.join(", ")}</p> : null}
@@ -125,7 +126,7 @@ export default async function TopicPage({ params }: P) {
             <H2>Conteúdo</H2>
             {t.sections.map((sec, i) => (
               <div key={sec.title} id={`ler-s${i + 1}`} className="scroll-mt-32">
-                <h3 className="font-semibold">{sec.title}</h3>
+                <h3 className="font-semibold"><Linha text={sec.title} /></h3>
                 <Md text={sec.body} className="text-[15px]" />
               </div>
             ))}
@@ -143,7 +144,7 @@ export default async function TopicPage({ params }: P) {
                 </h3>
                 <ul className="list-disc space-y-1 pl-5 text-sm">
                   {t.commonMistakes.map((m) => (
-                    <li key={m}>{m}</li>
+                    <li key={m}><Linha text={m} /></li>
                   ))}
                 </ul>
               </div>
@@ -202,7 +203,7 @@ export default async function TopicPage({ params }: P) {
               {t.curiosities.map((c, i) => (
                 <div key={c} className="relative overflow-hidden rounded-xl border bg-gradient-to-br from-hl/10 to-transparent p-3 pl-12 text-sm">
                   <span className="absolute left-3 top-2.5 text-2xl font-black text-hl/60">{i + 1}</span>
-                  {c}
+                  <Linha text={c} />
                 </div>
               ))}
             </div>

@@ -4,12 +4,12 @@ export const topic: Topic = {
   slug: "roteamento-exterior",
   title: "Roteamento Exterior: BGP",
   summary:
-    "O BGP liga os sistemas autônomos da internet trocando prefixos com o caminho de ASes (AS_PATH); a escolha da rota segue política e atributos (LOCAL_PREF, AS_PATH, MED…), não uma métrica técnica única.",
+    "O BGP liga os sistemas autônomos da internet trocando prefixos com o caminho de ASes (`AS_PATH`); a escolha da rota segue política e atributos (`LOCAL_PREF`, `AS_PATH`, MED…), não uma métrica técnica única.",
   objectives: [
     "Explicar o que são AS e ASN (16 e 32 bits) e por que a internet precisa de um protocolo de política entre ASes.",
     "Diferenciar eBGP de iBGP e explicar a regra de não repassar rota iBGP a outro par iBGP, a malha completa e o route reflector.",
     "Descrever os estados da sessão BGP sobre TCP 179 e os atributos principais.",
-    "Aplicar a ordem de decisão do BGP (LOCAL_PREF, AS_PATH, ORIGIN, MED, eBGP × iBGP…) para escolher uma rota.",
+    "Aplicar a ordem de decisão do BGP (`LOCAL_PREF`, `AS_PATH`, ORIGIN, MED, eBGP × iBGP…) para escolher uma rota.",
     "Explicar sequestro de prefixo e route leak, e como o RPKI ajuda a mitigar.",
   ],
   prerequisites: ["roteamento-interior"],
@@ -27,21 +27,21 @@ export const topic: Topic = {
 - **16 bits:** 1 a 65 535, com a faixa **64 512–65 534** reservada para uso privado.
 - **32 bits** (RFC 6793): até 4 294 967 295, com a faixa privada 4 200 000 000–4 294 967 294.
 
-O **BGP-4** (RFC 4271) é o único EGP em uso. Ele é um protocolo de **vetor de caminho** (*path vector*): anuncia **prefixos** (NLRI) junto com a lista de ASes que o anúncio atravessou, o **AS_PATH**.
+O **BGP-4** (RFC 4271) é o único EGP em uso. Ele é um protocolo de **vetor de caminho** (*path vector*): anuncia **prefixos** (NLRI) junto com a lista de ASes que o anúncio atravessou, o \`AS_PATH\`.
 
 O BGP é diferente de um IGP:
 
 - a decisão é por **política** (contratos, custo, confiança), e não pela menor métrica técnica;
-- o AS_PATH evita laços: um AS que vê seu próprio ASN no caminho descarta a rota;
+- o \`AS_PATH\` evita laços: um AS que vê seu próprio ASN no caminho descarta a rota;
 - roda sobre **TCP, porta 179**, o que dá entrega confiável e ordenada, e por isso só envia **mudanças** (UPDATE), sem tabela periódica;
 - carrega a tabela da internet inteira, perto de um milhão de prefixos IPv4, e converge devagar de propósito.`,
     },
     {
       title: "eBGP, iBGP e a sessão",
-      body: `- **eBGP:** entre ASes diferentes, em geral entre roteadores diretamente conectados. Ao repassar uma rota, o roteador **acrescenta seu ASN** ao AS_PATH e troca o NEXT_HOP pelo próprio endereço.
-- **iBGP:** entre roteadores do **mesmo** AS, para que todos conheçam as rotas externas. Não altera o AS_PATH e, por padrão, não altera o NEXT_HOP, que precisa ser alcançável pelo IGP.
+      body: `- **eBGP:** entre ASes diferentes, em geral entre roteadores diretamente conectados. Ao repassar uma rota, o roteador **acrescenta seu ASN** ao \`AS_PATH\` e troca o \`NEXT_HOP\` pelo próprio endereço.
+- **iBGP:** entre roteadores do **mesmo** AS, para que todos conheçam as rotas externas. Não altera o \`AS_PATH\` e, por padrão, não altera o \`NEXT_HOP\`, que precisa ser alcançável pelo IGP.
 
-**Regra do iBGP:** uma rota aprendida de um par iBGP **não é repassada a outro par iBGP**. Como o AS_PATH não muda dentro do AS, essa é a proteção contra laços internos. Consequência: os roteadores iBGP precisam de **malha completa**, com n(n−1)/2 sessões. Com 10 roteadores são 45 sessões; com 100, 4950.
+**Regra do iBGP:** uma rota aprendida de um par iBGP **não é repassada a outro par iBGP**. Como o \`AS_PATH\` não muda dentro do AS, essa é a proteção contra laços internos. Consequência: os roteadores iBGP precisam de **malha completa**, com n(n−1)/2 sessões. Com 10 roteadores são 45 sessões; com 100, 4950.
 
 **Soluções:** **route reflectors** (RFC 4456), em que um refletor repassa rotas entre seus clientes e cada cliente fala só com o refletor; ou **confederações** (RFC 5065).
 
@@ -50,11 +50,11 @@ O BGP é diferente de um IGP:
     {
       title: "Atributos de caminho",
       body: `- **ORIGIN** (obrigatório): de onde veio a rota. IGP (i) é preferido a EGP (e), que é preferido a incompleto (?).
-- **AS_PATH** (obrigatório): a sequência de ASes. **Mais curto é melhor.** O *prepend*, repetir o próprio ASN, torna um caminho artificialmente mais longo e é usado para desestimular entradas.
-- **NEXT_HOP** (obrigatório): o endereço para onde encaminhar.
-- **LOCAL_PREF** (dentro do AS): preferência de **saída** do AS inteiro. Padrão 100; **maior é melhor**. Não é enviado a vizinhos eBGP.
+- \`AS_PATH\` (obrigatório): a sequência de ASes. **Mais curto é melhor.** O *prepend*, repetir o próprio ASN, torna um caminho artificialmente mais longo e é usado para desestimular entradas.
+- \`NEXT_HOP\` (obrigatório): o endereço para onde encaminhar.
+- \`LOCAL_PREF\` (dentro do AS): preferência de **saída** do AS inteiro. Padrão 100; **maior é melhor**. Não é enviado a vizinhos eBGP.
 - **MED** (opcional): \"dica\" que um AS dá ao vizinho sobre por qual **entrada** prefere receber tráfego. **Menor é melhor**, e em geral só se compara entre rotas vindas do mesmo AS vizinho.
-- **COMMUNITY:** etiquetas para política, como NO_EXPORT, ou para pedir blackhole.
+- **COMMUNITY:** etiquetas para política, como \`NO_EXPORT\`, ou para pedir blackhole.
 
 > **WEIGHT** não é atributo do padrão: é proprietário da Cisco, local ao roteador e não anunciado. Aparece no topo da ordem de decisão dos roteadores Cisco.`,
     },
@@ -63,13 +63,13 @@ O BGP é diferente de um IGP:
       body: `Para um mesmo prefixo, o roteador compara as rotas candidatas nesta ordem, em geral, e para no primeiro critério que desempata:
 
 1. **WEIGHT** maior (só Cisco).
-2. **LOCAL_PREF** maior.
+2. \`LOCAL_PREF\` maior.
 3. Rota originada localmente.
-4. **AS_PATH** mais curto.
+4. \`AS_PATH\` mais curto.
 5. **ORIGIN** menor: i < e < ?.
 6. **MED** menor.
 7. **eBGP** preferido a iBGP.
-8. Menor métrica IGP até o NEXT_HOP (*hot potato*: entregar o tráfego o quanto antes).
+8. Menor métrica IGP até o \`NEXT_HOP\` (*hot potato*: entregar o tráfego o quanto antes).
 9. Desempates finais: rota mais antiga, menor router ID, menor endereço do vizinho.
 
 **Antes de tudo isso, vale o encaminhamento:** se existem rotas para 200.10.0.0/16 e 200.10.5.0/24, um pacote para 200.10.5.7 segue a **/24**, o **prefixo mais longo**, qualquer que seja o atributo. O processo de decisão escolhe entre rotas para o **mesmo** prefixo.`,
@@ -93,15 +93,15 @@ Uma política comum (de Gao e Rexford): rotas de clientes são anunciadas a todo
   workedExamples: [
     {
       statement:
-        "O roteador R, no AS 65000, recebe três rotas para 203.0.113.0/24: (A) LOCAL_PREF 100, AS_PATH 65010 65020 65030; (B) LOCAL_PREF 100, AS_PATH 65040 65030; (C) LOCAL_PREF 150, AS_PATH 65050 65060 65070 65030. Qual ele escolhe? Se o administrador baixar o LOCAL_PREF de C para 100, o que muda?",
+        "O roteador R, no AS 65000, recebe três rotas para 203.0.113.0/24: (A) `LOCAL_PREF` 100, `AS_PATH` 65010 65020 65030; (B) `LOCAL_PREF` 100, `AS_PATH` 65040 65030; (C) `LOCAL_PREF` 150, `AS_PATH` 65050 65060 65070 65030. Qual ele escolhe? Se o administrador baixar o `LOCAL_PREF` de C para 100, o que muda?",
       steps: [
-        "Sem WEIGHT configurado, o primeiro critério é o LOCAL_PREF, e maior vence: C tem 150, contra 100 de A e B.",
-        "C é escolhida, mesmo com o AS_PATH mais longo (4 ASes). O LOCAL_PREF vem antes do comprimento do AS_PATH.",
-        "Com C em 100, as três empatam no LOCAL_PREF. Nenhuma é originada localmente.",
-        "Próximo critério, o AS_PATH: A tem 3, B tem 2 e C tem 4. A mais curta é B.",
-        "B é escolhida. A política (LOCAL_PREF) se sobrepõe à \"distância\" (AS_PATH), que só decide quando a política empata.",
+        "Sem WEIGHT configurado, o primeiro critério é o `LOCAL_PREF`, e maior vence: C tem 150, contra 100 de A e B.",
+        "C é escolhida, mesmo com o `AS_PATH` mais longo (4 ASes). O `LOCAL_PREF` vem antes do comprimento do `AS_PATH`.",
+        "Com C em 100, as três empatam no `LOCAL_PREF`. Nenhuma é originada localmente.",
+        "Próximo critério, o `AS_PATH`: A tem 3, B tem 2 e C tem 4. A mais curta é B.",
+        "B é escolhida. A política (`LOCAL_PREF`) se sobrepõe à \"distância\" (`AS_PATH`), que só decide quando a política empata.",
       ],
-      answer: "Com LOCAL_PREF 150, escolhe C. Com tudo em 100, escolhe B, pelo AS_PATH mais curto (2 ASes).",
+      answer: "Com `LOCAL_PREF` 150, escolhe C. Com tudo em 100, escolhe B, pelo `AS_PATH` mais curto (2 ASes).",
     },
     {
       statement:
@@ -110,7 +110,7 @@ Uma política comum (de Gao e Rexford): rotas de clientes são anunciadas a todo
         "Malha completa: n(n−1)/2 com n = 12, ou seja, 12·11/2 = 66 sessões.",
         "Com refletores, cada um dos 10 clientes fala com os 2 refletores: 10 × 2 = 20 sessões.",
         "Some a sessão entre os dois refletores: 20 + 1 = 21.",
-        "A redução vem de o refletor ter permissão para repassar rotas iBGP aos clientes. Ele usa ORIGINATOR_ID e CLUSTER_LIST para evitar laços, já que o AS_PATH não muda dentro do AS.",
+        "A redução vem de o refletor ter permissão para repassar rotas iBGP aos clientes. Ele usa `ORIGINATOR_ID` e `CLUSTER_LIST` para evitar laços, já que o `AS_PATH` não muda dentro do AS.",
       ],
       answer: "66 sessões em malha completa; 21 com dois route reflectors.",
     },
@@ -118,7 +118,7 @@ Uma política comum (de Gao e Rexford): rotas de clientes são anunciadas a todo
   simulation: {
     id: "decisao-bgp",
     prompt:
-      "A rota C tem o caminho mais longo das três. Por que ela é a escolhida? Se as três tiverem o mesmo LOCAL_PREF, qual ganha?",
+      "A rota C tem o caminho mais longo das três. Por que ela é a escolhida? Se as três tiverem o mesmo `LOCAL_PREF`, qual ganha?",
   },
   historia: {
     marcos: [
@@ -148,7 +148,7 @@ Uma política comum (de Gao e Rexford): rotas de clientes são anunciadas a todo
         label: "Sessões",
         note: "TCP 179; Established troca UPDATEs.",
         children: [
-          { label: "eBGP", note: "Entre ASes; acrescenta ASN ao AS_PATH." },
+          { label: "eBGP", note: "Entre ASes; acrescenta ASN ao `AS_PATH`." },
           { label: "iBGP", note: "Não repassa a outro par iBGP." },
           { label: "Route reflector", note: "Evita a malha n(n−1)/2." },
         ],
@@ -173,8 +173,8 @@ Uma política comum (de Gao e Rexford): rotas de clientes são anunciadas a todo
     ],
   },
   commonMistakes: [
-    "Achar que o BGP escolhe o caminho mais rápido: ele escolhe por política, e o AS_PATH só conta ASes, não saltos nem banda.",
-    "Pôr o AS_PATH antes do LOCAL_PREF na ordem de decisão: a preferência local vem primeiro.",
+    "Achar que o BGP escolhe o caminho mais rápido: ele escolhe por política, e o `AS_PATH` só conta ASes, não saltos nem banda.",
+    "Pôr o `AS_PATH` antes do `LOCAL_PREF` na ordem de decisão: a preferência local vem primeiro.",
     "Esquecer que o prefixo mais longo vence no encaminhamento, antes de qualquer atributo. Foi assim que o /24 roubou o tráfego do /22.",
     "Achar que um roteador iBGP repassa a outros pares iBGP o que aprendeu via iBGP: não repassa, e daí a malha completa ou os route reflectors.",
     "Tratar WEIGHT como atributo padrão do BGP: é proprietário da Cisco e local ao roteador.",
@@ -187,7 +187,7 @@ Uma política comum (de Gao e Rexford): rotas de clientes são anunciadas a todo
   applications: [
     {
       title: "Multihoming de uma empresa ou universidade",
-      text: "Uma instituição com dois provedores tem ASN próprio e anuncia seu prefixo aos dois via eBGP. Para preferir o provedor A na saída, aumenta o LOCAL_PREF das rotas vindas dele. Para preferir que o tráfego entre por A, faz prepend do próprio ASN nos anúncios para B, o que torna aquele caminho mais longo para o resto da internet.",
+      text: "Uma instituição com dois provedores tem ASN próprio e anuncia seu prefixo aos dois via eBGP. Para preferir o provedor A na saída, aumenta o `LOCAL_PREF` das rotas vindas dele. Para preferir que o tráfego entre por A, faz prepend do próprio ASN nos anúncios para B, o que torna aquele caminho mais longo para o resto da internet.",
     },
     {
       title: "Proteger o prefixo da sua rede",
@@ -201,14 +201,14 @@ Uma política comum (de Gao e Rexford): rotas de clientes são anunciadas a todo
       nivel: 1,
       prompt: "Por que se diz que o BGP é um protocolo de vetor de caminho?",
       options: [
-        "Porque cada anúncio carrega a lista de ASes atravessados (AS_PATH), usada na decisão e para evitar laços.",
+        "Porque cada anúncio carrega a lista de ASes atravessados (`AS_PATH`), usada na decisão e para evitar laços.",
         "Porque usa Dijkstra sobre o mapa da internet.",
         "Porque mede o atraso de cada caminho.",
         "Porque só anuncia o próximo salto.",
       ],
       correct: 0,
       explanation:
-        "O AS_PATH é o \"vetor de caminho\": um AS que vê o próprio ASN na lista descarta a rota. Dijkstra é estado de enlace (OSPF). Medir atraso não é papel do BGP. Só o próximo salto seria vetor de distância.",
+        "O `AS_PATH` é o \"vetor de caminho\": um AS que vê o próprio ASN na lista descarta a rota. Dijkstra é estado de enlace (OSPF). Medir atraso não é papel do BGP. Só o próximo salto seria vetor de distância.",
     },
     {
       id: "roteamento-exterior-q3",
@@ -236,26 +236,26 @@ Uma política comum (de Gao e Rexford): rotas de clientes são anunciadas a todo
       kind: "mcq",
       nivel: 2,
       prompt: "Qual atributo, quando maior, é preferido e define a política de saída do AS inteiro?",
-      options: ["MED", "AS_PATH", "LOCAL_PREF", "ORIGIN"],
+      options: ["MED", "`AS_PATH`", "`LOCAL_PREF`", "ORIGIN"],
       correct: 2,
       explanation:
-        "LOCAL_PREF: padrão 100, maior vence, distribuído só via iBGP. MED também é numérico, mas menor vence e influencia a entrada. AS_PATH mais curto vence. ORIGIN compara i, e e ?.",
+        "`LOCAL_PREF`: padrão 100, maior vence, distribuído só via iBGP. MED também é numérico, mas menor vence e influencia a entrada. `AS_PATH` mais curto vence. ORIGIN compara i, e e ?.",
     },
     {
       id: "roteamento-exterior-q4",
       kind: "mcq",
       nivel: 2,
       prompt:
-        "Existem rotas para 200.10.0.0/16 (AS_PATH com 1 AS) e 200.10.5.0/24 (AS_PATH com 5 ASes). Um pacote para 200.10.5.7 vai pela:",
+        "Existem rotas para 200.10.0.0/16 (`AS_PATH` com 1 AS) e 200.10.5.0/24 (`AS_PATH` com 5 ASes). Um pacote para 200.10.5.7 vai pela:",
       options: [
-        "/16, porque o AS_PATH é mais curto",
+        "/16, porque o `AS_PATH` é mais curto",
         "/24, porque o prefixo mais longo vence no encaminhamento",
         "rota com menor MED",
         "rota mais antiga",
       ],
       correct: 1,
       explanation:
-        "São prefixos diferentes, e a tabela de encaminhamento usa o casamento de prefixo mais longo. O processo de decisão (AS_PATH, MED, idade) só compara rotas para o MESMO prefixo. Foi esse mecanismo que fez o /24 da Pakistan Telecom vencer o /22 do YouTube.",
+        "São prefixos diferentes, e a tabela de encaminhamento usa o casamento de prefixo mais longo. O processo de decisão (`AS_PATH`, MED, idade) só compara rotas para o MESMO prefixo. Foi esse mecanismo que fez o /24 da Pakistan Telecom vencer o /22 do YouTube.",
     },
     {
       id: "roteamento-exterior-q6",
@@ -275,7 +275,7 @@ Uma política comum (de Gao e Rexford): rotas de clientes são anunciadas a todo
       prompt: "O que o RPKI, com ROAs, valida?",
       options: [
         "Que o AS que origina um prefixo está autorizado a originá-lo, e com que comprimento máximo.",
-        "Que o caminho inteiro (AS_PATH) é legítimo.",
+        "Que o caminho inteiro (`AS_PATH`) é legítimo.",
         "A criptografia do tráfego entre ASes.",
         "A velocidade dos enlaces entre ASes.",
       ],
@@ -296,7 +296,7 @@ Uma política comum (de Gao e Rexford): rotas de clientes são anunciadas a todo
       ],
       correct: 2,
       explanation:
-        "Pela regra do iBGP, rota de iBGP não vai a outro par iBGP, porque não há AS_PATH novo para detectar laços internos. Mas ela é anunciada a vizinhos eBGP. Daí a malha completa, ou o route reflector, que é a exceção controlada a essa regra.",
+        "Pela regra do iBGP, rota de iBGP não vai a outro par iBGP, porque não há `AS_PATH` novo para detectar laços internos. Mas ela é anunciada a vizinhos eBGP. Daí a malha completa, ou o route reflector, que é a exceção controlada a essa regra.",
     },
     {
       id: "roteamento-exterior-q9",
@@ -305,29 +305,29 @@ Uma política comum (de Gao e Rexford): rotas de clientes são anunciadas a todo
       prompt: "Uma universidade tem dois provedores e quer receber menos tráfego pelo provedor B, sem desligá-lo. O que ela faz nos anúncios para B?",
       options: [
         "Diminui o custo OSPF até o roteador de B",
-        "Aumenta o LOCAL_PREF das rotas que envia a B",
+        "Aumenta o `LOCAL_PREF` das rotas que envia a B",
         "Anuncia a B prefixos mais específicos",
-        "Repete o próprio ASN no AS_PATH, para o caminho parecer mais longo",
+        "Repete o próprio ASN no `AS_PATH`, para o caminho parecer mais longo",
       ],
       correct: 3,
       explanation:
-        "É o *prepend*: quem compara os dois caminhos tende a escolher o mais curto. O LOCAL_PREF não sai do AS e só controla a SAÍDA. Prefixos mais específicos fariam o contrário e atrairiam todo o tráfego. É um pedido, não uma ordem: se o outro AS tiver LOCAL_PREF definido, ele ganha do AS_PATH.",
+        "É o *prepend*: quem compara os dois caminhos tende a escolher o mais curto. O `LOCAL_PREF` não sai do AS e só controla a SAÍDA. Prefixos mais específicos fariam o contrário e atrairiam todo o tráfego. É um pedido, não uma ordem: se o outro AS tiver `LOCAL_PREF` definido, ele ganha do `AS_PATH`.",
     },
     {
       id: "roteamento-exterior-q10",
       kind: "num",
       nivel: 4,
-      prompt: "Quatro rotas eBGP para o mesmo prefixo, todas com ORIGIN igual e do mesmo AS vizinho: A (LOCAL_PREF 100, AS_PATH com 2, MED 50), B (100, 2, MED 10), C (90, 1, MED 0) e D (100, 3, MED 5). Qual é o MED da rota escolhida?",
+      prompt: "Quatro rotas eBGP para o mesmo prefixo, todas com ORIGIN igual e do mesmo AS vizinho: A (`LOCAL_PREF` 100, `AS_PATH` com 2, MED 50), B (100, 2, MED 10), C (90, 1, MED 0) e D (100, 3, MED 5). Qual é o MED da rota escolhida?",
       answer: 10,
       tolerance: 0.001,
       explanation:
-        "LOCAL_PREF primeiro: C sai, com 90, mesmo tendo o caminho mais curto e o menor MED. AS_PATH: D sai, com 3. Entre A e B, o menor MED: B, com 10. Quem olha o MED antes escolhe C. Os critérios não se somam: cada um só é lido se o anterior empatou.",
+        "`LOCAL_PREF` primeiro: C sai, com 90, mesmo tendo o caminho mais curto e o menor MED. `AS_PATH`: D sai, com 3. Entre A e B, o menor MED: B, com 10. Quem olha o MED antes escolhe C. Os critérios não se somam: cada um só é lido se o anterior empatou.",
     },
     {
       id: "roteamento-exterior-q11",
       kind: "mcq",
       nivel: 4,
-      prompt: "Um provedor nacional recebe a mesma rota em São Paulo e em Natal, empatada em tudo até o AS_PATH e o MED. O tráfego de um cliente de Natal sai por onde, e como se chama isso?",
+      prompt: "Um provedor nacional recebe a mesma rota em São Paulo e em Natal, empatada em tudo até o `AS_PATH` e o MED. O tráfego de um cliente de Natal sai por onde, e como se chama isso?",
       options: [
         "Por São Paulo, que tem mais banda",
         "Por Natal: batata quente, a saída mais perto pelo IGP",
@@ -336,7 +336,7 @@ Uma política comum (de Gao e Rexford): rotas de clientes são anunciadas a todo
       ],
       correct: 1,
       explanation:
-        "Empatados os atributos, e as rotas eBGP e iBGP comparadas, vale a menor métrica IGP até o NEXT_HOP: livrar-se do pacote o quanto antes, para gastar menos rede própria. Como o outro AS faz o mesmo na volta, a ida e a volta costumam passar por cidades diferentes.",
+        "Empatados os atributos, e as rotas eBGP e iBGP comparadas, vale a menor métrica IGP até o `NEXT_HOP`: livrar-se do pacote o quanto antes, para gastar menos rede própria. Como o outro AS faz o mesmo na volta, a ida e a volta costumam passar por cidades diferentes.",
     },
     {
       id: "roteamento-exterior-q12",
@@ -345,13 +345,13 @@ Uma política comum (de Gao e Rexford): rotas de clientes são anunciadas a todo
       prompt: "Uma empresa tem dois provedores, A e B. Por erro de filtro, ela anuncia a B todas as rotas que aprendeu de A. O que acontece?",
       options: [
         "B passa a cobrar menos, porque recebe mais rotas",
-        "Nada: o AS_PATH detecta o laço e descarta os anúncios",
+        "Nada: o `AS_PATH` detecta o laço e descarta os anúncios",
         "A internet inteira perde a rota para a empresa",
         "Ela vira trânsito entre os dois provedores, e o tráfego deles passa pelos enlaces dela até saturá-los",
       ],
       correct: 3,
       explanation:
-        "É um *route leak*. Para B, rotas de cliente costumam ter LOCAL_PREF alto, porque o cliente paga: B prefere mandar tráfego por ela. Não há laço, então o AS_PATH não acusa nada. A regra de Gao e Rexford seria anunciar a um provedor só as próprias rotas e as dos seus clientes. O RPKI também não pega: a origem do prefixo está certa.",
+        "É um *route leak*. Para B, rotas de cliente costumam ter `LOCAL_PREF` alto, porque o cliente paga: B prefere mandar tráfego por ela. Não há laço, então o `AS_PATH` não acusa nada. A regra de Gao e Rexford seria anunciar a um provedor só as próprias rotas e as dos seus clientes. O RPKI também não pega: a origem do prefixo está certa.",
     },
     {
       id: "roteamento-exterior-q13",
@@ -362,7 +362,7 @@ Uma política comum (de Gao e Rexford): rotas de clientes são anunciadas a todo
       unit: "prefixos",
       tolerance: 0.001,
       explanation:
-        "Um /22, dois /23 e quatro /24: 1 + 2 + 4 = 7. Um /25 sai inválido. Comprimento máximo folgado é um risco: um atacante que forje a origem no AS_PATH pode anunciar um /24 que o dono não usa, e ele passa como válido. Por isso se recomenda autorizar só o que de fato se anuncia.",
+        "Um /22, dois /23 e quatro /24: 1 + 2 + 4 = 7. Um /25 sai inválido. Comprimento máximo folgado é um risco: um atacante que forje a origem no `AS_PATH` pode anunciar um /24 que o dono não usa, e ele passa como válido. Por isso se recomenda autorizar só o que de fato se anuncia.",
     },
   ],
   problemIds: [],

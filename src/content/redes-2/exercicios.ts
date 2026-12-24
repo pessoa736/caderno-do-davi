@@ -164,24 +164,24 @@ export const exercicios: Record<string, Exercise[]> = {
       id: "ex-bgp-3",
       level: 2,
       statement:
-        "Rotas para o mesmo prefixo, todas com LOCAL_PREF 100: (A) AS_PATH 65010 65020 65030; (B) AS_PATH 65040 65030; (C) AS_PATH 65050 65060 65070 65030. Quantos ASes há no AS_PATH da rota escolhida?",
+        "Rotas para o mesmo prefixo, todas com `LOCAL_PREF` 100: (A) `AS_PATH` 65010 65020 65030; (B) `AS_PATH` 65040 65030; (C) `AS_PATH` 65050 65060 65070 65030. Quantos ASes há no `AS_PATH` da rota escolhida?",
       answer: 2,
       unit: "ASes",
       tolerance: 0.001,
-      solution: ["LOCAL_PREF empatado → decide o AS_PATH mais curto", "A = 3, B = 2, C = 4", "Escolhe B: **2** ASes"],
+      solution: ["`LOCAL_PREF` empatado → decide o `AS_PATH` mais curto", "A = 3, B = 2, C = 4", "Escolhe B: **2** ASes"],
     },
     {
       id: "ex-bgp-4",
       level: 2,
       statement:
-        "Agora a rota C do exercício anterior recebe LOCAL_PREF 150. Quantos ASes há no AS_PATH da rota escolhida?",
+        "Agora a rota C do exercício anterior recebe `LOCAL_PREF` 150. Quantos ASes há no `AS_PATH` da rota escolhida?",
       answer: 4,
       unit: "ASes",
       tolerance: 0.001,
       solution: [
-        "O LOCAL_PREF vem antes do AS_PATH na ordem de decisão",
+        "O `LOCAL_PREF` vem antes do `AS_PATH` na ordem de decisão",
         "C tem 150 > 100 → C é escolhida, mesmo sendo a mais longa",
-        "AS_PATH de C: **4** ASes",
+        "`AS_PATH` de C: **4** ASes",
       ],
     },
     {
@@ -250,7 +250,7 @@ export const exercicios: Record<string, Exercise[]> = {
       id: "ex-bgp-10",
       level: 5,
       statement:
-        "Os caminhos até o seu AS têm 2 ASes pelo provedor A e 4 pelo provedor B, contando o seu. Todos usam o mesmo LOCAL_PREF. Quantas vezes, no mínimo, você precisa repetir a mais o seu ASN no anúncio a A para que o tráfego prefira B?",
+        "Os caminhos até o seu AS têm 2 ASes pelo provedor A e 4 pelo provedor B, contando o seu. Todos usam o mesmo `LOCAL_PREF`. Quantas vezes, no mínimo, você precisa repetir a mais o seu ASN no anúncio a A para que o tráfego prefira B?",
       answer: 3,
       unit: "vezes",
       tolerance: 0.001,

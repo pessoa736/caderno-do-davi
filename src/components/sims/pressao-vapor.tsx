@@ -5,6 +5,7 @@ import { Btn, Chip, HALO, Readout } from "./controls";
 import { fmt } from "@/lib/compare";
 import { cn } from "@/lib/utils";
 import { liquidos, pVapor, tEbulicao } from "@/lib/cristal";
+import { Idx } from "@/lib/idx";
 
 const P0 = 101.325; // kPa
 const LUGARES = [
@@ -116,7 +117,9 @@ export default function PressaoVapor() {
             ]}
           />
           <p className="text-xs text-muted-foreground">
-            1/T = 1/T_eb − (R/ΔHvap) · ln(P / 101,3 kPa). A curva é a pressão de vapor do {l.nome}; o líquido ferve onde ela cruza a linha da pressão externa.
+            <Idx>
+              1/T = 1/T_eb − (R/ΔHvap) · ln(P / 101,3 kPa). A curva é a pressão de vapor do {l.nome}; o líquido ferve onde ela cruza a linha da pressão externa.
+            </Idx>
           </p>
         </>
       )}

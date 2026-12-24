@@ -4,6 +4,7 @@ import { Btn, Knob, Readout, rad } from "./controls";
 import { MapaCampo } from "./campo";
 import { fmt } from "@/lib/compare";
 import { classifica, caminho } from "@/lib/calculo";
+import { Idx } from "@/lib/idx";
 
 const W = 240;
 const L = 2;
@@ -69,9 +70,11 @@ export default function FormaQuadratica() {
         ]}
       />
       <p className="text-xs text-muted-foreground">
-        Perto de um ponto crítico, toda função lisa se parece com uma destas: o polinômio de Taylor de 2ª ordem é ax² + bxy + cy². O gráfico de baixo dá f em cada
-        direção, no círculo de raio 1. Tudo acima de zero: mínimo; tudo abaixo: máximo; dos dois lados: sela. D = f_xx·f_yy − f_xy² = 4ac − b² resume isso sem desenhar.
-        Com D = 0 a curva encosta em zero numa direção, e os termos de ordem maior é que decidem.
+        <Idx>
+          Perto de um ponto crítico, toda função lisa se parece com uma destas: o polinômio de Taylor de 2ª ordem é ax² + bxy + cy². O gráfico de baixo dá f em cada
+          direção, no círculo de raio 1. Tudo acima de zero: mínimo; tudo abaixo: máximo; dos dois lados: sela. D = f_xx·f_yy − f_xy² = 4ac − b² resume isso sem desenhar.
+          Com D = 0 a curva encosta em zero numa direção, e os termos de ordem maior é que decidem.
+        </Idx>
       </p>
     </div>
   );

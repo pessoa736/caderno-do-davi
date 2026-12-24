@@ -1,6 +1,8 @@
 import { Fragment, type ReactNode } from "react";
 import katex from "katex";
 import "katex/contrib/mhchem";
+import { MARCAS } from "./indices";
+import { comIndices } from "./idx";
 
 // Renderizador "md-lite" (ver src/content/types.ts). Funciona em server e client
 // components. Fórmulas em TeX são renderizadas pelo KaTeX (com mhchem para \ce{...}).
@@ -18,22 +20,27 @@ function tex(src: string, displayMode: boolean) {
 
 function inline(text: string, key = ""): ReactNode[] {
   const out: ReactNode[] = [];
-  // a fórmula inline ($...$) vem primeiro, para ** ou ` dentro dela não virarem negrito/código
-  const re = /\$([^$\n]+?)\$|\*\*(.+?)\*\*|\*(.+?)\*|`(.+?)`/g;
+  const re = new RegExp(MARCAS); // cópia: o /g guarda posição, e inline() pode ser chamado por vários componentes
   let last = 0;
   let m: RegExpExecArray | null;
   let i = 0;
   while ((m = re.exec(text))) {
-    if (m.index > last) out.push(text.slice(last, m.index));
     const k = `${key}-${i++}`;
+    const antes = text.slice(last, m.index) + (m[3] ?? "");
+    if (antes) out.push(comIndices(antes, `${k}a`));
     if (m[1] !== undefined) out.push(<span key={k} dangerouslySetInnerHTML={{ __html: tex(m[1], false) }} />);
-    else if (m[2] !== undefined) out.push(<strong key={k}>{m[2]}</strong>);
-    else if (m[3] !== undefined) out.push(<em key={k}>{m[3]}</em>);
-    else out.push(<code key={k}>{m[4]}</code>);
+    else if (m[2] !== undefined) out.push(<strong key={k}>{comIndices(m[2], k)}</strong>);
+    else if (m[4] !== undefined) out.push(<em key={k}>{comIndices(m[4], k)}</em>);
+    else out.push(<code key={k}>{m[5]}</code>);
     last = re.lastIndex;
   }
-  if (last < text.length) out.push(text.slice(last));
+  if (last < text.length) out.push(comIndices(text.slice(last), `${key}-fim`));
   return out;
+}
+
+/** Uma linha de texto com a mesma marcação do Md, sem parágrafo em volta: alternativa, título, item de lista. */
+export function Linha({ text }: { text: string }) {
+  return <>{inline(text)}</>;
 }
 
 export function Md({ text, className }: { text: string; className?: string }) {

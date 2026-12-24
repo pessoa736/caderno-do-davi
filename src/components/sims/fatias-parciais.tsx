@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Chip, Knob, Readout } from "./controls";
 import { fmt } from "@/lib/compare";
 import { campos, caminho } from "@/lib/calculo";
+import { Idx } from "@/lib/idx";
 
 const W = 160;
 const H = 120;
@@ -68,7 +69,9 @@ export default function FatiasParciais() {
       <details className="text-xs text-muted-foreground">
         <summary className="cursor-pointer select-none">Resposta do desafio</summary>
         <p className="pt-1">
-          <strong>Opostos.</strong> F_x = 2x = 2 e f_y = −2y = −2. Andando no sentido de x a sela sobe; no sentido de y ela desce. Cada parcial olha uma fatia só.
+          <Idx>
+            <strong>Opostos.</strong> F_x = 2x = 2 e f_y = −2y = −2. Andando no sentido de x a sela sobe; no sentido de y ela desce. Cada parcial olha uma fatia só.
+          </Idx>
         </p>
       </details>
     </div>

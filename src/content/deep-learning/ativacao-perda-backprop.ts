@@ -169,7 +169,7 @@ Otimizadores como **momentum** e **Adam** ajustam o passo usando a história dos
   applications: [
     {
       title: "O que o PyTorch faz no loss.backward()",
-      text: "No forward, cada operação com tensores que exigem gradiente registra a si mesma num grafo. O loss.backward() percorre esse grafo de trás para frente aplicando exatamente as regras deste tópico, e acumula os gradientes em .grad. O optimizer.step() faz w ← w − η·grad, e o optimizer.zero_grad() zera os acumuladores antes do próximo lote, porque eles somam.",
+      text: "No forward, cada operação com tensores que exigem gradiente registra a si mesma num grafo. O loss.backward() percorre esse grafo de trás para frente aplicando exatamente as regras deste tópico, e acumula os gradientes em `.grad`. O `optimizer.step()` faz w ← w − η·grad, e o `optimizer.zero_grad()` zera os acumuladores antes do próximo lote, porque eles somam.",
     },
     {
       title: "Diagnosticar um treino que não aprende",

@@ -121,6 +121,47 @@ for (const s of subjects) {
   }
 }
 
+// Índice e expoente no texto corrido (I_x, e^(−x²)): o site desenha; aqui se confere que nenhum sobra cru na tela
+{
+  const { MARCAS, partes, semMarcas } = await import("../src/lib/indices.ts");
+  const mostra = (t: string) => partes(t).map((p) => (p.pos ? `<${p.pos} ${p.t}>` : p.t)).join("");
+  for (const [t, quer] of [
+    ["ΣM_A = 0 e 2I_xy²", "ΣM<sub A> = 0 e 2I<sub xy>²"],
+    ["Ī_xy,i + x_C, y_C", "Ī<sub xy,i> + x<sub C>, y<sub C>"],
+    ["hm_i = (h_i + h_(i+1))/2", "hm<sub i> = (h<sub i> + h<sub i+1>)/2"],
+    ["(uv)_x e I_x+I_y", "(uv)<sub x> e I<sub x>+I<sub y>"],
+    ["e^(−x²), 1^∞ e 2^(1/n)", "e<sup −x²>, 1<sup ∞> e 2<sup 1/n>"],
+    ["AS_PATH, zero_grad e LOCAL_PREF", "AS_PATH, zero_grad e LOCAL_PREF"],
+  ]) if (mostra(t) !== quer) err(`índices: "${t}" virou "${mostra(t)}"`);
+  const marcas = (t: string) => [...t.matchAll(MARCAS)].map((m) => (m[2] ? `b:${m[2]}` : m[4] ? `i:${m[4]}` : m[5] ? `c:${m[5]}` : "f")).join();
+  for (const [t, quer] of [["σ2s² σ*2s² π2p⁴ π*2p³", ""], ["V* e Q*: *itálico*, **negrito** e `código`", "i:itálico,b:negrito,c:código"], ["*começo* (*meio*)", "i:começo,i:meio"]])
+    if (marcas(t) !== quer) err(`marcas: "${t}" deu "${marcas(t)}"`);
+  if (semMarcas("caminho (`AS_PATH`), **x_C** e *y*") !== "caminho (AS_PATH), xC e y") err(`semMarcas: ${semMarcas("caminho (`AS_PATH`), **x_C** e *y*")}`);
+
+  const FORA = new Set(["id", "unit", "slug", "problemIds", "functionName", "solution", "signature", "blocks", "distractors", "starter"]);
+  const NOMES = /^(AS_PATH|LOCAL_PREF)$/; // rótulo de mapa mental é desenho: lá o nome vai sem a letra de código
+  let desenhados = 0;
+  const olhar = (v: unknown, onde: string, chave = ""): void => {
+    if (typeof v === "string") {
+      for (const l of v.split("\n")) {
+        if (l.trimStart().startsWith("$$")) continue;
+        const limpo = l.replace(new RegExp(MARCAS), (_, f, b, a, i, c) => (f !== undefined || c !== undefined ? " " : ` ${b ?? (a ?? "") + i} `));
+        for (const p of partes(limpo)) {
+          if (p.pos) desenhados++;
+          else for (const x of p.t.match(/[^\s(]*[_^][^\s),.;:]*/g) ?? []) if (!(chave === "label" && NOMES.test(x))) err(`${onde}: "${x}" aparece cru na tela (use índice, $...$ ou \`código\`)`);
+        }
+      }
+    } else if (Array.isArray(v)) v.forEach((x) => olhar(x, onde, chave));
+    else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) if (!FORA.has(k)) olhar(x, onde, k);
+  };
+  for (const s of subjects) for (const t of s.topics) olhar(t, `${s.id}/${t.slug}`);
+  for (const [k, l] of Object.entries((await import("../src/content/exercises.ts")).exercises)) olhar(l, `exercícios ${k}`);
+  for (const p of problems) olhar([p.statement, p.hints], p.id);
+  for (const [k, e] of Object.entries((await import("../src/content/problems/lua.ts")).luaSpecs)) olhar([e.note ?? "", e.hints ?? [], e.pseudo], `lua ${k}`);
+  if (desenhados < 900) err(`índices: só ${desenhados} desenhados (esperado ≥ 900); o varredor quebrou?`);
+  console.log(`índices e expoentes desenhados=${desenhados}`);
+}
+
 // Mapa mental: no celular (área de 362 px) cada rótulo cabe no nó em até 3 linhas, e nenhuma linha precisa ser muito apertada
 {
   const { larguraTexto, quebrar } = await import("../src/lib/largura-texto.ts");

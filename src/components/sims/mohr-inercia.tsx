@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Arrow, HALO, Knob, Readout, deg, rad } from "./controls";
 import { fmt } from "@/lib/compare";
+import { Idx, IdxSvg } from "@/lib/idx";
 
 // Cantoneira (perna horizontal a, perna vertical b, espessura t), em cm. Origem no canto externo.
 //   ① horizontal: x ∈ [0, a], y ∈ [0, t]      ② vertical: x ∈ [0, t], y ∈ [t, b]
@@ -105,7 +106,7 @@ export default function MohrInercia() {
           I
         </text>
         <text x={ox + 4} y={16} className="fill-muted-foreground text-[10px]">
-          I_xy
+          <IdxSvg texto="I_xy" px={10} />
         </text>
         <circle cx={ccx} cy={oy} r={R * sm} className="fill-none stroke-foreground" strokeWidth={1.5} />
         <line x1={mx(Ix)} y1={my(Ixy)} x2={mx(Iy)} y2={my(-Ixy)} className="stroke-muted-foreground" strokeDasharray="3 3" />
@@ -156,8 +157,10 @@ export default function MohrInercia() {
         ]}
       />
       <p className="text-xs text-muted-foreground">
-        Seção em L com o canto na origem e as pernas ao longo de +x e +y; os eixos x, y e u, v passam pelo centroide (ponto amarelo). No círculo, A = (I_x, I_xy) é o ponto
-        de θ = 0; girar os eixos de θ leva o diâmetro de 2θ até (I_u, I_uv). Os extremos do círculo no eixo horizontal são I₁ e I₂, e ali I_uv = 0.
+        <Idx>
+          Seção em L com o canto na origem e as pernas ao longo de +x e +y; os eixos x, y e u, v passam pelo centroide (ponto amarelo). No círculo, A = (I_x, I_xy) é o ponto
+          de θ = 0; girar os eixos de θ leva o diâmetro de 2θ até (I_u, I_uv). Os extremos do círculo no eixo horizontal são I₁ e I₂, e ali I_uv = 0.
+        </Idx>
       </p>
     </div>
   );

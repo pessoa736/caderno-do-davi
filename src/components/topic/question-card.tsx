@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { NOME_NIVEL, type Question } from "@/content/types";
-import { Md } from "@/lib/md";
+import { Linha, Md } from "@/lib/md";
 import { close, parseNum } from "@/lib/compare";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -46,7 +46,7 @@ export function QuestionCard({ q, onAnswer, onNext, nextLabel = "Próxima" }: { 
                 )}
               >
                 <span className="mr-2 font-mono text-muted-foreground">{String.fromCharCode(97 + i)})</span>
-                {o}
+                <Linha text={o} />
               </button>
             );
           })}

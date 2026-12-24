@@ -7,7 +7,7 @@ import type { LuaCaseResult } from "@/lib/lua-harness";
 import { runLuaCases, luaShow } from "@/lib/runner";
 import { close } from "@/lib/compare";
 import { markSolved } from "@/lib/progress";
-import { Md } from "@/lib/md";
+import { Linha, Md } from "@/lib/md";
 import { LuaEditor } from "@/components/playground/lua-editor";
 import { gerarAnotacoes } from "@/lib/lua-editor";
 import { Button } from "@/components/ui/button";
@@ -154,7 +154,7 @@ export function LuaLab({ p, spec }: { p: PublicProblem; spec: LuaSpec }) {
             {spec.pseudo.map((s, i) => (
               <li key={i} className="flex gap-2 text-sm">
                 <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-stat/15 text-xs font-bold">{i + 1}</span>
-                <span className="pt-0.5">{s}</span>
+                <span className="pt-0.5"><Linha text={s} /></span>
               </li>
             ))}
           </ol>

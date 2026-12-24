@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Chip, Knob, Readout, HALO } from "./controls";
 import { fmt } from "@/lib/compare";
 import { integralP, caminho } from "@/lib/calculo";
+import { IdxSvg } from "@/lib/idx";
 
 const W = 300;
 const H = 150;
@@ -89,7 +90,7 @@ export default function TesteIntegral() {
           </text>
         ))}
         <text x={W - 10} y={GH - 18} textAnchor="end" fontSize={9} className="fill-muted-foreground stroke-background" {...HALO}>
-          linha: S_N · faixa: entre as duas integrais
+          <IdxSvg texto="linha: S_N · faixa: entre as duas integrais" px={9} />
         </text>
       </svg>
       <Readout

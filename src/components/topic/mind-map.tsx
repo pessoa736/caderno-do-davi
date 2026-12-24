@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { MindNode } from "@/content/types";
 import { larguraTexto, quebrar } from "@/lib/largura-texto";
+import { IdxSvg } from "@/lib/idx";
+import { Linha } from "@/lib/md";
 
 // Mapa mental em SVG, layout de árvore da esquerda para a direita.
 // As três primeiras colunas cabem na largura da tela, no celular também: o nó encolhe em vez de sair cortado.
@@ -127,7 +129,7 @@ export function MindMap({ root, initialDepth = 2 }: { root: MindNode; initialDep
                 >
                   {n.lines.map((l, i) => (
                     <tspan key={i} x={MARGEM} dy={i ? LH : 0} {...(larguraTexto(l, LETRA) > n.cabe && { textLength: n.cabe, lengthAdjust: "spacingAndGlyphs" as const })}>
-                      {l}
+                      <IdxSvg texto={l} px={LETRA} />
                     </tspan>
                   ))}
                 </text>
@@ -154,7 +156,7 @@ export function MindMap({ root, initialDepth = 2 }: { root: MindNode; initialDep
       </div>
       {selected?.node.note && (
         <div className="border-t px-3 py-2 text-sm">
-          <strong>{selected.node.label}:</strong> {selected.node.note}
+          <strong><Linha text={selected.node.label} />:</strong> <Linha text={selected.node.note} />
         </div>
       )}
     </div>

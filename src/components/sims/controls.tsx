@@ -2,6 +2,7 @@
 import { Slider } from "@/components/ui/slider";
 import { fmt } from "@/lib/compare";
 import { cn } from "@/lib/utils";
+import { Idx } from "@/lib/idx";
 
 export function Knob({
   label,
@@ -23,7 +24,9 @@ export function Knob({
   return (
     <label className="block space-y-1.5">
       <div className="flex justify-between text-xs">
-        <span className="text-muted-foreground">{label}</span>
+        <span className="text-muted-foreground">
+          <Idx>{label}</Idx>
+        </span>
         <span className="font-mono">
           {fmt(value, 4)} {unit}
         </span>
@@ -41,7 +44,9 @@ export function Readout({ items }: { items: [React.ReactNode, React.ReactNode][]
     <dl className="grid grid-cols-2 gap-x-3 gap-y-1 rounded-lg bg-muted/50 p-2 font-mono text-xs sm:grid-cols-3">
       {items.map(([k, v], i) => (
         <div key={i} className="flex justify-between gap-2">
-          <dt className="text-muted-foreground">{k}</dt>
+          <dt className="text-muted-foreground">
+            <Idx>{k}</Idx>
+          </dt>
           <dd className="font-semibold">{glue(v)}</dd>
         </div>
       ))}
@@ -71,7 +76,7 @@ export function Arrow({ x1, y1, x2, y2, className, w = 2.5, head = 8 }: { x1: nu
 export function Btn({ children, onClick, disabled, className }: { children: React.ReactNode; onClick: () => void; disabled?: boolean; className?: string }) {
   return (
     <button onClick={onClick} disabled={disabled} className={cn("min-h-10 rounded-lg border px-2 py-1 text-xs font-medium hover:bg-accent disabled:pointer-events-none disabled:opacity-40", className)}>
-      {children}
+      <Idx>{children}</Idx>
     </button>
   );
 }

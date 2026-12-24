@@ -4,6 +4,7 @@ import { Arrow, Chip, Knob, Readout, rad } from "./controls";
 import { MapaCampo } from "./campo";
 import { fmt } from "@/lib/compare";
 import { campos, caminho } from "@/lib/calculo";
+import { Idx } from "@/lib/idx";
 
 const W = 240;
 const L = 2;
@@ -81,9 +82,11 @@ export default function RegraCadeia() {
         ]}
       />
       <p className="text-xs text-muted-foreground">
-        Um ponto anda no círculo x = ρ cos t, y = ρ sen t, e a altura z = f(x(t), y(t)) vira função só de t (gráfico de baixo). A regra da cadeia dá a inclinação dela:
-        dz/dt = f_x·x′ + f_y·y′, ou seja, ∇f · velocidade. Seta vermelha: ∇f; seta ocre: a velocidade. Quando as duas ficam perpendiculares, dz/dt = 0 e o gráfico de
-        baixo está num pico ou num vale. (t em radianos na conta; o eixo mostra graus.)
+        <Idx>
+          Um ponto anda no círculo x = ρ cos t, y = ρ sen t, e a altura z = f(x(t), y(t)) vira função só de t (gráfico de baixo). A regra da cadeia dá a inclinação dela:
+          dz/dt = f_x·x′ + f_y·y′, ou seja, ∇f · velocidade. Seta vermelha: ∇f; seta ocre: a velocidade. Quando as duas ficam perpendiculares, dz/dt = 0 e o gráfico de
+          baixo está num pico ou num vale. (t em radianos na conta; o eixo mostra graus.)
+        </Idx>
       </p>
     </div>
   );

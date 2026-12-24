@@ -4,7 +4,7 @@ import { ListaReferencias } from "@/components/referencia-abnt";
 import { categorias } from "@/content/categorias";
 import { exercises } from "@/content/exercises";
 import type { Subject, Topic } from "@/content/types";
-import { Md } from "@/lib/md";
+import { Linha, Md } from "@/lib/md";
 import { Hook } from "@/components/topic/hook";
 import { HistoriaSlides } from "@/components/topic/historia";
 import { MindMap } from "@/components/topic/mind-map";
@@ -51,12 +51,12 @@ function paginasDoTopico(s: Subject, t: Topic, n: number, unidade: number, parte
       "",
       <>
         <Titulo sobre={`Tópico ${n} de ${s.short}, unidade ${unidade}`}>{t.title}</Titulo>
-        <p className="text-muted-foreground">{t.summary}</p>
+        <p className="text-muted-foreground"><Linha text={t.summary} /></p>
         <section className="space-y-1">
           <h3 className="font-semibold">Ao final você deve conseguir</h3>
           <ul className="list-disc space-y-1 pl-5 text-[15px]">
             {t.objectives.map((o) => (
-              <li key={o}>{o}</li>
+              <li key={o}><Linha text={o} /></li>
             ))}
           </ul>
           {t.prerequisites?.length ? <p className="text-sm text-muted-foreground">Pré-requisitos: {t.prerequisites.join(", ")}</p> : null}
@@ -113,7 +113,7 @@ function paginasDoTopico(s: Subject, t: Topic, n: number, unidade: number, parte
               <Titulo sobre={t.title}>Erros comuns</Titulo>
               <ul className="list-disc space-y-2 pl-5 text-[15px]">
                 {t.commonMistakes.map((m) => (
-                  <li key={m}>{m}</li>
+                  <li key={m}><Linha text={m} /></li>
                 ))}
               </ul>
             </>,
@@ -161,7 +161,7 @@ function paginasDoTopico(s: Subject, t: Topic, n: number, unidade: number, parte
         <Titulo sobre={t.title}>Você sabia?</Titulo>
         <ol className="list-decimal space-y-2 pl-5 text-[15px]">
           {t.curiosities.map((c) => (
-            <li key={c}>{c}</li>
+            <li key={c}><Linha text={c} /></li>
           ))}
         </ol>
       </>,

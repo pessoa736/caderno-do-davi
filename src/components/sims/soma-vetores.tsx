@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Arrow, Knob, Readout, rad, deg } from "./controls";
 import { fmt } from "@/lib/compare";
 import { cn } from "@/lib/utils";
+import { Idx, IdxSvg } from "@/lib/idx";
 
 const COLORS = ["text-chem", "text-stat", "text-hl"];
 
@@ -52,7 +53,7 @@ export default function SomaVetores() {
         <Arrow x1={O} y1={O} x2={rx2} y2={ry2} className="text-foreground" w={3.5} />
         <line x1={O} y1={ry2} x2={rx2} y2={ry2} className="stroke-muted-foreground" strokeDasharray="3 3" />
         <line x1={rx2} y1={O} x2={rx2} y2={ry2} className="stroke-muted-foreground" strokeDasharray="3 3" />
-        <text x={rx2 + 4} y={ry2 - 4} className="fill-foreground text-[11px] font-bold">F_R</text>
+        <text x={rx2 + 4} y={ry2 - 4} className="fill-foreground text-[11px] font-bold"><IdxSvg texto="F_R" px={11} /></text>
       </svg>
       <label className="flex items-center gap-2 text-xs">
         <input type="checkbox" checked={tipTail} onChange={(e) => setTipTail(e.target.checked)} /> desenhar ponta-a-cauda (regra do polígono)
@@ -82,7 +83,11 @@ export default function SomaVetores() {
           ["Σ|Fi|", `${fmt(act.reduce((a, x) => a + x.F, 0))} N`],
         ]}
       />
-      <p className="text-xs text-muted-foreground">Compare |F_R| com Σ|Fi|: módulos só somam direto quando as forças são paralelas e de mesmo sentido.</p>
+      <p className="text-xs text-muted-foreground">
+        <Idx>
+          Compare |F_R| com Σ|Fi|: módulos só somam direto quando as forças são paralelas e de mesmo sentido.
+        </Idx>
+      </p>
     </div>
   );
 }

@@ -60,6 +60,8 @@ function textoDe(el: Element): string {
     const tex = k.querySelector("annotation")?.textContent ?? "";
     k.replaceWith(document.createTextNode(` ${texParaFala(tex)} `));
   });
+  c.querySelectorAll("sub").forEach((e) => e.replaceWith(document.createTextNode(` ${e.textContent} `)));
+  c.querySelectorAll("sup").forEach((e) => e.replaceWith(document.createTextNode(` elevado a ${e.textContent} `)));
   return (c.textContent ?? "")
     .replace(/²/g, " ao quadrado ")
     .replace(/³/g, " ao cubo ")

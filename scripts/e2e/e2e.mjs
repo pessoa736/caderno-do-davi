@@ -43,6 +43,9 @@ const only = (sec) => !process.env.ONLY || process.env.ONLY.split(",").includes(
 const results = [];
 const check = (name, ok, detail = "") => { results.push({ name, ok: !!ok, detail }); };
 const errCount = () => errors.length;
+// o que a pessoa lê, SVG incluído, fora de código e do TeX escondido do KaTeX: "x_C", "e^2", "**" e "$" não podem aparecer
+const TEXTO_CRU = `(()=>{const p=[...document.querySelectorAll("[role=tabpanel]")].find(p=>p.dataset.state==="active")||document.querySelector("main");const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);const out=[];
+  while(w.nextNode()){const e=w.currentNode.parentElement;if(!e||e.closest("code,pre,.katex-mathml,script,style,textarea,.font-mono button"))continue;const m=w.currentNode.data.match(/[A-Za-z\\u0100-\\u03ff)]_[A-Za-z(]\\S*|\\S\\^[\\w(∞−]\\S*|\\*\\*\\S+|\\$\\S+\\$/g);if(m)out.push(...m.filter(x=>!/^(S_PATH|F_PREF|L_PREF|P_HOP)/.test(x)))}return out.slice(0,8)})()`;
 
 // Em emulação mobile o innerWidth CRESCE junto com o conteúdo (o layout viewport estica e a página "dá zoom out"),
 // então `scrollWidth > innerWidth` nunca dispara. A comparação tem que ser com a largura emulada.
@@ -83,6 +86,8 @@ if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set
       await tapText(tb, "[role=tab]"); await sleep(tb === "Simular" ? 1200 : 300);
       const swt = await ev("document.documentElement.scrollWidth");
       check(`rota ${t} [${tb}]: sem rolagem horizontal`, swt <= VW, `scrollWidth=${swt} > ${VW}`);
+      const crus = await ev(TEXTO_CRU);
+      check(`rota ${t} [${tb}]: nenhum índice, expoente ou marca crus na tela`, Array.isArray(crus) && !crus.length, JSON.stringify(crus));
       if (tb === "Simular") {
         const sim = await ev(`!!document.querySelector("[role=tabpanel]:not([hidden]) svg, [role=tabpanel]:not([hidden]) canvas")`);
         check(`rota ${t}: simulação renderiza`, sim === true);
@@ -603,7 +608,7 @@ await tapText("Exercícios"); await sleep(400);
 const ex = await ev(`(async()=>{const panel=[...document.querySelectorAll("[role=tabpanel]")].find(p=>!p.hidden && p.dataset.state==="active");const inputs=panel.querySelectorAll("input");const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set;
   set.call(inputs[1],"3");inputs[1].dispatchEvent(new Event("input",{bubbles:true}));await new Promise(r=>setTimeout(r,150));inputs[1].form.requestSubmit();await new Promise(r=>setTimeout(r,250));
   set.call(inputs[0],"10");inputs[0].dispatchEvent(new Event("input",{bubbles:true}));await new Promise(r=>setTimeout(r,150));inputs[0].form.requestSubmit();await new Promise(r=>setTimeout(r,250));return panel.innerText})()`);
-check("exercício certo (3 kN) abre a resolução", typeof ex === "string" && /R_B = 15\/5 = 3 kN/.test(ex), typeof ex === "string" ? ex.slice(0, 200) : JSON.stringify(ex));
+check("exercício certo (3 kN) abre a resolução", typeof ex === "string" && /RB = 15\/5 = 3 kN/.test(ex), typeof ex === "string" ? ex.slice(0, 200) : JSON.stringify(ex));
 check("exercício errado (10) dá feedback sem entregar resposta", typeof ex === "string" && /Ainda não/.test(ex) && !/12 kN·m/.test(ex.split("Exercício 2")[0]));
 await shot("t-exercicios");
 const exFila = await ev(`(()=>{const c=JSON.parse(localStorage.getItem("estudos-ect:v1")||"{}").cards||{};return Object.entries(c).filter(([k])=>k.startsWith("ex-")).map(([k,x])=>x.right+"/"+x.seen).sort().join()})()`);
@@ -728,7 +733,7 @@ if (only("lua")) {
 // ---------- 4) simulações de seção plana: números conferidos contra cálculo independente (Python/Green) ----------
 if (only("sims")) {
   const panel = "[role=tabpanel][data-state=active]";
-  const readout = (label) => ev(`(()=>{const d=[...document.querySelectorAll("${panel} dl > div")].find(x=>x.querySelector("dt")?.innerText.trim()===${JSON.stringify(label)});return d?d.querySelector("dd").innerText.replace(/\\u00a0/g," ").trim():null})()`);
+  const readout = (label) => ev(`(()=>{const d=[...document.querySelectorAll("${panel} dl > div")].find(x=>x.querySelector("dt")?.innerText.trim()===${JSON.stringify(label.replace(/([A-Za-zĪΣθ])_/g, "$1"))});return d?d.querySelector("dd").innerText.replace(/\\u00a0/g," ").trim():null})()`);
   const keyCode = { PageUp: 33, PageDown: 34, ArrowLeft: 37, ArrowRight: 39 };
   // teclado no thumb do slider (PageUp = +10 passos, ArrowRight = +1): é o que o Radix trata de verdade
   const pressKeys = async (idx, keys) => {
