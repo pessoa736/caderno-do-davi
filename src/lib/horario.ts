@@ -94,24 +94,47 @@ const dataCurta = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 const dias = (a: string, b: string) => (Date.parse(b) - Date.parse(a)) / 86_400_000;
 // muitas turmas do semestre inteiro acabam uma semana antes do último dia letivo: duas semanas de folga não contam
 const FOLGA = 14;
+const SEGUIDO = 7; // dias entre um período e o próximo para a aula contar como a mesma, sem parar
 
 /**
- * O horário em português. Um período só: "terça e quinta à tarde (T12)". Com vários, cada um com as datas,
- * e "até 24/04" ou "a partir de 26/04" quando a turma não ocupa o semestre inteiro (mais de duas semanas de diferença).
+ * As aulas da turma com as datas de cada uma. O SIGAA escreve um laboratório como três períodos (quarta e sexta; as duas
+ * mais a segunda; quarta e sexta de novo): aqui quarta e sexta viram um trecho só, e a segunda, outro.
+ */
+export function trechosDoHorario(ps: Periodo[]): { blocos: Bloco[]; datas: [inicio: string, fim: string][] }[] {
+  const porBloco = new Map<Bloco, [string, string][]>();
+  for (const p of [...ps].sort((a, b) => a.inicio.localeCompare(b.inicio)))
+    for (const b of p.blocos) {
+      const datas = porBloco.get(b) ?? [];
+      const ultima = datas[datas.length - 1];
+      if (!ultima || dias(ultima[1], p.inicio) > SEGUIDO) datas.push([p.inicio, p.fim]);
+      else if (p.fim > ultima[1]) ultima[1] = p.fim;
+      porBloco.set(b, datas);
+    }
+  const trechos = new Map<string, { blocos: Bloco[]; datas: [string, string][] }>();
+  for (const [b, datas] of porBloco) {
+    const t = trechos.get(datas.join()) ?? { blocos: [], datas };
+    t.blocos.push(b);
+    trechos.set(datas.join(), t);
+  }
+  return [...trechos.values()].map((t) => ({ ...t, blocos: t.blocos.sort(ordemBloco) })).sort((a, b) => a.datas[0][0].localeCompare(b.datas[0][0]) || ordemBloco(a.blocos[0], b.blocos[0]));
+}
+
+/**
+ * O horário em português: "terça e quinta à tarde (T12)". Com "até 24/04", "a partir de 26/04" ou "de 29/03 a 15/05"
+ * quando a aula não ocupa o semestre inteiro (mais de duas semanas de diferença).
  */
 export function descreverHorario(ps: Periodo[], semestre?: { inicio: string; fim: string }): string {
   if (ps.length === 0) return "sem horário marcado";
   const ini = semestre?.inicio ?? ps[0].inicio;
   const fim = semestre?.fim ?? ps[ps.length - 1].fim;
-  return ps
-    .map((p) => {
-      const d = descreverBlocos(p.blocos);
-      const cedo = dias(ini, p.inicio) > FOLGA;
-      const tarde = dias(p.fim, fim) > FOLGA;
-      if (cedo && tarde) return `${d}, de ${dataCurta(p.inicio)} a ${dataCurta(p.fim)}`;
-      if (cedo) return `${d}, a partir de ${dataCurta(p.inicio)}`;
-      if (tarde) return `${d}, até ${dataCurta(p.fim)}`;
-      return d;
+  return trechosDoHorario(ps)
+    .map(({ blocos, datas }) => {
+      const quando = datas.flatMap(([a, b]) => {
+        const cedo = dias(ini, a) > FOLGA;
+        const tarde = dias(b, fim) > FOLGA;
+        return cedo && tarde ? [`de ${dataCurta(a)} a ${dataCurta(b)}`] : cedo ? [`a partir de ${dataCurta(a)}`] : tarde ? [`até ${dataCurta(b)}`] : [];
+      });
+      return [descreverBlocos(blocos), ...(quando.length ? [lista(quando)] : [])].join(", ");
     })
     .join(" · ");
 }

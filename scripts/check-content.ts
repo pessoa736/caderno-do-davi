@@ -2156,6 +2156,11 @@ let nEx = 0;
   if (d3 !== "terça e quinta de manhã (M34), até 24/04") he(`descrição de turma que acaba antes: "${d3}"`);
   if (H.descreverHorario(fluidos, { inicio: "2027-02-22", fim: "2027-07-10" }) !== "terça e quinta de manhã (M34), a partir de 26/04") he("descrição de turma que começa depois");
   if (H.descreverBlocos(H.lerCodigo("246N12")) !== "segunda, quarta e sexta à noite (N12)") he("três dias");
+  // laboratório em três períodos: quarta e sexta são uma aula só do começo ao fim, e a segunda entra no meio
+  const d4 = H.descreverHorario(lab, { inicio: "2027-02-22", fim: "2027-07-10" });
+  if (d4 !== "quarta e sexta de manhã (M34), até 05/06 · segunda à tarde (T34), de 29/03 a 15/05") he(`laboratório em três períodos: "${d4}"`);
+  const d5 = H.descreverHorario(H.lerHorario("3M12 (22/02/2027 - 20/03/2027), 5M12 (22/03/2027 - 17/04/2027), 3M12 (19/04/2027 - 15/05/2027)"), { inicio: "2027-02-22", fim: "2027-07-10" });
+  if (d5 !== "terça de manhã (M12), até 20/03 e de 19/04 a 15/05 · quinta de manhã (M12), de 22/03 a 17/04") he(`aula que para e volta: "${d5}"`);
 
   // situação do semestre
   const lim = { inicio: "2027-02-22", fim: "2027-07-10" };
@@ -2178,6 +2183,21 @@ let nEx = 0;
       he(`${k}: ${(e as Error).message}`);
     }
   }
+  // juntar os períodos não pode perder nem inventar aula: cada aula de cada período está num trecho, e só entra intervalo de até uma semana
+  let juntou = 0;
+  for (const t of T.turmas) {
+    const ps = H.lerHorario(t.horario);
+    const tr = H.trechosDoHorario(ps);
+    const dia = (x: string) => Date.parse(x) / 86_400_000;
+    const soma = (b: string) => tr.filter((x) => x.blocos.includes(b)).flatMap((x) => x.datas).reduce((a, [i, f]) => a + dia(f) - dia(i) + 1, 0);
+    for (const p of ps) for (const b of p.blocos) if (!tr.some((x) => x.blocos.includes(b) && x.datas.some(([i, f]) => i <= p.inicio && p.fim <= f))) he(`${t.code} ${t.turma}: ${b} de ${p.inicio} sumiu`);
+    for (const b of new Set(ps.flatMap((p) => p.blocos))) {
+      const dela = ps.filter((p) => p.blocos.includes(b));
+      if (soma(b) > dela.reduce((a, p) => a + dia(p.fim) - dia(p.inicio) + 1, 0) + 6 * (dela.length - 1)) he(`${t.code} ${t.turma}: ${b} ganhou dias`);
+    }
+    if (tr.length < ps.length) juntou++;
+  }
+  if (juntou < 20) he(`só ${juntou} turmas tiveram períodos juntados: o SIGAA mudou o formato?`);
   const porCod = H.turmasPorCodigo(T.turmas);
   const lim2 = H.limitesDoSemestre([...porCod.values()].flat());
   if (!lim2 || lim2.inicio >= lim2.fim) he(`limites do semestre: ${JSON.stringify(lim2)}`);
