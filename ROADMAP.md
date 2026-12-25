@@ -80,8 +80,8 @@ O banco tem 59 problemas, todos com versão Lua (15 de Química, 40 de Estática
   | Grade, primeira visita | 56 | 90 | 828 KB | 483 KB |
 
   - **O que pesava:** o Next busca de antemão a página de todo link que aparece na tela, e só a Revisão, que está no menu, são 95 KB. Agora a página vem quando a pessoa encosta no link (`src/components/ui/link.tsx`); só o "próximo tópico" continua adiantado. Saiu um peso de fonte que ninguém usava, e a fonte de código só vem onde há código.
-  - **A Grade pulava:** o começo de quem chega pela primeira vez só aparecia depois do JavaScript e empurrava a página (CLS 0,26). Agora já vem no HTML; quem já marcou matérias não o vê piscar (`src/lib/antes-da-pintura.ts`). O E2E cobra CLS abaixo de 0,1 em oito carregamentos.
-  - Lua Lab 91, Revisão 89 e Party 86. O que resta é processador: o React e o KaTeX ligando a página.
+  - **A Grade pulava:** o começo de quem chega pela primeira vez só aparecia depois do JavaScript e empurrava a página (CLS 0,26). Agora já vem no HTML; quem já marcou matérias não o vê piscar (`src/lib/antes-da-pintura.ts`). O E2E cobra CLS abaixo de 0,1 em nove carregamentos.
+  - Lua Lab 91, Revisão 89, Party 86 e Playground 92 (este em 25/12). O que resta é processador: o React e o KaTeX ligando a página.
 - [ ] Conteúdo das 5 matérias novas: números conferidos em Python e pelo `npm test`, mas texto escrito por IA e sem revisão humana contra os slides. Visual das páginas novas não conferido no celular, só no E2E.
 - [ ] Lote de foco de 03/12 (Cálculo II U2, CTS U1, EG perspectivas): mesma situação. Cálculo II U2 foi escrito a partir do resumo da unidade no vault e do Thomas, sem os slides das aulas. CTS U1 segue as notas do vault sobre Lisboa e Sen.
 - [ ] Conteúdo novo de Química (equilíbrio, ácido-base, eletroquímica 1 e 2): números conferidos contra o gabarito da lista do professor (`npm test`) e em Python, mas texto escrito por IA e sem revisão humana contra os slides. As 6 simulações novas foram vistas só em screenshots do E2E (412×892), sem o dedo no aparelho.
@@ -154,7 +154,7 @@ Plano detalhado, tópico a tópico e na ordem do cronograma do SIGAA, na **seç�
 - [x] Exportar/importar progresso (JSON) para trocar de aparelho: página `/progresso`.
 - [x] **Estudar sem internet (24/12):** um botão na página inicial baixa o caderno inteiro (uns 6 MB de rede, 24 MB no aparelho), sem os vídeos. Quem não toca nele não ganha service worker nenhum. Com internet a página vem sempre da rede; a cópia entra quando a rede falha, dá erro de servidor ou passa de 4 s. Cada versão do site vai para um cache próprio, e o antigo só sai com o novo completo: parar no meio não estraga a cópia que já funcionava, e continuar aproveita o que já veio. O conteúdo de cada arquivo é conferido (SHA-256), para não misturar duas versões se o site for publicado durante o download. Também dá para instalar como aplicativo.
   - **Achados pelo teste com o servidor desligado:** chunk em pasta com colchete (`[subject]/[topic]`) era guardado com um nome e pedido com outro, e nenhuma página de tópico funcionava; e o link para a página inicial, que o Next escreve sem a barra no fim, caía fora do alcance do service worker.
-  - **Verificado:** `npm test` com rede e cache de mentira (rede boa, lenta, com erro 5xx, caída; download completo, interrompido, retomado, versão nova e site publicado no meio). E2E `offline`, com o endereço de verdade (`/caderno-do-davi`): baixa, derruba o servidor e abre nove páginas, simulação, quiz, Lua e links, depois volta com uma versão nova, atualiza e apaga: 31/31. No motor do Safari também. **Falta** num celular de verdade, em modo avião.
+  - **Verificado:** `npm test` com rede e cache de mentira (rede boa, lenta, com erro 5xx, caída; download completo, interrompido, retomado, versão nova e site publicado no meio). E2E `offline`, com o endereço de verdade (`/caderno-do-davi`): baixa, derruba o servidor e abre dez páginas, simulação, quiz, Lua, playground e links, depois volta com uma versão nova, atualiza e apaga: 32/32. No motor do Safari também. **Falta** num celular de verdade, em modo avião.
   - **Achados na revisão, antes de publicar:** com a rede lenta, atualizar pegava a página antiga da própria cópia; duas versões de uma página costumam ter o mesmo tamanho, então conferir só o tamanho deixava passar; e um arquivo que chegava depois da falha reabria a barra de andamento, que não saía mais dali.
 
 ### Etapa E — página de apoio
@@ -262,33 +262,17 @@ Ordem prevista: navegação primeiro, porque com 7 matérias a home já ficou lo
 - [ ] Campo `semester` na matéria e seletor de semestre na home, com o atual aberto por padrão.
 - [ ] Mesmo padrão de qualidade e mesmo validador. Prioridade abaixo do semestre corrente: serve para revisar pré-requisito, não para a prova da semana.
 
-#### F.4 Biblioteca Lua `ect.*` e playground
-Hoje o Lua Lab só tem problemas fechados, com teste oculto. A ideia é somar a isso um playground aberto, para montar simulações e gráficos de qualquer conteúdo do site.
+#### F.4 Biblioteca Lua `ect.*` e playground (feito em 25/12)
+O Lua Lab só tinha problemas fechados, com teste oculto. O playground (`/lua/playground`) é o contrário: um programa aberto, que já roda e já mostra alguma coisa, para prever, mexer e ver de novo.
 
-- [ ] **Módulos já carregados.** O playground abre com a biblioteca inteira chamada no começo do script, como linhas normais de código, sem precisar escrever nada:
-
-  ```lua
-  local plot     = require "ect.plot"
-  local quimica  = require "ect.quimica"
-  local estatica = require "ect.estatica"
-  -- ... um por matéria
-  ```
-
-- [ ] **Botão de esconder os imports.** Esse bloco inicial fica dobrado por padrão, com um botão para mostrar ou esconder. Escondido, ele continua rodando: só some da tela, para o código do aluno começar limpo. Mostrar serve para ver de onde vem cada nome.
-- [ ] **`ect.plot`:** linhas, pontos, vetores, barras e animação quadro a quadro, usado por todas as matérias. O Lua continua no Web Worker com relógio. O `ect.plot` só gera uma lista de comandos de desenho (dados), e a página desenha essa lista num `<canvas>`. Isso mantém o código do aluno isolado e deixa os gráficos testáveis no `npm test`, sem navegador.
-- [ ] **Um módulo por matéria:** `ect.quimica` (gases, estequiometria, equilíbrio, pH, Nernst), `ect.estatica` (vetores, momentos, reações de apoio, centroide, inércia), `ect.calculo` (somas parciais, Taylor), `ect.redes` (grafos, Dijkstra, Bellman-Ford), `ect.dl` (neurônio, ativação, backprop pequeno) e `ect.eg` (projeções, vistas). Cresce junto com os tópicos. Escrito em Lua puro e legível, porque ler o código da biblioteca também é estudo. O `npm test` confere as funções contra os motores de `src/lib/`. Os projetos `deeplearniglua` e `allua` podem servir de base para o `ect.dl`.
-- [ ] **Exemplos prontos por tópico.** Um script de partida que já roda e já desenha alguma coisa, aberto pela página do tópico. Exemplo, em gases ideais:
-
-  ```lua
-  local pts = {}
-  for V = 1, 20 do
-    pts[#pts + 1] = { V, quimica.pressao{ n = 1, T = 300, V = V } }
-  end
-  plot.linha(pts, { x = "V (L)", y = "P (atm)" })
-  ```
-
-  O aluno muda `T = 300` para `T = 600`, roda de novo e vê a curva subir. A ideia é partir de algo funcionando, e não de uma tela em branco. Candidatos: titulação (pH × volume), viga biapoiada com diagrama de esforços, soma parcial de uma série contra a função, Dijkstra passo a passo e a fronteira de decisão do perceptron. Como nada é salvo, recarregar volta o script ao original.
-- Em aberto: se o bloco de imports inclui todas as matérias ou só a do tópico que abriu o playground, e o limite de pontos e quadros por gráfico no celular.
+- [x] **Módulos já carregados.** O programa começa como se tivesse no alto uma linha `local quimica = require "ect.quimica"` por biblioteca: `plot`, `quimica`, `estatica`, `calculo`, `redes`, `dl`, `eg` e `cts`. Vão as oito sempre, e não só a do tópico, porque uma ajuda a outra (`estatica.polar` faz vetor para o gradiente, `calculo.zero` acha o K da pilha). O `require` daqui só conhece estas: nada vem da rede.
+- [x] **Botão de esconder os imports.** O bloco vem dobrado ("8 bibliotecas já carregadas") e abre com um toque. O erro continua apontando a linha que a pessoa vê.
+- [x] **`ect.plot`:** linhas, pontos, funções, vetores, barras, áreas, círculos, mapas de cores, curvas de nível, texto, tabela e animação. Ele só anota o que desenhar; quem desenha é a página, em **SVG** e não em `<canvas>`, como estava escrito aqui: o texto fica nítido em qualquer tela, acompanha o tema, o leitor de tela descreve, e dá para conferir no `npm test`. Tocar no gráfico mostra o valor naquele ponto, "Ver os números" abre a tabela, e "Salvar imagem" gera um PNG.
+- [x] **Uma biblioteca por matéria,** as sete. Lua puro, com comentário, e o código aparece na página ("Ver o código"): ler a biblioteca também é estudo. São 104 funções; cada uma traz no comentário a descrição e uma chamada pronta, e é dali que saem as sugestões do editor, a caixa do mouse, os avisos ("quimica não tem presao. Você quis dizer pressao?") e a lista com o botão "Usar".
+- [x] **Um exemplo por tópico,** os 38, abertos pela aba Lua do tópico, cada um com uma pergunta para prever antes de rodar. Uma linha como `local T = 300 -- temperatura (K): 100 a 900, passo 50` vira um controle deslizante, que troca o número no código e roda de novo. Os candidatos daqui entraram: titulação, viga com cortante e momento, somas parciais, Dijkstra na ordem em que fixa os nós, e a fronteira de decisão (com a rede que resolve o XOR). Também dá para começar do zero.
+- [x] **Limites, decididos:** 10 s por programa (há "Parar"), 2 milhões de itens na memória, 1 000 linhas de texto, 50 gráficos e tabelas, 60 000 números e 200 quadros por saída. Passou de um deles, o erro diz qual e em que linha (o laço sem fim também: "Linha 3: passou de 10 segundos. Tem um laço que nunca termina?"), e o que já tinha saído continua na tela, porque pôr `print` dentro do laço é como se acha o erro. Nada fica salvo: o que a pessoa mudou vale enquanto a página está aberta, e recarregar volta ao original. Nenhum programa vem pelo endereço, só o nome do exemplo.
+- **Verificado:** o `npm test` compara cada biblioteca com os motores das simulações em 512 contas (vistas ortográficas, 60 disputas de BGP, episódios inteiros de Q-learning…), roda os 38 exemplos no menor e no maior valor de cada controle, confere o desenho em três larguras (nada fora do quadro nem encavalado) e roda a chamada pronta de cada função. O E2E (`ONLY=playground`) abre os 38 a 412 e a 320 px e passa por controle, erro, laço sem fim, memória cheia, sugestões, animação e imagem. No motor do Safari, os 38 também abrem, e o axe não acusa nada em 52 telas do playground, nos dois temas, no celular e no computador. **Falta** num celular de verdade.
+- **Fica para depois:** a biblioteca cresce junto com os tópicos novos. `deeplearniglua` e `allua` não foram usados: o `ect.dl` ficou pequeno de propósito, para caber na leitura.
 
 ## 8. Critério de aceite do MVP
 
@@ -564,7 +548,7 @@ O site não tem conta nem servidor no GitHub Pages, mas lê coisas de fora no na
   - **defeito achado:** quem escolhesse o apelido "constructor" tinha o voto dado como feito, e a votação fechava sem ele.
   - `/termos` já dizia o que cada um vê do outro (IP, apelido, o que vai só para o host); entrou a anotação de 30 s ao voltar para a mesma party.
 - [x] **HTML injetado (24/12):** conferidos os dois `dangerouslySetInnerHTML` e quem chama o `Md` e a `Linha`. Só recebem texto de `src/content`; o script do tema é uma constante. Nada digitado, lido de arquivo ou vindo da rede chega neles.
-- [x] **Lua Lab (24/12):** o relógio de 4 s já matava o laço infinito, mas não protegia a memória: `while true do s = s .. s end` passava de 5 GB e derrubava a aba. Agora um texto para em 16 MB com "texto grande demais" e o número da linha (medido no Chrome: pico de 385 MB). A VM perdeu `package`, `require`, `dofile`, `loadfile`, `io` e `debug`: em navegador, essas funções do fengari buscam arquivos pela rede, e uma delas roda JavaScript de qualquer endereço. **Sobra:** encher uma tabela sem parar chega a uns 1,2 GB nos 4 s, num computador.
+- [x] **Lua Lab (24/12):** o relógio de 4 s já matava o laço infinito, mas não protegia a memória: `while true do s = s .. s end` passava de 5 GB e derrubava a aba. Agora um texto para em 16 MB com "texto grande demais" e o número da linha (medido no Chrome: pico de 385 MB). A VM perdeu `package`, `require`, `dofile`, `loadfile`, `io` e `debug`: em navegador, essas funções do fengari buscam arquivos pela rede, e uma delas roda JavaScript de qualquer endereço. Em 25/12, com os 10 s do playground, faltava o resto: uma lista que cresce sem parar passava de 2 GB, e com a memória de um celular a aba caía, levando o código junto. Agora o programa inteiro tem teto (2 milhões de itens), e para em 1,6 s com "memória cheia: tem uma lista que cresce sem parar?" e a linha (medido no Chrome: a aba inteira fica em 0,5 GB).
 - [x] **CSP (24/12):** cada página do site estático leva uma política em `<meta>`, posta depois do build por `scripts/csp.mjs`: só roda script do próprio build (arquivo do site ou hash do que está no HTML), conexão só com o próprio site e com os relays (`wss:`), nada de `<object>`, `<iframe>` ou formulário para fora. O E2E roda sobre a pasta `out/` com `E2E_ESTATICO=1`, e violação da política conta como erro.
 - [x] **Dependências (24/12):** o `npm audit` acusava 3 pacotes, um deles crítico (Next 16.1.6). No GitHub Pages não há servidor, então o site no ar não era atingido; quem roda `npm run dev` ou `npm run serve`, que escutam na rede toda, era. Next 16.5.3, PostCSS 8.5.23 e sharp 0.35.6: `npm audit` zerado. Trystero, fengari, KaTeX e React sem aviso. **Falta** rodar no Termux: depois do `git pull`, `npm install`. O Dependabot de segurança se liga em Settings → Code security do repositório; vale a pena, porque só abre PR quando sai uma correção.
 - [x] ~~**API fora do Pages:**~~ a API saiu em 17/12; a correção do Lua Lab é no navegador (seção 20).
