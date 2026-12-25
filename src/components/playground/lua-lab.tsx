@@ -233,7 +233,7 @@ export function LuaLab({ p, spec }: { p: PublicProblem; spec: LuaSpec }) {
             <div className="px-2 py-1 text-stat">end</div>
           </div>
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-semibold uppercase text-muted-foreground">Blocos disponíveis</h3>
+            <h2 className="text-xs font-semibold uppercase text-muted-foreground">Blocos disponíveis</h2>
             {placed.length > 0 && (
               <button onClick={() => setPlaced([])} className="flex items-center gap-1 text-xs text-muted-foreground">
                 <Eraser className="size-3" /> limpar

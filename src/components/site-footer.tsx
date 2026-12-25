@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import { Info } from "@/components/ui/info";
 import { repositorio } from "@/content/apoio";
 

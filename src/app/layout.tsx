@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { antesDaPintura } from "@/lib/antes-da-pintura";
 import { ReviewBadge } from "@/components/review-badge";
 import { SiteFooter } from "@/components/site-footer";
 import { LivroToggle } from "@/components/livro/livro-toggle";
@@ -11,9 +12,10 @@ import { IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Serif } from "next/font/google";
 
 // IBM Plex: a família de terminal e manual técnico das referências retrô. O next/font baixa os
 // arquivos no build e serve do próprio site, então nenhuma fonte vem de outro serviço (Termos, seção 4).
+// Cada peso são uns 20 KB que toda página baixa antes de mais nada: só entram os usados, e a Mono vem só onde há código.
 const plexSans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-plex-sans", display: "swap" });
-const plexSerif = IBM_Plex_Serif({ subsets: ["latin"], weight: ["500", "600"], variable: "--font-plex-serif", display: "swap" });
-const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap" });
+const plexSerif = IBM_Plex_Serif({ subsets: ["latin"], weight: ["600"], variable: "--font-plex-serif", display: "swap" });
+const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap", preload: false });
 
 export const metadata: Metadata = {
   title: { default: "Caderno do Davi", template: "%s · Caderno do Davi" },
@@ -32,17 +34,13 @@ export const viewport: Viewport = {
   ],
 };
 
-// Aplica o tema antes da pintura (evita flash). Padrão: preferência do sistema.
-// O script é uma constante escrita aqui, sem nada vindo de usuário ou de conteúdo: não há risco de XSS.
-const themeScript = `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
-
 // Largura: no celular tudo ocupa a tela. Do notebook para cima a casca vai até `max-w-shell`
 // e cada página escolhe a própria largura; texto corrido fica em `max-w-3xl`, cerca de 75 caracteres por linha.
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" suppressHydrationWarning className={`${plexSans.variable} ${plexSerif.variable} ${plexMono.variable}`}>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: antesDaPintura }} />
       </head>
       <body className="flex min-h-dvh flex-col">
         <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">

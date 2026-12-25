@@ -138,6 +138,9 @@
   h1 { @apply font-serif font-semibold tracking-tight; }
 }
 
+/* Quem já usou a Grade não vê o começo da primeira visita piscar enquanto a página carrega (src/lib/antes-da-pintura.ts) */
+html[data-grade-espera] [data-grade-app]:not([data-grade-pronta]) [data-depende] { visibility: hidden; }
+
 /* Texto de estudo: largura de leitura confortável, sem frescura */
 .prose-study p { @apply leading-relaxed my-2; }
 .prose-study ul { @apply list-disc pl-5 my-2 space-y-1; }

@@ -1,6 +1,7 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import { ehEstrutura, type EstruturaId } from "@/content/grade/tipos";
+import { GRADE_KEY } from "@/lib/antes-da-pintura";
 import { MAX_PREFERIDOS } from "@/lib/docentes";
 import type { PerfilId, Situacao } from "@/lib/grade";
 
@@ -34,7 +35,6 @@ export interface GradeState {
   comecou?: boolean; // já passou pelo "Comece por aqui": quem está no 1º semestre não tem nada para marcar
 }
 
-export const GRADE_KEY = "caderno:grade:v1";
 export const gradeVazia: GradeState = { estrutura: "generalista", marcas: {}, meta: 4, chMax: 0, periodos: 0, pManual: false, contarAtual: false, contarCursando: true, perfil: "adequado", linhas: [] };
 
 let cache: GradeState | null = null;

@@ -120,14 +120,18 @@ export function Perguntas({ g, st, ir }: { g: Grade; st: GradeState; ir: (d: Des
   );
 }
 
-/** A primeira visita dura até a pessoa tocar em Pronto, mesmo depois da primeira marca: ela não some no meio do caminho. */
-export function usePrimeiraVez(st: GradeState, pronto: boolean): [boolean, () => void] {
+/**
+ * A primeira visita dura até a pessoa tocar em Pronto, mesmo depois da primeira marca: ela não some no meio do caminho.
+ * No HTML estático é sempre a primeira visita, para o começo já estar na tela quando o JavaScript chega.
+ */
+export function usePrimeiraVez(st: GradeState): [boolean, () => void] {
+  const leu = useSyncExternalStore(semAssinatura, () => true, () => false); // o que está salvo só existe no navegador
   const [saiu, setSaiu] = useState(false);
   const [comecouAgora, setComecouAgora] = useState<boolean | null>(null);
   const vazia = Object.keys(st.marcas).length === 0 && st.linhas.length === 0 && !st.comecou;
-  if (pronto && comecouAgora === null) setComecouAgora(vazia);
+  if (leu && comecouAgora === null) setComecouAgora(vazia);
   return [
-    pronto && !saiu && comecouAgora === true && !st.comecou,
+    !leu || (!saiu && (comecouAgora ?? vazia) && !st.comecou),
     () => {
       setSaiu(true);
       setGrade({ comecou: true });

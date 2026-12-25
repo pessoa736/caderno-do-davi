@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import { RotaAntiga } from "@/components/rota-antiga";
 
 export default function NotFound() {

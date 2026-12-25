@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import type { Question } from "@/content/types";
 import type { Exercise } from "@/content/exercises";
 import { dueIds, recordAnswer, resetAll, today, useProgress } from "@/lib/progress";

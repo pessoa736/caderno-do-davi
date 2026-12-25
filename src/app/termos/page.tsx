@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import { MB_APARELHO } from "@/lib/sem-internet";
 import { avisarErro, repositorio } from "@/content/apoio";
 

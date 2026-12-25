@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import { ChevronDown } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Info } from "@/components/ui/info";
@@ -30,7 +30,7 @@ export function GradeApp() {
   const [destino, setDestino] = useState<(Destino & { n: number }) | null>(null);
   const [pronto, setPronto] = useState(false);
   const [ajustes, setAjustes] = useState(false);
-  const [primeira, terminarPrimeira] = usePrimeiraVez(st, pronto);
+  const [primeira, terminarPrimeira] = usePrimeiraVez(st);
   useEffect(() => {
     const ler = () => {
       const h = location.hash.slice(1);
@@ -58,7 +58,7 @@ export function GradeApp() {
   const trocarEstrutura = (id: EstruturaId) => setGrade({ estrutura: id }, `Estrutura trocada para ${estruturas[id].nome}.`);
 
   return (
-    <div className="space-y-6" data-grade-pronta={pronto || undefined}>
+    <div className="space-y-6" data-grade-app data-grade-pronta={pronto || undefined}>
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-x-8">
         <div className="contents lg:block lg:space-y-5">
           <div className="space-y-2">
@@ -72,12 +72,12 @@ export function GradeApp() {
             </p>
           </div>
           {/* na primeira visita a estrutura vem antes, porque é ela que diz quais são as matérias de cada semestre */}
-          <div className={primeira ? "order-3" : "order-2"}>
+          <div className={primeira ? "order-3" : "order-2"} data-depende>
             {primeira ? <PrimeiraVez g={g} st={st} pronto={terminarPrimeira} /> : <Perguntas g={g} st={st} ir={responder} />}
           </div>
         </div>
 
-        <div className={primeira ? "order-2" : "order-3"}>
+        <div className={primeira ? "order-2" : "order-3"} data-depende>
           {/* no celular, depois da primeira visita, estrutura e histórico ficam recolhidos: quase ninguém mexe neles de novo */}
           {!primeira && (
             <button
@@ -143,7 +143,7 @@ export function GradeApp() {
         </div>
       </div>
 
-      <Tabs value={aba} onValueChange={ir} className="scroll-mt-12 gap-4" data-abas-grade>
+      <Tabs value={aba} onValueChange={ir} className="scroll-mt-12 gap-4" data-abas-grade data-depende>
         <div className="sticky top-12 z-30 -mx-3 border-b bg-background/95 px-3 py-2 backdrop-blur sm:-mx-4 sm:px-4">
           <TabsList className="grid h-11 w-full grid-cols-4 sm:inline-grid sm:w-auto">
             {ABAS.map((a) => (

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import type { Metadata } from "next";
 import { problems } from "@/content/problems";
 import { luaSpecs } from "@/content/problems/lua";

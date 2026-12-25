@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import type { Subject } from "@/content/types";
 import { subjectColor } from "@/content/registry";
 
@@ -28,7 +28,7 @@ export function TopicList({ subject: s, current, className = "" }: { subject: Su
                         aria-current={here ? "page" : undefined}
                         className={`flex gap-2 rounded-md px-2 py-1.5 leading-snug hover:bg-accent ${here ? "bg-accent font-medium text-foreground" : "text-muted-foreground"}`}
                       >
-                        <span className="w-5 shrink-0 text-right tabular-nums opacity-70">{pos.get(slug)! + 1}.</span>
+                        <span className="w-5 shrink-0 text-right tabular-nums">{pos.get(slug)! + 1}.</span>
                         <span>{t.title}</span>
                       </Link>
                     </li>

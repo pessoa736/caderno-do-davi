@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import type { Subject } from "@/content/types";
 import { subjectBg, subjectColor } from "@/content/registry";
 import { categorias } from "@/content/categorias";

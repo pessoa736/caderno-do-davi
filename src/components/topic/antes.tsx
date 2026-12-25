@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import type { Subject, Topic } from "@/content/types";
 import { Linha } from "@/lib/md";
 
@@ -59,7 +59,9 @@ export function DoZero({ subject }: { subject: Subject }) {
     .filter((g) => g.itens.length);
   return (
     <details id="do-zero" className="max-w-3xl scroll-mt-20 rounded-lg border px-3 py-2 text-sm">
-      <summary className="cursor-pointer font-medium">Começando do zero: o que a matéria supõe que você já viu</summary>
+      <summary className="cursor-pointer font-medium">
+        <h2 className="inline">Começando do zero</h2>: o que a matéria supõe que você já viu
+      </summary>
       <p className="mt-2 text-muted-foreground">Um lembrete por linha, na ordem das aulas. Se algum não fizer sentido, comece por ele.</p>
       <div className="mt-3 space-y-4">
         {grupos.map(({ t, itens }) => (

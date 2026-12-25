@@ -80,6 +80,10 @@ if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set
   const tabs = await ev(`[...document.querySelectorAll("[role=tab]")].map(x=>x.innerText.trim()).join("|")`);
   check(`rota ${t}: sem erro de runtime`, errCount() === e0, errors.slice(e0).join(" || "));
   check(`rota ${t}: sem rolagem horizontal`, sw <= VW, `scrollWidth=${sw} > ${VW}`);
+  // quem ouve a página em vez de ver anda pelos títulos: um h1, e nenhum nível pulado
+  const niveis = await ev(`[...document.querySelectorAll("main :is(h1,h2,h3,h4,h5,h6)")].map(h=>[Number(h.tagName[1]),h.textContent.trim().slice(0,40)])`);
+  const pulo = niveis.find(([n], i) => n > (niveis[i - 1]?.[0] ?? 0) + 1);
+  check(`rota ${t}: títulos em ordem`, !pulo && niveis.filter(([n]) => n === 1).length === 1, JSON.stringify(pulo ?? niveis.filter(([n]) => n === 1)));
   if (isTopic) {
     const quer = ajudas.get(t);
     const tem = await ev(`({antes:document.querySelectorAll("#ler-antes dt").length,pausas:document.querySelectorAll("details[data-pausa]").length,exemplos:document.querySelectorAll("[data-exemplo]").length,abertas:document.querySelectorAll("#ler-antes[open],details[data-pausa][open]").length})`);
@@ -103,6 +107,37 @@ if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set
   }
 }
 if (only("rotas")) {
+// dados do celular: as páginas dos outros links só vêm quando a pessoa encosta num deles (src/components/ui/link.tsx)
+{
+  const buscas = () => ev(`performance.getEntriesByType("resource").filter(r=>/[?&]_rsc=/.test(r.name)).map(r=>decodeURIComponent(new URL(r.name).pathname))`);
+  for (const t of ["/", "/quimica", "/quimica/gases-ideais", "/grade"]) {
+    await go(t, 2500);
+    const antes = await buscas();
+    check(`links ${t}: nenhuma outra página é buscada antes do toque`, Array.isArray(antes) && antes.filter((p) => !p.startsWith(t === "/" ? "/__next" : t)).length === 0, JSON.stringify(antes).slice(0, 300));
+  }
+  await go("/", 1500);
+  const dedo = await ev(`(()=>{const a=[...document.querySelectorAll("main a")].find(a=>a.getAttribute("href").endsWith("/quimica"));a.scrollIntoView({block:"center"});const r=a.closest("[class*=relative]")?.getBoundingClientRect()??a.getBoundingClientRect();return {x:Math.round(r.x+r.width/2),y:Math.round(r.y+20)}})()`);
+  await sleep(100);
+  await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [dedo] }); await sleep(900);
+  const depois = await buscas();
+  check("links: encostar no cartão já busca a página dele", depois.some((p) => p.startsWith("/quimica")), JSON.stringify(depois).slice(0, 300));
+  await cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  check("links: soltar o dedo abre a página", (await waitFor(`location.pathname.endsWith("/quimica")&&/Química/.test(document.querySelector("h1")?.innerText||"")`, 6000)) === true, await ev("location.href"));
+}
+// nada pula enquanto a página carrega (CLS abaixo de 0,1), nem na Grade de quem já marcou matérias ou veio por um link para uma aba
+{
+  const PULOS = `window.__pulos=0;new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)window.__pulos+=e.value}).observe({type:"layout-shift",buffered:true})`;
+  const { identifier } = (await cdp("Page.addScriptToEvaluateOnNewDocument", { source: PULOS })).result;
+  const usada = JSON.stringify({ estrutura: "generalista", marcas: { ECT3101: "feita", ECT3102: "feita" }, perfil: "adequado", meta: 4, chMax: 0, linhas: [], comecou: true });
+  for (const [nome, t, grade] of [["início", "/", null], ["matéria", "/quimica", null], ["tópico", "/calculo-2/gradiente-e-plano-tangente", null], ["Lua Lab", "/lua/quimica-massa-molar", null], ["Revisão", "/revisao", null], ["Grade, primeira visita", "/grade", null], ["Grade de quem já marcou", "/grade", usada], ["Grade, link para o Plano", "/grade#plano", usada]]) {
+    await go("/sobre", 400); await ev(`(${JSON.stringify(grade)}?localStorage.setItem("caderno:grade:v1",${JSON.stringify(grade ?? "")}):localStorage.removeItem("caderno:grade:v1"),true)`);
+    await go(t, 2200);
+    const p = await ev("window.__pulos");
+    check(`carregar ${nome}: a página não pula`, typeof p === "number" && p < 0.1, `CLS ${typeof p === "number" ? p.toFixed(3) : JSON.stringify(p)}`);
+  }
+  await ev(`localStorage.removeItem("caderno:grade:v1")`);
+  await cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+}
 await go("/"); await shot("home");
 await go("/quimica"); await shot("subject");
 await go("/lua"); await shot("playground-index");
@@ -1415,6 +1450,7 @@ if (only("grade")) {
 
   // detalhe: pré-requisito com nome e ementa carregada sob demanda
   await tap(`(b)=>b.closest("li")?.dataset.code==="ECT3302"`, "[data-nivel] li button[aria-expanded]");
+  await waitFor(`/Turmas de \\d{4}/.test(document.querySelector('[data-detalhe="ECT3302"]')?.innerText??"")`); // as turmas chegam depois e empurram o resto
   await tap(`(s)=>s.closest("[data-mais]")?.dataset.mais==="ECT3302"`, "[data-mais] summary");
   const det = await waitFor(`(()=>{const d=document.querySelector('[data-detalhe="ECT3302"]');return d && /Equivalências/.test(d.innerText) && !/carregando/.test(d.innerText) ? d.innerText : null})()`);
   check("grade: Cálculo II mostra Cálculo I (ECT3207) como pré-requisito e a ementa", det && /Cálculo Diferencial e Integral I \(ECT3207\)/.test(det) && /Séries de potência/i.test(det), String(det).slice(0, 300));

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import type { MindNode } from "@/content/types";
 import { MindMap } from "@/components/topic/mind-map";
 import { Chip, alternar } from "@/components/ui/chip";

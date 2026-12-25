@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import type { Subject } from "@/content/types";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { TopicProgress } from "@/components/topic-progress";

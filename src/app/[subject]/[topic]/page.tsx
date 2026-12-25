@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getTopic, subjects, subjectColor } from "@/content/registry";
@@ -251,7 +251,7 @@ export default async function TopicPage({ params }: P) {
           <span />
         )}
         {next && (
-          <Link href={`/${s.id}/${next.slug}`} className="col-start-2 flex min-h-11 items-center justify-end gap-1 rounded-md px-2 py-1.5 text-right text-sm font-medium hover:bg-accent">
+          <Link adiantado href={`/${s.id}/${next.slug}`} className="col-start-2 flex min-h-11 items-center justify-end gap-1 rounded-md px-2 py-1.5 text-right text-sm font-medium hover:bg-accent">
             <span>{next.title}</span>
             <ChevronRight className="size-4 shrink-0" />
           </Link>
