@@ -293,6 +293,23 @@ export function entradaDoPerfil(g: Grade, base: Pick<EntradaPlano, "feitas" | "q
   return entradasDosPerfis(g, base)[perfil];
 }
 
+/**
+ * As outras estruturas do curso, para as sugestões, com o nome do jeito que entra na frase "obrigatória na …". O diurno e o
+ * noturno da mesma ênfase são uma só, e o outro turno da estrutura da pessoa não é outra.
+ */
+export function outrasEstruturas(todas: Estrutura[], atual: Estrutura): ContextoSugestao["outras"] {
+  const semTurno = (n: string) => n.replace(/ (diurno|noturno)$/, "");
+  const por = new Map<string, Set<string>>();
+  for (const e of todas) {
+    const n = semTurno(e.nome);
+    if (n === semTurno(atual.nome)) continue;
+    const s = por.get(n) ?? new Set<string>();
+    e.obrigatorias.forEach((o) => s.add(o.code));
+    por.set(n, s);
+  }
+  return [...por].map(([n, s]) => ({ nome: n === "Generalista" ? "estrutura generalista" : `ênfase em ${n}`, obrigatorias: [...s] }));
+}
+
 export interface Vaga {
   code: string; // código real ou "OPT-n" para optativa a escolher
   name: string;

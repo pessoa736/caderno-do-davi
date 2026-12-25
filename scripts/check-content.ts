@@ -1738,7 +1738,8 @@ let nEx = 0;
     }
 
     // contexto de sugestão: as obrigatórias da outra estrutura, sem notas, como quem ainda não pôs o histórico
-    const ctx = { notas: {} as Record<string, number>, outras: Object.values(D.estruturas).filter((x) => x.id !== e.id).map((x) => ({ nome: x.nome, obrigatorias: x.obrigatorias.map((o) => o.code) })) };
+    const ctx = { notas: {} as Record<string, number>, outras: G.outrasEstruturas(Object.values(D.estruturas), e) };
+    if (ctx.outras.length !== 14 || ctx.outras.some((o) => /diurno|noturno/.test(o.nome) || !/^(ênfase em [A-Z]|estrutura generalista$)/.test(o.nome))) err(`${pre} outras estruturas: ${ctx.outras.map((o) => o.nome).join(", ")}`);
 
     // perfis de ritmo: do zero, com metade das obrigatórias feitas e no meio do curso, com 14 pagas e 6 sendo pagas, o
     // caso em que Adequado e Trabalho davam o mesmo plano. Cada perfil respeita os tetos, não viola requisito, acaba

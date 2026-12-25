@@ -1444,7 +1444,7 @@ if (only("grade")) {
       if (String(l.nota).trim() && Number.isFinite(n)) notas[l.code] = n;
       nomes[l.code] = l.nome;
     }
-    const outras = Object.values(D.estruturas).filter((e) => e.id !== g.estrutura.id).map((e) => ({ nome: e.id === "generalista" ? "estrutura generalista" : e.nome.charAt(0).toLowerCase() + e.nome.slice(1), obrigatorias: e.obrigatorias.map((o) => o.code) }));
+    const outras = G.outrasEstruturas(Object.values(D.estruturas), g.estrutura);
     return { notas, outras, nomes };
   };
   const naArvore = new Set(arv?.codes ?? []);
@@ -1761,7 +1761,7 @@ if (only("grade")) {
   {
     const comp = G.montarGrade(D.estruturas.computacao, D.componentes);
     const feitasE = ["ECT3101", "ECT3102", "ECT3103", "ECT3104", "ECT3105", "ECT3106", "ECT3107", "ECT3108", "DCO3002", "ECT3201", "ECT3202", "ECT3205", "ECT3207", "ECT3305", "ECT3302", "ECT3308", "ECT3695", "ECT3307", "ECT3414", "ECT3206"].filter((c) => comp.itens.has(c));
-    const outrasE = [{ nome: "estrutura generalista", obrigatorias: D.estruturas.generalista.obrigatorias.map((o) => o.code) }];
+    const outrasE = G.outrasEstruturas(Object.values(D.estruturas), D.estruturas.computacao);
     const entsE = G.entradasDosPerfis(comp, { feitas: feitasE, quero: [], ...abertasDe(comp), sugerir: { notas: {}, outras: outrasE, nomes: {} } });
     const pI = G.planejar(comp, entsE.impossivel), pS = G.planejar(comp, entsE.semvida);
     const igualNoMotor = JSON.stringify(pI.semestres.map((s) => s.map((v) => v.code).sort())) === JSON.stringify(pS.semestres.map((s) => s.map((v) => v.code).sort()));

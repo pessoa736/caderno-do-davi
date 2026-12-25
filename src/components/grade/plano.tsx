@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { Info } from "@/components/ui/info";
 import { cn } from "@/lib/utils";
-import { entradasDosPerfis, planejar, satisfaz, PERFIS, type ContextoSugestao, type EntradaPlano, type Grade, type Item, type PerfilRitmo, type Plano as PlanoT, type Vaga } from "@/lib/grade";
+import { entradasDosPerfis, outrasEstruturas, planejar, satisfaz, PERFIS, type ContextoSugestao, type EntradaPlano, type Grade, type Item, type PerfilRitmo, type Plano as PlanoT, type Vaga } from "@/lib/grade";
 import { marcar, setGrade, type GradeState, type Marca } from "@/lib/grade-store";
 import { situacaoDoSemestre } from "@/lib/horario";
 import { encaixe, turmasNoPlano } from "@/lib/plano-turmas";
@@ -340,9 +340,7 @@ export function Plano({ g, st, destino }: { g: Grade; st: GradeState; destino?: 
       if (l.nota.trim() && Number.isFinite(n)) notas[l.code] = n;
       nomes[l.code] = l.nome;
     }
-    const outras = Object.values(estruturas)
-      .filter((e) => e.id !== g.estrutura.id)
-      .map((e) => ({ nome: e.id === "generalista" ? "estrutura generalista" : e.nome.charAt(0).toLowerCase() + e.nome.slice(1), obrigatorias: e.obrigatorias.map((o) => o.code) }));
+    const outras = outrasEstruturas(Object.values(estruturas), g.estrutura);
     return { notas, outras, nomes };
   }, [st.linhas, g]);
   // os perfis dependem uns dos outros, porque cada um tenta terminar depois do mais pesado, então saem todos juntos
