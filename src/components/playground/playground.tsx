@@ -33,12 +33,20 @@ interface Resultado {
   parado?: boolean;
 }
 
+/** O que o print escreveu. Comprido, rola dentro da caixa. */
+function Texto({ texto }: { texto: string }) {
+  const longo = texto.length > 700 || texto.split("\n").length > 18;
+  return (
+    <pre className="max-h-96 overflow-auto rounded-lg bg-muted/40 p-3 font-mono text-[13px] leading-5 whitespace-pre-wrap [overflow-wrap:anywhere]" tabIndex={longo ? 0 : undefined} data-saida-texto>
+      {alinhar(texto)}
+    </pre>
+  );
+}
+
 function Saida({ saida }: { saida: SaidaLua[] }) {
   return saida.map((s, i) =>
     "texto" in s ? (
-      <pre key={i} className="overflow-x-auto rounded-lg bg-muted/40 p-3 font-mono text-[13px] leading-5 whitespace-pre-wrap [overflow-wrap:anywhere]" data-saida-texto>
-        {alinhar(s.texto.join("").replace(/\n$/, ""))}
-      </pre>
+      <Texto key={i} texto={s.texto.join("").replace(/\n$/, "")} />
     ) : "tabela" in s ? (
       <Tabela key={i} cabecalho={s.tabela.cabecalho} linhas={s.tabela.linhas} />
     ) : (
@@ -238,7 +246,7 @@ export function Playground({ grupos }: { grupos: GrupoExemplos[] }) {
               ))}
             </div>
           )}
-          {r && <Saida saida={r.saida} />}
+          {/* antes da saída: a página rola até aqui, e o erro tem de ser a primeira coisa à vista */}
           {r?.erro && (
             <div className="rounded-lg border border-bad/50 bg-bad/10 p-3 text-sm" role="alert" data-erro>
               {r.erro.linha !== undefined && (
@@ -250,6 +258,7 @@ export function Playground({ grupos }: { grupos: GrupoExemplos[] }) {
               {r.erro.msg}
             </div>
           )}
+          {r && <Saida saida={r.saida} />}
           {r?.parado && <p className="text-sm text-muted-foreground" role="status">Parado.</p>}
           {r && !r.erro && !r.parado && !r.saida.length && (
             <p className="text-sm text-muted-foreground" role="status">

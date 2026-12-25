@@ -1062,6 +1062,9 @@ if (only("playground")) {
   let t0 = Date.now(), v0 = (await estado()).vez;
   await setCode("local i = 1\nwhile i < 5 do\n  print(i)\nend"); await sleep(80); await tapText("Rodar"); r = await rodou(v0, 16000);
   check("playground: sem Parar, o laço para em 10 s, diz a linha e mostra o que já tinha saído", r.s === "erro" && r.erro === "Linha 3: passou de 10 segundos. Tem um laço que nunca termina?" && /^1\s+1\s+1/.test(r.texto) && Date.now() - t0 < 12500, `${Date.now() - t0} ms ${r.erro} ${r.texto.slice(0, 60)}`);
+  await sleep(700);
+  const vista = await ev(`(()=>{const e=document.querySelector("[data-erro]").getBoundingClientRect(),b=document.querySelector("[data-barra-lua]").getBoundingClientRect(),t=document.querySelector("[data-saida-texto]");return {topo:Math.round(e.top),fim:Math.round(e.bottom),barra:Math.round(b.top),alto:t.clientHeight,rola:t.scrollHeight>5000,foco:t.tabIndex===0}})()`);
+  check("playground: com mil linhas de texto, o erro fica à vista, e o texto rola na caixa dele", vista?.topo >= 0 && vista.fim <= vista.barra && vista.alto <= 384 && vista.rola && vista.foco, JSON.stringify(vista));
   t0 = Date.now(); v0 = (await estado()).vez;
   await setCode("while true do pcall(function() while true do end end) end"); await sleep(80); await tapText("Rodar"); r = await rodou(v0, 16000);
   check("playground: um laço que engole o erro é parado por fora", r.s === "erro" && r.erro === "Passou de 10 segundos. Tem um laço que nunca termina?" && Date.now() - t0 < 14000, `${Date.now() - t0} ms ${r.erro}`);
