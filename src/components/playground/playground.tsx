@@ -27,6 +27,7 @@ const ZERO = "do-zero"; // a tela em branco também é uma escolha
 const todos: Record<string, Exemplo> = { ...exemplos, [ZERO]: { desafio: "", codigo: "" } };
 
 interface Resultado {
+  vez: number;
   saida: SaidaLua[];
   erro?: { linha?: number; msg: string };
   parado?: boolean;
@@ -60,6 +61,7 @@ export function Playground({ grupos }: { grupos: GrupoExemplos[] }) {
   const saida = useRef<HTMLDivElement>(null);
   const mexidos = useRef<Record<string, string>>({}); // o que a pessoa mudou em cada exemplo, enquanto a página está aberta
   const rodando = useRef(false);
+  const vez = useRef(0);
   const fila = useRef<string | null>(null);
 
   /** Roda; se já há um programa rodando, guarda este para logo depois (arrastar um controle pede dezenas por segundo). */
@@ -73,8 +75,8 @@ export function Playground({ grupos }: { grupos: GrupoExemplos[] }) {
     for (let proximo: string | null = c; proximo !== null; ) {
       fila.current = null;
       const x = await rodarPrograma(proximo, fontes);
-      setR({ saida: x.saida, parado: x.parado, erro: x.erro === undefined ? undefined : lerErro(x.erro) });
-      proximo = x.parado ? null : fila.current;
+      setR({ vez: ++vez.current, saida: x.saida, parado: x.parado, erro: x.erro === undefined ? undefined : lerErro(x.erro) });
+      proximo = fila.current;
     }
     rodando.current = false;
     clearTimeout(t);
@@ -207,7 +209,14 @@ export function Playground({ grupos }: { grupos: GrupoExemplos[] }) {
         {/* no celular a barra fica presa embaixo da tela enquanto se lê o código e a saída */}
         <div data-barra-lua className="sticky bottom-2 z-20 order-last flex gap-2 rounded-xl border bg-background/95 p-2 shadow-lg backdrop-blur lg:col-start-1 lg:row-start-2 lg:self-start">
           {demora ? (
-            <Button variant="secondary" className="h-11 flex-1" onClick={pararLivre}>
+            <Button
+              variant="secondary"
+              className="h-11 flex-1"
+              onClick={() => {
+                fila.current = null; // parar é parar tudo, e não só o programa da vez
+                pararLivre();
+              }}
+            >
               <Square /> Parar
             </Button>
           ) : (
@@ -220,7 +229,7 @@ export function Playground({ grupos }: { grupos: GrupoExemplos[] }) {
           </Button>
         </div>
 
-        <div ref={saida} className="min-w-0 scroll-mt-20 space-y-3 lg:row-span-3" data-saida={r ? (r.erro ? "erro" : r.parado ? "parado" : "ok") : "rodando"}>
+        <div ref={saida} className={`min-w-0 scroll-mt-20 space-y-3 lg:row-span-3 ${r ? "" : "min-h-[30rem]"}`} data-saida={r ? (r.erro ? "erro" : r.parado ? "parado" : "ok") : "rodando"} data-vez={r?.vez}>
           <h2 className="sr-only">Saída</h2>
           {ks.length > 0 && (
             <div className="space-y-2 rounded-xl border p-3" data-controles>

@@ -202,7 +202,7 @@ export const traduzir = (m: string) =>
 
 /** Erro do playground ("codigo:12: mensagem") em linha e mensagem. Se estourou dentro de uma biblioteca, diz em qual. */
 export function lerErro(e: string): { linha?: number; msg: string } {
-  const m = e.match(/^codigo:(\d+):\s*([\s\S]*)$/);
+  const m = e.match(/^(?:codigo:\d+:\s*)*codigo:(\d+):\s*([\s\S]*)$/); // uma corrotina repassa o erro com a linha dela na frente
   const resto = m ? m[2] : e;
   const dentro = resto.match(/^ect\.(\w+):\d+:\s*([\s\S]*)$/);
   const msg = dentro ? `${traduzir(dentro[2])} (dentro de ${dentro[1]}: confira os valores que você passou)` : traduzir(resto);
@@ -605,6 +605,10 @@ export function avisos(code: string, defs = "", libs: BibliotecaDoc[] = []): Avi
       const cls = tipos.classes.get(u);
       if (cls && !cls.some((c) => c.nome === t.s))
         add(t, `${u} não tem o campo ${t.s} (tem ${cls.map((c) => c.nome).join(", ")}).${quisDizer(t.s, cls.map((c) => c.nome))}`);
+      continue;
+    }
+    if (atribui(k) && toks[k + 2]?.s !== "require" && (Object.hasOwn(LIBS, t.s) || libs.some((l) => l.nome === t.s))) {
+      add(t, `${t.s} já é uma biblioteca: use outro nome, senão ela some.`);
       continue;
     }
     if (declarados.has(t.s)) continue;

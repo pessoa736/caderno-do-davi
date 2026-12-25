@@ -1,14 +1,14 @@
 import fengari from "fengari";
-import { luaG_runerror } from "fengari/src/ldebug.js";
-import { TValue } from "fengari/src/lobject.js";
-import { checkSyntax, limitarTexto, rodarLivre, runLua } from "../lib/lua-harness";
+import lapi from "fengari/src/lapi.js";
+import { TString } from "fengari/src/lstring.js";
+import { checkSyntax, limitarMemoria, rodarLivre, runLua } from "../lib/lua-harness";
 
-limitarTexto(TValue, luaG_runerror);
+limitarMemoria(TString, lapi);
 
 type Pedido =
-  | { code: string; fn: string; cases: unknown[][] } // problema do Lua Lab: roda contra os casos
+  | { code: string; fn: string; cases: unknown[][]; segundos: number } // problema do Lua Lab: roda contra os casos
   | { check: string; id: number } // editor: só compila
-  | { livre: string; fontes: Record<string, string> }; // playground
+  | { livre: string; fontes: Record<string, string>; segundos: number }; // playground
 
 self.onmessage = (e: MessageEvent<Pedido>) => {
   const p = e.data;
@@ -18,7 +18,7 @@ self.onmessage = (e: MessageEvent<Pedido>) => {
     return;
   }
   try {
-    self.postMessage("livre" in p ? rodarLivre(fengari, p.livre, p.fontes) : runLua(fengari, p.code, p.fn, p.cases as never));
+    self.postMessage("livre" in p ? rodarLivre(fengari, p.livre, p.fontes, p.segundos) : runLua(fengari, p.code, p.fn, p.cases as never, p.segundos));
   } catch (err) {
     const motivo = String((err as Error)?.message ?? err);
     self.postMessage("livre" in p ? { saida: [], erro: motivo } : { fatal: motivo });

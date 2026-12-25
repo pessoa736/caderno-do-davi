@@ -590,9 +590,9 @@ let nEx = 0;
   ok(runLua(fengari, "x = = 1", "f", []).fatal !== undefined, "rodar código quebrado tem de dar erro fatal");
 
   // a VM não alcança a página: sem rede, sem arquivos e sem JavaScript, mesmo num código colado de outra pessoa
-  const { limitarTexto } = await import("../src/lib/lua-harness.ts");
+  const { limitarMemoria } = await import("../src/lib/lua-harness.ts");
   const interno = async <T,>(m: Promise<T>) => (await m as unknown as { default: T }).default; // CommonJS lido pelo node: tudo vem no default
-  limitarTexto((await interno(import("fengari/src/lobject.js"))).TValue, (await interno(import("fengari/src/ldebug.js"))).luaG_runerror);
+  limitarMemoria((await interno(import("fengari/src/lstring.js"))).TString, (await import("fengari/src/lapi.js")).default, 200_000); // um décimo do teto do site, para o teste não demorar
   const roda = (corpo: string) => runLua(fengari, `function f() ${corpo} end`, "f", [[]]).results?.[0];
   for (const x of ["require", "package", "dofile", "loadfile", "debug", "os.execute", "os.getenv", "os.exit", "os.remove", "io.open", "io.popen", "io.lines"])
     ok(roda(`return ${x} == nil`)?.value === true, `a VM do Lua Lab ainda tem ${x}`);
@@ -604,6 +604,23 @@ let nEx = 0;
     ok(/texto grande demais/.test(e) && performance.now() - t0 < 3000, `texto sem fim (${x}) deu "${e}" em ${Math.round(performance.now() - t0)} ms`);
   }
   ok(roda("local ok, m = pcall(function() local s = 'x' while true do s = s .. s end end) return tostring(ok) .. m")?.value === "falsecodigo:1: texto grande demais", "pcall do aluno não pega o erro de texto grande demais");
+  // laço sem fim: para no prazo, uma vez só para todos os casos, e diz a linha
+  ok(runLua(fengari, "function f()\n  while true do end\nend", "f", [[], [], []], 0.2).fatal === "linha 2: passou de 0.2 segundos. Tem um laço que nunca termina?", "laço sem fim não parou por dentro");
+  // e a memória inteira: o que se acumula para com erro de Lua e a linha; o que o programa joga fora não conta
+  for (const x of ["t[#t + 1] = { 1, 2 }", "table.insert(t, 1.5)", "t[#t + 1] = ('x'):rep(1e5) .. #t", "t[#t + 1] = function() return t end", "t[t] = {} t = t[t]", "coroutine.wrap(function() while true do t[#t + 1] = 1 end end)()"]) {
+    const e = roda(`local t = {} local raiz = t while true do ${x} end`)?.error ?? "";
+    ok(/^linha 1: (codigo:1: )?memória cheia/.test(e), `memória sem fim (${x}) deu "${e}"`);
+  }
+  ok(roda("local ok, m = pcall(function() local t = {} while true do t[#t + 1] = 1 end end) return m")?.value === "codigo:1: memória cheia: tem uma lista que cresce sem parar?", "pcall do aluno não pega o erro de memória");
+  ok(roda("local s = 0 for i = 1, 3e5 do local v = { i, 1 } s = s + v[2] end return s")?.value === 3e5, "tabela jogada fora contou como memória cheia");
+  ok(roda("local s = '' for i = 1, 5000 do s = s .. 'abcdefghij' end return #s")?.value === 50000, "texto jogado fora contou como memória cheia");
+  // variável com o nome de uma função do Lua (table = { 1 }) não tira a resposta de quem a criou
+  for (const x of ["table", "string", "math", "utf8", "type", "tostring", "pairs", "ipairs", "select", "pcall", "error", "print", "next"]) {
+    const r = runLua(fengari, `${x} = { 1 }\nfunction f(a) return { a / 2, b = "é" } end`, "f", [[5]]);
+    ok(JSON.stringify(r) === '{"results":[{"value":{"1":2.5,"b":"é"},"logs":[]}]}', `com ${x} = { 1 }: ${JSON.stringify(r)}`);
+  }
+  // metade de uma letra com acento não estraga a resposta
+  ok(JSON.stringify(roda(`print(("é"):sub(1, 1)) return ("né"):sub(1, 2) .. '"'`)) === '{"value":"n�\\"","logs":["�"]}', `letra cortada ao meio: ${JSON.stringify(roda(`return ("né"):sub(1, 2)`))}`);
   ok(/overflow/.test(roda("local function g(n) return 1 + g(n) end return g(1)")?.error ?? ""), "recursão sem fim não deu erro de pilha");
   // erro ao rodar, em português: a mensagem vem da própria VM, e nenhuma palavra em inglês pode sobrar
   for (const [corpo, quer] of [
@@ -716,6 +733,7 @@ let nEx = 0;
   const semRet = E.avisos(dEst + "\nfunction f(L, cargas, w)\n  local function g(x) return x end\n  local y = g(1)\nend");
   ok(semRet.length === 2 && semRet[1].msg === "y é criada e nunca usada." && semRet[0].msg === "f devia devolver Resultado|nil (---@return), mas não tem return.", `função sem return (o return da auxiliar não conta): ${JSON.stringify(semRet)}`);
   ok(E.avisos("local t = { a = 1, b = 2 == 2 }\nprint(t.a, string.format('%d', #t))\nlocal _ = 1").length === 0, "chave de tabela, comparação, biblioteca e _ não podem gerar aviso");
+  ok(E.avisos("local table = { 1, 2 }\nprint(table[1])").map((a) => a.msg).join() === "table já é uma biblioteca: use outro nome, senão ela some.", `variável com nome de biblioteca: ${JSON.stringify(E.avisos("local table = { 1, 2 }\nprint(table[1])"))}`);
 }
 
 // Cálculo II: respostas dos exercícios recalculadas por conta direta (somas longas, iterações), independente da escrita

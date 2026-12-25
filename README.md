@@ -32,7 +32,7 @@ Cada tópico é uma página com abas, na mesma ordem em todas as matérias:
 - **Quiz** — feedback explicativo; alimenta a **revisão espaçada** (Leitner, localStorage).
 - **Exercícios** — papel e lápis: resolve, digita o número ou marca o valor exato (15π/2, e³, √2/4), confere; a resolução abre por etapas.
 - **Curiosidades** — aplicações reais e curiosidades.
-- **Lua** (opcional) — o **Lua Lab**: a conta vira algoritmo. Monta o programa tocando em blocos (alguns são armadilhas; depois de dois erros, dá para ficar com menos blocos), lê a ideia em pseudocódigo, acha o erro num programa quase certo ou escreve no editor. Programar é uma sub-categoria, não o modelo do site.
+- **Lua** (opcional) — o **Lua Lab**: a conta vira algoritmo. Monta o programa tocando em blocos (alguns são armadilhas; depois de dois erros, dá para ficar com menos blocos), lê a ideia em pseudocódigo, acha o erro num programa quase certo ou escreve no editor. E o **playground** (`/lua/playground`): um programa por tópico que já roda, com uma biblioteca por matéria e saída em gráfico, tabela ou texto, para mudar os números e ver o que acontece. Programar é uma sub-categoria, não o modelo do site.
 
 As abas são navegação (o `#hash` guarda a aba); "Próxima etapa" no fim de cada uma sugere a ordem sem obrigar.
 
@@ -81,7 +81,7 @@ No Termux/Android os scripts chamam `node node_modules/...` direto (o shebang `/
 
 ### E2E (`npm run e2e`)
 
-`scripts/e2e/run.sh` sobe `next start` e **um** Chromium headless (viewport 412×892, toque real via CDP), roda `scripts/e2e/e2e.mjs` e derruba tudo ao sair, mesmo se o teste quebrar. Recusa rodar se a porta já responde (processo órfão) ou se o build é mais velho que o código — sem isso o teste passa contra o build antigo sem avisar. Capturas de tela em `.e2e/shots/`. `ONLY=lua npm run e2e` roda uma seção (`rotas`, `leitura`, `exercicios`, `lua`, `sims`, `varredura`, `grade`, `party`, `offline`). Precisa de Chromium (no Termux: `chromium-browser`, do tur-repo; outro binário via `CHROME=`).
+`scripts/e2e/run.sh` sobe `next start` e **um** Chromium headless (viewport 412×892, toque real via CDP), roda `scripts/e2e/e2e.mjs` e derruba tudo ao sair, mesmo se o teste quebrar. Recusa rodar se a porta já responde (processo órfão) ou se o build é mais velho que o código — sem isso o teste passa contra o build antigo sem avisar. Capturas de tela em `.e2e/shots/`. `ONLY=lua npm run e2e` roda uma seção (`rotas`, `leitura`, `exercicios`, `lua`, `playground`, `sims`, `varredura`, `grade`, `party`, `offline`). Precisa de Chromium (no Termux: `chromium-browser`, do tur-repo; outro binário via `CHROME=`).
 
 Para testar o site como ele vai para o GitHub Pages, com a política de segurança (CSP) que o `postbuild` põe em cada página:
 
@@ -93,7 +93,15 @@ A seção `offline` só roda assim: ela baixa a cópia, derruba o servidor dela 
 
 ## Correção do Lua Lab
 
-Tudo acontece no navegador, sem servidor. Cada problema vai para a página com 10 casos ou mais (entradas e saída esperada, calculadas no build a partir do gabarito em `reference`), e o código do aluno roda num Web Worker: o motor tem 8 s para carregar e o programa 4 s para terminar, então um laço infinito morre sem travar a aba. Dentro da VM não há `require`, `io`, `package` nem `debug`, e um texto não passa de 16 MB. A comparação usa tolerância relativa.
+Tudo acontece no navegador, sem servidor. Cada problema vai para a página com 10 casos ou mais (entradas e saída esperada, calculadas no build a partir do gabarito em `reference`), e o código do aluno roda num Web Worker: o motor tem 8 s para carregar e o programa 4 s para terminar (10 s no playground). O laço sem fim é parado dentro da VM, e o erro diz a linha; se nem isso bastar, a página mata o worker, e a aba não trava. Dentro da VM não há `require`, `io`, `package` nem `debug`. Um texto não passa de 16 MB, e tudo que o programa guarda, de uns 300 MB: aí ele para com "memória cheia" e o número da linha, em vez de derrubar a aba. A comparação usa tolerância relativa.
+
+## Playground e as bibliotecas `ect.*`
+
+As bibliotecas são os arquivos de `src/lua/ect/`, em Lua puro. A página as manda como texto para o worker, e o `require` da VM só conhece estas. `ect.plot` não desenha: anota figuras, tabelas e textos numa lista, que a página transforma em SVG.
+
+Para acrescentar uma função, escreva-a com os comentários que as outras têm (`--- o que faz`, `---@param`, `---@return` e `---@exemplo` com uma chamada pronta): as sugestões do editor, a lista da página e o `npm test` leem dali. O teste cobra documentação de tudo, roda a chamada pronta e, em `scripts/check-playground.ts`, compara o resultado com o motor de `src/lib/` da mesma conta.
+
+Todo tópico precisa de um programa em `src/content/playground.ts`: uma pergunta e um código curto, com linhas de até 60 letras.
 
 ## Estrutura
 
@@ -105,17 +113,22 @@ src/content/problems/*.ts     problemas, com o gabarito (`reference`) que gera o
 src/content/problems/lua.ts   versão Lua de cada problema: blocos, armadilhas, pseudocódigo, dicas
 src/components/sims/*.tsx     simulações (cada uma é um chunk carregado sob demanda)
 src/components/topic/*        abas, hook, mapa mental, exemplo resolvido, quiz, exercício
-src/components/playground/*   Lua Lab (blocos / ideia / conserte / editor)
+src/content/playground.ts     um programa de partida por tópico, para o playground
+src/lua/ect/*.lua             bibliotecas do playground, uma por matéria, e o ect.plot
+src/components/playground/*   Lua Lab (blocos / ideia / conserte / editor) e playground
 src/lib/lua-pecas.ts          embaralha os blocos, planta o erro do Conserte e tira blocos do Facilitar
 src/lib/sem-internet.ts       baixa, atualiza e apaga a cópia do site no aparelho
 public/sw.js                  service worker: serve a cópia quando a rede falha
 src/lib/exato.ts              lê "15π/2" ou "ln(3/2)", calcula e desenha: as respostas de marcar com valor exato
 src/lib/progress.ts           repetição espaçada / progresso
 src/lib/lua-harness.ts        executa Lua (fengari) contra os casos; usado pelo worker e pelo `npm test`
-src/lib/runner.ts             roda o harness num Web Worker com dois relógios (carga / execução)
+src/lib/runner.ts             roda o harness num Web Worker, com os prazos de carga e de execução
+src/lib/ect-figura.ts         do que o ect.plot anotou para escala, eixos, legenda e lugar de cada coisa na tela
+src/lib/ect-doc.ts            lê a documentação das bibliotecas dos comentários delas
 src/lib/node-stub.cjs         stub de módulos de node que o fengari cita (ver next.config.ts)
 src/workers/lua.worker.ts     worker do Lua
 scripts/check-content.ts      validador do conteúdo (npm test)
+scripts/check-playground.ts   a parte do playground: bibliotecas contra motores, exemplos e gráficos
 scripts/csp.mjs               põe a CSP nas páginas do site estático (roda sozinho depois do build do Pages)
 scripts/offline.mjs           lista os arquivos que o "Estudar sem internet" baixa (idem)
 scripts/e2e/                  E2E no celular (npm run e2e)

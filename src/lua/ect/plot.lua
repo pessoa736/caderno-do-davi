@@ -4,25 +4,32 @@ local plot = {}
 
 local figura           -- o gráfico em que os desenhos caem
 local quadro           -- dentro de plot.anima, eles caem no quadro da vez
-local numeros = 0      -- quantos números já foram para a tela
+local gasto = 0        -- quanto já foi para a tela: cada número conta 1, e cada desenho, 20
 local LIMITE = 60000
+local pecas = 0        -- gráficos e tabelas
 
 local CORES = { tinta = true, vermelho = true, verde = true, ocre = true, azul = true, cinza = true }
 local VEZ = { "vermelho", "azul", "ocre", "verde", "tinta" } -- a cor de quem não escolhe, na ordem em que aparece
 
 --- Junta uma lista de números num texto só. O que não é finito vira um buraco na linha.
 local function junta(lista)
-  numeros = numeros + #lista
-  if numeros > LIMITE then base.erro("são números demais para desenhar (mais de " .. LIMITE .. ")") end
+  gasto = gasto + #lista + 20
+  if gasto > LIMITE then base.erro("é coisa demais para desenhar: junte os pontos numa lista só, ou use menos") end
   local t = {}
   for i, v in ipairs(lista) do t[i] = (v == v and v < math.huge and v > -math.huge) and ("%.7g"):format(v) or "x" end
   return table.concat(t, ",")
 end
 
+local function mostra(peca)
+  pecas = pecas + 1
+  if pecas > 50 then base.erro("são gráficos e tabelas demais (o máximo é 50)") end
+  __saida[#__saida + 1] = peca
+end
+
 local function abre()
   if not figura then
     figura = { eixos = {}, itens = {}, series = 0 }
-    __saida[#__saida + 1] = { figura = figura }
+    mostra{ figura = figura }
   end
   return figura
 end
@@ -283,9 +290,8 @@ function plot.tabela(cabecalho, linhas)
       t[i][j] = v == nil and "" or type(v) == "number" and v or tostring(v)
     end
   end
-  numeros = numeros + #linhas * #cabecalho
-  if numeros > LIMITE or #linhas > 500 then base.erro("plot.tabela: no máximo 500 linhas") end
-  __saida[#__saida + 1] = { tabela = { cabecalho = cabecalho, linhas = t } }
+  if #linhas > 500 then base.erro("plot.tabela: no máximo 500 linhas") end
+  mostra{ tabela = { cabecalho = cabecalho, linhas = t } }
 end
 
 return plot

@@ -3,7 +3,7 @@
 # e derruba tudo ao sair (trap), mesmo se o teste quebrar, estourar o tempo ou levar Ctrl-C.
 #
 #   npm run build && npm run e2e          # tudo
-#   ONLY=lua npm run e2e                  # uma seção: rotas | leitura | exercicios | lua | sims | grade | party | offline (só com E2E_ESTATICO=1)
+#   ONLY=lua npm run e2e                  # uma seção: rotas | leitura | exercicios | lua | playground | sims | varredura | grade | party | offline (só com E2E_ESTATICO=1)
 #   GITHUB_PAGES=true npm run build && E2E_ESTATICO=1 npm run e2e    # o site estático que vai para o ar, com a CSP
 #
 # Por que assim (Termux): `process_manage kill` e `pkill -f` matam só o shell-wrapper e deixam servidor e

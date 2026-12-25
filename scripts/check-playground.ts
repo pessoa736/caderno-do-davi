@@ -21,14 +21,14 @@ const lua = (v: Json): string => {
 
 export async function conferirPlayground(err: Erro, topicos: string[]) {
   const fengari = (await import("fengari")).default;
-  const roda = (codigo: string): LivreRun => rodarLivre(fengari as never, codigo, fontes);
+  const roda = (codigo: string, segundos?: number): LivreRun => rodarLivre(fengari as never, codigo, fontes, segundos);
   await conferirContas(err, roda);
   await conferirMotor(err, roda);
   await conferirDocumentacao(err, roda);
   await conferirExemplos(err, roda, topicos);
 }
 
-type Roda = (codigo: string) => LivreRun;
+type Roda = (codigo: string, segundos?: number) => LivreRun;
 const textos = (r: LivreRun) => r.saida.flatMap((s) => ("texto" in s ? [s.texto.join("")] : [])).join("");
 
 // ==================================================================== as contas das bibliotecas, contra os motores do site
@@ -317,11 +317,20 @@ async function conferirMotor(err: Erro, roda: Roda) {
     ["require 'fs'", "não existe a biblioteca fs"],
     ["(nil)()", "1: "],
   ]) ok(erro(codigo).includes(quer), `erro de ${JSON.stringify(codigo)}: "${erro(codigo)}", e devia ter "${quer}"`);
+  // laço sem fim: para no prazo, diz a linha, e o que ele já tinha escrito aparece
+  const l = roda("local i = 1\nwhile i < 5 do\n  print(i)\nend", 0.2);
+  ok(l.erro === "codigo:3: passou de 0.2 segundos. Tem um laço que nunca termina?" && textos(l).startsWith("1\n1\n"), `laço sem fim: ${l.erro} ${textos(l).slice(0, 20)}`);
+  ok(/^codigo:2: passou/.test(roda("calculo.integral(function(x)\n  while true do end\nend, 0, 1)", 0.2).erro ?? ""), "laço sem fim chamado por uma biblioteca");
   // o que já saiu antes do erro não se perde; e um programa não vê o que o outro deixou
   const r = roda("print('antes')\nplot.pontos({ {1, 2} })\nerror('x')");
   ok(textos(r) === "antes\n" && r.saida.length === 2 && !!r.erro, "saída antes do erro se perdeu");
   roda("quimica.R = 5 x = 7 string.rep = nil");
   ok(textos(roda("print(quimica.R, x, string.rep('a', 2))")) === "0.082057\tnil\taa\n", "um programa mexeu no seguinte");
+  // nem o próprio programa: chamar uma variável de table ou math não quebra as bibliotecas nem a saída
+  for (const x of ["table", "string", "math", "type", "tostring", "ipairs", "pairs", "select", "error"]) {
+    const s = roda(`${x} = { 1 }\nprint(1.5)\nplot.funcao(function(x) return x end, 0, 1)\nplot.tabela({ "x" }, { { quimica.pressao{ n = 1, T = 300, V = 24.6 } } })`);
+    ok(!s.erro && s.saida.length === 3 && textos(s) === "1.5\n", `com ${x} = { 1 }: ${s.erro}`);
+  }
   // nada de rede, arquivo nem JavaScript
   ok(textos(roda("print(package, debug, dofile, loadfile, io.open, os.execute, os.remove, os.exit)")) === `${Array(8).fill("nil").join("\t")}\n`, "o playground alcança coisa de fora da VM");
   // o código entra inteiro, com qualquer coisa dentro
@@ -330,7 +339,12 @@ async function conferirMotor(err: Erro, roda: Roda) {
   // texto sem fim é cortado, e figura grande demais vira erro com explicação
   const muito = textos(roda("for i = 1, 5000 do print(i) end")).split("\n");
   ok(muito.length < 1010 && /parei de mostrar/.test(muito.at(-2)!), `print sem fim: ${muito.length} linhas, "${muito.at(-2)}"`);
-  ok(erro("local t = {} for i = 1, 40000 do t[i] = {i, i} end plot.linha(t)").includes("números demais"), "figura grande demais passou");
+  const letras = textos(roda("io.write(('x'):rep(3e5)) print('fim')"));
+  ok(letras.length < 100_100 && /parei de mostrar: passou de 100 mil letras/.test(letras) && !letras.includes("fim"), `texto comprido demais: ${letras.length} letras`);
+  for (const [c, quer] of [["local t = {} for i = 1, 8000 do t[i] = {i, i} end for i = 1, 5 do plot.linha(t) end", "coisa demais"], ["for i = 1, 5000 do plot.pontos({ {i, 1} }) end", "coisa demais"], ["for i = 1, 60 do plot.nova() end", "o máximo é 50"], ["for i = 1, 60 do plot.tabela({ 'x' }, { {i} }) end", "o máximo é 50"]])
+    ok(erro(c).startsWith("1: ") && erro(c).includes(quer), `${c} deu "${erro(c)}"`);
+  ok(textos(roda("print(('é'):sub(1, 1) .. '\"') print('segue')")) === '�"\nsegue\n', "metade de uma letra com acento estragou a saída");
+  ok(erro("coroutine.wrap(function()\n  error('dentro')\nend)()") === "2: dentro", `erro dentro de corrotina: "${erro("coroutine.wrap(function()\n  error('dentro')\nend)()")}"`);
   // print: sem o resto de arredondamento, mas sem apagar número pequeno
   const nums = textos(roda("print(0.1 + 0.2, 1e-14, 2^0.5, 3.0, -0.5, 7, 1/0, -1/0, 1e20, 6.022e23, 2^40, 123456789012.5)")).trimEnd().split("\t").join(" ");
   ok(nums === "0.3 1e-14 1.414213562 3 -0.5 7 ∞ -∞ 1e+20 6.022e+23 1099511627776 123456789012.5", `print de números: ${nums}`);
@@ -388,7 +402,7 @@ async function conferirDocumentacao(err: Erro, roda: Roda) {
   ok(av("print(quimica.presao{ n = 1 })") === "quimica não tem presao. Você quis dizer pressao?", `aviso de nome errado: ${av("print(quimica.presao{ n = 1 })")}`);
   ok(av("print(quimca.R)").includes("Você quis dizer quimica?"), `aviso de biblioteca errada: ${av("print(quimca.R)")}`);
   ok(av("local v = estatica.viga{ L = 6 }\nprint(v.X)").includes("Viga não tem o campo X"), "campo que a viga não tem");
-  ok(av("local dl = { x = 1 }\nprint(dl.x)") === "", "variável da pessoa com o nome de uma biblioteca");
+  ok(av("local dl = { x = 1 }\nprint(dl.x)") === "dl já é uma biblioteca: use outro nome, senão ela some.", `variável da pessoa com o nome de uma biblioteca: ${av("local dl = { x = 1 }\nprint(dl.x)")}`);
   ok(E.sobre("x = quimica.pressao{}", 14, "", libs)?.titulo === "quimica.pressao{ n = 1, T = 300, V = 24.6 }", "a caixa do mouse não mostra a função");
   ok(E.colorir("quimica.R", libs)[0][0].t === "lib" && E.colorir("quimica.R")[0][0].t === "txt", "cor do nome da biblioteca");
 }

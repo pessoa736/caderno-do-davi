@@ -19,6 +19,7 @@ Prioridade do projeto: **metodologia > velocidade > aparência**. Cada decisão 
 | **Prática deliberada com conferência** | Resolver sozinho e só depois conferir mantém a geração ativa; a resolução aberta um passo por vez evita ficar travado sem entregar tudo (Sweller, exemplos resolvidos; Dunlosky et al., 2013, prática de recuperação). | Aba Exercícios: 10 a 15 por tópico, resposta numérica com tolerância, ou valor exato de marcar (15π/2, e³, √2/4) quando o número digitado seria comprido; as alternativas erradas são os erros comuns daquela conta. A resolução abre passo a passo. A primeira resposta entra na fila da Revisão, onde os exercícios só aparecem se a pessoa pedir. |
 | **Consertar código** | Achar um erro plantado obriga a seguir o que o programa faz, e não o que devia fazer; é um exercício diferente de montar e de escrever (Ericson, Margulieux & Rick, 2017). | Lua Lab, **Conserte**: o programa com um bloco errado, que é uma das armadilhas do problema. A dica marca primeiro alguns suspeitos, depois o bloco. |
 | **Problemas de Parsons** (montar o código a partir de blocos embaralhados) | Para iniciantes, montar blocos costuma ser mais eficiente do que escrever o código equivalente — exceto quando a solução é incomum (Haynes & Ericson, 2021; comparação com consertar e escrever código em Ericson, Margulieux & Rick, 2017). Menos digitação também ajuda no celular. | Lua Lab (sub-categoria opcional, aba Lua de cada tópico): **Blocos** (com armadilhas que ensinam erros comuns), **Ideia** (pseudocódigo em português) e **Editor** livre; os casos de teste rodam no próprio navegador. Depois de dois erros, dá para ficar com menos blocos (a versão adaptativa de Haynes & Ericson): saem as armadilhas, uma por vez, e depois blocos vizinhos se juntam, até sobrarem três. |
+| **Usar, modificar, criar** | Começar por um programa que funciona, mudar uma parte e só depois escrever o seu baixa a entrada de quem está aprendendo a programar (Lee et al., 2011). Prever antes de rodar é o mesmo prever–observar–explicar das simulações. | **Playground**, na aba Lua: um programa por tópico, que já desenha, com uma pergunta para prever. Mexe-se primeiro no controle deslizante, depois no número, depois no código. |
 
 ## O que foi deliberadamente evitado
 
@@ -37,7 +38,7 @@ O tópico é uma página com abas, na mesma ordem em todas as matérias:
 3. **Quiz** — com feedback explicativo; alimenta a revisão espaçada.
 4. **Exercícios** — papel e lápis, resolução aberta por etapas; a primeira resposta também vai para a revisão espaçada.
 5. **Curiosidades** — aplicações reais e curiosidades.
-6. **Lua** (opcional, só nos tópicos que têm) — programar a conta; é uma sub-categoria, não o modelo do site.
+6. **Lua** (opcional) — um programa do tópico para mexer, em todos; e, onde há, problemas em que se programa a conta. É uma sub-categoria, não o modelo do site.
 
 As abas são navegação, não trava: dá para ir direto a qualquer uma (o `#hash` da URL guarda a aba), e o botão "Próxima etapa" no fim de cada aba mantém a sequência sem obrigar. A ordem é a mesma em todas as matérias para que a estrutura não consuma atenção.
 
@@ -55,3 +56,4 @@ As abas são navegação, não trava: dá para ir direto a qualquer uma (o `#has
 - Pashler, H. et al. (2008). Learning styles: concepts and evidence. *Psychological Science in the Public Interest*, 9(3).
 - Haynes, C. C. & Ericson, B. J. (2021). Problem-solving efficiency and cognitive load for adaptive Parsons problems vs. writing the equivalent code. *CHI '21*. doi:10.1145/3411764.3445292
 - Ericson, B. J., Margulieux, L. E. & Rick, J. (2017). Solving Parsons problems versus fixing and writing code. *Koli Calling '17*. doi:10.1145/3141880.3141895
+- Lee, I. et al. (2011). Computational thinking for youth in practice. *ACM Inroads*, 2(1).

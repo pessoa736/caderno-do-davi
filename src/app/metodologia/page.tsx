@@ -15,6 +15,7 @@ const rows: [string, string, string][] = [
   ["Codificação dupla + organizador prévio", "Visual + verbal; estrutura antes do detalhe (Paivio, Ausubel).", "Mapa mental antes da teoria"],
   ["Feedback explicativo", "Explicar o porquê corrige o erro de raiz.", "Explicação em toda questão"],
   ["Transferência", "Aplicar em tarefa nova exige compreensão.", "Problemas de programação"],
+  ["Usar, modificar, criar", "Mexer num programa que já funciona, antes de escrever o seu, ajuda quem está começando (Lee et al., 2011).", "Playground de Lua, um por tópico"],
 ];
 
 export default function Metodologia() {

@@ -23,7 +23,7 @@ const FUNDO = "var(--card)";
 const HALO = { stroke: FUNDO, strokeWidth: 3.5, strokeLinejoin: "round", paintOrder: "stroke" } as const;
 
 function Desenhada({ m, id }: { m: Marca; id: string }) {
-  const cor = COR[m.t === "casas" ? m.cor : m.cor] ?? COR.tinta;
+  const cor = COR[m.cor] ?? COR.tinta;
   switch (m.t) {
     case "linha":
       return <path d={m.d} fill="none" stroke={cor} strokeWidth={m.cor === "cinza" ? 1.4 : 2} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={m.tracejada ? "6 4" : undefined} />;
@@ -61,7 +61,7 @@ function Desenhada({ m, id }: { m: Marca; id: string }) {
       return (
         <g>
           {m.caixa && <rect x={m.caixa.x} y={m.caixa.y} width={m.caixa.w} height={m.caixa.h} rx={6} fill={FUNDO} stroke={cor} strokeWidth={1.4} />}
-          <text x={m.x} y={m.y} textAnchor={m.ancora} fontSize={12} fontWeight={m.caixa ? 600 : 500} fill={m.negativo ? FUNDO : m.cor === "tinta" || m.caixa ? COR.tinta : cor} {...(m.caixa || m.negativo ? {} : HALO)}>
+          <text x={m.x} y={m.y} textAnchor={m.ancora} fontSize={12} fontWeight={m.caixa ? 600 : 500} fill={m.caixa ? COR.tinta : cor} {...(m.caixa ? {} : HALO)}>
             <IdxSvg texto={m.s} px={12} />
           </text>
         </g>
@@ -105,7 +105,7 @@ function Eixos({ e }: { e: Escala }) {
           ),
         )}
         {e.rotuloX && (
-          <text x={e.deitadas ? e.rotuloX.px : e.rotuloX.px} y={e.rotuloX.y} textAnchor={e.deitadas ? "start" : "end"} fill={COR.tinta}>
+          <text x={e.rotuloX.px} y={e.rotuloX.y} textAnchor={e.deitadas ? "start" : "end"} fill={COR.tinta}>
             <IdxSvg texto={e.rotuloX.s} px={LETRA} />
           </text>
         )}
@@ -387,7 +387,7 @@ export function Figura({ f }: { f: FiguraLua }) {
             {tocando ? <Pause /> : <Play />}
           </Button>
           <Slider aria-label="Quadro da animação" aria-valuetext={`quadro ${quadro + 1} de ${n}`} min={0} max={n - 1} step={1} value={[quadro]} onValueChange={([v]) => { setTocando(false); setQuadro(v); }} className="py-3" />
-          <span className="w-14 shrink-0 text-right font-mono text-xs text-muted-foreground tabular-nums">{quadro + 1}/{n}</span>
+          <span className="w-14 shrink-0 text-right font-mono text-xs text-muted-foreground tabular-nums" data-quadro>{quadro + 1}/{n}</span>
         </div>
       )}
       <div className="flex items-start justify-between gap-2">

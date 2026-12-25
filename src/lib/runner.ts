@@ -2,10 +2,16 @@
 import type { Json } from "@/content/types";
 import type { LivreRun, LuaRun, SyntaxIssue } from "@/lib/lua-harness";
 
-// Roda Lua num Web Worker (VM fengari). Worker novo a cada execução: loop infinito
-// é morto pelo timeout sem travar a aba. Dois relógios separados: o motor tem `bootMs` para
-// carregar (e avisar com {ready}); só então o programa do aluno ganha `timeoutMs` para terminar.
-export function runLuaCases(code: string, fn: string, cases: Json[][], timeoutMs = 4000, bootMs = 8000): Promise<LuaRun> {
+// Roda Lua num Web Worker (VM fengari). O laço sem fim é parado pela própria VM, no prazo, e o erro diz a linha; se nem isso
+// parar o programa, o relógio daqui, um pouco mais longo, mata o worker. O motor tem o relógio dele para carregar (e avisar
+// com {ready}): só então o do programa começa.
+const PRAZO_LAB = 4; // segundos
+const PRAZO_LIVRE = 10;
+const FOLGA = 1500;
+const passou = (s: number) => `Passou de ${s} segundos. Tem um laço que nunca termina?`;
+
+/** Um problema do Lua Lab. Worker novo a cada execução. */
+export function runLuaCases(code: string, fn: string, cases: Json[][], bootMs = 8000): Promise<LuaRun> {
   return new Promise((resolve) => {
     const w = new Worker(new URL("../workers/lua.worker.ts", import.meta.url));
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -18,8 +24,8 @@ export function runLuaCases(code: string, fn: string, cases: Json[][], timeoutMs
     w.onmessage = (e) => {
       if (e.data?.ready) {
         clearTimeout(timer);
-        timer = setTimeout(() => done({ fatal: `Tempo esgotado (${timeoutMs / 1000}s). Tem um laço que nunca termina?` }), timeoutMs);
-        w.postMessage({ code, fn, cases });
+        timer = setTimeout(() => done({ fatal: passou(PRAZO_LAB) }), PRAZO_LAB * 1000 + FOLGA);
+        w.postMessage({ code, fn, cases, segundos: PRAZO_LAB });
         return;
       }
       done(e.data);
@@ -50,8 +56,7 @@ export function checarSintaxe(code: string): Promise<SyntaxIssue | null> {
 }
 
 // Playground: um worker só, que fica de um programa para o outro (carregar o motor é o que mais demora), e um programa por
-// vez. Parar, ou passar do tempo, mata o worker, porque não há outro jeito de sair de um laço sem fim; o próximo já nasce.
-export const LIMITE_LIVRE = 10_000;
+// vez. Parar mata o worker, porque ele não ouve nada enquanto roda; o próximo já nasce.
 export type FimLivre = LivreRun & { parado?: boolean };
 let livre: { w: Worker; pronto: Promise<boolean> } | null = null;
 let atual: ((r: FimLivre) => void) | null = null;
@@ -86,7 +91,7 @@ export async function rodarPrograma(codigo: string, fontes: Record<string, strin
     return fim;
   }
   if (livre !== motor) return fim; // pararam enquanto carregava
-  const t = setTimeout(() => livre === motor && matar({ saida: [], erro: `Passou de ${LIMITE_LIVRE / 1000} segundos. Tem um laço que nunca termina?` }), LIMITE_LIVRE);
+  const t = setTimeout(() => livre === motor && matar({ saida: [], erro: passou(PRAZO_LIVRE) }), PRAZO_LIVRE * 1000 + FOLGA);
   const acaba = (r: FimLivre) => {
     if (livre !== motor) return;
     atual?.(r);
@@ -94,7 +99,7 @@ export async function rodarPrograma(codigo: string, fontes: Record<string, strin
   };
   motor.w.onmessage = (e) => acaba(e.data);
   motor.w.onerror = (e) => (e.preventDefault(), matar({ saida: [], erro: e.message || "erro no motor" }));
-  motor.w.postMessage({ livre: codigo, fontes });
+  motor.w.postMessage({ livre: codigo, fontes, segundos: PRAZO_LIVRE });
   const r = await fim;
   clearTimeout(t);
   return r;

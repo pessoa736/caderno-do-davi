@@ -82,7 +82,7 @@ export function LuaEditor({ value, onChange, campos = [], defs = "", libs = SEM_
   const [avisos, setAvisos] = useState<Aviso[]>([]);
   const espera = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const linhas = useMemo(() => colorir(value, libs), [value, libs]);
-  const [focado, setFocado] = useState(false);
+  const [escreveu, setEscreveu] = useState(false); // a fileira de símbolos aparece no primeiro toque no editor e fica: sumir ao sair moveria o botão que a pessoa está tocando
 
   useLayoutEffect(() => {
     if (medida.current) setCw(medida.current.getBoundingClientRect().width / 20);
@@ -312,12 +312,9 @@ export function LuaEditor({ value, onChange, campos = [], defs = "", libs = SEM_
           }}
           onFocus={() => {
             jaEntrou.current = true;
-            setFocado(true);
+            setEscreveu(true);
           }}
-          onBlur={() => {
-            setMenu(null);
-            setFocado(false);
-          }}
+          onBlur={() => setMenu(null)}
           onPointerMove={onPointerMove}
           onPointerLeave={fecharInfo}
           onScroll={(e) => setScroll({ top: e.currentTarget.scrollTop, left: e.currentTarget.scrollLeft })}
@@ -385,7 +382,7 @@ export function LuaEditor({ value, onChange, campos = [], defs = "", libs = SEM_
           </ul>
         )}
       </div>
-      {focado && (
+      {escreveu && (
         <div className="hidden gap-1 overflow-x-auto pb-1 pointer-coarse:flex" data-teclas>
           {TECLAS.map(([texto, nome]) => (
             <button

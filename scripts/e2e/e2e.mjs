@@ -1,7 +1,7 @@
 // E2E no celular (viewport 412x892, toque real via Input.dispatchTouchEvent): rotas, abas do tópico,
 // exercícios e Lua Lab completo (todos os problemas montados por blocos + armadilha + editor).
 // Não rode direto: `npm run e2e` (scripts/e2e/run.sh) sobe app + 1 Chromium e derruba tudo no fim.
-// Seções: ONLY=rotas,leitura,exercicios,lua,sims,varredura,grade,party,offline (padrão: todas; offline só com E2E_ESTATICO=1).
+// Seções: ONLY=rotas,leitura,exercicios,lua,playground,sims,varredura,grade,party,offline (padrão: todas; offline só com E2E_ESTATICO=1).
 import fs from "node:fs";
 const BASE = process.env.E2E_BASE ?? "http://localhost:3123";
 const ROOT = new URL("../..", import.meta.url).pathname.replace(/\/$/, "");
@@ -72,7 +72,7 @@ const topics = [...topicsU12, ...topicsNovos];
 const conteudo = await Promise.all([...new Set(topics.map((t) => t.split("/")[0]))].map(async (m) => Object.values(await import(`${ROOT}/src/content/${m}/index.ts`)).find((x) => x?.topics)));
 const topicoDe = (rota) => conteudo.find((s) => rota.startsWith(`/${s.id}/`))?.topics.find((t) => rota.endsWith(`/${t.slug}`));
 const ajudas = new Map(topics.map((t) => { const x = topicoDe(`/${t}`); return [`/${t}`, x && { antes: x.antes.length, pausas: x.sections.filter((s) => s.pausa).length, exemplos: x.workedExamples.length }]; }));
-if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set(topicsNovos.map((x) => x.split("/")[0]))].map((s) => "/" + s), "/lua", "/revisao", "/metodologia", "/sobre", "/livro", "/progresso", "/termos", "/grade", "/grade/party", ...topics.map((x) => "/" + x)]) {
+if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set(topicsNovos.map((x) => x.split("/")[0]))].map((s) => "/" + s), "/lua", "/lua/playground", "/revisao", "/metodologia", "/sobre", "/livro", "/progresso", "/termos", "/grade", "/grade/party", ...topics.map((x) => "/" + x)]) {
   const e0 = errCount();
   await go(t);
   const sw = await ev("document.documentElement.scrollWidth");
@@ -89,8 +89,8 @@ if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set
     const tem = await ev(`({antes:document.querySelectorAll("#ler-antes dt").length,pausas:document.querySelectorAll("details[data-pausa]").length,exemplos:document.querySelectorAll("[data-exemplo]").length,abertas:document.querySelectorAll("#ler-antes[open],details[data-pausa][open]").length})`);
     check(`rota ${t}: lembretes, pausas e exemplos do conteúdo, tudo fechado`, quer && tem && tem.antes === quer.antes && tem.pausas === quer.pausas && tem.exemplos === quer.exemplos && tem.abertas === 0, `${JSON.stringify(tem)} esperado ${JSON.stringify(quer)}`);
     const novo = topicsNovos.some((x) => "/" + x === t);
-    // tópicos antigos têm as 6 abas; os novos podem não ter Simular/Exercícios/Lua, mas Ler, Quiz e Curiosidades são obrigatórias
-    if (novo) check(`rota ${t}: abas Ler, Quiz e Curiosidades`, ["Ler", "Quiz", "Curiosidades"].every((x) => tabs.split("|").includes(x)), tabs);
+    // tópicos antigos têm as 6 abas; os novos podem não ter Simular/Exercícios, mas as outras são obrigatórias (a Lua tem ao menos o playground)
+    if (novo) check(`rota ${t}: abas Ler, Quiz, Curiosidades e Lua`, ["Ler", "Quiz", "Curiosidades", "Lua"].every((x) => tabs.split("|").includes(x)), tabs);
     else check(`rota ${t}: abas Ler|Simular|Quiz|Exercícios|Curiosidades|Lua`, tabs === "Ler|Simular|Quiz|Exercícios|Curiosidades|Lua", tabs);
     // cada aba tem conteúdo próprio: o transbordo pode estar em qualquer uma
     for (const tb of tabs.split("|")) {
@@ -102,6 +102,10 @@ if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set
       if (tb === "Simular") {
         const sim = await ev(`!!document.querySelector("[role=tabpanel]:not([hidden]) svg, [role=tabpanel]:not([hidden]) canvas")`);
         check(`rota ${t}: simulação renderiza`, sim === true);
+      }
+      if (tb === "Lua") {
+        const href = await ev(`document.querySelector("[role=tabpanel][data-state=active] [data-playground]")?.getAttribute("href")`);
+        check(`rota ${t}: a aba Lua leva ao programa do tópico no playground`, String(href).endsWith(`/lua/playground?exemplo=${t.slice(1)}`), href);
       }
     }
   }
@@ -129,7 +133,7 @@ if (only("rotas")) {
   const PULOS = `window.__pulos=0;new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)window.__pulos+=e.value}).observe({type:"layout-shift",buffered:true})`;
   const { identifier } = (await cdp("Page.addScriptToEvaluateOnNewDocument", { source: PULOS })).result;
   const usada = JSON.stringify({ estrutura: "generalista", marcas: { ECT3101: "feita", ECT3102: "feita" }, perfil: "adequado", meta: 4, chMax: 0, linhas: [], comecou: true });
-  for (const [nome, t, grade] of [["início", "/", null], ["matéria", "/quimica", null], ["tópico", "/calculo-2/gradiente-e-plano-tangente", null], ["Lua Lab", "/lua/quimica-massa-molar", null], ["Revisão", "/revisao", null], ["Grade, primeira visita", "/grade", null], ["Grade de quem já marcou", "/grade", usada], ["Grade, link para o Plano", "/grade#plano", usada]]) {
+  for (const [nome, t, grade] of [["início", "/", null], ["matéria", "/quimica", null], ["tópico", "/calculo-2/gradiente-e-plano-tangente", null], ["Lua Lab", "/lua/quimica-massa-molar", null], ["Playground", "/lua/playground?exemplo=estatica/equilibrio-corpo-rigido", null], ["Revisão", "/revisao", null], ["Grade, primeira visita", "/grade", null], ["Grade de quem já marcou", "/grade", usada], ["Grade, link para o Plano", "/grade#plano", usada]]) {
     await go("/sobre", 400); await ev(`(${JSON.stringify(grade)}?localStorage.setItem("caderno:grade:v1",${JSON.stringify(grade ?? "")}):localStorage.removeItem("caderno:grade:v1"),true)`);
     await go(t, 2200);
     const p = await ev("window.__pulos");
@@ -889,11 +893,11 @@ if (only("lua")) {
   await tapText("Editor"); await sleep(300);
   await setCode("function massaMolar(f)\n  while true do end\nend"); await sleep(150);
   const t0 = Date.now(); await tapText("Testar");
-  const loop = await waitFor(`document.querySelector("[data-fatal]")?.innerText?.includes("Tempo esgotado")?document.querySelector("[data-fatal]").innerText:null`, 12000);
-  check("editor: laço infinito vira 'Tempo esgotado' (≤ ~5 s)", !!loop && Date.now() - t0 < 7000, `${Date.now() - t0} ms ${loop ?? ""}`);
+  const loop = await waitFor(`document.querySelector("[data-fatal]")?.innerText?.includes("nunca termina")?document.querySelector("[data-fatal]").innerText:null`, 12000);
+  check("editor: laço infinito para em 4 s e diz a linha", loop?.trim() === "linha 2: passou de 4 segundos. Tem um laço que nunca termina?" && Date.now() - t0 < 6000, `${Date.now() - t0} ms ${loop ?? ""}`);
   await setCode("function massaMolar(f)\n  return f.H +\nend"); await sleep(150); await tapText("Testar");
-  const syn = await waitFor(`(()=>{const p=document.querySelector("[data-fatal]")?.innerText||"";return p&&!p.includes("Tempo esgotado")?p:null})()`, 8000);
-  check("editor: erro de sintaxe mostra mensagem do Lua (não 'tempo esgotado')", !!syn, syn ?? "");
+  const syn = await waitFor(`(()=>{const p=document.querySelector("[data-fatal]")?.innerText||"";return p&&!p.includes("nunca termina")?p:null})()`, 8000);
+  check("editor: erro de sintaxe mostra mensagem do Lua (e não a do laço)", !!syn, syn ?? "");
   await setCode("function massaMolar(f)\n  local m = { H = 1.008, O = 15.999, C = 12.011 }\n  local s = 0\n  for k, n in pairs(f) do s = s + (m[k] or 0) * n end\n  return s\nend"); await sleep(150); await tapText("Testar");
   const ok = await waitFor(`(()=>{const t=[...document.querySelectorAll("div")].filter(d=>d.innerText?.startsWith("Exemplos")).pop()?.innerText||"";return /obtido:/.test(t)?t:null})()`, 8000);
   check("editor: código válido roda e mostra 'obtido'", !!ok);
@@ -953,6 +957,169 @@ if (only("lua")) {
   await shot("lua-editor-aviso");
   await tapText("Ideia"); await sleep(300); await shot("lua-ideia");
   await tapText("Editor"); await sleep(300); await shot("lua-editor");
+}
+
+// ---------- playground: todos os exemplos, editor com as bibliotecas, controles, saída e limites ----------
+if (only("playground")) {
+  const { exemplos } = await import(`${ROOT}/src/content/playground.ts`);
+  const estado = () => ev(`(()=>{const s=document.querySelector("[data-saida]");return {s:s?.dataset.saida,vez:Number(s?.dataset.vez||0),texto:[...document.querySelectorAll("[data-saida-texto]")].map(p=>p.innerText).join("\\n"),erro:document.querySelector("[data-erro]")?.innerText.replace(/\\s+/g," ")??null,figuras:document.querySelectorAll("[data-figura] svg[role=img]").length,tabelas:document.querySelectorAll("[data-saida] table").length,codigo:document.querySelector("textarea")?.value}})()`);
+  /** Espera terminar uma rodada depois da de número `vez`. */
+  const rodou = async (vez = 0, ms = 12000) => { await waitFor(`Number(document.querySelector("[data-saida]")?.dataset.vez||0)>${vez}`, ms, 60); await sleep(120); return estado(); };
+  const setCode = (src) => ev(`(()=>{const t=document.querySelector("textarea");const set=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set;set.call(t,${JSON.stringify(src)});t.dispatchEvent(new Event("input",{bubbles:true}));return true})()`);
+  const escolhe = (id) => ev(`(()=>{const s=document.querySelector("select");const set=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set;set.call(s,${JSON.stringify(id)});s.dispatchEvent(new Event("change",{bubbles:true}));return true})()`);
+  const roda = async (src) => { const { vez } = await estado(); if (src !== undefined) { await setCode(src); await sleep(80); } await tapText("Rodar"); return rodou(vez); };
+  // medido no navegador, com a fonte de verdade: nenhum texto fora do desenho, e nenhum em cima do outro
+  const TEXTOS = `(()=>{const out=[];for(const svg of document.querySelectorAll("[data-figura] svg[role=img]")){const q=svg.getBoundingClientRect();const ts=[...svg.querySelectorAll("text")].map(t=>({t:t.textContent,r:t.getBoundingClientRect(),giro:/rotate/.test(t.getAttribute("transform")||"")}));
+    for(const {t,r} of ts)if(r.left<q.left-2||r.right>q.right+2||r.top<q.top-3||r.bottom>q.bottom+3)out.push("fora: "+t);
+    for(let i=0;i<ts.length;i++)for(let j=i+1;j<ts.length;j++){const a=ts[i],b=ts[j];if(a.giro||b.giro)continue;const w=Math.min(a.r.right,b.r.right)-Math.max(a.r.left,b.r.left),h=Math.min(a.r.bottom,b.r.bottom)-Math.max(a.r.top,b.r.top);if(w>2&&h>5)out.push("encavalados: "+a.t+" / "+b.t)}}return out.slice(0,6)})()`;
+
+  const e0 = errCount();
+  for (const largura of [VW, 320]) {
+    await cdp("Emulation.setDeviceMetricsOverride", { width: largura, height: 892, deviceScaleFactor: 1, mobile: true });
+    for (const [id, x] of Object.entries(exemplos)) {
+      await go(`/lua/playground?exemplo=${id}`, 250);
+      const r = await rodou();
+      const quer = `playground ${id}${largura === VW ? "" : `, ${largura} px`}`;
+      check(`${quer}: abre o programa do tópico, roda e mostra alguma coisa`, r.s === "ok" && r.erro === null && r.codigo === x.codigo && (r.figuras > 0 || r.tabelas > 0) && (await ev(`document.querySelector("[data-desafio]")?.innerText.length>10&&document.querySelector("select").value`)) === id, JSON.stringify({ ...r, codigo: undefined }));
+      const [sw, fora, crus, resta] = [await ev("document.documentElement.scrollWidth"), await ev(TEXTOS), await ev(TEXTO_CRU), await ev(`document.querySelectorAll("[data-avisos],[data-erro-sintaxe]").length`)];
+      check(`${quer}: nada passa da tela nem se encavala`, sw <= largura && Array.isArray(fora) && fora.length === 0, `${sw}px ${JSON.stringify(fora)}`);
+      if (largura === VW) check(`${quer}: sem marca crua na tela e sem aviso do editor`, Array.isArray(crus) && crus.length === 0 && resta === 0, JSON.stringify([crus, resta]));
+    }
+  }
+  await cdp("Emulation.setDeviceMetricsOverride", { width: VW, height: 892, deviceScaleFactor: 1, mobile: true });
+
+  // controle deslizante: troca o número no código e roda de novo, sem tocar em Rodar
+  await go("/lua/playground?exemplo=quimica/gases-ideais", 300);
+  let r = await rodou();
+  check("playground: 300 K dão 2,46 atm em 10 L", /em 10 L:\s+2\.46171/.test(r.texto), r.texto);
+  await ev(`document.querySelector("[data-controles] [role=slider]").focus()`);
+  for (let i = 0; i < 6; i++) { await cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 }); await cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 }); }
+  const dobro = await waitFor(`/em 10 L:\\s+4\\.92342/.test(document.querySelector("[data-saida-texto]")?.innerText||"")`, 8000);
+  r = await estado();
+  check("playground: o controle muda o T do código para 600, e a pressão dobra", dobro === true && r.codigo.startsWith("local T = 600 -- temperatura (K): 100 a 900, passo 50"), r.codigo.slice(0, 80) + " | " + r.texto);
+  await ev(`document.querySelector("[data-saida]").scrollIntoView({block:"start"})`); await sleep(200); await shot("playground-controle");
+  // arrastar com o dedo: dezenas de pedidos, e no fim vale o último
+  const trilho = await ev(`(()=>{const s=document.querySelector("[data-controles] [data-slot=slider]").getBoundingClientRect();return {x:s.x,y:s.y+s.height/2,w:s.width}})()`);
+  await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: trilho.x + trilho.w * 0.6, y: trilho.y }] });
+  for (let i = 0; i <= 30; i++) { await cdp("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: trilho.x + trilho.w * (0.6 - 0.02 * i), y: trilho.y }] }); await sleep(12); }
+  await cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await sleep(1200); r = await estado();
+  const T = Number(r.codigo.match(/^local T = (\d+)/)?.[1]);
+  check("playground: depois de arrastar, a saída é a do último valor", T >= 100 && T < 300 && Math.abs(Number(r.texto.match(/em 10 L:\s+([\d.]+)/)?.[1]) - 0.0082057 * T) < 1e-3, `T=${T} ${r.texto}`);
+
+  // ler o gráfico com o dedo, e a tabela que serve para quem não vê o desenho
+  const alvo = await ev(`(()=>{const s=document.querySelector("[data-figura] svg[role=img]");s.scrollIntoView({block:"center"});const b=s.getBoundingClientRect();return {x:Math.round(b.x+b.width*0.3),y:Math.round(b.y+b.height*0.5)}})()`);
+  await sleep(150);
+  await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [alvo] }); await sleep(120); await cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(200);
+  const lido = await ev(`document.querySelector("[data-leitura-caixa]")?.innerText.replace(/\\s+/g," ")??null`);
+  check("playground: tocar no gráfico mostra o valor naquele ponto", /^V \(L\) = \d+ [\d,]+ P \(atm\)$/.test(lido ?? ""), lido);
+  await tapText("Ver os números", "summary"); await sleep(250);
+  const tab = await ev(`(()=>{const t=document.querySelector("[data-figura] table");return t?{l:t.querySelectorAll("tbody tr").length,c:[...t.querySelectorAll("th")].map(x=>x.innerText).join()}:null})()`);
+  check("playground: Ver os números abre a tabela com os 20 pontos", tab?.l === 20 && tab.c === "V (L),P (atm)", JSON.stringify(tab));
+  // a imagem sai em PNG, com as cores do tema e o triplo do tamanho
+  await ev(`(()=>{const c=HTMLAnchorElement.prototype.click,u=URL.createObjectURL;URL.createObjectURL=(b)=>{if(b.type==="image/png")window.__blob=b;return u.call(URL,b)};HTMLAnchorElement.prototype.click=function(){if(this.download)window.__png=this.download;else c.call(this)};return true})()`);
+  await tapText("Salvar imagem"); await waitFor("!!window.__png", 6000);
+  const png = await ev(`(async()=>{const b=window.__blob;if(!window.__png||!b)return null;const i=await createImageBitmap(b);const c=new OffscreenCanvas(i.width,i.height).getContext("2d");c.drawImage(i,0,0);const p=c.getImageData(0,0,i.width,i.height).data;const cores=new Set();for(let k=0;k<p.length;k+=4)cores.add((p[k]>>4)*256+(p[k+1]>>4)*16+(p[k+2]>>4));return {nome:window.__png,tipo:b.type,w:i.width,fundo:[p[0],p[1],p[2]],cores:cores.size}})()`);
+  const largFig = await ev(`document.querySelector("[data-figura] svg[role=img]").getBoundingClientRect().width`);
+  check("playground: Salvar imagem gera um PNG com o gráfico, 3 vezes maior que na tela", png?.tipo === "image/png" && png.nome === "grafico.png" && Math.abs(png.w - 3 * largFig) < 4 && png.fundo.join() === "245,239,227" && png.cores > 8, JSON.stringify(png));
+
+  // escrever no editor: as bibliotecas aparecem nas sugestões, e aceitar põe a chamada pronta
+  await go("/lua/playground?exemplo=do-zero", 300); r = await rodou();
+  check("playground: do zero, o editor abre vazio e diz como mostrar alguma coisa", r.codigo === "" && r.s === "ok" && /não mostrou nada/.test(await ev(`document.querySelector("[data-saida]").innerText`)), JSON.stringify(r));
+  await setCode("local P = quimica.pr"); await sleep(100);
+  await ev(`(()=>{const t=document.querySelector("textarea");t.scrollIntoView({block:"center"});t.focus();t.setSelectionRange(t.value.length,t.value.length);document.execCommand("insertText",false,"e");return true})()`); await sleep(300);
+  const sug = await ev(`[...document.querySelectorAll("[data-sugestoes] [role=option]")].map(o=>o.innerText.split("\\n")[0].trim()).join()`);
+  check("playground: quimica.pre sugere pressao e pressaoVapor", sug === "pressao,pressaoVapor", sug);
+  await shot("playground-sugestoes");
+  await tap(`(o)=>/^pressao\\s/.test(o.innerText+" ")`, "[data-sugestoes] [role=option]"); await sleep(250);
+  check("playground: aceitar a sugestão põe a chamada pronta, com os valores", (await estado()).codigo === "local P = quimica.pressao{ n = 1, T = 300, V = 24.6 }", (await estado()).codigo);
+  const teclas = await ev(`(()=>{const b=[...document.querySelectorAll("[data-teclas] button")];return {n:b.length,visivel:!!b[0]?.offsetParent,alto:Math.round(b[0]?.getBoundingClientRect().height||0)}})()`);
+  check("playground: no toque, aparece a fileira de símbolos do Lua", teclas.n > 12 && teclas.visivel && teclas.alto >= 40, JSON.stringify(teclas));
+  await tap(`(b)=>b.innerText.trim()==="#"`, "[data-teclas] button"); await sleep(200);
+  check("playground: o símbolo entra no cursor, e o editor não perde o foco", (await estado()).codigo.endsWith("}#") && (await ev(`document.activeElement===document.querySelector("textarea")`)) === true, (await estado()).codigo);
+  await setCode("print(quimica.presao{ n = 1 })"); await sleep(1000);
+  check("playground: nome errado de função vira aviso, com a sugestão certa", (await ev(`document.querySelector("[data-avisos]")?.innerText`)) === "⚠ Linha 1: quimica não tem presao. Você quis dizer pressao?", await ev(`document.querySelector("[data-avisos]")?.innerText`));
+
+  // erro: em português, com a linha certa, e sem perder o que já tinha saído
+  r = await roda('print("antes")\nplot.pontos({ {1, 2}, {2, 3} })\nlocal x = 1 + nada');
+  check("playground: o erro diz a linha e o motivo, e o que já saiu continua na tela", r.s === "erro" && r.erro === "Linha 3: tentou fazer conta com 'nada', que é nil" && r.texto === "antes" && r.figuras === 1, JSON.stringify(r));
+  await sleep(700); // a página ainda está rolando até a saída
+  await tapText("Linha 3", "[data-erro] button"); await sleep(250);
+  check("playground: tocar na linha do erro leva o cursor até ela", (await ev(`(()=>{const t=document.querySelector("textarea");return document.activeElement===t&&t.value.slice(0,t.selectionStart).split("\\n").length})()`)) === 3, await ev(`document.activeElement?.tagName`));
+  await shot("playground-erro");
+  r = await roda("quimica.pressao{ n = 1, T = 300 }");
+  check("playground: esquecer um valor diz qual falta", r.erro === "Linha 1: quimica.pressao: falta V", r.erro);
+
+  // laço sem fim: dá para parar, a página não trava, e o próximo programa roda
+  await setCode("while true do end"); await sleep(80);
+  const antes = (await estado()).vez;
+  await tapText("Rodar");
+  check("playground: programa que demora oferece Parar", (await waitFor(`[...document.querySelectorAll("[data-barra-lua] button")].some(b=>b.innerText.trim()==="Parar")`, 4000)) === true);
+  await tapText("Parar"); r = await rodou(antes, 4000);
+  check("playground: Parar para na hora", r.s === "parado" && /Parado/.test(await ev(`document.querySelector("[data-saida]").innerText`)), JSON.stringify(r));
+  r = await roda('print("de novo")');
+  check("playground: depois de parar, o próximo roda", r.s === "ok" && r.texto === "de novo", JSON.stringify(r));
+  let t0 = Date.now(), v0 = (await estado()).vez;
+  await setCode("local i = 1\nwhile i < 5 do\n  print(i)\nend"); await sleep(80); await tapText("Rodar"); r = await rodou(v0, 16000);
+  check("playground: sem Parar, o laço para em 10 s, diz a linha e mostra o que já tinha saído", r.s === "erro" && r.erro === "Linha 3: passou de 10 segundos. Tem um laço que nunca termina?" && /^1\s+1\s+1/.test(r.texto) && Date.now() - t0 < 12500, `${Date.now() - t0} ms ${r.erro} ${r.texto.slice(0, 60)}`);
+  t0 = Date.now(); v0 = (await estado()).vez;
+  await setCode("while true do pcall(function() while true do end end) end"); await sleep(80); await tapText("Rodar"); r = await rodou(v0, 16000);
+  check("playground: um laço que engole o erro é parado por fora", r.s === "erro" && r.erro === "Passou de 10 segundos. Tem um laço que nunca termina?" && Date.now() - t0 < 14000, `${Date.now() - t0} ms ${r.erro}`);
+  // memória: a lista que cresce sem parar para antes de derrubar a aba, e o código da pessoa continua lá
+  const cheio = "local t = {}\nwhile true do\n  t[#t + 1] = { 1, 2 }\nend";
+  t0 = Date.now(); r = await roda(cheio);
+  check("playground: lista sem fim para com 'memória cheia' e a linha, antes dos 10 s", r.erro === "Linha 3: memória cheia: tem uma lista que cresce sem parar?" && r.codigo === cheio && Date.now() - t0 < 9000, `${Date.now() - t0} ms ${JSON.stringify(r)}`);
+  r = await roda("table = { 7 }\nstring = 'oi'\nprint(table[1], string, ('é'):sub(1, 1))\nplot.pontos({ {1, 2} })");
+  check("playground: variável com nome de biblioteca e letra cortada ao meio não tiram a saída", r.s === "ok" && r.figuras === 1 && r.texto.replace(/\s+/g, " ") === "7 oi �", JSON.stringify(r));
+  // um código colado de outra pessoa não alcança a página nem a rede
+  r = await roda("print(package, debug, io.open, os.execute)\nprint(pcall(require, 'js'))");
+  check("playground: o programa não sai da VM", /nil\s+nil\s+nil\s+nil/.test(r.texto) && /false/.test(r.texto) && /não existe a biblioteca js/.test(r.texto), r.texto);
+
+  // o que a pessoa mudou fica enquanto a página está aberta; Voltar ao original desfaz; e nada vai para o aparelho
+  await go("/lua/playground?exemplo=quimica/gases-ideais", 300); await rodou();
+  const guardado = await ev(`JSON.stringify(Object.keys(localStorage).sort())`);
+  await setCode("print('meu')"); await sleep(80);
+  await escolhe("estatica/momento"); await sleep(900);
+  check("playground: trocar de exemplo muda o endereço", (await ev("location.search")) === "?exemplo=estatica/momento", await ev("location.search"));
+  await escolhe("quimica/gases-ideais"); await sleep(900); r = await estado();
+  check("playground: voltar ao exemplo traz o que a pessoa tinha escrito", r.codigo === "print('meu')" && r.texto === "meu", JSON.stringify(r));
+  await tap(`(b)=>b.getAttribute("aria-label")==="Voltar ao código original"`); await sleep(900); r = await estado();
+  check("playground: Voltar ao original desfaz tudo", r.codigo === exemplos["quimica/gases-ideais"].codigo && r.figuras === 1, r.codigo.slice(0, 60));
+  await setCode("print('some')"); await sleep(100);
+  check("playground: nada fica salvo no aparelho", (await ev(`JSON.stringify(Object.keys(localStorage).sort())`)) === guardado, await ev(`JSON.stringify(Object.keys(localStorage))`));
+  await go("/lua/playground?exemplo=quimica/gases-ideais", 300); r = await rodou();
+  check("playground: recarregar volta ao programa original", r.codigo === exemplos["quimica/gases-ideais"].codigo);
+
+  // o bloco das bibliotecas, dobrado, e a lista do que cada uma tem
+  const dobrado = await ev(`!/require "ect/.test(document.querySelector("main").innerText)`);
+  await tapText("8 bibliotecas já carregadas"); await sleep(200);
+  check("playground: as 8 linhas de require vêm dobradas e abrem com um toque", dobrado === true && ((await ev(`document.querySelector("main").innerText`)).match(/require "ect\.\w+"/g) ?? []).length === 8);
+  await tapText("estatica", "#bibliotecas button"); await sleep(250);
+  const bib = await ev(`(()=>{const d=document.querySelector("[data-biblioteca]");return {nome:d?.dataset.biblioteca,itens:d?.querySelectorAll("li").length,viga:/estatica\\.viga\\{/.test(d?.innerText||"")}})()`);
+  check("playground: a biblioteca aberta lista as funções com uma chamada pronta", bib.nome === "estatica" && bib.itens === 13 && bib.viga, JSON.stringify(bib));
+  await shot("playground-biblioteca");
+  await tap(`(b)=>b.getAttribute("aria-label")==="Usar estatica.modulo"`); await sleep(300);
+  r = await roda();
+  check("playground: Usar põe a linha no programa, e ela roda", r.codigo.trimEnd().endsWith("print(estatica.modulo(estatica.vetor(3, 4)))") && /(^|\n)5$/.test(r.texto.trimEnd()), r.codigo.slice(-60) + " | " + r.texto);
+  await tapText("Ver o código", "[data-biblioteca] button"); await sleep(250);
+  check("playground: o código da biblioteca está ali para ler", /function estatica\.viga\(op\)/.test(await ev(`document.querySelector("[data-biblioteca] pre")?.innerText`)));
+
+  // animação: anda sozinha, para no fim e responde ao controle
+  await go("/lua/playground?exemplo=deep-learning/ativacao-perda-backprop", 300); await rodou();
+  const quadroDe = () => ev(`document.querySelector("[data-quadro]")?.innerText`);
+  const q1 = await quadroDe(); await sleep(700); const q2 = await quadroDe();
+  check("playground: a animação anda sozinha", /^\d+\/60$/.test(q1) && parseInt(q2) > parseInt(q1), `${q1} ${q2}`);
+  check("playground: e para no último quadro", (await waitFor(`document.querySelector("[data-quadro]")?.innerText==="60/60"&&!!document.querySelector('[aria-label="Animar"]')`, 9000)) === true, await quadroDe());
+  await tap(`(b)=>b.getAttribute("aria-label")==="Animar"`); await sleep(500); await tap(`(b)=>b.getAttribute("aria-label")==="Pausar"`); await sleep(150);
+  const p1 = await quadroDe(); await sleep(500);
+  check("playground: Animar recomeça, e Pausar segura", parseInt(p1) < 40 && p1 === (await quadroDe()), p1);
+  // Ctrl+Enter, para quem tem teclado
+  const v1 = (await estado()).vez;
+  await ev(`document.querySelector("textarea").focus()`);
+  await cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, modifiers: 2 }); await cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, modifiers: 2 });
+  r = await rodou(v1, 5000);
+  check("playground: Ctrl+Enter roda, sem pôr linha no código", r.vez > v1 && r.codigo === exemplos["deep-learning/ativacao-perda-backprop"].codigo, `${v1} ${r.vez}`);
+  check("playground: sem erro de runtime", errCount() === e0, errors.slice(e0).join(" || "));
 }
 
 // ---------- 4) simulações de seção plana: números conferidos contra cálculo independente (Python/Green) ----------
@@ -2275,7 +2442,7 @@ if (only("offline") && process.env.E2E_ESTATICO === "1") {
   check("offline: o servidor caiu mesmo", caiu);
   e0 = errCount();
   // uma página de cada tipo, abertas pelo endereço
-  for (const [p, quer] of [["/", "Matérias"], ["/calculo-2", "Unidade 3"], ["/calculo-2/sequencias", "Antes de ler"], ["/quimica/gases-ideais", "Antes de ler"], ["/revisao?materia=calculo-2&unidade=3", "questões"], ["/grade", "Grade"], ["/lua", "Lua Lab"], ["/livro", "Caderno"], ["/progresso", "progresso"]]) {
+  for (const [p, quer] of [["/", "Matérias"], ["/calculo-2", "Unidade 3"], ["/calculo-2/sequencias", "Antes de ler"], ["/quimica/gases-ideais", "Antes de ler"], ["/revisao?materia=calculo-2&unidade=3", "questões"], ["/grade", "Grade"], ["/lua", "Lua Lab"], ["/lua/playground?exemplo=estatica/momento", "Playground"], ["/livro", "Caderno"], ["/progresso", "progresso"]]) {
     await ir(p);
     const t = await waitFor(`document.querySelector("main")?.innerText.includes(${JSON.stringify(quer)})`, 8000);
     check(`offline: ${p} abre sem servidor`, t === true, (await ev("document.body.innerText"))?.slice(0, 120));
@@ -2296,6 +2463,8 @@ if (only("offline") && process.env.E2E_ESTATICO === "1") {
   const vl = await waitFor(`[...document.querySelectorAll("div")].find(d=>/^Testes:/.test(d.innerText||""))?.innerText||null`, 10000);
   const ml = vl?.match(/Testes: (\d+)\/(\d+)/);
   check("offline: o Lua roda e confere", !!ml && ml[1] === ml[2], vl?.slice(0, 80) ?? (await ev(`document.querySelector("[data-fatal]")?.innerText`)));
+  await ir("/lua/playground?exemplo=estatica/momento");
+  check("offline: o playground roda e desenha", (await waitFor(`document.querySelector("[data-saida]")?.dataset.saida==="ok"&&document.querySelectorAll("[data-figura] svg[role=img]").length===2`, 12000)) === true, await ev(`document.querySelector("[data-saida]")?.innerText`));
   // links tocados na página, incluindo o do nome do site, que com o prefixo é /caderno-do-davi, sem a barra
   await ir("/calculo-2");
   await tap(`(a)=>a.getAttribute("href").endsWith("/calculo-2/sequencias")&&!a.closest("details:not([open])")&&a.offsetParent`, "main a");

@@ -20,7 +20,7 @@ export type Marca =
   | { t: "barra"; x: number; y: number; w: number; h: number; cor: string }
   | { t: "seta"; x1: number; y1: number; x2: number; y2: number; cor: string }
   | { t: "casas"; d: string; cor: string; forca: number; colado: boolean }
-  | { t: "texto"; x: number; y: number; s: string; cor: string; ancora: "start" | "middle" | "end"; caixa?: { x: number; y: number; w: number; h: number }; negativo?: boolean };
+  | { t: "texto"; x: number; y: number; s: string; cor: string; ancora: "start" | "middle" | "end"; caixa?: { x: number; y: number; w: number; h: number } };
 
 export interface EntradaLegenda {
   x: number;
@@ -242,7 +242,7 @@ export function escala(f: FiguraLua, w: number): Escala {
       esq = 8 + Math.max(10, ...my.s.map((s) => larguraTexto(s, LETRA)));
     };
     if (!semMarcos) {
-      if (eixos.y || Math.max(Math.abs(Y.a), Math.abs(Y.b)) >= 1e5) topo += 16;
+      if (eixos.y || Math.max(Math.abs(Y.a), Math.abs(Y.b)) >= 1e5) topo += 19;
       baixo = 20 + (eixos.x || (!barras.length && Math.max(Math.abs(X.a), Math.abs(X.b)) >= 1e5) ? 17 : 0);
       dir = 12;
       nomesY(h - topo - baixo);
@@ -310,7 +310,7 @@ export function escala(f: FiguraLua, w: number): Escala {
   if (!lx10 && !barras.length && x0 < 0 && x1 > 0) e.zeroX = posX(0);
   const nx = nomeDoEixo(eixos.x, mx.vezes), ny = nomeDoEixo(eixos.y, my.vezes);
   if (nx) e.rotuloX = { px: q.x + q.w, y: h - 5, s: nx };
-  if (ny) e.rotuloY = { px: 4, y: q.y - 8, s: ny };
+  if (ny) e.rotuloY = { px: 4, y: q.y - 11, s: ny };
   return e;
 }
 
@@ -408,7 +408,7 @@ export function marcas(itens: ItemFigura[], e: Escala, barraDe = 0): Marca[] {
         niveis.set(chave, (niveis.get(chave) ?? "") + `M${x} ${y}h${r1(cw - 2 * solto)}v${r1(ch - 2 * solto)}h${-r1(cw - 2 * solto)}z`);
         if (i.numeros) {
           const s = numero(v, 2);
-          if (larguraTexto(s, LETRA) <= cw - 4 && ch >= 14) depois.push({ t: "texto", x: X0 + ((k % c) + 0.5) * cw, y: Y0 + (Math.floor(k / c) + 0.5) * ch + 4, s, cor: "tinta", ancora: "middle", negativo: n >= 12 });
+          if (larguraTexto(s, LETRA) <= cw - 4 && ch >= 14) depois.push({ t: "texto", x: X0 + ((k % c) + 0.5) * cw, y: Y0 + (Math.floor(k / c) + 0.5) * ch + 4, s, cor: "tinta", ancora: "middle" });
         }
       });
       for (const [k, d] of niveis) out.push({ t: "casas", d, cor: k[0] === "-" ? "vermelho" : "azul", forca: Number(k.slice(1)) / 20, colado: !solto });
