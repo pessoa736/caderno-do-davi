@@ -13,6 +13,12 @@ export const topic: Topic = {
     "Estimar o erro ao truncar uma série alternada ou uma série de termos positivos pelo teste da integral.",
   ],
   prerequisites: ["sequencias"],
+  antes: [
+    { tema: "Sequência e série", lembrete: "Sequência é a lista de termos; série é a soma deles. A série converge quando a sequência das somas parciais converge." },
+    { tema: "Soma geométrica finita", lembrete: "a + ar + … + arⁿ⁻¹ = a(1 − rⁿ)/(1 − r), para r ≠ 1." },
+    { tema: "Integral imprópria", lembrete: "∫₁^∞ x⁻ᵖ dx é o limite da integral de 1 até b, com b → ∞. Dá 1/(p − 1) se p > 1, e infinito se p ≤ 1." },
+    { tema: "Fatorial", lembrete: "n! = n·(n − 1)·…·1, e por isso (n + 1)!/n! = n + 1." },
+  ],
   hook: {
     question:
       "Os termos de 1 + 1/2 + 1/3 + 1/4 + … tendem a zero. Somando os termos até que a soma passe de 10, quantos termos você precisa: uns 100? Uns 1000? E a soma infinita, dá um número finito?",
@@ -35,6 +41,7 @@ $$ a_n \\not\\to 0 \\;\\Longrightarrow\\; \\sum a_n \\text{ diverge}
 > A recíproca é **falsa**. aₙ → 0 não garante nada: a harmônica Σ 1/n diverge com 1/n → 0. Este teste só serve para derrubar séries, nunca para aprovar.
 
 **Para termos positivos**, sₙ é crescente. Pelo teorema da sequência monótona, Σ aₙ converge se e só se as somas parciais são limitadas. Todos os testes para termos positivos são jeitos diferentes de provar, ou de refutar, essa limitação.`,
+      pausa: { pergunta: "Você sabe que aₙ → 0. O que já pode concluir sobre a série Σ aₙ?", resposta: "Nada. Ela pode convergir, como Σ 1/n², ou divergir, como Σ 1/n. O teste do n-ésimo termo só decide quando aₙ não vai a zero." },
     },
     {
       title: "As três séries com resposta pronta",
@@ -75,6 +82,7 @@ $$ \\int_{n+1}^{\\infty} f(x)\\,dx \\;\\le\\; R_n \\;\\le\\; \\int_{n}^{\\infty}
 - c = ∞ e Σ bₙ diverge: Σ aₙ diverge.
 
 Para escolher bₙ, fique só com os termos dominantes: (2n² + 3n)/√(5 + n⁵) ~ 2n²/n^(5/2) = 2/√n, que diverge.`,
+      pausa: { pergunta: "Você mostrou que aₙ ≤ 1/n para todo n. A comparação decide alguma coisa?", resposta: "Não. Ser menor que uma série que diverge não diz nada: 1/n² e 1/(2n) são os dois menores que 1/n, e só o primeiro converge. Para provar convergência, compare com uma maior que converge." },
     },
     {
       title: "Razão e raiz",
@@ -93,6 +101,7 @@ $$ \\rho < 1:\\ \\text{converge} \\qquad \\rho > 1\\ (\\text{ou } \\infty):\\ \\
 - **Os dois falham em p-séries**: para 1/n e para 1/n², ρ = 1. A primeira diverge e a segunda converge, e nenhum dos dois testes vê a diferença. Para termos racionais em n, use comparação ou integral.
 
 Ex.: Σ n!/nⁿ tem razão aₙ₊₁/aₙ = (n/(n+1))ⁿ = 1/(1 + 1/n)ⁿ → 1/e < 1, logo converge.`,
+      pausa: { pergunta: "O teste da razão deu ρ = 1 em Σ 1/n³. Então ela diverge?", resposta: "Não: ρ = 1 é inconclusivo. Esta é uma p-série com p = 3, maior que 1, e converge. Em frações de potências de n a razão sempre dá 1, e é preciso outro teste." },
     },
     {
       title: "Séries alternadas e convergência absoluta",
@@ -136,6 +145,7 @@ $$ |S - s_n| \\le u_{n+1}
         "Total: 1 + 1 = 2.",
       ],
       answer: "A série converge e soma 2.",
+      porque: { pergunta: "Por que pode separar essa série em duas somas?", resposta: "Porque cada pedaço converge sozinho, e o limite da soma é a soma dos limites. Se os pedaços divergem, não pode: Σ (1/n − 1/(n + 1)) vale 1, mas separada vira ∞ − ∞." },
     },
     {
       statement:
@@ -149,6 +159,7 @@ $$ |S - s_n| \\le u_{n+1}
         "Basta n = 100 termos. Repare como é lento: a convergência condicional costuma vir acompanhada de erro que cai devagar.",
       ],
       answer: "Condicionalmente convergente; 100 termos garantem erro < 0,1.",
+      porque: { pergunta: "Por que olhar Σ |aₙ| se Leibniz já tinha dito que a série converge?", resposta: "Porque Leibniz não diz de que tipo é a convergência. Se Σ |aₙ| também converge, ela é absoluta. Aqui Σ 1/√n diverge: são os sinais alternados que seguram a soma, e é isso que condicional quer dizer." },
     },
   ],
   simulation: { id: "somas-parciais", prompt: "Preveja: a soma dos 10 000 primeiros termos da série harmônica passa de 10? Depois compare as cinco séries: quais encostam numa linha e quais sobem sem parar, mesmo devagar." },

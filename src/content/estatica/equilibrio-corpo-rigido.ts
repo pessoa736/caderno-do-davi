@@ -13,6 +13,12 @@ export const topic: Topic = {
     "Traçar o diagrama de momento fletor de uma viga biapoiada com cargas pontuais",
   ],
   prerequisites: ["equilibrio-particula", "momento"],
+  antes: [
+    { tema: "Equilíbrio de uma partícula", lembrete: "ΣFx = 0 e ΣFy = 0. No corpo que pode girar entra mais uma equação, ΣM = 0." },
+    { tema: "Momento", lembrete: "M = força × braço, com o braço medido na perpendicular. Força que passa pelo ponto não dá momento." },
+    { tema: "Diagrama de corpo livre", lembrete: "Desenhe o corpo solto e troque cada apoio pela força que ele faz." },
+    { tema: "Área de retângulo e de triângulo", lembrete: "b·h e b·h/2. A área do diagrama dá a força de uma carga distribuída." },
+  ],
   hook: {
     question: `Uma tábua de 4 m está apoiada em dois cavaletes: A na extremidade esquerda (x = 0) e B em x = 3 m. Uma pessoa de 600 N fica de pé na ponta livre, em x = 4 m (despreze o peso da tábua). Quanto cada cavalete sustenta? Algum deles poderia **puxar a tábua para baixo**?`,
     answer: `Somando momentos em A: R_B·3 − 600·4 = 0 ⇒ **R_B = 800 N**, mais que o peso da pessoa. Da soma vertical: R_A = 600 − 800 = **−200 N**. O sinal negativo diz que A precisaria puxar a tábua para baixo; um cavalete simples não puxa, então a tábua gira em torno de B e a pessoa cai.
@@ -48,6 +54,7 @@ Formas alternativas válidas em 2D: ΣFx = 0, ΣM_A = 0, ΣM_B = 0 (desde que AB
 No DCL, substitua cada apoio pelas suas reações, com sentidos arbitrados. Inclua o peso do corpo no centro de gravidade e todas as cargas aplicadas.
 
 > Esquecer a componente horizontal do pino (Ax) é comum. Ela costuma valer zero quando só há cargas verticais, mas precisa aparecer no DCL e ser determinada por ΣFx = 0.`,
+      pausa: { pergunta: "Um rolete apoia a ponta de uma viga sobre uma rampa de 20°. Para onde aponta a reação dele?", resposta: "Perpendicular à rampa, a 20° da vertical. O rolete desliza ao longo da superfície, então só empurra na direção que ela impede. A reação só é vertical quando a superfície é horizontal." },
     },
     {
       title: "Cargas distribuídas",
@@ -62,6 +69,7 @@ $$ F_R = \\text{área sob } w(x), \\quad \\text{atuando no centroide dessa área
 Essa substituição vale para o equilíbrio externo do corpo inteiro. Para esforços internos (momento fletor numa seção), a carga deve ser recortada até a seção e só depois substituída.
 
 > Unidades: w em kN/m vezes L em m dá kN. Trocar w·L por w é um erro de unidade que a análise dimensional pega.`,
+      pausa: { pergunta: "Uma carga triangular vai de 0, na ponta esquerda, a 6 kN/m, na direita, em 3 m de viga. Qual é a resultante, e perto de que lado ela fica?", resposta: "9 kN, a área do triângulo: 3 × 6/2. Fica a 1 m da direita, L/3 do lado mais carregado, porque é lá que a carga se concentra." },
     },
     {
       title: "Estratégia de solução",
@@ -74,6 +82,7 @@ Essa substituição vale para o equilíbrio externo do corpo inteiro. Para esfor
 **Membro de duas forças:** se um corpo (sem peso) recebe forças em apenas dois pontos, essas forças são iguais, opostas e **colineares**, ao longo da reta que une os pontos. Isso reduz duas incógnitas a uma (o módulo). Barras de treliça e escoras articuladas nas pontas são exemplos.
 
 **Membro de três forças:** se está em equilíbrio sob três forças não paralelas, elas são concorrentes em um ponto.`,
+      pausa: { pergunta: "Por que somar momentos no pino, e não no meio da viga?", resposta: "Porque as duas reações do pino passam por ele e somem da equação: sobra só a do outro apoio. No meio da viga a conta também vale, mas aparecem todas as reações de uma vez." },
     },
     {
       title: "Estaticidade e vinculação",
@@ -122,6 +131,7 @@ Características do diagrama:
         `Com só cargas pontuais o máximo está sob uma carga: M_máx = 15,83 kN·m em x = 2 m.`,
       ],
       answer: `Ax = 0, R_A ≈ 7,92 kN, R_B ≈ 7,08 kN; M_máx ≈ 15,8 kN·m sob P₁.`,
+      porque: { pergunta: "Por que R_A saiu maior que R_B?", resposta: "Porque a carga maior, de 10 kN, está mais perto de A, e quem está mais perto segura mais. Se as duas cargas estivessem no meio do vão, cada apoio ficaria com 7,5 kN." },
     },
     {
       statement: `Uma viga em balanço de 3 m está engastada na parede em A (x = 0). Ela recebe carga uniforme w = 2 kN/m em todo o comprimento e uma força concentrada de 4 kN para baixo na extremidade livre. Determine as reações no engaste.`,
@@ -134,6 +144,7 @@ Características do diagrama:
         `M_A saiu positivo, então o sentido arbitrado (anti-horário) está certo: a parede impede a viga de girar para baixo.`,
       ],
       answer: `Ax = 0, Ay = 10 kN (para cima), M_A = 21 kN·m (anti-horário).`,
+      porque: { pergunta: "Por que o engaste precisa de um momento, e a viga biapoiada não?", resposta: "Porque o engaste segura a viga sozinho. As cargas a girariam para baixo em torno de A, e uma força em A não impede isso: o braço dela é zero. Na biapoiada, o segundo apoio faz esse serviço." },
     },
   ],
   simulation: {

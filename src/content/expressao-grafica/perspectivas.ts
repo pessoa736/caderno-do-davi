@@ -13,6 +13,11 @@ export const topic: Topic = {
     "Decidir qual das duas perspectivas é mais rápida para uma peça dada.",
   ],
   prerequisites: ["vistas-ortograficas"],
+  antes: [
+    { tema: "Vistas ortográficas", lembrete: "Frontal, superior e lateral dão as medidas. A perspectiva junta as três num desenho só." },
+    { tema: "Seno e cosseno de 30°", lembrete: "sen 30° = 1/2 e cos 30° = √3/2: um eixo a 30° sobe metade do que mede." },
+    { tema: "Retas paralelas", lembrete: "Arestas paralelas na peça continuam paralelas nestas perspectivas: não há ponto de fuga." },
+  ],
   hook: {
     question:
       "Num desenho isométrico de um cubo de 40 mm, a diagonal do quadrado de cima, que na peça mede 40√2 ≈ 56,6 mm, aparece com que tamanho? Igual, maior ou menor que 56,6 mm? E é possível medir essa diagonal com a régua no desenho?",
@@ -37,6 +42,7 @@ $$ k = \\sqrt{2/3} \\approx 0{,}816
 Como o fator é igual nos três eixos, na prática ele é ignorado: o **desenho isométrico** usa as medidas reais (fator 1) e sai cerca de 22 % maior (1/0,816 ≈ 1,22) que a projeção, sem mudar a forma. Use o desenho isométrico, salvo se o enunciado pedir a projeção.
 
 > A regra de ouro: **só se mede sobre os eixos ou paralelamente a eles**. Faces inclinadas, chanfros e furos oblíquos se constroem marcando os extremos sobre linhas isométricas e ligando os pontos.`,
+      pausa: { pergunta: "No desenho isométrico, dá para medir com a régua a diagonal de uma face?", resposta: "Não. Só valem as medidas sobre os três eixos, ou paralelas a eles. A diagonal sai esticada ou encolhida, conforme a direção." },
     },
     {
       title: "Como traçar uma isométrica",
@@ -63,6 +69,7 @@ Quanto mais inclinado o eixo de fuga, mais se reduz.
 > **Atenção aos nomes.** Na nomenclatura internacional, *cavalier* não reduz a profundidade (fator 1) e *cabinet* reduz à metade. Em português, \"cavaleira\" costuma cobrir as duas, com o fator da tabela acima. Se o enunciado der o fator, use o do enunciado.
 
 **Quando escolher:** a cavaleira é a mais rápida quando a peça tem a forma importante numa face só, com furos, arcos e contornos, porque essa face se desenha como na vista frontal. A isométrica é melhor quando as três faces têm detalhes de mesma importância.`,
+      pausa: { pergunta: "Por que a profundidade é reduzida na cavaleira?", resposta: "Porque em tamanho real ela parece exagerada: um cubo desenhado sem redução parece um bloco comprido. A redução devolve a aparência de cubo." },
     },
     {
       title: "Qual escolher na prova",
@@ -87,6 +94,7 @@ Quanto mais inclinado o eixo de fuga, mais se reduz.
       ],
       answer:
         "Caixa de 60 × 40 × 45, recortada na frente acima de 15 mm de altura até a profundidade de 25 mm. Só se mediu sobre os eixos.",
+      porque: { pergunta: "Por que começar pela caixa que envolve a peça?", resposta: "Porque nela todas as arestas estão sobre os eixos e podem ser medidas direto. Os cortes são marcados em cima dessas arestas, e nenhuma linha inclinada precisa ser medida." },
     },
     {
       statement:
@@ -99,6 +107,7 @@ Quanto mais inclinado o eixo de fuga, mais se reduz.
         "Por isso a cavaleira é a escolha natural aqui: o furo fica redondo, sem elipse.",
       ],
       answer: "Profundidade de 15 mm no desenho (30 mm reduzidos a 1/2), com o furo em verdadeira grandeza na face frontal.",
+      porque: { pergunta: "Por que o furo sai redondo, e não como elipse?", resposta: "Porque a face da frente fica paralela ao papel e aparece em verdadeira grandeza. Na isométrica nenhuma face é paralela ao papel, e todo círculo vira elipse." },
     },
   ],
   simulation: {

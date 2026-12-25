@@ -12,7 +12,12 @@ export const topic: Topic = {
     "Aplicar a regra da cadeia com uma e com duas variáveis independentes.",
     "Derivar implicitamente uma superfície F(x, y, z) = 0.",
   ],
-  prerequisites: ["sequencias"],
+  antes: [
+    { tema: "Derivada de uma variável", lembrete: "(xⁿ)′ = n·xⁿ⁻¹, (sen x)′ = cos x, (eˣ)′ = eˣ, (ln x)′ = 1/x. É a inclinação da reta tangente." },
+    { tema: "Produto, quociente e cadeia", lembrete: "(uv)′ = u′v + uv′; (u/v)′ = (u′v − uv′)/v²; a derivada de f(g(x)) é f′(g(x))·g′(x)." },
+    { tema: "Limite de uma variável", lembrete: "Na reta só há dois jeitos de chegar a um ponto, pela esquerda e pela direita. O limite existe quando os dois dão o mesmo número." },
+    { tema: "Domínio", lembrete: "Raiz quadrada pede número ≥ 0, logaritmo pede número > 0, e denominador não pode ser 0." },
+  ],
   hook: {
     question:
       "Calcule o limite de f(x, y) = xy/(x² + y²) quando (x, y) → (0, 0) chegando pelo eixo x (y = 0). Depois chegue pela reta y = x. O limite existe?",
@@ -29,6 +34,7 @@ O **gráfico** é a superfície z = f(x, y) no espaço. Ex.: $z = x^2 + y^2$ é 
 Uma **curva de nível** é o conjunto dos pontos do plano onde f vale uma constante k: f(x, y) = k. É o mapa topográfico da superfície. Curvas de nível próximas umas das outras indicam subida íngreme; afastadas, terreno plano.
 
 > Para três variáveis, w = f(x, y, z), o gráfico mora em ℝ⁴ e não dá para desenhar. O que se desenha são as **superfícies de nível** f(x, y, z) = k.`,
+      pausa: { pergunta: "No mapa de um morro, duas curvas de nível com cotas diferentes podem se cruzar?", resposta: "Não. No cruzamento, f teria duas alturas ao mesmo tempo, e uma função dá um valor só para cada (x, y). Elas podem chegar muito perto uma da outra, e aí o terreno é íngreme." },
     },
     {
       title: "Limites e continuidade",
@@ -41,6 +47,7 @@ Isso dá o teste prático para mostrar que um limite **não existe**: ache dois 
 O contrário não vale: vários caminhos darem o mesmo valor **não prova** que o limite existe. Para provar, use as regras de limite (soma, produto, quociente com denominador ≠ 0), coordenadas polares ou o confronto: se |f(x, y) − L| ≤ g(x, y) e g → 0, então f → L.
 
 f é **contínua** em (a, b) se o limite existe e vale f(a, b). Polinômios são contínuos em todo ℝ²; quocientes de polinômios, onde o denominador não zera; composições de contínuas são contínuas.`,
+      pausa: { pergunta: "Você testou os eixos e todas as retas y = mx, e o limite deu 0 em todas. Já pode dizer que o limite é 0?", resposta: "Não. Faltam as curvas: x²y/(x⁴ + y²) dá 0 em toda reta e 1/2 na parábola y = x². Testar caminhos só serve para mostrar que o limite não existe; para provar que existe, use confronto ou coordenadas polares." },
     },
     {
       title: "Derivadas parciais",
@@ -57,6 +64,7 @@ As **derivadas de 2ª ordem** são quatro: $f_{xx}$, $f_{yy}$ e as mistas $f_{xy
 **Teorema de Clairaut (ou de Schwarz):** se $f_{xy}$ e $f_{yx}$ são contínuas numa vizinhança de (a, b), então $f_{xy}(a,b) = f_{yx}(a,b)$. Na prática, a ordem das derivadas mistas não importa para as funções da prova; ela serve de **conferência** das contas.
 
 > Ter derivadas parciais não garante continuidade: xy/(x² + y²) com f(0, 0) = 0 tem $f_x(0,0) = f_y(0,0) = 0$ e não é contínua na origem. Em várias variáveis, a hipótese que funciona é ser **diferenciável**, o que vale quando as parciais existem e são contínuas.`,
+      pausa: { pergunta: "Para f = x³y², alguém achou f_xy = 6x²y e f_yx = 6xy². O que isso diz?", resposta: "Que uma das contas está errada: as parciais de f são contínuas, e por Clairaut as mistas têm de ser iguais. Como f_y = 2x³y, a derivada em x é 6x²y. A segunda estava errada." },
     },
     {
       title: "Regra da cadeia",
@@ -89,6 +97,7 @@ O sinal de menos é o que mais se esquece.`,
         "Pelas retas o valor é 0; pela parábola, 1/2. Dois caminhos com valores diferentes.",
       ],
       answer: "O limite não existe. Todas as retas pela origem dão 0, mas a parábola y = x² dá 1/2.",
+      porque: { pergunta: "Por que a parábola y = x² foi escolhida, e não outra curva qualquer?", resposta: "Porque ela iguala os graus do denominador: com y = x², o y² vira x⁴, do mesmo tamanho do outro termo. Quando todos os termos têm o mesmo grau, o x se cancela e sobra um número, 1/2, que não some quando x → 0." },
     },
     {
       statement: "Seja z = x²y, com x = cos t e y = sen t. Calcule dz/dt em t = π/4 pela regra da cadeia.",
@@ -101,6 +110,7 @@ O sinal de menos é o que mais se esquece.`,
         "Conferência direta: z(t) = cos²t·sen t, z′ = −2cos t·sen²t + cos³t, que em π/4 dá o mesmo −√2/4 ≈ −0,3536.",
       ],
       answer: "dz/dt = −√2/4 ≈ −0,354 em t = π/4.",
+      porque: { pergunta: "Por que a conta tem duas parcelas somadas, e não uma só?", resposta: "Porque t mexe em z por dois caminhos ao mesmo tempo: muda x, que muda z, e muda y, que muda z. Cada caminho contribui com um produto de derivadas, e as contribuições se somam." },
     },
   ],
   simulation: { id: "fatias-parciais", prompt: "Preveja: na sela z = x² − y², no ponto (1, 1), que sinais têm f_x e f_y? Depois mova o ponto e troque a superfície: cada parcial é a inclinação de um corte só." },

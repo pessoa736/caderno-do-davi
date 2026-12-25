@@ -13,6 +13,12 @@ export const topic: Topic = {
     "Determinar eixos principais, I_máx e I_mín, e ler o círculo de Mohr de inércia",
   ],
   prerequisites: ["momento-inercia"],
+  antes: [
+    { tema: "Momento de inércia e Steiner", lembrete: "I = Ī + A·d², com Ī em torno do centroide." },
+    { tema: "Quadrantes", lembrete: "No I, x e y são positivos; no II, só x é negativo; no III, os dois; no IV, só y. O produto x·y é positivo no I e no III." },
+    { tema: "Ângulo dobrado", lembrete: "cos 2θ = cos²θ − sen²θ, e sen 2θ = 2·sen θ·cos θ." },
+    { tema: "Arco-tangente com quadrante", lembrete: "atan2(y, x) olha o sinal dos dois números e devolve o ângulo no quadrante certo; atan(y/x) não." },
+  ],
   hook: {
     question: `Uma cantoneira (perfil em L de abas iguais) é apoiada nas duas pontas com uma aba na vertical e recebe uma carga vertical no meio do vão, passando pelo centroide. Ela vai fletir só para baixo, ou também para o lado?`,
     answer: `**Também para o lado.** Numa cantoneira de abas iguais, os eixos principais de inércia estão **a 45°** das abas, e a carga vertical não está alinhada com nenhum deles. Nos eixos horizontal e vertical o produto de inércia I_xy não é zero, e ele acopla as duas direções: a flexão vertical gera flecha horizontal. (Na prática ainda há torção, porque a carga raramente passa pelo centro de cisalhamento.) Você vai calcular os eixos principais dessa seção no primeiro exemplo.`,
@@ -33,6 +39,7 @@ Dois casos para guardar, com a figura no 1º quadrante e um canto na origem:
 
 - Retângulo b × h: I_xy = b²·h²/4.
 - Triângulo retângulo de catetos b e h, com o ângulo reto na origem: I_xy = b²·h²/24.`,
+      pausa: { pergunta: "Um T tem um eixo de simetria vertical. Quanto vale I_xy nos eixos que passam pelo centroide?", resposta: "Zero. Para cada pedaço em (x, y) há outro igual em (−x, y), e os produtos se cancelam. Basta um dos eixos ser de simetria." },
     },
     {
       title: "Eixos paralelos para o produto",
@@ -61,6 +68,7 @@ $$ I_{uv} = \\dfrac{I_x - I_y}{2} \\operatorname{sen} 2\\theta + I_{xy} \\cos 2\
 - I_u + I_v = I_x + I_y para **qualquer** θ: o polar não depende dos eixos.
 - I_u é o momento em relação ao eixo u, ou seja, ∫ v² dA.
 - Os dois pares de eixos têm de passar pelo mesmo ponto, normalmente o centroide.`,
+      pausa: { pergunta: "Os eixos giraram, e I_x = 80 e I_y = 20 viraram I_u = 39. Quanto vale I_v, sem usar a fórmula?", resposta: "61. A soma não muda com o giro: 80 + 20 = 100 = 39 + 61. Serve para conferir qualquer conta de rotação." },
     },
     {
       title: "Eixos principais",
@@ -90,6 +98,7 @@ Girar os eixos de θ gira o diâmetro de **2θ**, no mesmo sentido: o novo par d
 - Dá para achar I_u, I_v e I_uv só com a geometria do círculo, sem decorar as fórmulas.
 
 > É o mesmo círculo de Mohr das tensões: tensão, deformação e inércia são tensores simétricos de segunda ordem, e giram da mesma forma.`,
+      pausa: { pergunta: "Dois eixos separados por 90° na peça ficam separados por quanto no círculo de Mohr?", resposta: "Por 180°, nas pontas opostas de um diâmetro: no círculo os ângulos dobram. Por isso I_máx e I_mín, que estão a 90° um do outro na peça, aparecem dos dois lados do círculo." },
     },
     {
       title: "Por que importa",
@@ -110,6 +119,7 @@ Girar os eixos de θ gira o diâmetro de **2θ**, no mesmo sentido: o novo par d
         `**Momentos principais:** média = 314,2 e R = |I_xy| = 177,8. I_máx = 314,2 + 177,8 = **492,0 cm⁴** (a +45°) e I_mín = 314,2 − 177,8 = **136,4 cm⁴** (a −45°). Conferência: 492,0 + 136,4 = 628,4 = I_x + I_y.`,
       ],
       answer: `Ī_x = Ī_y = 314,2 cm⁴; Ī_xy = −177,8 cm⁴; I_máx = 492,0 cm⁴ a +45°; I_mín = 136,4 cm⁴ a −45°.`,
+      porque: { pergunta: "Por que o produto de inércia desta cantoneira é negativo?", resposta: "Porque, vista do centroide, a área está nos quadrantes II e IV: a aba vertical fica à esquerda e acima, e a horizontal, à direita e abaixo. Nos dois lugares x e y têm sinais contrários." },
     },
     {
       statement: `Uma seção tem, em relação a eixos centroidais, I_x = 80 cm⁴, I_y = 20 cm⁴ e I_xy = 30 cm⁴. (a) Calcule I_u, I_v e I_uv para eixos girados de θ = 30° (anti-horário). (b) Ache os momentos principais e o ângulo do eixo de I_máx.`,
@@ -123,6 +133,7 @@ Girar os eixos de θ gira o diâmetro de **2θ**, no mesmo sentido: o novo par d
         `**Ângulo:** 2θp = atan2(−2·30, 80 − 20) = atan2(−60, 60) = −45°, então θp = **−22,5°** é o eixo de I_máx, e +67,5° o de I_mín.`,
       ],
       answer: `(a) I_u = 39,02; I_v = 60,98; I_uv = 40,98 cm⁴. (b) I_máx = 92,43 e I_mín = 7,57 cm⁴, com θp = −22,5° para I_máx.`,
+      porque: { pergunta: "Por que 92,43 é o maior valor possível, para qualquer ângulo?", resposta: "Porque o ponto (I_u, I_uv) só anda em cima do círculo de centro 50 e raio 42,43. O ponto mais à direita dele é 50 + 42,43, e ali I_uv vale zero." },
     },
   ],
   simulation: {

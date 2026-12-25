@@ -13,6 +13,11 @@ export const topic: Topic = {
     "Argumentar por que uma solução puramente técnica não elimina o racismo estrutural.",
   ],
   prerequisites: ["tecnologia-social"],
+  antes: [
+    { tema: "Aprendizado de máquina", lembrete: "O programa não recebe a regra pronta: ele a ajusta a partir de exemplos." },
+    { tema: "Taxa de erro", lembrete: "Erros divididos pelo total de casos. A média pode esconder um grupo em que o erro é muito maior." },
+    { tema: "Correlação", lembrete: "Duas coisas que variam juntas, como bairro e renda. Uma pode denunciar a outra." },
+  ],
   hook: {
     question:
       "Um modelo de reconhecimento facial foi anunciado com \"mais de 97 % de acerto\". Ele é igualmente bom para todo mundo? Se não for, onde estaria o problema: no código, nos dados ou em quem testou?",
@@ -27,6 +32,7 @@ export const topic: Topic = {
 Esses dados vêm, em grande parte, da Web. Na **Web 2.0** o usuário é ao mesmo tempo consumidor e produtor de conteúdo: cada clique e cada *like* deixa rastros e metadados que alimentam os modelos.
 
 O problema central é a **opacidade**. De muitos sistemas de decisão automatizada só se conhece a **entrada** (*input*) e a **saída** (*output*). Para quem é afetado, o processo é uma caixa-preta, escondida atrás de termos como \"o algoritmo\" e \"a IA\". Isso torna difícil contestar uma decisão e prestar contas por ela.`,
+      pausa: { pergunta: "Você foi recusado por um sistema automático. O que falta saber para poder contestar?", resposta: "Quais dados foram usados e com que critério. Só a entrada e a saída são visíveis, e sem o processo não há o que contestar. É isso que o texto chama de opacidade." },
     },
     {
       title: "Por que o algoritmo é racista?",
@@ -41,6 +47,7 @@ A premissa do texto vai além: o comportamento racista da IA **não é só** fru
 O resultado é o **racismo algorítmico** (Tarcízio Silva): agressão, exclusão, **hiperexposição** ou **apagamento** de grupos historicamente marginalizados. É uma opressão velada, que opera \"por trás dos panos\", em escala maior, mais rápida e mais silenciosa que no mundo analógico.
 
 > A máquina não precisa ter \"intenção\" para discriminar. O argumento é estrutural: um sistema técnico reproduz estruturas sociais que já eram racializadas.`,
+      pausa: { pergunta: "Um modelo acerta 97 % no total. Ele pode errar uma em cada três vezes num grupo?", resposta: "Pode, se o grupo for pequeno na amostra. Se ele é 5 % dos testes, errar um terço dele soma menos de 2 pontos na média. Por isso se mede o erro por grupo." },
     },
     {
       title: "Raízes históricas: escravidão, pós-abolição e capitalismo",
@@ -83,6 +90,7 @@ Bianca Kremer resume o efeito: as tecnologias são produzidas majoritariamente p
 No Brasil: a Estratégia Brasileira de IA (**EBIA**, 2021) e o **PL 21/2020**, de marco legal da IA.
 
 A conclusão dos autores é a tese central do texto: **soluções tecnológicas não bastam**, porque é preciso combater o racismo estrutural \"de dentro para fora\". Isso começa por incluir pessoas negras, periféricas, mulheres, pessoas trans, pessoas com deficiência e LGBTQIAP+ na construção da tecnologia. Iniciativas como PretaLab, PerifaCode, Minas Programam e Programaria vão nessa direção. Junto com isso, o **letramento científico e tecnológico** permite que a sociedade questione a caixa-preta, em vez de aceitar \"foi o algoritmo\" como resposta.`,
+      pausa: { pergunta: "Se os dados forem corrigidos, o problema acaba?", resposta: "Para os autores, não. Dados melhores ajudam, mas a sociedade que os gera continua racializada, e o objetivo do sistema continua o mesmo. Faltam regulação, participação de quem é afetado e mudança fora da máquina." },
     },
   ],
   workedExamples: [
@@ -99,6 +107,7 @@ A conclusão dos autores é a tese central do texto: **soluções tecnológicas 
       ],
       answer:
         "Sim, pode. O viés vem dos dados históricos e de variáveis substitutas, não de um campo \"raça\". A correção exige auditoria e explicação, mas também mudança social e institucional, porque a técnica sozinha não resolve.",
+      porque: { pergunta: "Por que tirar raça e gênero dos dados não impede a discriminação?", resposta: "Porque outras informações contam a mesma história: bairro, escola, atividades. O modelo procura o que separa contratados de não contratados, e acha de novo o mesmo grupo por outro caminho." },
     },
     {
       statement:
@@ -113,6 +122,7 @@ A conclusão dos autores é a tese central do texto: **soluções tecnológicas 
       ],
       answer:
         "A técnica não é neutra: carrega dados, objetivos e escolhas sociais. Mais dados são necessários, mas insuficientes. É preciso incluir grupos afetados, auditar, explicar e regular.",
+      porque: { pergunta: "Por que \"é só matemática\" não responde à crítica?", resposta: "Porque a conta é feita sobre escolhas de pessoas: que dados juntar, o que contar como acerto, quanto pesa cada erro. A matemática segue essas escolhas sem avisar quais foram." },
     },
   ],
   simulation: {

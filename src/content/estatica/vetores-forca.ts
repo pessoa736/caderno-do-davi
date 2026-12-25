@@ -11,7 +11,12 @@ export const topic: Topic = {
     "Escrever uma força ao longo de um cabo usando o vetor unitário entre dois pontos",
     "Determinar ângulos diretores e a projeção de uma força sobre uma direção via produto escalar",
   ],
-  prerequisites: ["Trigonometria no triângulo retângulo", "Lei dos senos e dos cossenos"],
+  antes: [
+    { tema: "Triângulo retângulo", lembrete: "sen = cateto oposto/hipotenusa; cos = cateto adjacente/hipotenusa; tg = oposto/adjacente. E Pitágoras: a² + b² = c²." },
+    { tema: "Leis dos cossenos e dos senos", lembrete: "c² = a² + b² − 2ab·cos C, e a/sen A = b/sen B = c/sen C. Valem em qualquer triângulo." },
+    { tema: "Ângulos que aparecem sempre", lembrete: "sen 30° = cos 60° = 1/2; sen 45° = cos 45° = √2/2; sen 60° = cos 30° = √3/2." },
+    { tema: "Eixos e sinais", lembrete: "O ponto (3; −2) está 3 para a direita e 2 para baixo da origem. O sinal diz o lado." },
+  ],
   hook: {
     question: `Duas pessoas puxam uma caixa pelo mesmo ponto, cada uma com 10 N. A força resultante na caixa pode valer **exatamente 10 N**? Faça sua previsão antes de continuar.`,
     answer: `Pode. Forças não se somam como números: o módulo da resultante depende do ângulo entre elas e varia de 0 N (sentidos opostos) a 20 N (mesmo sentido). Com 120° entre as duas forças, a resultante vale exatamente 10 N:
@@ -48,6 +53,7 @@ $$ \\dfrac{F_2}{\\operatorname{sen}\\alpha} = \\dfrac{R}{\\operatorname{sen}(180
 onde α é o ângulo entre R e F₁.
 
 > O método é ótimo para 2 forças; com 3 ou mais, prefira componentes.`,
+      pausa: { pergunta: "Duas forças de 10 N agem no mesmo ponto. Qual é o maior e o menor valor que a resultante pode ter?", resposta: "De 0 a 20 N. Dá 20 N quando as duas apontam para o mesmo lado e 0 quando são opostas. Para cada valor no meio existe um ângulo entre elas." },
     },
     {
       title: "Componentes cartesianos em 2D",
@@ -65,6 +71,7 @@ $$ R = \\sqrt{R_x^2 + R_y^2} \\qquad \\theta_R = \\operatorname{atan2}(R_y, R_x)
 - Use atan2 (ou analise o quadrante): atan(Ry/Rx) sozinho erra o quadrante quando Rx < 0.
 
 > Hábito: desenhe cada força, marque de qual eixo o ângulo foi medido e só depois escolha sen ou cos.`,
+      pausa: { pergunta: "Uma força de 100 N faz 30° com o eixo y. A componente em x é 100·cos 30° ou 100·sen 30°?", resposta: "100·sen 30° = 50 N. O cosseno vai para o eixo de onde o ângulo foi medido, que aqui é o y. Desenhe o triângulo antes de escolher." },
     },
     {
       title: "Vetores em 3D: vetor unitário e ângulos diretores",
@@ -97,6 +104,7 @@ Usos na Estática:
 Note que i·i = j·j = k·k = 1 e i·j = j·k = k·i = 0, porque os eixos são ortogonais.
 
 > A projeção exige vetor **unitário**. Projetar sobre r sem normalizar multiplica o resultado por |r|.`,
+      pausa: { pergunta: "A projeção de uma força sobre uma barra deu −20 N. O que o sinal está dizendo?", resposta: "Que a componente aponta para o lado contrário do vetor unitário escolhido. O tamanho é 20 N; o sinal só informa o sentido." },
     },
   ],
   workedExamples: [
@@ -111,6 +119,7 @@ Note que i·i = j·j = k·k = 1 e i·j = j·k = k·i = 0, porque os eixos são o
         `Direção: θR = atan2(206,07; 67,14) ≈ 71,95°. Rx > 0 e Ry > 0, então R está no 1º quadrante, coerente.`,
       ],
       answer: `R ≈ 216,7 N a 71,95° do eixo +x (anti-horário).`,
+      porque: { pergunta: "Por que somar as componentes, em vez de somar direto 200 + 150?", resposta: "Porque as forças apontam para lados diferentes, e parte de uma desfaz parte da outra: em x são 173,21 N para a direita e 106,07 N para a esquerda. Só componentes do mesmo eixo podem ser somadas como números. Por isso R = 216,7 N, e não 350 N." },
     },
     {
       statement: `Um cabo vai do ponto A (0; 0; 6) m, no topo de um mastro, até a âncora B (3; 2; 0) m. A tração no cabo é 500 N. Escreva a força que o cabo exerce sobre o mastro em A como vetor cartesiano e calcule seus ângulos diretores.`,
@@ -123,6 +132,7 @@ Note que i·i = j·j = k·k = 1 e i·j = j·k = k·i = 0, porque os eixos são o
         `Ângulos diretores: α = arccos(3/7) ≈ 64,6°; β = arccos(2/7) ≈ 73,4°; γ = arccos(−6/7) ≈ 149,0°. γ > 90° porque a força aponta para baixo (−z).`,
       ],
       answer: `F = {214,3 i + 142,9 j − 428,6 k} N; α ≈ 64,6°, β ≈ 73,4°, γ ≈ 149,0°.`,
+      porque: { pergunta: "Por que dividir o vetor posição por 7 antes de multiplicar por 500 N?", resposta: "Porque o vetor posição tem a direção certa, mas mede 7 m. Dividido pelo próprio módulo, ele fica com tamanho 1 e sem unidade: sobra só a direção. Aí multiplicar por 500 N dá uma força de 500 N naquela direção." },
     },
   ],
   simulation: {

@@ -13,6 +13,11 @@ export const topic: Topic = {
     "Descrever métodos experimentais (fio de prumo) e quando usá-los",
   ],
   prerequisites: ["centroide"],
+  antes: [
+    { tema: "Integral de potência", lembrete: "∫ xⁿ dx = xⁿ⁺¹/(n + 1), para n ≠ −1." },
+    { tema: "Integral como área", lembrete: "∫ f(x) dx, de a até b, soma faixas de altura f(x) e largura dx." },
+    { tema: "Centroide por tabela", lembrete: "x_C = ΣA·x/ΣA. Aqui a soma vira integral, e a parte vira faixa." },
+  ],
   hook: {
     question: `A região sob a reta y = h·x/b (de x = 0 a x = b) é um triângulo, com o centroide horizontal em x = 2b/3 ≈ 0,667·b. Agora curve a fronteira para baixo, y = h·(x/b)² (uma parábola): a região tem menos área, e o que sobra se concentra perto de x = b. O centroide horizontal da parábola fica **antes** de 0,667·b, **no mesmo ponto** ou **depois**?`,
     answer: `**Depois**: em x = **3b/4 = 0,75·b**. A parábola é mais baixa perto da origem, então sobra menos área à esquerda e a média das posições (o centroide) corre para a direita. Com expoente 3 sobe para 0,80·b, e tende a b quando o expoente cresce. Você vai ver isso integrando, no primeiro exemplo.`,
@@ -46,6 +51,7 @@ $$ y_C\\,A = \\int \\tfrac12\\,f(x)^2\\,dx
 Entre **duas curvas** (y_sup acima de y_inf): dA = (y_sup − y_inf) dx e y_el = (y_sup + y_inf)/2.
 
 > Regra prática: escolha a faixa de modo que todos os pontos dela estejam à mesma distância do eixo que interessa (a faixa vertical tem x constante; a horizontal, y constante). Se a curva vem como x = g(y), use faixa horizontal: dA = g(y) dy, com x_el = g(y)/2 e y_el = y.`,
+      pausa: { pergunta: "Na faixa vertical, por que y_el é f(x)/2, e não f(x)?", resposta: "Porque o centroide de cada faixa fica na metade da altura dela, como em qualquer retângulo. Usar f(x) poria a faixa inteira no topo da curva, e y_C sairia o dobro." },
     },
     {
       title: "Caso clássico: y = h·(x/b)ⁿ",
@@ -64,6 +70,7 @@ Confira com os casos que você já conhece:
 - n = 2 (parábola): A = b·h/3, x_C = 3b/4, y_C = 3h/10.
 
 Quanto maior o n, mais a área se **encosta no lado direito**: x_C/b = (n+1)/(n+2) tende a 1.`,
+      pausa: { pergunta: "Em y = h·(x/b)ⁿ, quanto maior o n, mais o centroide vai para a direita. E y_C, sobe ou desce?", resposta: "Desce, mas não até zero: (n + 1)/(2(2n + 1)) sai de 1/2, no retângulo, e se aproxima de 1/4. A área some à esquerda e sobra uma faixa alta e fina encostada na direita." },
     },
     {
       title: "O complemento",
@@ -85,6 +92,7 @@ $$ x_C \\approx \\dfrac{\\sum \\Delta A_i\\,x_{\\text{meio},i}}{A}
 $$ y_C \\approx \\dfrac{\\sum \\Delta A_i\\,(hm_i/2)}{A}
 
 Com Δx constante, A ≈ Δx·(h_0/2 + h_1 + … + h_(N−1) + h_N/2): é a **regra dos trapézios**, e as pontas entram com **meio peso**.`,
+      pausa: { pergunta: "A borda de cima é um arco, como o de uma ponte. O método das faixas dá área maior ou menor que a verdadeira?", resposta: "Menor. Os topos retos das faixas passam por baixo do arco. Com mais faixas a diferença cai depressa: dobrar o número reduz o erro cerca de 4 vezes." },
     },
     {
       title: "Quão bom é? Erro e regra de Simpson",
@@ -115,6 +123,7 @@ Com Δx constante, A ≈ Δx·(h_0/2 + h_1 + … + h_(N−1) + h_N/2): é a **re
         `**Sentido:** x_C = 2,25 > 2b/3 = 2 (o do triângulo). A parábola concentra a área perto de x = b, como a pergunta do início previa.`,
       ],
       answer: `A = 9 m²; (x_C, y_C) = (2,25; 2,70) m.`,
+      porque: { pergunta: "Por que o centroide da parábola fica à direita do centroide do triângulo?", resposta: "Porque a curva cresce devagar no começo e depressa no fim: perto de x = 0 quase não há área, e perto de x = b há muita. A média das posições vai para onde a área está." },
     },
     {
       statement: `Uma chapa tem a borda superior medida a cada 1 m: ordenadas 0; 1,5; 2,598; 3; 2,598; 1,5; 0 m (x de 0 a 6 m), e a borda inferior no eixo x. Use o método das faixas para estimar a área e o centroide. (Os valores vêm de y = 3·sen(πx/6), mas finja que você não conhece a função.)`,
@@ -127,6 +136,7 @@ Com Δx constante, A ≈ Δx·(h_0/2 + h_1 + … + h_(N−1) + h_N/2): é a **re
         `**Melhorando:** com 12 faixas os erros caem para −0,6 % e −1,1 %; com 24 faixas, para −0,14 % e −0,29 %.`,
       ],
       answer: `A ≈ 11,20 m²; (x_C, y_C) ≈ (3,00; 1,13) m.`,
+      porque: { pergunta: "Por que dá para escrever x_C = 3 m sem fazer conta?", resposta: "Porque as alturas se repetem de trás para a frente: 0; 1,5; 2,598; 3; 2,598; 1,5; 0. A figura é simétrica em relação a x = 3 m, e o centroide sempre fica sobre o eixo de simetria." },
     },
   ],
   simulation: {

@@ -12,6 +12,11 @@ export const topic: Topic = {
     "Atribuir corretamente a cada autor as ideias e os autores que ele cita.",
     "Reconhecer as leituras erradas mais comuns dos dois textos.",
   ],
+  antes: [
+    { tema: "PIB e renda per capita", lembrete: "PIB é o valor do que um país produz num ano. Dividido pela população, dá a renda per capita, uma média que não mostra a desigualdade." },
+    { tema: "Colonialismo e neocolonialismo", lembrete: "Domínio direto de um povo por outro. No neocolonialismo o domínio continua pela economia, sem ocupação." },
+    { tema: "Expectativa de vida", lembrete: "Quantos anos vive, em média, quem nasce hoje. Mede condição de vida, e não renda." },
+  ],
   hook: {
     question:
       "Um país dobra o PIB per capita em 20 anos, mas a expectativa de vida de uma parte da população não muda e o governo proíbe a imprensa de noticiar a fome numa região. Esse país se desenvolveu? Responda antes de ler, e guarde a sua resposta.",
@@ -39,6 +44,7 @@ export const topic: Topic = {
 - **Desenvolvimento sustentável** virou um \"estranho consenso\", sem teoria social que o sustente; Lisboa prefere falar em **sociedade sustentável**.
 - A crise da ideia de desenvolvimento é uma **crise de hegemonia**: as elites já não conseguem apresentar os próprios interesses como os do povo.
 - Alternativa: **ecoenvolvimento**, no sentido de alter-nativo (o outro que é nativo, ligado à nossa casa, *eco*).`,
+      pausa: { pergunta: "Para Lisboa, trocar por \"desenvolvimento sustentável\" resolve o problema?", resposta: "Não. O adjetivo tenta salvar a ideia, mas o núcleo dela, crescer sem fim, continua. Por isso ele propõe abandonar o conceito, e não completá-lo." },
     },
     {
       title: "Sen: a perspectiva da liberdade",
@@ -54,6 +60,7 @@ export const topic: Topic = {
 - A liberdade tem dois aspectos, **processos** e **oportunidades reais**, e dois papéis, **avaliatório** e **de eficácia**.
 - A pessoa é **agente** (age segundo os próprios valores), não paciente de programas.
 - **Pobreza = privação de capacidades básicas**, não só renda baixa. Ex.: afro-americanos, mais ricos que os moradores de Kerala, têm menos chance de chegar à velhice. Desemprego não se resolve só com transferência de renda: é também exclusão e perda de autonomia.`,
+      pausa: { pergunta: "Para Sen, a renda de um país não importa?", resposta: "Importa, como meio. Ela abre possibilidades, mas o que conta é o que as pessoas conseguem ser e fazer com ela. Duas pessoas com a mesma renda podem ter liberdades muito diferentes." },
     },
     {
       title: "Sen: processos, resultados e quem decide",
@@ -65,6 +72,7 @@ export const topic: Topic = {
 - **Pesos e quem decide.** Pesar uma liberdade contra outra exige **valoração explícita**, e isso é uma vantagem: permite crítica pública. Não há ordenação completa e única. Se uma tradição tiver de ser sacrificada, **quem vive nela** deve participar da decisão, e não \"guardiões\" como autoridades religiosas, ditadores ou especialistas.
 
 > \"A liberdade individual é essencialmente um produto social\": as disposições sociais ampliam as liberdades, e o uso das liberdades melhora as disposições sociais. É a mão dupla de Sen.`,
+      pausa: { pergunta: "Duas pessoas têm o mesmo jantar: uma escolheu, a outra foi obrigada. Para Sen, é o mesmo resultado?", resposta: "Não. O resultado de culminância é igual, mas o abrangente inclui como se chegou lá. Perder a escolha já é uma perda, mesmo com o mesmo prato." },
     },
     {
       title: "Os dois polos",
@@ -89,6 +97,7 @@ export const topic: Topic = {
         "Ele também diz que o estilo de vida dos ricos não é generalizável (\"quantos planetas a Índia precisaria?\").",
       ],
       answer: "Falsa. A afirmação descreve justamente a visão que Lisboa critica.",
+      porque: { pergunta: "Por que chamar de \"atraso\" muda a análise do subdesenvolvimento?", resposta: "Porque atraso supõe uma estrada só, em que basta andar mais. Para Lisboa, a riqueza de uns e a pobreza de outros nasceram juntas, na exploração colonial: não é o começo do mesmo caminho, é o outro lado dele." },
     },
     {
       statement:
@@ -98,6 +107,7 @@ export const topic: Topic = {
         "Sobre o desemprego, ele diz que não é meramente deficiência de renda compensável por transferências: é fonte de exclusão social e de perda de autonomia, autoconfiança e saúde.",
       ],
       answer: "Falsa. Para Sen, o desemprego priva capacidades que a transferência de renda não devolve.",
+      porque: { pergunta: "Por que uma transferência de renda não devolve tudo o que o desemprego tira?", resposta: "Porque o desemprego não tira só dinheiro. Para Sen, ele também exclui do convívio, abala a confiança e a saúde e tira autonomia. O dinheiro repõe uma parte, e as outras privações ficam." },
     },
   ],
   simulation: {

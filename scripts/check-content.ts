@@ -131,6 +131,50 @@ for (const s of subjects) {
   }
 }
 
+// Ajuda para estudar em cada tópico: "Antes de começar", perguntas no meio da leitura e o porquê de cada exemplo
+{
+  const { rodadas } = await import("../src/lib/rodadas.ts");
+  for (const [n, quer] of [[1, "1"], [2, "1,2"], [3, "1,2,3"], [4, "1,2,4"], [5, "1,3,5"], [7, "1,4,7"]] as const) {
+    const r = rodadas(n);
+    if (r.join() !== quer) err(`rodadas(${n}) = ${r.join()} (esperado ${quer})`);
+  }
+  let antes = 0, pausas = 0, porques = 0;
+  const pergunta = (p: { pergunta: string; resposta: string }, onde: string, min: number) => {
+    if (!p.pergunta.trim().endsWith("?")) err(`${onde}: a pergunta não termina em "?": ${p.pergunta.slice(0, 60)}`);
+    if (p.pergunta.length > 200) err(`${onde}: pergunta com ${p.pergunta.length} letras (até 200)`);
+    if (p.resposta.length < min || p.resposta.length > 340) err(`${onde}: resposta com ${p.resposta.length} letras (de ${min} a 340)`);
+    if (/\n/.test(p.pergunta + p.resposta)) err(`${onde}: pergunta e resposta cabem num parágrafo só`);
+  };
+  for (const s of subjects) {
+    const ordem = s.units.flatMap((u) => u.topics);
+    const vistas = new Map<string, string>();
+    for (const t of s.topics) {
+      const onde = `${s.id}/${t.slug}`;
+      for (const p of t.prerequisites ?? []) {
+        if (!ordem.includes(p)) err(`${onde}: pré-requisito "${p}" não é tópico da matéria`);
+        else if (ordem.indexOf(p) >= ordem.indexOf(t.slug)) err(`${onde}: pré-requisito "${p}" vem depois dele`);
+      }
+      if (t.antes.length < 2 || t.antes.length > 5) err(`${onde}: "Antes de começar" com ${t.antes.length} lembretes (de 2 a 5)`);
+      if (new Set(t.antes.map((a) => a.tema)).size !== t.antes.length) err(`${onde}: lembrete com tema repetido`);
+      for (const a of t.antes) {
+        antes++;
+        if (a.tema.length > 40) err(`${onde}: tema comprido: "${a.tema}"`);
+        if (a.lembrete.length < 15 || a.lembrete.length > 190) err(`${onde}: lembrete de "${a.tema}" com ${a.lembrete.length} letras (de 15 a 190)`);
+      }
+      const ps = t.sections.filter((x) => x.pausa);
+      if (ps.length < 2) err(`${onde}: ${ps.length} pergunta(s) no meio da leitura (pelo menos 2)`);
+      for (const x of ps) { pausas++; pergunta(x.pausa!, `${onde}, pausa em "${x.title}"`, 25); }
+      t.workedExamples.forEach((e, i) => { porques++; pergunta(e.porque, `${onde}, exemplo ${i + 1}`, 60); });
+      // a mesma pergunta em dois lugares é sinal de texto colado no tópico errado
+      for (const q of [...ps.map((x) => x.pausa!.pergunta), ...t.workedExamples.map((e) => e.porque.pergunta)]) {
+        if (vistas.has(q)) err(`${onde}: pergunta repetida (${vistas.get(q)}): ${q.slice(0, 60)}`);
+        vistas.set(q, onde);
+      }
+    }
+  }
+  console.log(`ajudas de leitura: ${antes} lembretes, ${pausas} pausas, ${porques} porquês`);
+}
+
 // Índice e expoente no texto corrido (I_x, e^(−x²)): o site desenha; aqui se confere que nenhum sobra cru na tela
 {
   const { MARCAS, partes, semMarcas } = await import("../src/lib/indices.ts");

@@ -14,6 +14,11 @@ export const topic: Topic = {
     "Descrever o gradiente de política (REINFORCE, linha de base, PPO) e como RLHF e GRPO usam reforço em modelos de linguagem.",
   ],
   prerequisites: ["ativacao-perda-backprop"],
+  antes: [
+    { tema: "Valor esperado", lembrete: "Média dos resultados, cada um pesado pela sua probabilidade." },
+    { tema: "Soma geométrica infinita", lembrete: "1 + γ + γ² + … = 1/(1 − γ), para 0 ≤ γ < 1." },
+    { tema: "Taxa de aprendizado", lembrete: "Quanto se anda por vez na direção que melhora: pouco é lento, demais fica instável." },
+  ],
   hook: {
     question:
       "Um robô só ganha +10 quando chega à tomada, na 20ª ação. Com desconto γ = 0,9 (cada passo de atraso vale 10 % menos), quanto vale esse prêmio visto do ponto de partida?",
@@ -51,6 +56,7 @@ Os valores ótimos obedecem à **equação de Bellman**: o valor de agora é a r
 $$ Q^*(s,a) = \\mathbb{E}\\big[\\, r + \\gamma \\max_{a'} Q^*(s', a') \\,\\big]
 
 Sabendo Q*, a política ótima é gulosa: em cada estado, escolha a ação de maior Q*.`,
+      pausa: { pergunta: "Com γ = 0, o que o agente leva em conta?", resposta: "Só a próxima recompensa: tudo o que vem depois é multiplicado por zero. Com γ perto de 1, ele enxerga longe." },
     },
     {
       title: "Q-learning",
@@ -65,6 +71,7 @@ $$ Q(s,a) \\leftarrow Q(s,a) + \\alpha\\,\\big[\\, r + \\gamma \\max_{a'} Q(s',a
 Para descobrir caminhos bons, o agente precisa às vezes fazer coisas que ainda acha piores. A regra **ε-greedy** escolhe uma ação aleatória com probabilidade ε e a melhor conhecida no resto do tempo. Sem exploração, o agente pode ficar preso no primeiro caminho que funcionou. Com exploração demais, nunca aproveita o que aprendeu.
 
 > O Q-learning é **off-policy**: aprende o valor da política gulosa mesmo agindo com ε-greedy, porque o alvo usa o max, e não a ação que de fato vai tomar. Watkins e Dayan mostraram em 1992 que, numa tabela, ele converge para Q* se todo par (s, a) for visitado infinitas vezes e α diminuir do jeito certo.`,
+      pausa: { pergunta: "Um agente que sempre escolhe a ação de maior Q pode nunca achar a melhor. Por quê?", resposta: "Porque ele só repete o que já conhece. Uma ação nunca testada fica com o Q do começo, e ele não descobre que ela é melhor. O ε-guloso separa uma parte das jogadas para testar." },
     },
     {
       title: "Do tabular ao profundo: DQN",
@@ -76,6 +83,7 @@ Vista assim, a regra do Q-learning vira uma perda de regressão: a rede deve pre
 - **rede-alvo:** o alvo usa uma cópia da rede atualizada só de tempos em tempos, para não fugir a cada passo.
 
 O max do alvo tende a **superestimar**: se as estimativas têm ruído, o maior delas é otimista. O **Double DQN** escolhe a ação com a rede atual e avalia o valor dela com a rede-alvo, separando a escolha da avaliação.`,
+      pausa: { pergunta: "Por que o DQN troca a tabela por uma rede?", resposta: "Porque há estados demais para ter uma linha cada, e quase nenhum se repete. A rede dá valores parecidos para estados parecidos e aproveita o que aprendeu em outros." },
     },
     {
       title: "Gradiente de política, PPO, AlphaGo e RL em LLMs",
@@ -102,6 +110,7 @@ Esse gradiente é muito ruidoso. Subtrair uma **linha de base** b(s) de Gₜ nã
         "Com α = 1 o Q iria direto ao alvo, 0,68; com α = 0,1, só a 0,518. α pequeno é mais lento e menos sensível a um passo de sorte.",
       ],
       answer: "Q(s, a) = 0,59.",
+      porque: { pergunta: "Por que o novo Q não foi direto para 0,68?", resposta: "Porque α = 0,5 anda só metade do caminho. O que aconteceu uma vez pode ter sido sorte; corrigindo aos poucos, o Q vira uma média das experiências." },
     },
     {
       statement:
@@ -114,6 +123,7 @@ Esse gradiente é muito ruidoso. Subtrair uma **linha de base** b(s) de Gₜ nã
         "Com γ maior o prêmio distante pesa mais, e o valor do início sobe. A política ótima, aqui, é a mesma nos dois casos.",
       ],
       answer: "V*(início) ≈ 0,4267 com γ = 0,9 e ≈ 0,7550 com γ = 0,99.",
+      porque: { pergunta: "Por que o valor do início sobe quando γ vai de 0,9 para 0,99?", resposta: "Porque o prêmio do 6º passo é descontado 5 vezes: 0,9⁵ ≈ 0,59, e 0,99⁵ ≈ 0,95. Com pouco desconto, ele chega quase inteiro." },
     },
   ],
   simulation: {

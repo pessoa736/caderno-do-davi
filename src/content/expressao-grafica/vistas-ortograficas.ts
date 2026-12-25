@@ -12,6 +12,12 @@ export const topic: Topic = {
     "Converter medidas entre desenho e peça em escalas de redução e de ampliação.",
     "Escolher a vista frontal e o número mínimo de vistas que definem a peça.",
   ],
+  antes: [
+    { tema: "Reta perpendicular a um plano", lembrete: "Faz 90° com ele, como um poste no chão." },
+    { tema: "Largura, altura e profundidade", lembrete: "Olhando de frente: largura é da esquerda para a direita, altura é de baixo para cima, e profundidade é da frente para trás." },
+    { tema: "Milímetro", lembrete: "Em desenho técnico tudo é em mm: 4,2 m = 4200 mm." },
+    { tema: "Proporção", lembrete: "Em escala 1:50, 1 mm no papel vale 50 mm na peça." },
+  ],
   hook: {
     question:
       "Você recebe um desenho de uma empresa americana e outro de uma empresa brasileira da mesma peça em L. Nos dois, uma das vistas aparece logo abaixo da frontal. É a mesma vista nos dois desenhos?",
@@ -49,6 +55,7 @@ Rebatendo os planos para a folha, as vistas ficam em posições fixas umas em re
 > Macete do 1º diedro: a vista vai para o lado **oposto** de onde você olha. Olhou de cima, desenha embaixo; olhou pela esquerda, desenha à direita. No 3º diedro, a vista fica do **mesmo** lado de onde se olha.
 
 **Símbolo do método:** um tronco de cone desenhado pelo próprio método, visto de lado (trapézio) e de frente (dois círculos concêntricos). Para ler, olhe a **ponta estreita do trapézio**: se ela aponta **para longe** dos círculos, é **1º diedro**; se aponta **para** os círculos, é **3º diedro**. O símbolo vai obrigatoriamente na legenda.`,
+      pausa: { pergunta: "No 1º diedro, a vista superior fica em cima ou embaixo da frontal?", resposta: "Embaixo. O observador olha a peça de cima e projeta no plano que está atrás dela, o de baixo. No 3º diedro é o contrário." },
     },
     {
       title: "Correspondência entre vistas",
@@ -61,6 +68,7 @@ Rebatendo os planos para a folha, as vistas ficam em posições fixas umas em re
 Toda aresta de uma vista tem de corresponder a uma aresta, a um contorno ou a uma mudança de face nas outras vistas. Quando um traço \"não tem par\", o desenho está errado ou falta uma linha oculta.
 
 **Escolha da frontal:** a vista que mostra a forma mais característica da peça, com menos linhas ocultas e na posição de uso ou de fabricação. **Número de vistas:** o mínimo que define a peça sem ambiguidade. Em geral são 2 ou 3; uma peça cilíndrica com a cota Ø pode precisar de uma só.`,
+      pausa: { pergunta: "A frontal dá largura e altura. Que vista falta para ter as três dimensões de um bloco?", resposta: "Qualquer uma que mostre a profundidade: a superior ou a lateral. Duas vistas bastam para um bloco simples; peça com detalhes pode pedir a terceira." },
     },
     {
       title: "Tipos de linha (NBR 16861)",
@@ -91,6 +99,7 @@ Ex.: uma peça de 240 mm em 1:5 vira 48 mm no papel. Um traço de 36 mm em 2:1 r
 > **Cotas sempre em verdadeira grandeza.** Em qualquer escala, a cota escrita é a medida **real** da peça. Um furo de 80 mm desenhado em 1:2 tem 40 mm no papel e cota \"80\".
 
 A escala principal vai na legenda. Um detalhe ampliado leva a sua própria escala ao lado, como \"DETALHE A (5:1)\".`,
+      pausa: { pergunta: "Um traço de 30 mm num desenho em 2:1 representa quanto na peça?", resposta: "15 mm. Em 2:1 o papel está maior que a peça: 2 mm no desenho para cada 1 mm real." },
     },
   ],
   workedExamples: [
@@ -107,6 +116,7 @@ A escala principal vai na legenda. Um detalhe ampliado leva a sua própria escal
       ],
       answer:
         "1º diedro: superior abaixo (60 × 25), lateral esquerda à direita (25 × 40). 3º diedro: superior acima, lateral direita à direita. As medidas são as mesmas; só a posição muda.",
+      porque: { pergunta: "Por que mudar de diedro não muda as medidas de cada vista?", resposta: "Porque a peça e a direção de olhar são as mesmas; o que muda é onde cada projeção é posta na folha. Por isso a legenda precisa do símbolo do diedro: sem ele, a mesma folha pode ser lida como outra peça." },
     },
     {
       statement:
@@ -120,6 +130,7 @@ A escala principal vai na legenda. Um detalhe ampliado leva a sua própria escal
         "Em qualquer escala, as cotas escritas continuam 4200 e 3500.",
       ],
       answer: "1:50 → 84 × 70 mm; 1:20 → 210 × 175 mm. As duas cabem, mas 1:50 deixa espaço para cotar.",
+      porque: { pergunta: "Por que 1:20 não serve, se o desenho cabe na folha?", resposta: "Porque o desenho não é só o contorno: falta lugar para linhas de cota, valores e legenda. Escala boa é a maior que cabe com tudo isso." },
     },
   ],
   simulation: {

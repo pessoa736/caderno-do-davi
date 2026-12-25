@@ -12,6 +12,12 @@ export const topic: Topic = {
     "Diferenciar conflitos abertos, encobertos e latentes na formação da agenda decisória.",
     "Analisar um caso concreto, como a cisterna de placas, com os conceitos de TS e de adequação sociotécnica.",
   ],
+  antes: [
+    { tema: "Autogestão", lembrete: "Os próprios trabalhadores decidem e dividem o resultado, sem patrão." },
+    { tema: "Externalidade", lembrete: "Custo que uma empresa gera e não paga, como a poluição de um rio que sobra para a cidade." },
+    { tema: "Produtividade", lembrete: "Quanto se produz por trabalhador. Sobe também quando se demite." },
+    { tema: "Escala", lembrete: "Produzir muito barateia cada unidade. Escala ótima é o tamanho em que o custo é o menor." },
+  ],
   hook: {
     question:
       "Uma cooperativa de costureiras compra as mesmas máquinas industriais de uma grande confecção e passa a se organizar por autogestão: sem patrão, decisões em assembleia. Para Dagnino, isso basta para ela ser um empreendimento de tecnologia social?",
@@ -41,6 +47,7 @@ Daí a necessidade de \"sensibilizar\" essas instituições, e é esse o objetiv
 - **cadência dada pela máquina** e **controles coercitivos**, que custam produtividade;
 - **segmentada** (o produtor direto não controla o processo), **alienante** (não usa a criatividade do trabalhador) e **hierarquizada** (exige a figura do chefe);
 - **orientada pelo mercado de alta renda** e **monopolizada** pelas grandes empresas dos países ricos, responsáveis por mais de 95 % do gasto mundial em pesquisa.`,
+      pausa: { pergunta: "Uma fábrica demite metade do pessoal e mantém a produção. O que acontece com a produtividade, e o que Dagnino critica nisso?", resposta: "Ela dobra. A crítica é que o indicador trata como ganho o que, para a sociedade, é desemprego: o custo saiu da conta da empresa e foi para fora." },
     },
     {
       title: "Como é, ou deveria ser, a tecnologia social",
@@ -72,6 +79,7 @@ A posição de Dagnino é a da **construção social** da C&T (Hughes, Bijker, F
 A metáfora do texto: para quem acredita na neutralidade, a ciência é a **espada** do Capitão Gancho, que serve a quem a pegar, até ao Peter Pan. Para Dagnino, ela se parece mais com a **vassoura de bruxa**, que só voa com a sua bruxa e derruba quem tentar montá-la.
 
 A universidade reforça a TC por três mecanismos: o mito da neutralidade, o **modelo ofertista-linear** (pesquisa básica → aplicada → desenvolvimento → bem-estar) e uma agenda de pesquisa formada \"por omissão\", guiada por prestígio e por publicação no exterior. A saída proposta é uma nova cultura institucional: **adequação sociotécnica**, extensão e incubadoras de cooperativas.`,
+      pausa: { pergunta: "Se a tecnologia não é neutra, basta trocar o dono da máquina?", resposta: "Para Dagnino, não. A máquina foi feita para um jeito de produzir, com chefe, ritmo imposto e tarefa repartida, e leva isso junto. É preciso refazer a tecnologia, e não só a propriedade dela." },
     },
     {
       title: "Como a TS vira política pública",
@@ -93,6 +101,7 @@ A agenda resulta de três tipos de **conflito**:
 3. **Latentes:** mecanismos ideológicos impedem até que o mais fraco formule o problema como problema.
 
 Por trás das agendas está o **modelo cognitivo** da política: o jeito como o ator dominante descreve, explica e prescreve. Na PCT latino-americana, esse ator é a comunidade de pesquisa, e o modelo dela (neutralidade, determinismo, \"excelência\") virou o da política inteira. Por isso os autores dizem que não basta defender melhor a agenda da TS: é preciso diminuir o peso dos outros atores e **mudar o próprio modelo cognitivo**, que define tanto as agendas quanto os pesos.`,
+      pausa: { pergunta: "Na conta da agenda decisória, o que muda quando só o peso s cresce?", resposta: "Os movimentos sociais passam a contar mais na decisão, com a mesma agenda de antes. Como os pesos dividem um todo, o dos outros atores diminui." },
     },
   ],
   workedExamples: [
@@ -109,6 +118,7 @@ Por trás das agendas está o **modelo cognitivo** da política: o jeito como o 
       ],
       answer:
         "A cisterna de placas é um caso típico de TS: pequena escala, construção participativa, reaplicável e voltada à autonomia. Também ilustra o caminho de Dagnino e Bagattolli, uma agenda de movimento social que ganha peso e vira política pública.",
+      porque: { pergunta: "Por que um grande açude não faria o mesmo papel da cisterna?", resposta: "Porque mudaria quem controla a água. Muitos açudes ficam em terra particular, e a família continuaria dependendo de alguém. A cisterna é da casa, feita e cuidada por quem usa: a escolha técnica mudou a relação de poder." },
     },
     {
       statement:
@@ -122,6 +132,7 @@ Por trás das agendas está o **modelo cognitivo** da política: o jeito como o 
       ],
       answer:
         "Conflito latente. O primeiro passo é tornar o problema formulável pelo próprio grupo; só depois faz sentido disputar a agenda decisória.",
+      porque: { pergunta: "Por que não adianta começar pedindo mais verba?", resposta: "Porque ninguém ali chama a água de problema, e sem problema não há demanda para receber verba. No conflito latente, o primeiro passo é a própria comunidade dar nome ao que vive; a disputa por recursos vem depois." },
     },
   ],
   simulation: {

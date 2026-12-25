@@ -12,7 +12,12 @@ export const topic: Topic = {
     "Prever e explicar tendências de raio atômico, energia de ionização e eletronegatividade.",
     "Determinar período, grupo e número de elétrons desemparelhados a partir da configuração.",
   ],
-  prerequisites: ["Noções de energia e de carga elétrica (Lei de Coulomb)"],
+  antes: [
+    { tema: "Carga elétrica", lembrete: "Cargas opostas se atraem, iguais se repelem, e a força cai com o quadrado da distância (lei de Coulomb)." },
+    { tema: "Número atômico", lembrete: "Z é o número de prótons. No átomo neutro, é também o número de elétrons." },
+    { tema: "Íon", lembrete: "Cátion perdeu elétrons: Fe³⁺ tem 3 a menos. Ânion ganhou: Cl⁻ tem 1 a mais." },
+    { tema: "Energia e estabilidade", lembrete: "Quanto menor a energia de um elétron, mais preso ele está e mais difícil é arrancá-lo." },
+  ],
   hook: {
     question:
       "No potássio e no cálcio, o subnível 4s é preenchido **antes** do 3d. Então, quando o ferro (Z = 26, [Ar] 3d⁶ 4s²) perde dois elétrons para formar Fe²⁺, de onde eles saem: do 3d ou do 4s?",
@@ -32,6 +37,7 @@ export const topic: Topic = {
 Consequências diretas: um subnível comporta 2(2l + 1) elétrons (s = 2, p = 6, d = 10, f = 14) e uma camada comporta 2n² elétrons.
 
 > Um conjunto como (n = 2, l = 2) é proibido: l precisa ser menor que n. Não existe "2d".`,
+      pausa: { pergunta: "Existe orbital 2d? E 3f?", resposta: "Nenhum dos dois. O l vai só até n − 1: na camada 2 há s e p, e na camada 3, s, p e d. O primeiro d é o 3d, e o primeiro f, o 4f." },
     },
     {
       title: "Aufbau, Pauli e Hund",
@@ -44,6 +50,7 @@ Consequências diretas: um subnível comporta 2(2l + 1) elétrons (s = 2, p = 6,
 Exemplo: N (Z = 7) = 1s² 2s² 2p³, com os três elétrons 2p desemparelhados.
 
 A abreviação com gás nobre ([Ne] 3s¹ para o Na) destaca o que importa para a química: os elétrons de valência.`,
+      pausa: { pergunta: "Três elétrons entram num subnível p vazio. Quantos ficam desemparelhados?", resposta: "Três. Pela regra de Hund, um vai para cada orbital p, com o mesmo spin, antes de se formar qualquer par. É o caso do nitrogênio." },
     },
     {
       title: "Carga nuclear efetiva e blindagem",
@@ -71,6 +78,7 @@ Ao longo de um período, Z cresce de 1 em 1, mas a blindagem dos elétrons da me
 - **Eletronegatividade:** cresce para a direita e para cima; o F é o mais eletronegativo (3,98 na escala de Pauling).
 
 Íons: cátions são menores que o átomo de origem (perdem a camada externa ou ficam com mais prótons por elétron); ânions são maiores.`,
+      pausa: { pergunta: "O Na⁺ é maior ou menor que o Na?", resposta: "Menor. O Na perde o único elétron da camada 3, e a camada mais externa passa a ser a 2, mais perto do núcleo e menos blindada." },
     },
     {
       title: "Período, grupo e exceções",
@@ -98,6 +106,7 @@ Para íons de metais de transição, remova primeiro os elétrons ns: Cu⁺ = [A
       ],
       answer:
         "Fe = [Ar] 3d⁶ 4s² (4 desemparelhados); Fe³⁺ = [Ar] 3d⁵ (5 desemparelhados). O Fe³⁺ é fortemente paramagnético.",
+      porque: { pergunta: "Por que os elétrons saem do 4s antes do 3d, se o 4s foi preenchido primeiro?", resposta: "Porque o 4s está, em média, mais longe do núcleo e, com o 3d já ocupado, passa a ter energia maior: sai primeiro quem tem o maior n. A ordem de encher serve para montar o átomo, não para arrancar elétrons." },
     },
     {
       statement:
@@ -113,6 +122,7 @@ Para íons de metais de transição, remova primeiro os elétrons ns: Cu⁺ = [A
       ],
       answer:
         "Z_ef ≈ 2,2 no Na e ≈ 6,1 no Cl. Mesma camada de valência (n = 3), mas o Cl atrai seus elétrons quase três vezes mais: por isso é bem menor (raio covalente do Cl ≈ 99 pm; raio metálico do Na ≈ 186 pm), tem energia de ionização muito maior e é muito mais eletronegativo.",
+      porque: { pergunta: "Por que o Cl é menor que o Na, se tem mais elétrons?", resposta: "Porque os elétrons a mais entram na mesma camada e quase não se blindam. A carga efetiva passa de 2,2 para 6,1, e o núcleo puxa a camada 3 com muito mais força." },
     },
   ],
   simulation: {

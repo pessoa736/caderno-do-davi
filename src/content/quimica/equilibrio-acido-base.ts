@@ -14,6 +14,11 @@ export const topic: Topic = {
     "Relacionar Ka e Kb de um par conjugado (Ka · Kb = Kw).",
   ],
   prerequisites: ["equilibrio-quimico", "estequiometria"],
+  antes: [
+    { tema: "Logaritmo na base 10", lembrete: "log 10ⁿ = n, e log(a·b) = log a + log b. Por isso cada unidade de pH vale 10 vezes." },
+    { tema: "Constante de equilíbrio", lembrete: "Produtos sobre reagentes, cada um elevado ao coeficiente. A água, que é o solvente, fica de fora." },
+    { tema: "Tabela ICE", lembrete: "Início, variação e equilíbrio, uma coluna por espécie." },
+  ],
   hook: {
     question:
       "Duas soluções têm a mesma concentração, 0,10 mol/L: uma de HCl e outra de ácido acético (o ácido do vinagre, Ka = 1,8 × 10⁻⁵). O pH é o mesmo? Se não, quantas vezes a solução de HCl tem mais H⁺?",
@@ -47,6 +52,7 @@ Uma espécie **anfiprótica** (ou anfótera) age como ácido ou como base confor
 - **Ácido forte** (HCl, HBr, HI, HNO₃, HClO₄, H₂SO₄ na 1ª ionização): transferência completa, praticamente nenhuma molécula sem ionizar. A base conjugada (Cl⁻, NO₃⁻...) é desprezível como base.
 - **Ácido fraco** (HF, HCN, CH₃COOH): transferência parcial; a solução tem a mistura do ácido e da base conjugada.
 - **Acidez desprezível:** a substância tem H, mas não se comporta como ácido em água. A base conjugada é fortíssima e reage por completo com a água (O²⁻, H⁻, NH₂⁻).`,
+      pausa: { pergunta: "Qual é a base conjugada do HSO₄⁻? E o ácido conjugado?", resposta: "SO₄²⁻ e H₂SO₄. Tirar um H⁺ dá a base conjugada; pôr um H⁺ dá o ácido conjugado. Quem pode fazer os dois é anfiprótico." },
     },
     {
       title: "Água, Kw, pH e pOH",
@@ -64,6 +70,7 @@ $$ \\text{pH} + \\text{pOH} = 14 \\quad (25\\,^\\circ\\text{C})
 - Kw cresce com a temperatura (a autoionização é endotérmica, e o pKw cai). Neutro significa [H⁺] = [OH⁻], e então o pH neutro é ½ pKw: em água mais quente o pH neutro fica abaixo de 7, e a água continua neutra.
 
 > Para converter: [H⁺] = 10^(−pH). Para [OH⁻], use Kw: [OH⁻] = 1,0 × 10⁻¹⁴ / [H⁺] (ou pOH = 14 − pH).`,
+      pausa: { pergunta: "O pH caiu de 5 para 3. Quantas vezes a concentração de H⁺ aumentou?", resposta: "100 vezes: são duas unidades, e cada uma vale um fator de 10." },
     },
     {
       title: "Ácidos e bases fortes",
@@ -93,6 +100,7 @@ Quanto maior Ka (ou Kb), mais forte o ácido (ou a base) e maior a ionização. 
 A **porcentagem de ionização** é (x / C₀) × 100 %. Ela **cresce com a diluição**: o ácido acético 0,10 mol/L ioniza 1,3 %, mas a 0,0010 mol/L ioniza 12,5 %. A [H⁺] cai, mas uma fração maior das moléculas ioniza (efeito Le Chatelier: diluir desloca para o lado com mais partículas).
 
 Para obter Ka a partir de um pH medido: [H⁺] = 10^(−pH) e Ka = [H⁺]² / (C₀ − [H⁺]).`,
+      pausa: { pergunta: "Duas soluções têm pH 3, uma de ácido forte e outra de ácido fraco. Em qual há mais ácido dissolvido?", resposta: "Na do ácido fraco. Só uma parte dele se ioniza, e é preciso muito mais ácido para chegar aos mesmos 10⁻³ mol/L de H⁺." },
     },
     {
       title: "Ka, Kb e o par conjugado",
@@ -116,6 +124,7 @@ Ka grande implica Kb pequeno, e vice-versa. O íon acetato (CH₃COO⁻), base c
         "Conferência: diluir 100 = 10² vezes sobe o pH em 2 unidades (1,40 → 3,40). Isso só vale para ácido forte e solução não tão diluída que a água importe.",
       ],
       answer: "pH = 1,40; depois da diluição, pH = 3,40.",
+      porque: { pergunta: "Por que diluir 100 vezes não dividiu o pH por 100?", resposta: "Porque o pH é um logaritmo. Dividir [H⁺] por 100 soma 2 ao pH, que vai de 1,40 para 3,40." },
     },
     {
       statement:
@@ -129,6 +138,7 @@ Ka grande implica Kb pequeno, e vice-versa. O íon acetato (CH₃COO⁻), base c
         "[CH₃COO⁻] = [H⁺] = 1,9 × 10⁻³ mol/L e [CH₃COOH] = 0,20 − 0,0019 = 0,198 mol/L. Porcentagem de ionização: 0,95 %.",
       ],
       answer: "pH ≈ 2,72; 0,95 % ionizado; [CH₃COO⁻] ≈ 1,9 × 10⁻³ mol/L; [CH₃COOH] ≈ 0,198 mol/L.",
+      porque: { pergunta: "Por que deu para trocar 0,20 − x por 0,20?", resposta: "Porque x é menos de 1 % de 0,20, e tirar isso quase não muda o número. A conta foi feita supondo que x era pequeno, e no fim se conferiu que era mesmo." },
     },
     {
       statement:
@@ -141,6 +151,7 @@ Ka grande implica Kb pequeno, e vice-versa. O íon acetato (CH₃COO⁻), base c
         "Sem aproximar: x² + 4,4 × 10⁻⁴ x − 8,8 × 10⁻⁵ = 0 → x = 9,16 × 10⁻³ → pOH = 2,04 e pH = 11,96. A diferença é de 0,01 unidade de pH: a aproximação foi aceitável.",
       ],
       answer: "pH ≈ 11,97 (11,96 sem aproximação); a aproximação é aceitável, com x / C₀ = 4,7 %.",
+      porque: { pergunta: "Por que a conta achou primeiro o pOH, e não o pH?", resposta: "Porque a metilamina é uma base: o que ela forma na água é OH⁻, e x é [OH⁻]. O pH sai depois, por 14 − pOH. Chamar −log x de pH daria 2,03, um valor ácido, impossível para uma base." },
     },
   ],
   simulation: {

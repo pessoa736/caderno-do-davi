@@ -14,6 +14,12 @@ export const topic: Topic = {
     "Explicar condutividade, brilho e ductilidade dos metais pelo modelo do mar de elétrons e distinguir ligas substitucionais de intersticiais.",
   ],
   prerequisites: ["ligacoes-quimicas"],
+  antes: [
+    { tema: "Polaridade", lembrete: "Molécula polar tem um lado mais positivo e outro mais negativo. H ligado a N, O ou F permite ligação de hidrogênio." },
+    { tema: "Geometria do cubo", lembrete: "Diagonal da face: a√2. Diagonal do cubo: a√3. Volume: a³." },
+    { tema: "Logaritmo natural", lembrete: "Se ln x = y, então x = eʸ. E ln(a/b) = ln a − ln b." },
+    { tema: "Temperatura em kelvin", lembrete: "T(K) = θ(°C) + 273,15." },
+  ],
   hook: {
     question:
       "Ao nível do mar a água ferve a 100 °C. No topo do Everest, onde a pressão do ar é cerca de um terço disso, ela ferve a uma temperatura maior, menor ou igual? E numa panela de pressão?",
@@ -42,6 +48,7 @@ A ordem 'em geral' tem exceções: moléculas grandes e apolares podem ter forç
 - **Capilaridade:** a água sobe num tubo fino de vidro porque a adesão (água–vidro) supera a coesão (água–água); o mercúrio, ao contrário, desce.
 - **Pressão de vapor:** num recipiente fechado, a pressão do vapor em equilíbrio com o líquido. Cresce com a temperatura e é **menor** quanto **mais fortes** as forças intermoleculares (o líquido é menos volátil).
 - **Ponto de ebulição:** a temperatura em que a pressão de vapor iguala a pressão externa. O **ponto de ebulição normal** é o valor a 1 atm (101,325 kPa).`,
+      pausa: { pergunta: "Por que a gota de água é redonda?", resposta: "Porque as moléculas da superfície são puxadas para dentro, e o líquido procura a menor área possível. Para o mesmo volume, a esfera é a forma de menor superfície." },
     },
     {
       title: "Equação de Clausius-Clapeyron",
@@ -61,6 +68,7 @@ $$ \\dfrac{1}{T_2} = \\dfrac{1}{373{,}15} - \\dfrac{8{,}314}{40\\,700} \\ln \\df
 $$ T_2 = 344{,}5\\ \\text{K} \\approx 71\\,^\\circ\\text{C}
 
 > A equação supõe ΔHvap constante. Longe do ponto de referência o erro cresce: para a água a 50 °C ela dá 13,3 kPa, e o valor medido é cerca de 12,3 kPa.`,
+      pausa: { pergunta: "Numa panela de pressão a água ferve acima ou abaixo de 100 °C?", resposta: "Acima. Para ferver, a pressão de vapor tem de igualar a pressão em volta. Com 2 atm lá dentro, isso só acontece perto de 120 °C, e a comida cozinha mais depressa." },
     },
     {
       title: "Quatro tipos de sólido",
@@ -84,6 +92,7 @@ Um átomo no **vértice** é compartilhado por 8 células (conta ⅛), um na **f
 - **Cúbica de face centrada (CFC):** 8 × ⅛ + 6 × ½ = **4 átomos**; coordenação **12**; contato na diagonal da face: **a√2 = 4r**; empacotamento **74 %**. Cu, Al, Ag, Au, Ni, Pb.
 
 O **empacotamento** é a fração do volume da célula ocupada pelas esferas: Z · (4/3)πr³ / a³. Ele não depende do tamanho do átomo, só da rede. A **hexagonal compacta** (Mg, Zn, Ti) também chega a 74 % com coordenação 12: CFC e hexagonal compacta são as duas formas de empilhar esferas iguais da maneira mais densa possível.`,
+      pausa: { pergunta: "Quantos átomos inteiros cabem numa célula cúbica de face centrada?", resposta: "Quatro: 8 vértices valendo 1/8 dão 1, e 6 faces valendo 1/2 dão 3. Cada átomo é dividido com as células vizinhas." },
     },
     {
       title: "Densidade a partir da célula",
@@ -125,6 +134,7 @@ O modelo mais completo é o de **bandas**: os orbitais de muitos átomos formam 
         "Conferência: o valor tabelado do tungstênio é 19,25 g/cm³.",
       ],
       answer: "r ≈ 137,1 pm e ρ ≈ 19,25 g/cm³.",
+      porque: { pergunta: "Por que o contato na CCC é na diagonal do cubo, e não na aresta?", resposta: "Porque o átomo do centro encosta nos dos vértices, e eles estão na direção da diagonal. Na aresta os átomos não se tocam: ela mede cerca de 2,3 raios, mais que os 2r de dois átomos encostados." },
     },
     {
       statement: "Um metal desconhecido forma rede cúbica de face centrada com a = 408,6 pm e densidade 10,5 g/cm³. Qual é a massa molar? Que metal deve ser?",
@@ -136,6 +146,7 @@ O modelo mais completo é o de **bandas**: os orbitais de muitos átomos formam 
         "A massa molar da prata é 107,87 g/mol, e a prata é CFC: o metal deve ser a prata.",
       ],
       answer: "M ≈ 108 g/mol: prata.",
+      porque: { pergunta: "Por que a aresta foi passada para centímetros antes de elevar ao cubo?", resposta: "Porque a densidade está em g/cm³, e a unidade também é elevada ao cubo: 1 pm = 10⁻¹⁰ cm, mas 1 pm³ = 10⁻³⁰ cm³. Converter depois, só com 10⁻¹⁰, é o erro mais comum aqui." },
     },
     {
       statement: "A pressão de vapor da água é 101,325 kPa a 100 °C e 47,4 kPa a 80 °C. Estime ΔHvap pela equação de Clausius-Clapeyron.",
@@ -147,6 +158,7 @@ O modelo mais completo é o de **bandas**: os orbitais de muitos átomos formam 
         "ΔHvap ≈ 41,6 kJ/mol, perto dos 40,7 kJ/mol tabelados no ponto de ebulição (ΔHvap cresce um pouco quando a temperatura cai).",
       ],
       answer: "ΔHvap ≈ 41,6 kJ/mol.",
+      porque: { pergunta: "Por que dá para achar ΔHvap com duas medidas só?", resposta: "Porque ln P contra 1/T é uma reta, e dois pontos definem uma reta. A inclinação dela é −ΔHvap/R." },
     },
   ],
   simulation: {

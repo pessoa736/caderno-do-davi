@@ -20,15 +20,15 @@ function textosDoMapa(m: MindNode): string[] {
   return [m.label, m.note ?? "", ...(m.children ?? []).flatMap(textosDoMapa)];
 }
 
-/** Tudo o que a aba Ler mostra: previsão, história, mapa, seções, exemplos resolvidos e erros comuns. */
+/** O que a aba Ler mostra aberto: previsão, história, mapa, seções com as pausas, exemplos e erros comuns. "Antes de começar" fica fora: é para pular. */
 export function textosDaLeitura(t: Topic): string[] {
   return [
     t.hook.question,
     t.hook.answer,
     ...(t.historia ? [...t.historia.marcos.flatMap((m) => [m.titulo, m.texto]), ...t.historia.alegorias.flatMap((a) => [a.titulo, a.texto, a.ondeFalha])] : []),
     ...textosDoMapa(t.mindmap),
-    ...t.sections.flatMap((s) => [s.title, s.body]),
-    ...t.workedExamples.flatMap((e) => [e.statement, ...e.steps, e.answer]),
+    ...t.sections.flatMap((s) => [s.title, s.body, ...(s.pausa ? [s.pausa.pergunta, s.pausa.resposta] : [])]),
+    ...t.workedExamples.flatMap((e) => [e.statement, ...e.steps, e.answer, e.porque.pergunta, e.porque.resposta]),
     ...t.commonMistakes,
   ];
 }

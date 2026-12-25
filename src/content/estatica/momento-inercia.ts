@@ -13,6 +13,11 @@ export const topic: Topic = {
     "Calcular o momento de inércia polar e o raio de giração, e explicar por que o perfil I é eficiente",
   ],
   prerequisites: ["centroide", "centroide-integracao"],
+  antes: [
+    { tema: "Centroide", lembrete: "x_C = ΣA·x/ΣA. É dele que se mede a distância d do teorema de Steiner." },
+    { tema: "Unidade na quarta potência", lembrete: "1 cm = 10 mm, então 1 cm⁴ = 10⁴ mm⁴." },
+    { tema: "Integral de potência", lembrete: "∫ y² dy = y³/3." },
+  ],
   hook: {
     question: `Uma régua plástica tem seção de 3 cm × 2 mm. Apoiada nas duas pontas e empurrada no meio, ela pode ficar **deitada** (face larga para cima) ou **de cutelo** (face estreita para cima, com 3 cm de altura). Com o mesmo material e o mesmo vão, quantas vezes ela fica mais rígida de cutelo: 2 vezes, 15 vezes ou mais de 200?`,
     answer: `**225 vezes**. A rigidez à flexão é proporcional a E·I, e no retângulo I = b·h³/12, com h a dimensão **na direção da flexão**. Deitada: b = 3 cm e h = 0,2 cm. De cutelo: b = 0,2 cm e h = 3 cm. A razão é (3/0,2)² = 15² = 225. A altura entra ao **cubo**, e é isso que a intuição costuma subestimar.`,
@@ -30,6 +35,7 @@ $$ I_y = \\int x^2\\,dA
 - Unidade: comprimento⁴ (m⁴, cm⁴, mm⁴). É **sempre positivo**.
 - Por causa do quadrado, o que está longe do eixo pesa muito mais: um pedaço a 10 cm do eixo conta 100 vezes mais que o mesmo pedaço a 1 cm.
 - Não confunda com o momento de inércia de **massa** (kg·m²), da dinâmica de rotação. O nome é parecido, mas este aqui é só geometria da seção, e a unidade é outra.`,
+      pausa: { pergunta: "Dois pedaços iguais de área estão a 2 cm e a 6 cm do eixo. Quantas vezes o segundo contribui mais para I?", resposta: "9 vezes. A distância entra ao quadrado: (6/2)² = 9. É por isso que pouco material longe do eixo vale mais que muito material perto." },
     },
     {
       title: "Formas básicas, em torno do centroide",
@@ -69,6 +75,7 @@ $$ I = \\bar I + A\\,d^2
 - **Só vale com um dos dois eixos centroidal.** Para ir de um eixo não centroidal a outro, desça ao centroide (I − A·d₁²) e depois suba (+ A·d₂²).
 
 Por que funciona: com y = y' + d, ∫(y' + d)² dA = ∫y'² dA + 2d·∫y' dA + d²·A. O termo do meio é o momento estático em relação ao eixo centroidal, que vale zero. Fora do centroide ele não zera, e a fórmula falha.`,
+      pausa: { pergunta: "Você tem o I de um retângulo em torno da base e quer em torno do topo. Pode somar A·h²?", resposta: "Não. Steiner só vale saindo do centroide ou chegando nele. Desça ao centroide, I − A·(h/2)², e depois suba até o topo, + A·(h/2)². Aqui os dois se cancelam: base e topo têm o mesmo I." },
     },
     {
       title: "Figuras compostas",
@@ -116,6 +123,7 @@ A tensão máxima cai com I, e a curvatura (a flecha) também. O produto **E·I*
 
 - Dobrar a altura h multiplica I por **8**, e a área só por 2.
 - O material perto da linha neutra trabalha pouco (σ ≈ 0), então tirá-lo custa pouco em I. Por isso o **perfil I**, o caixão e o tubo põem o material longe do eixo.`,
+      pausa: { pergunta: "A altura de uma viga retangular dobra e a largura cai pela metade: a área não muda. E o I?", resposta: "Fica 4 vezes maior: em b·h³/12, a largura divide por 2 e a altura ao cubo multiplica por 8. Mesmo peso, 4 vezes mais rígida." },
     },
   ],
   workedExamples: [
@@ -130,6 +138,7 @@ A tensão máxima cai com I, e a curvatura (a flecha) também. O produto **E·I*
         `**Conferência:** somando só os Ī das partes (sem Steiner) daria 1,73·10⁶, três vezes menos. E medir d até a base daria 30,9·10⁶ mm⁴, que é o I em relação à base, não o centroidal.`,
       ],
       answer: `y_C = 80 mm; I_x = 5,33·10⁶ mm⁴ (533 cm⁴).`,
+      porque: { pergunta: "Por que foi preciso calcular o centroide antes do momento de inércia?", resposta: "Porque as distâncias d da alma e da mesa são medidas até o centroide da seção inteira, e o T não é simétrico na vertical: ele fica a 80 mm da base, mais perto da mesa. Com d medido até outro lugar, sairia o I de outro eixo." },
     },
     {
       statement: `Perfil I simétrico: mesas de 100 × 10 mm e alma de 10 × 80 mm (altura total 100 mm). Calcule I_x de duas maneiras e compare com um retângulo maciço de mesma área e mesma altura.`,
@@ -142,6 +151,7 @@ A tensão máxima cai com I, e a curvatura (a flecha) também. O produto **E·I*
         `**Fraqueza:** em torno do eixo vertical o mesmo perfil tem I_y = 1,673·10⁶ mm⁴, 2,7 vezes menor. O perfil I é feito para flexionar em torno do eixo forte.`,
       ],
       answer: `I_x = 4,49·10⁶ mm⁴, ou 1,93 vez o do retângulo maciço de mesma área e altura.`,
+      porque: { pergunta: "Por que as mesas contribuem tanto mais que a alma, se a área de cada uma é parecida com a dela?", resposta: "Porque estão longe do eixo. Cada mesa tem 1000 mm² a 45 mm do centro, e só o termo A·d² dá 2,0 × 10⁶ mm⁴. A alma, com 800 mm², fica em volta do eixo e dá 0,43 × 10⁶." },
     },
   ],
   simulation: {

@@ -14,6 +14,12 @@ export const topic: Topic = {
     "Resolver estequiometria de reações redox a partir da equação balanceada.",
   ],
   prerequisites: ["estequiometria", "ligacoes-quimicas"],
+  antes: [
+    { tema: "Íons e elétrons", lembrete: "Perder elétrons deixa o átomo mais positivo: Zn → Zn²⁺ + 2 e⁻." },
+    { tema: "Balancear uma equação", lembrete: "O número de átomos de cada elemento tem de ser igual dos dois lados." },
+    { tema: "Eletronegatividade", lembrete: "Numa ligação, os elétrons ficam mais perto do átomo mais eletronegativo. Do maior para o menor: F, O, N e Cl, C, H." },
+    { tema: "Mínimo múltiplo comum", lembrete: "mmc(2, 5) = 10. Serve para igualar os elétrons das duas semirreações." },
+  ],
   hook: {
     question:
       "Um prego de ferro mergulhado numa solução azul de sulfato de cobre sai coberto de uma camada avermelhada, e a solução perde a cor azul. Já num prego mergulhado em sulfato de alumínio, nada acontece. O que o ferro e o cobre trocam entre si? E por que o alumínio não participa?",
@@ -54,6 +60,7 @@ Regras. Quando duas brigam, vale a que vem antes (no NaH o Na é +1, então o H 
 O Nox de um elemento sai de uma equação do 1º grau. No K₂Cr₂O₇: 2(+1) + 2x + 7(−2) = 0, então x = **+6**. No C₂O₄²⁻: 2x + 4(−2) = −2, então x = **+3**. No NH₄⁺: x + 4(+1) = +1, então x = **−3**.
 
 O Nox pode ser fracionário, porque é uma média: no Fe₃O₄ (magnetita) o ferro tem Nox médio +8/3.`,
+      pausa: { pergunta: "Qual é o Nox do Mn em MnO₄⁻?", resposta: "+7. Cada O vale −2, somando −8, e a carga total é −1: x − 8 = −1." },
     },
     {
       title: "Quem oxida e quem reduz",
@@ -66,6 +73,7 @@ O Nox pode ser fracionário, porque é uma média: no Fe₃O₄ (magnetita) o fe
 Exemplo, a redução do minério de ferro: 2 Fe₂O₃ + 3 C → 4 Fe + 3 CO₂. O Fe vai de +3 a 0 (reduz): o Fe₂O₃ é o agente oxidante. O C vai de 0 a +4 (oxida): o C é o agente redutor. Conferência: 4 Fe × 3 e⁻ ganhos = 12 e⁻ e 3 C × 4 e⁻ perdidos = 12 e⁻.
 
 > O agente é a espécie inteira (MnO₄⁻, Fe₂O₃), não só o elemento que muda de Nox.`,
+      pausa: { pergunta: "Quem sofre oxidação é o agente oxidante ou o redutor?", resposta: "O redutor. Ele perde elétrons, e é isso que reduz o outro. O nome diz o que a espécie faz com a outra, e não o que acontece com ela." },
     },
     {
       title: "Semirreações: conservar massa e carga",
@@ -140,6 +148,7 @@ Ordem usual, do mais ativo ao menos ativo: Li, K, Ba, Ca, Na · Mg, Al, Zn, Cr, 
 Exemplos: Sn em solução de ZnSO₄ → ? O Sn está **abaixo** do Zn: **não ocorre**. Ni em Pb(NO₃)₂ → ? O Ni está **acima** do Pb: ocorre, Ni + Pb²⁺ → Ni²⁺ + Pb. O prego de ferro em CuSO₄: Fe + CuSO₄ → FeSO₄ + Cu. Em sulfato de alumínio, nada: o Fe está abaixo do Al.
 
 Mais ativo também quer dizer que reage mais depressa com o H⁺. No capítulo seguinte esta mesma ordem reaparece como potencial de redução crescente.`,
+      pausa: { pergunta: "Um fio de cobre é posto numa solução de Zn²⁺. Acontece alguma coisa?", resposta: "Nada. O cobre está abaixo do zinco na série e não consegue entregar elétrons a ele. Ao contrário, zinco metálico em solução de Cu²⁺ reage sozinho." },
     },
     {
       title: "Estequiometria de reações redox",
@@ -166,6 +175,7 @@ Os íons espectadores (Na⁺, K⁺) entram na massa molar do composto, mas não 
         "Confira. H: 10 + 6 = 16 à esquerda e 16 à direita. O: 10 + 8 = 18 à esquerda e 10 + 8 = 18 à direita. Carga: −2 + 6 = +4 à esquerda e +4 à direita.",
       ],
       answer: "5 H₂O₂ + 2 MnO₄⁻ + 6 H⁺ → 5 O₂ + 2 Mn²⁺ + 8 H₂O. Agente oxidante: MnO₄⁻. Agente redutor: H₂O₂. Elétrons transferidos: 10.",
+      porque: { pergunta: "Por que multiplicar uma semirreação por 5 e a outra por 2?", resposta: "Porque os elétrons que um lado perde são os que o outro ganha. Cada H₂O₂ solta 2 e cada MnO₄⁻ pega 5: só com 10 e 10 a conta fecha, sem sobrar elétron." },
     },
     {
       statement: "Balanceie em meio básico: CrO₄²⁻(aq) + S²⁻(aq) → Cr(OH)₃(s) + S(s).",
@@ -178,6 +188,7 @@ Os íons espectadores (Na⁺, K⁺) entram na massa molar do composto, mas não 
         "Cancele 2 H₂O dos dois lados. Confira a carga: −4 − 6 = −10 à esquerda e −10 à direita; não restou H⁺.",
       ],
       answer: "2 CrO₄²⁻ + 3 S²⁻ + 8 H₂O → 2 Cr(OH)₃ + 3 S + 10 OH⁻. Agente oxidante: CrO₄²⁻. Agente redutor: S²⁻. Elétrons transferidos: 6.",
+      porque: { pergunta: "Por que somar OH⁻ dos dois lados, e não só do lado do H⁺?", resposta: "Porque a equação só continua certa se os dois lados recebem a mesma coisa. Do lado do H⁺, os dois viram água; do outro, o OH⁻ aparece na resposta, como deve ser em meio básico." },
     },
     {
       statement:
@@ -189,6 +200,7 @@ Os íons espectadores (Na⁺, K⁺) entram na massa molar do composto, mas não 
         "m(H₂O₂) = 0,01250 mol × 34,01 g/mol = 0,425 g.",
       ],
       answer: "Cerca de 0,425 g de H₂O₂.",
+      porque: { pergunta: "Por que o K⁺ fica fora do balanço, mas entra na massa?", resposta: "Porque ele não muda de Nox, é espectador. Só que veio junto no frasco: os 0,790 g pesados são de KMnO₄, e não de MnO₄⁻. Por isso se usa a massa molar do sal inteiro." },
     },
   ],
   simulation: {

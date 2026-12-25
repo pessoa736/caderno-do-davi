@@ -12,6 +12,11 @@ export const topic: Topic = {
     "Substituir uma força por um sistema força-binário equivalente em outro ponto",
   ],
   prerequisites: ["vetores-forca"],
+  antes: [
+    { tema: "Componentes de uma força", lembrete: "Fx = F·cos θ e Fy = F·sen θ, com θ medido do eixo x." },
+    { tema: "Distância de um ponto a uma reta", lembrete: "É a medida pela perpendicular, a mais curta. É ela que vira o braço da força." },
+    { tema: "Produto vetorial", lembrete: "a × b é perpendicular aos dois, tem módulo |a||b|sen θ, e trocar a ordem troca o sinal." },
+  ],
   hook: {
     question: `Para soltar a porca de uma roda, você aplica 200 N na ponta de uma chave de 40 cm, perpendicular à haste. Num segundo momento, você aplica os mesmos 200 N no mesmo ponto, mas puxando a **30° da haste**. Quanto do efeito de giro você perde: pouco (uns 10%) ou muito?`,
     answer: `Perde **metade**. Só a componente perpendicular à haste gira a porca:
@@ -36,6 +41,7 @@ $$ M_O = F\\,r \\operatorname{sen}\\theta
 - Deslizar a força ao longo da sua linha de ação não muda o momento (princípio da transmissibilidade).
 
 **Convenção de sinal em 2D:** anti-horário positivo (+), horário negativo (−), coerente com a regra da mão direita e o eixo +z saindo do plano.`,
+      pausa: { pergunta: "Você empurra a porta bem em cima da dobradiça, com toda a força. Qual é o momento em relação à dobradiça?", resposta: "Zero. A linha de ação passa pelo eixo de giro, e o braço vale zero. É por isso que a maçaneta fica longe da dobradiça." },
     },
     {
       title: "Momento vetorial: r × F",
@@ -70,6 +76,7 @@ $$ M_O = F_y\\,x - F_x\\,y
 Dica de sinal, olhando cada componente separadamente: imagine o corpo preso por um alfinete em O e pergunte para que lado aquela componente giraria.
 
 > Componentes cuja linha de ação passa por O têm momento zero: escolha o ponto de aplicação mais conveniente ao longo da linha de ação.`,
+      pausa: { pergunta: "Uma força tem componentes Fx e Fy e age num ponto em cima do eixo x. Qual das duas gira o corpo em torno da origem?", resposta: "Só Fy. A linha de ação de Fx corre pelo próprio eixo x e passa pela origem, com braço zero. Na fórmula, x·Fy − y·Fx com y = 0 deixa só o primeiro termo." },
     },
     {
       title: "Binário",
@@ -86,6 +93,7 @@ Propriedades essenciais:
 Exemplos: as duas mãos no volante, a chave em cruz, o torque de um motor transmitido a um eixo.
 
 > Um binário não pode ser equilibrado por uma força isolada, só por outro binário.`,
+      pausa: { pergunta: "Um binário de 50 N·m age numa ponta de uma chapa. Em relação à outra ponta, o momento dele é maior, menor ou igual?", resposta: "Igual. A resultante do binário é zero, então mudar o ponto de referência não acrescenta nada: ele vale 50 N·m em relação a qualquer ponto." },
     },
     {
       title: "Sistemas equivalentes",
@@ -116,6 +124,7 @@ Em 2D, se F_R ≠ 0, o sistema pode ainda ser reduzido a uma **única força** c
         `Braço de alavanca: d = |M_O|/F = 1250/500 = 2,5 m.`,
       ],
       answer: `M_O = −1250 N·m (1250 N·m no sentido horário); d = 2,5 m.`,
+      porque: { pergunta: "Por que as duas componentes deram momento negativo, se uma aponta para a direita e a outra para baixo?", resposta: "Porque o sinal vem do giro, não da seta. A força para baixo, à direita de O, gira o corpo no sentido horário; a força para a direita, acima de O, também. Os dois giros são horários e se somam." },
     },
     {
       statement: `Uma força F = 100 i − 200 j + 300 k N atua no ponto A (2; 0; 1) m. Determine o momento em relação à origem O e seu módulo.`,
@@ -129,6 +138,7 @@ Em 2D, se F_R ≠ 0, o sistema pode ainda ser reduzido a uma **única força** c
         `Verificação: M_O·r = 200·2 + 0 + (−400)·1 = 0. O momento é perpendicular a r, como deve ser.`,
       ],
       answer: `M_O = {200 i − 500 j − 400 k} N·m, |M_O| ≈ 670,8 N·m.`,
+      porque: { pergunta: "Por que M_O·r = 0 serve de conferência?", resposta: "Porque o produto vetorial é sempre perpendicular aos dois vetores que o formaram, e vetores perpendiculares têm produto escalar zero. Se não desse zero, alguma componente estaria errada." },
     },
   ],
   simulation: {

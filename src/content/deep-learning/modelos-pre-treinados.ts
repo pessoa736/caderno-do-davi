@@ -12,7 +12,13 @@ export const topic: Topic = {
     "Descrever a segmentação por prompt do SAM e transformar máscaras em rótulos de segmentação.",
     "Calcular IoU e Dice entre duas máscaras e relacionar um com o outro.",
   ],
-  prerequisites: ["aprendizado-por-reforco"],
+  prerequisites: ["ativacao-perda-backprop"],
+  antes: [
+    { tema: "Vetor de características", lembrete: "Uma lista de números que resume a imagem. Fotos parecidas têm vetores parecidos." },
+    { tema: "Cosseno entre vetores", lembrete: "a·b/(‖a‖‖b‖): 1 quando apontam para o mesmo lado, 0 quando são perpendiculares." },
+    { tema: "Interseção e união", lembrete: "Interseção é o que está nos dois conjuntos; união, o que está em pelo menos um. A união é a soma das áreas menos a interseção." },
+    { tema: "Congelar pesos", lembrete: "Usar uma rede sem mudar os pesos dela, e treinar só o que vem depois." },
+  ],
   hook: {
     question:
       "Você tem só 5 fotos rotuladas de cada uma das 37 raças de cães e gatos do conjunto Oxford-IIIT Pet: 185 fotos. Treinar uma rede convolucional do zero com elas funciona?",
@@ -30,6 +36,7 @@ export const topic: Topic = {
 Regra prática: **poucos dados ou domínio parecido** → congelar. **Muitos dados e domínio diferente** (raio-X, imagem de satélite) → ajustar, ao menos o fim da rede.
 
 > Comparar vetores se faz por **cosseno**: cos θ = (a·b)/(‖a‖‖b‖). Ele mede a direção e ignora o tamanho, que nesses vetores carrega pouca informação. Com vetores normalizados, o cosseno é só o produto escalar.`,
+      pausa: { pergunta: "Você tem 200 fotos rotuladas. Ajusta a rede inteira ou só uma camada no fim?", resposta: "Só a camada do fim, com o resto congelado. Com poucos exemplos, mexer em milhões de pesos decora as fotos em vez de aprender." },
     },
     {
       title: "DINOv2: características sem rótulo",
@@ -59,6 +66,7 @@ Ele tem três partes:
 Foi treinado no **SA-1B**: 11 milhões de imagens e mais de 1 bilhão de máscaras. O **SAM 2** (2024) estende a ideia a vídeo, com uma memória que acompanha o objeto de quadro em quadro.
 
 Um uso típico: um detector (ou uma pessoa) desenha caixas, o SAM transforma cada caixa numa máscara, e as máscaras viram **rótulos de segmentação** para treinar outro modelo, a uma fração do custo de pintar à mão.`,
+      pausa: { pergunta: "O SAM devolve a máscara de um cachorro. Ele sabe que é um cachorro?", resposta: "Não. Ele recorta o que foi indicado, sem dizer o nome. Para o nome é preciso outro modelo." },
     },
     {
       title: "Medir uma máscara: IoU e Dice",
@@ -73,6 +81,7 @@ $$ \\text{IoU} = \\dfrac{|A \\cap B|}{|A \\cup B|}, \\qquad \\text{Dice} = \\dfr
 O IoU pune os dois erros: pixel que sobra (falso positivo) aumenta a união, pixel que falta (falso negativo) diminui a interseção. Uma máscara que cobre a imagem inteira tem toda a verdade dentro dela, mas IoU baixo.
 
 > DINOv2 e SAM se completam: o primeiro diz **o que** é parecido com o quê; o segundo, **onde exatamente** está o objeto. Os próximos tópicos mostram o outro lado do capítulo: modelos de linguagem e modelos que juntam imagem e texto.`,
+      pausa: { pergunta: "Uma máscara cobre o objeto inteiro e mais outro tanto igual de fundo. O IoU é 1, porque nada do objeto faltou?", resposta: "Não, é 1/2: a união ficou com o dobro do tamanho. O IoU castiga tanto o que faltou quanto o que sobrou." },
     },
   ],
   workedExamples: [
@@ -87,6 +96,7 @@ O IoU pune os dois erros: pixel que sobra (falso positivo) aumenta a união, pix
         "Com poucos rótulos, cada exemplo pesa muito: um único vizinho muda a resposta. Por isso a qualidade das características importa tanto, e por isso um k-NN com voto de vários vizinhos é mais estável.",
       ],
       answer: "Cachorro (cosseno 0,96 com a₂). Sem a₂, gato.",
+      porque: { pergunta: "Por que dá para usar o produto escalar no lugar do cosseno?", resposta: "Porque os vetores já têm norma 1, e dividir por 1 não muda nada. Por isso se normaliza uma vez, ao guardar os vetores, e cada busca fica mais barata." },
     },
     {
       statement:
@@ -99,6 +109,7 @@ O IoU pune os dois erros: pixel que sobra (falso positivo) aumenta a união, pix
         "Dice = 2·80/(100 + 100) = 0,8. Confere: 2·0,667/1,667 = 0,8.",
       ],
       answer: "IoU ≈ 0,667 e Dice = 0,8.",
+      porque: { pergunta: "Por que o Dice deu maior que o IoU, para as mesmas caixas?", resposta: "Porque ele conta a interseção duas vezes, em cima e embaixo da fração, e isso pesa mais o que foi acertado. Os dois põem as máscaras na mesma ordem." },
     },
   ],
   simulation: {

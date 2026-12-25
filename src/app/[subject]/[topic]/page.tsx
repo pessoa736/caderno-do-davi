@@ -8,6 +8,8 @@ import { MindMap } from "@/components/topic/mind-map";
 import { Hook } from "@/components/topic/hook";
 import { HistoriaSlides } from "@/components/topic/historia";
 import { WorkedExampleView } from "@/components/topic/worked-example";
+import { AntesDeComecar } from "@/components/topic/antes";
+import { Pausa } from "@/components/topic/pausa";
 import { Quiz } from "@/components/topic/quiz";
 import { ExerciseCard } from "@/components/topic/exercise-card";
 import { SimulationSlot } from "@/components/sims/slot";
@@ -105,8 +107,8 @@ export default async function TopicPage({ params }: P) {
                 <li key={o}><Linha text={o} /></li>
               ))}
             </ul>
-            {t.prerequisites?.length ? <p className="mt-2 text-xs text-muted-foreground">Pré-requisitos: {t.prerequisites.join(", ")}</p> : null}
           </details>
+          <AntesDeComecar subject={s} topic={t} />
           <section id="ler-preveja" className="scroll-mt-32 space-y-2">
             <H2>Antes de ler: preveja</H2>
             <Hook question={t.hook.question} answer={t.hook.answer} />
@@ -128,6 +130,7 @@ export default async function TopicPage({ params }: P) {
               <div key={sec.title} id={`ler-s${i + 1}`} className="scroll-mt-32">
                 <h3 className="font-semibold"><Linha text={sec.title} /></h3>
                 <Md text={sec.body} className="text-[15px]" />
+                {sec.pausa && <Pausa p={sec.pausa} />}
               </div>
             ))}
           </section>

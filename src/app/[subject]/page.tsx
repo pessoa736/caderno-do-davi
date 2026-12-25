@@ -5,6 +5,7 @@ import { ListaReferencias } from "@/components/referencia-abnt";
 import { categorias } from "@/content/categorias";
 import { MateriaPorUnidade } from "@/components/materia-por-unidade";
 import { UnitSection } from "@/components/unit-list";
+import { DoZero } from "@/components/topic/antes";
 import { VideosDaMateria } from "@/components/video-revisao";
 import { videosDa } from "@/content/videos";
 
@@ -29,6 +30,7 @@ export default async function SubjectPage({ params }: { params: Promise<{ subjec
           {s.code}, {categorias[s.category].nome.toLowerCase()}, cursada em 2026.2
         </p>
       </div>
+      <DoZero subject={s} />
       <MateriaPorUnidade
         materia={s.id}
         short={s.short}

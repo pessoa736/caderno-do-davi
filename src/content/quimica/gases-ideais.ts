@@ -13,6 +13,12 @@ export const topic: Topic = {
     "Explicar quando e por que um gás real se desvia do comportamento ideal.",
   ],
   prerequisites: ["estequiometria"],
+  antes: [
+    { tema: "Mol", lembrete: "n = m/M. Um mol tem 6,02 × 10²³ moléculas." },
+    { tema: "Temperatura em kelvin", lembrete: "T(K) = θ(°C) + 273,15. No zero kelvin a pressão do gás ideal seria zero." },
+    { tema: "Proporção direta e inversa", lembrete: "Se V dobra quando T dobra, são diretas. Se P dobra quando V cai pela metade, são inversas, e PV não muda." },
+    { tema: "Energia cinética", lembrete: "½·m·v². Com a mesma energia, quem tem menos massa anda mais rápido." },
+  ],
   hook: {
     question:
       "Um recipiente a 25 °C contém H₂ e O₂ misturados. As moléculas de qual gás têm maior energia cinética média? E quais se movem mais rápido?",
@@ -53,6 +59,7 @@ Comparando dois estados do mesmo gás: P₁V₁/T₁ = P₂V₂/T₂.
 $$ M = \\dfrac{\\rho RT}{P}
 
 o que permite identificar um gás pesando um volume conhecido.`,
+      pausa: { pergunta: "Um gás num cilindro com êmbolo vai de 20 °C para 40 °C, com a pressão constante. O volume dobra?", resposta: "Não. A proporção é em kelvin: de 293 K para 313 K, o volume cresce cerca de 7 %." },
     },
     {
       title: "Misturas: lei de Dalton",
@@ -69,6 +76,7 @@ O ar seco tem cerca de 78 % de N₂, 21 % de O₂ e 0,9 % de Ar em mols. Ao nív
 > Gás coletado sobre água contém vapor de água: P(gás seco) = P_total − P(H₂O) na temperatura da coleta (≈ 23,8 mmHg a 25 °C).
 
 Nas reações com gases, a estequiometria continua em mols: pela lei de Avogadro, nas mesmas P e T, a razão entre volumes é igual à razão entre mols.`,
+      pausa: { pergunta: "Num frasco com N₂ a 1 atm entra O₂ até o total chegar a 1,5 atm, sem mudar o volume nem a temperatura. A pressão parcial do N₂ muda?", resposta: "Não, continua 1 atm: a quantidade de N₂, o volume e a temperatura são os mesmos. O O₂ responde pelo 0,5 atm a mais." },
     },
     {
       title: "Teoria cinética dos gases",
@@ -105,6 +113,7 @@ A equação de **van der Waals** corrige os dois:
 $$ \\left(P + \\dfrac{a\\,n^2}{V^2}\\right)(V - nb) = nRT
 
 O parâmetro *a* mede as atrações (grande para gases polares ou com muitos elétrons, como NH₃ e CO₂). O parâmetro *b* é o volume excluído por mol. Perto da condensação, nenhum modelo simples basta, e a engenharia usa equações de estado mais completas ou tabelas.`,
+      pausa: { pergunta: "Quando um gás real se parece mais com o ideal: quente e a baixa pressão, ou frio e comprimido?", resposta: "Quente e a baixa pressão. As moléculas ficam longe umas das outras e rápidas, e as atrações e o volume próprio quase não contam." },
     },
   ],
   workedExamples: [
@@ -121,6 +130,7 @@ O parâmetro *a* mede as atrações (grande para gases polares ou com muitos el�
         "Verificação: a temperatura absoluta subiu 33 %, e a pressão também. Usar °C daria 127/27 ≈ 4,7 vezes, um absurdo.",
       ],
       answer: "(a) P₁ ≈ 4,93 atm; (b) P₂ ≈ 6,57 atm.",
+      porque: { pergunta: "Por que usar a razão P₂/P₁ = T₂/T₁ em vez de calcular nRT/V de novo?", resposta: "As duas contas dão o mesmo. Como n, R e V não mudam, eles se cancelam na divisão, e sobra só a temperatura. Fica mais curto e mostra o que importa: a pressão seguiu o kelvin." },
     },
     {
       statement:
@@ -134,6 +144,7 @@ O parâmetro *a* mede as atrações (grande para gases polares ou com muitos el�
         "u_rms = √(3 × 8,314 J/(mol·K) × 298,15 K ÷ 0,028014 kg/mol) = √(2,655 × 10⁵ m²/s²) ≈ 515 m/s. (J/kg = m²/s².)",
       ],
       answer: "P_total ≈ 1,22 atm; P(N₂) ≈ 0,979 atm; P(O₂) ≈ 0,245 atm; u_rms(N₂) ≈ 515 m/s.",
+      porque: { pergunta: "Por que a massa molar entra em kg/mol no u_rms?", resposta: "Porque R = 8,314 J/(mol·K), e 1 J = 1 kg·m²/s². Com M em gramas a velocidade sairia cerca de 16 m/s, e não 515 m/s." },
     },
   ],
   simulation: {

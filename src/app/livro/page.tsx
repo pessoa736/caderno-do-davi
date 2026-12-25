@@ -9,6 +9,8 @@ import { Hook } from "@/components/topic/hook";
 import { HistoriaSlides } from "@/components/topic/historia";
 import { MindMap } from "@/components/topic/mind-map";
 import { WorkedExampleView } from "@/components/topic/worked-example";
+import { Lembretes, TopicosAntes } from "@/components/topic/antes";
+import { Pausa } from "@/components/topic/pausa";
 import { Quiz } from "@/components/topic/quiz";
 import { ExerciseCard } from "@/components/topic/exercise-card";
 import { SimulationSlot } from "@/components/sims/slot";
@@ -59,7 +61,11 @@ function paginasDoTopico(s: Subject, t: Topic, n: number, unidade: number, parte
               <li key={o}><Linha text={o} /></li>
             ))}
           </ul>
-          {t.prerequisites?.length ? <p className="text-sm text-muted-foreground">Pré-requisitos: {t.prerequisites.join(", ")}</p> : null}
+        </section>
+        <section className="space-y-1 text-[15px]">
+          <h3 className="font-semibold">Antes de começar: o que é bom lembrar</h3>
+          <TopicosAntes subject={s} topic={t} className="text-muted-foreground" />
+          <Lembretes itens={t.antes} />
         </section>
         <section className="space-y-2">
           <h3 className="font-semibold">Antes de ler: preveja</h3>
@@ -92,6 +98,7 @@ function paginasDoTopico(s: Subject, t: Topic, n: number, unidade: number, parte
         <>
           <Titulo sobre={t.title}>{sec.title}</Titulo>
           <Md text={sec.body} className="text-[15px]" />
+          {sec.pausa && <Pausa p={sec.pausa} />}
         </>,
       ),
     ),

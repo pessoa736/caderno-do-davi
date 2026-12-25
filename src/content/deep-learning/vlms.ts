@@ -13,6 +13,12 @@ export const topic: Topic = {
     "Reconhecer limitações típicas: dependência das classes oferecidas, alucinação e vieses dos dados da web.",
   ],
   prerequisites: ["modelos-pre-treinados", "transformer-e-atencao"],
+  antes: [
+    { tema: "Softmax com temperatura", lembrete: "Dividir os escores por um τ pequeno aumenta as diferenças, e a softmax fica mais confiante." },
+    { tema: "Cosseno entre vetores", lembrete: "a·b/(‖a‖‖b‖): 1 quando apontam para o mesmo lado, 0 quando são perpendiculares." },
+    { tema: "Atenção", lembrete: "Cada token junta informação dos outros, com pesos que vêm da semelhança entre consulta e chave." },
+    { tema: "Canais de cor", lembrete: "Uma imagem RGB tem três números por pixel." },
+  ],
   hook: {
     question:
       "Um modelo nunca viu nenhuma foto rotulada \"ornitorrinco\" durante o treino. Mesmo assim, diante da foto de um, ele acerta que é um ornitorrinco entre mil opções. Como?",
@@ -32,6 +38,7 @@ export const topic: Topic = {
 Como a atenção custa n², o tamanho do patch é uma troca: patches menores veem mais detalhe, mas geram mais tokens. Passar de 224/16 (197 tokens) para 336/14 (577 tokens) multiplica a matriz de atenção por (577/197)² ≈ 8,6.
 
 > O ViT tem menos \"suposições embutidas\" que uma CNN: não sabe de antemão que pixels vizinhos se parecem. Por isso precisa de muitos dados; com poucos, a CNN ganha.`,
+      pausa: { pergunta: "Dobrar o lado da imagem, com o mesmo patch, multiplica por quanto o número de tokens?", resposta: "Por 4: são duas vezes mais patches em cada direção. E a matriz de atenção cresce 16 vezes." },
     },
     {
       title: "Aprendizado contrastivo: o CLIP",
@@ -45,6 +52,7 @@ Como a atenção custa n², o tamanho do patch é uma troca: patches menores vee
 $$ L = \\dfrac{1}{2}\\left[ -\\dfrac{1}{N}\\sum_i \\ln \\dfrac{e^{s_{ii}/\\tau}}{\\sum_j e^{s_{ij}/\\tau}} \\; - \\; \\dfrac{1}{N}\\sum_j \\ln \\dfrac{e^{s_{jj}/\\tau}}{\\sum_i e^{s_{ij}/\\tau}} \\right]
 
 Os outros N − 1 textos de cada linha são os **negativos**: o modelo aprende tanto a aproximar o par certo quanto a afastar os errados. Por isso lotes grandes ajudam; o CLIP usou lotes de 32 768 pares, e 400 milhões de pares no total.`,
+      pausa: { pergunta: "Por que o CLIP usa lotes tão grandes?", resposta: "Porque os pares errados do lote são os exemplos negativos. Com 32 768 pares, cada imagem é comparada com 32 767 legendas que não são a dela, e fica difícil acertar por acaso." },
     },
     {
       title: "Classificação zero-shot",
@@ -59,6 +67,7 @@ Três consequências práticas:
 - **As probabilidades dependem das opções oferecidas.** A softmax só reparte a massa entre as frases da lista. Acrescentar uma classe parecida com a certa tira probabilidade dela, mesmo sem a imagem mudar.
 - **A frase importa.** "uma foto de um gato" costuma funcionar melhor que só "gato", e a média dos vetores de várias frases (um ensemble de prompts) melhora mais.
 - **A temperatura decide a confiança.** Com τ = 0,01, uma diferença de cosseno de 0,05 vira diferença de 5 nos escores, e a softmax fica quase certa; com τ = 0,1, a mesma diferença deixa as classes próximas.`,
+      pausa: { pergunta: "A imagem é de um cavalo, e as opções são só \"gato\" e \"cachorro\". O que o zero-shot responde?", resposta: "Uma das duas, às vezes com muita certeza. As probabilidades somam 1 entre as opções dadas, e ele não tem como dizer que nenhuma serve." },
     },
     {
       title: "VLMs que conversam sobre imagens",
@@ -89,6 +98,7 @@ Limitações que aparecem na prática:
         "A matriz de atenção passa de 197² para 577²: (577/197)² ≈ 8,58 vezes maior.",
       ],
       answer: "197 tokens e 590 592 parâmetros no ViT-B/16; 577 tokens e 603 136 parâmetros no ViT-L/14 a 336; atenção ≈ 8,6 vezes maior.",
+      porque: { pergunta: "Por que a projeção do ViT-L/14 recebe menos números por patch que a do B/16?", resposta: "Porque o patch é menor: 14 × 14 pixels em vez de 16 × 16, com 3 cores cada. Em troca, há mais patches por imagem." },
     },
     {
       statement:
@@ -101,6 +111,7 @@ Limitações que aparecem na prática:
         "Probabilidades ≈ 50,6 %, 30,7 % e 18,6 %. Mesma imagem, mesmos cossenos: só a temperatura mudou a confiança.",
       ],
       answer: "τ = 0,01: 99,33 %, 0,67 %, 0,005 %. τ = 0,1: 50,6 %, 30,7 %, 18,6 %.",
+      porque: { pergunta: "Por que a mesma imagem dá 99 % com um τ e 51 % com o outro?", resposta: "Porque τ estica ou encolhe as diferenças entre os cossenos antes da softmax: 0,05 vira 5 com τ = 0,01, e só 0,5 com τ = 0,1. A ordem das frases não muda; a confiança, sim." },
     },
   ],
   simulation: {

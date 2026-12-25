@@ -1,7 +1,7 @@
 // E2E no celular (viewport 412x892, toque real via Input.dispatchTouchEvent): rotas, abas do tópico,
 // exercícios e Lua Lab completo (todos os problemas montados por blocos + armadilha + editor).
 // Não rode direto: `npm run e2e` (scripts/e2e/run.sh) sobe app + 1 Chromium e derruba tudo no fim.
-// Seções: ONLY=rotas,exercicios,lua,sims,grade,party (padrão: todas).
+// Seções: ONLY=rotas,leitura,exercicios,lua,sims,grade,party (padrão: todas).
 import fs from "node:fs";
 const BASE = process.env.E2E_BASE ?? "http://localhost:3123";
 const ROOT = new URL("../..", import.meta.url).pathname.replace(/\/$/, "");
@@ -68,6 +68,10 @@ const topicsNovos = process.env.TOPICOS_NOVOS
       .map((r) => r.slice(1))
       .sort();
 const topics = [...topicsU12, ...topicsNovos];
+// o que a aba Ler de cada tópico tem de mostrar, lido do conteúdo
+const conteudo = await Promise.all([...new Set(topics.map((t) => t.split("/")[0]))].map(async (m) => Object.values(await import(`${ROOT}/src/content/${m}/index.ts`)).find((x) => x?.topics)));
+const topicoDe = (rota) => conteudo.find((s) => rota.startsWith(`/${s.id}/`))?.topics.find((t) => rota.endsWith(`/${t.slug}`));
+const ajudas = new Map(topics.map((t) => { const x = topicoDe(`/${t}`); return [`/${t}`, x && { antes: x.antes.length, pausas: x.sections.filter((s) => s.pausa).length, exemplos: x.workedExamples.length }]; }));
 if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set(topicsNovos.map((x) => x.split("/")[0]))].map((s) => "/" + s), "/lua", "/revisao", "/metodologia", "/sobre", "/livro", "/progresso", "/termos", "/grade", "/grade/party", ...topics.map((x) => "/" + x)]) {
   const e0 = errCount();
   await go(t);
@@ -77,6 +81,9 @@ if (only("rotas")) for (const t of ["/", "/quimica", "/estatica", ...[...new Set
   check(`rota ${t}: sem erro de runtime`, errCount() === e0, errors.slice(e0).join(" || "));
   check(`rota ${t}: sem rolagem horizontal`, sw <= VW, `scrollWidth=${sw} > ${VW}`);
   if (isTopic) {
+    const quer = ajudas.get(t);
+    const tem = await ev(`({antes:document.querySelectorAll("#ler-antes dt").length,pausas:document.querySelectorAll("details[data-pausa]").length,exemplos:document.querySelectorAll("[data-exemplo]").length,abertas:document.querySelectorAll("#ler-antes[open],details[data-pausa][open]").length})`);
+    check(`rota ${t}: lembretes, pausas e exemplos do conteúdo, tudo fechado`, quer && tem && tem.antes === quer.antes && tem.pausas === quer.pausas && tem.exemplos === quer.exemplos && tem.abertas === 0, `${JSON.stringify(tem)} esperado ${JSON.stringify(quer)}`);
     const novo = topicsNovos.some((x) => "/" + x === t);
     // tópicos antigos têm as 6 abas; os novos podem não ter Simular/Exercícios/Lua, mas Ler, Quiz e Curiosidades são obrigatórias
     if (novo) check(`rota ${t}: abas Ler, Quiz e Curiosidades`, ["Ler", "Quiz", "Curiosidades"].every((x) => tabs.split("|").includes(x)), tabs);
@@ -602,6 +609,70 @@ await go("/expressao-grafica/perspectivas"); await shot("t-novo-eg");
 }
 
 // ---------- 2) exercícios (sem código) ----------
+if (only("leitura")) {
+  const e0 = errCount();
+  const topico = topicoDe("/calculo-2/gradiente-e-plano-tangente");
+  await go("/calculo-2/gradiente-e-plano-tangente");
+  // Antes de começar: fechado; abre com os lembretes e o link do tópico anterior
+  const vis = (sel) => ev(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});if(!e)return null;const b=e.getBoundingClientRect();return b.height>0&&(!e.checkVisibility||e.checkVisibility({contentVisibilityAuto:true}))})()`);
+  check("leitura: lembretes fechados no começo", (await vis("#ler-antes dl")) === false);
+  await tapText("Antes de começar", "#ler-antes summary"); await sleep(200);
+  check("leitura: o toque abre os lembretes", (await vis("#ler-antes dl")) === true);
+  const pre = await ev(`[...document.querySelectorAll("#ler-antes p a")].map(a=>a.getAttribute("href").replace(/^\\/(estudos-ect|caderno-do-davi)/,"").replace(/\\/$/,"")+"|"+a.innerText)`);
+  const querPre = topico.prerequisites.map((p) => `/calculo-2/${p}|${topicoDe(`/calculo-2/${p}`).title}`);
+  check("leitura: os tópicos anteriores aparecem pelo título, com link", JSON.stringify(pre) === JSON.stringify(querPre), JSON.stringify(pre));
+  await shot("leitura-antes");
+  // Pare e responda: a resposta só aparece depois do toque, e o Ouvir não a lê
+  const pausa = topico.sections.find((s) => s.pausa).pausa;
+  check("leitura: a resposta da pausa começa escondida", (await vis("details[data-pausa] > div")) === false);
+  await tap(`(e)=>true`, "details[data-pausa] summary"); await sleep(250);
+  check("leitura: o toque mostra a resposta da pausa", (await vis("details[data-pausa] > div")) === true && (await ev(`document.querySelector("details[data-pausa] > div").innerText.length`)) > pausa.resposta.length * 0.7);
+  await shot("leitura-pausa");
+  check("leitura: o Ouvir não lê as pausas", (await ev(`[...document.querySelectorAll("[data-ouvir] :is(h3, p, li, td, th, [data-nota], .katex-display)")].filter(e=>e.closest("[data-pausa]")).length`)) === 0);
+  // Exemplo: passo a passo, explicação, e as rodadas com passos apagados
+  const ex = topico.workedExamples[0];
+  const n = ex.steps.length;
+  const passos = () => ev(`document.querySelector("[data-exemplo]").querySelectorAll("ol > li").length`);
+  const noExemplo = (txt) => tapText(txt, "[data-exemplo]:first-of-type button");
+  const textoEx = () => ev(`document.querySelector("[data-exemplo]").innerText`);
+  check("exemplo: começa só com o enunciado", (await passos()) === 0 && !(await vis("[data-explique]")));
+  for (let i = 1; i <= n; i++) { await tap(`(b)=>/Próximo passo/.test(b.innerText)`, "[data-exemplo] button"); await sleep(120); if ((await passos()) !== i) { check(`exemplo: passo ${i} aparece`, false, String(await passos())); break; } }
+  check("exemplo: no fim aparece a pergunta do porquê, sem a resposta", (await vis("[data-explique]")) === true && /Ver a explicação/.test(await textoEx()) && !(await textoEx()).includes(ex.porque.resposta.slice(0, 30)), String(await textoEx()).slice(-200));
+  await ev(`(()=>{const t=document.querySelector("[data-explique] textarea");Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set.call(t,"porque a taxa e por unidade");t.dispatchEvent(new Event("input",{bubbles:true}));})()`); await sleep(150);
+  check("exemplo: com texto escrito, o botão vira Comparar", /Comparar/.test(await textoEx()));
+  await tapText("Comparar", "[data-explique] button"); await sleep(200);
+  check("exemplo: Comparar mostra a explicação e mantém o que a pessoa escreveu", (await ev(`(()=>{const d=document.querySelector("[data-explique]");return d.querySelector("textarea").value.startsWith("porque a taxa")&&d.innerText.length>${Math.round(ex.porque.pergunta.length + ex.porque.resposta.length * 0.6)}})()`)) === true);
+  await shot("leitura-explique");
+  const { rodadas } = await import(`${ROOT}/src/lib/rodadas.ts`);
+  for (const k of rodadas(n)) {
+    const nome = k === n ? "só com o enunciado" : k === 1 ? "com o último passo apagado" : `com os ${k} últimos passos apagados`;
+    await tapText(`Refazer ${nome}`, "[data-exemplo] button"); await sleep(200);
+    const t = await textoEx();
+    check(`exemplo: refazer ${nome} apaga ${k} de ${n} passos`, (await passos()) === n - k && new RegExp(`Faça o passo ${n - k + 1} de ${n}`).test(t), `${await passos()} passos`);
+    const topo = await ev(`Math.round(document.querySelector("[data-exemplo]").getBoundingClientRect().top)`);
+    check(`exemplo: ao refazer ${nome}, o enunciado fica na tela, abaixo das barras`, topo >= 140 && topo < 500, `topo=${topo}`);
+    if (k === n) await shot("leitura-refazer");
+    for (let i = 0; i < k; i++) { await tapText(`Conferir o passo ${n - k + 1 + i}`, "[data-exemplo] button"); await sleep(120); }
+    check(`exemplo: conferindo, os ${n} passos voltam`, (await passos()) === n && !/Conferir o passo/.test(await textoEx()), `${await passos()} passos`);
+  }
+  await tapText("Voltar ao exemplo", "[data-exemplo] button"); await sleep(200);
+  check("exemplo: ao voltar, a explicação escrita continua lá", (await vis("[data-explique]")) === true && (await ev(`document.querySelector("[data-explique] textarea").value.startsWith("porque a taxa")`)) === true);
+  check("exemplo: o que a pessoa escreveu não fica salvo no aparelho", (await ev(`!JSON.stringify({...localStorage,...sessionStorage}).includes("porque a taxa")`)) === true);
+  // Começando do zero, na página de cada matéria: todos os lembretes, sem repetir, sem marca crua e sem passar da tela
+  for (const s of conteudo) {
+    await go(`/${s.id}`, 1200);
+    const temas = new Set(s.topics.flatMap((t) => t.antes.map((a) => a.tema)));
+    const fechado = await vis("#do-zero dl");
+    await tapText("Começando do zero", "#do-zero summary"); await sleep(200);
+    const z = await ev(`({n:document.querySelectorAll("#do-zero dt").length,links:document.querySelectorAll("#do-zero h3 a").length,sw:document.documentElement.scrollWidth})`);
+    const crus = await ev(TEXTO_CRU);
+    check(`matéria ${s.id}: Começando do zero abre com ${temas.size} lembretes`, fechado === false && z.n === temas.size && z.links > 0 && z.sw <= VW, JSON.stringify({ fechado, ...z }));
+    check(`matéria ${s.id}: nada cru nos lembretes`, Array.isArray(crus) && !crus.length, JSON.stringify(crus));
+    if (s.id === "calculo-2") await shot("leitura-do-zero");
+  }
+  check("leitura: nenhum erro de runtime", errCount() === e0, errors.slice(e0).join(" || "));
+}
+
 if (only("exercicios")) {
 await go("/estatica/equilibrio-corpo-rigido");
 await tapText("Exercícios"); await sleep(400);

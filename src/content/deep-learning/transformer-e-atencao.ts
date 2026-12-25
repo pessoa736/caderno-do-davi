@@ -14,6 +14,12 @@ export const topic: Topic = {
     "Explicar como um LLM é pré-treinado e ajustado, e estimar a memória para rodá-lo localmente.",
   ],
   prerequisites: ["ativacao-perda-backprop"],
+  antes: [
+    { tema: "Produto escalar como semelhança", lembrete: "Grande quando os vetores apontam para o mesmo lado, zero quando são perpendiculares, negativo quando são opostos." },
+    { tema: "Softmax", lembrete: "Faz a exponencial de cada escore e divide pela soma. O resultado são pesos positivos que somam 1." },
+    { tema: "Matriz vezes matriz", lembrete: "(n × d) vezes (d × m) dá (n × m)." },
+    { tema: "Token", lembrete: "Pedaço de texto, uma palavra ou parte dela, que vira um vetor." },
+  ],
   hook: {
     question:
       "Uma frase tem 1 000 tokens. Numa camada de atenção, cada token calcula um escore com cada um dos tokens, inclusive ele mesmo. Quantos escores uma cabeça calcula? E se a frase passar para 2 000 tokens, a conta dobra?",
@@ -47,6 +53,7 @@ $$ \\operatorname{Atencao}(Q, K, V) = \\operatorname{softmax}\\!\\left(\\dfrac{Q
 **Por que dividir por √dₖ.** Se as componentes de q e k forem independentes, com média 0 e variância 1, o produto q·k é uma soma de dₖ termos e tem **variância dₖ**. Com dₖ = 64, o desvio padrão dos escores é 8. Escores tão espalhados fazem a softmax **saturar**: um peso fica perto de 1, os outros perto de 0, e o gradiente através da softmax quase some. Dividir por √dₖ = 8 traz o desvio de volta para perto de 1.
 
 > A matriz softmax(QKᵀ/√dₖ) é a **matriz de atenção**: n × n, e a linha i diz quanto o token i olha para cada token. Toda linha soma 1.`,
+      pausa: { pergunta: "Por que dividir os escores por √dₖ?", resposta: "Porque o produto escalar cresce com a dimensão. Sem dividir, um escore fica muito maior que os outros, a softmax dá quase tudo a ele, e o gradiente some." },
     },
     {
       title: "Várias cabeças e o bloco Transformer",
@@ -74,6 +81,7 @@ $$ PE_{(p,\\,2i)} = \\sin\\!\\left(\\dfrac{p}{10000^{2i/d}}\\right), \\qquad PE_
 Modelos recentes costumam usar posições aprendidas ou rotações aplicadas a q e k (RoPE), mas a ideia é a mesma: a posição precisa entrar no vetor.
 
 **Custo.** A matriz de atenção tem n² entradas por cabeça e por camada. O tempo é da ordem de n²·d e a memória dessa matriz, n². Com n = 2 048, h = 12 e números de 2 bytes, só as matrizes de uma camada ocupam 12 · 2 048² · 2 B = 96 MiB. Dobrar o contexto multiplica isso por 4. Implementações como a FlashAttention calculam a mesma conta em blocos, sem guardar a matriz inteira; outras ideias limitam quem olha para quem (janelas, atenção esparsa).`,
+      pausa: { pergunta: "Sem codificador de posição, \"gato come peixe\" e \"peixe come gato\" sairiam diferentes?", resposta: "Não: cada palavra receberia o mesmo vetor nas duas frases, só em outra ordem. A atenção olha o conteúdo, não o lugar. É a posição somada que diz quem come quem." },
     },
     {
       title: "Modelos de linguagem na prática",
@@ -86,6 +94,7 @@ Modelos recentes costumam usar posições aprendidas ou rotações aplicadas a q
 Para **usar**, há dois caminhos. Por **API**, o texto vai para o servidor de quem hospeda o modelo e a cobrança é por token. **Localmente** (por exemplo com o Ollama), um modelo aberto roda no próprio computador, e o limite é a memória: só os pesos ocupam parâmetros × bytes por parâmetro. Um modelo de 8 bilhões de parâmetros em 16 bits pede 16 GB; quantizado para 4 bits, uns 4 GB.
 
 > Gerar não é consultar um banco de dados: o modelo produz o token mais plausível dado o contexto. Daí vêm as respostas fluentes e erradas, as \"alucinações\".`,
+      pausa: { pergunta: "Por que a máscara causal é necessária no treino?", resposta: "Porque no treino a frase inteira está na entrada, e o modelo poderia espiar a palavra que deve prever. A máscara esconde o futuro, como será na hora de gerar." },
     },
   ],
   workedExamples: [
@@ -101,6 +110,7 @@ Para **usar**, há dois caminhos. Por **API**, o texto vai para o servidor de qu
         "Leitura: k₂ é perpendicular a q e ficou com pouco peso, mas não zero. A softmax nunca zera ninguém; só a máscara zera.",
       ],
       answer: "Pesos ≈ (0,446; 0,108; 0,446) e saída ≈ (0,892; 0,554).",
+      porque: { pergunta: "Por que k₁ e k₃ ficaram com o mesmo peso, se são vetores diferentes?", resposta: "Porque a consulta é (2, 0) e só olha a primeira coordenada, que vale 1 nas duas. A segunda coordenada de k₃ não muda o escore, mas aparece na saída, porque lá entra o valor." },
     },
     {
       statement:
@@ -113,6 +123,7 @@ Para **usar**, há dois caminhos. Por **API**, o texto vai para o servidor de qu
         "Matrizes de atenção: 8 cabeças × 1 000² = 8 000 000 entradas por camada.",
       ],
       answer: "dₖ = 64; atenção com 1 050 624 parâmetros; rede densa com 2 099 712; 8 milhões de entradas de atenção por camada.",
+      porque: { pergunta: "Por que o número de cabeças não muda o número de parâmetros?", resposta: "Porque as cabeças dividem a mesma dimensão: 8 cabeças de 64 ocupam as mesmas 512 colunas de uma só. Muda o que cada parte aprende a olhar, e não o tamanho das matrizes." },
     },
   ],
   simulation: {

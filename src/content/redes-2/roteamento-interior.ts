@@ -12,6 +12,12 @@ export const topic: Topic = {
     "Executar Dijkstra à mão numa topologia pequena e obter o caminho escolhido pelo OSPF.",
     "Explicar áreas OSPF (área 0) e o papel de DR/BDR, e comparar OSPF com IS-IS.",
   ],
+  antes: [
+    { tema: "Endereço e prefixo", lembrete: "192.0.2.0/24 é um bloco de endereços: os 24 primeiros bits são iguais em todos, e os 8 últimos variam." },
+    { tema: "Tabela de rotas", lembrete: "O roteador olha o destino do pacote, procura na tabela e manda para o próximo salto." },
+    { tema: "Grafo", lembrete: "Nós ligados por enlaces com custo. O melhor caminho é o de menor soma, e não o de menos enlaces." },
+    { tema: "Banda", lembrete: "1 Gb/s = 1000 Mb/s. No OSPF, enlace mais rápido tem custo menor." },
+  ],
   hook: {
     question:
       "R1 alcança R5 por dois caminhos: R1–R2–R5, com 2 saltos mas o primeiro enlace lento (custo OSPF 10), ou R1–R3–R4–R2–R5, com 4 saltos todos rápidos (custo 1 cada). RIP e OSPF escolhem o mesmo caminho?",
@@ -44,6 +50,7 @@ $$ D(x \\to y) = \\min_{v\\ \\in\\ \\text{vizinhos}} \\left\\{ c(x,v) + D(v \\to
 **Contagem ao infinito:** se a rede atrás de A cai, B pode \"ouvir\" de C que C ainda chega lá, sem saber que o caminho de C passava pelo próprio B. B e C passam a anunciar distâncias crescentes um ao outro, 3, 4, 5…, até 16. Com atualizações a cada 30 s, isso leva minutos.
 
 **Remédios:** **split horizon** (não anunciar uma rota de volta pela interface de onde ela veio); **poison reverse** (anunciá-la de volta com métrica 16); **triggered updates** (avisar a mudança na hora); e temporizadores de **hold-down**.`,
+      pausa: { pergunta: "No RIP, por que o infinito é 16, um número tão pequeno?", resposta: "Para a contagem ao infinito acabar logo. Quando uma rede cai, dois roteadores podem ir somando 1 ao engano do outro; com 16, isso para em poucos anúncios. O preço é não passar de 15 saltos." },
     },
     {
       title: "Estado de enlace e o OSPF",
@@ -64,6 +71,7 @@ Ex.: 10 Mb/s → 10; 100 Mb/s → 1; 1 Gb/s → 1. Com a referência padrão, 1 
 **Áreas:** a **área 0 (backbone)** liga todas as outras, e o tráfego entre áreas passa por ela. O **ABR** fica na fronteira entre áreas; o **ASBR** injeta rotas externas. Dividir em áreas limita o flooding e o tamanho da LSDB.
 
 **DR/BDR:** num segmento de acesso múltiplo (Ethernet) com n roteadores, todos com todos dariam n(n−1)/2 adjacências. Elege-se um **DR** (e um **BDR** de reserva), e cada roteador forma adjacência plena só com eles.`,
+      pausa: { pergunta: "Com a referência padrão de 100 Mb/s, o OSPF prefere um enlace de 10 Gb/s a um de 1 Gb/s?", resposta: "Não vê diferença: os dois dão custo 1, que é o mínimo. Por isso se aumenta a largura de referência, a mesma em todos os roteadores." },
     },
     {
       title: "Dijkstra à mão",
@@ -75,6 +83,7 @@ Ex.: 10 Mb/s → 10; 100 Mb/s → 1; 1 Gb/s → 1. Com a referência padrão, 1 
 4. Repita até fixar todos. O caminho sai seguindo os predecessores de trás para frente.
 
 Ele só funciona com custos **não negativos**, o que é sempre o caso em OSPF. Com n roteadores, faz no máximo n fixações, e por isso o SPF é barato mesmo em redes grandes, desde que a área não seja enorme.`,
+      pausa: { pergunta: "No Dijkstra, um nó já fixado com distância 3 pode baixar para 2 depois?", resposta: "Não. Ele foi fixado por ser o menor de todos os que faltavam, e os custos não são negativos: qualquer caminho por outro nó já começa com 3 ou mais." },
     },
     {
       title: "IS-IS e comparação",
@@ -107,6 +116,7 @@ Resumo:
         "Predecessores de R5: R2 → R4 → R3 → R1. Caminho R1–R3–R4–R2–R5, custo 4. O caminho direto R1–R2–R5 custaria 11.",
       ],
       answer: "Caminho R1–R3–R4–R2–R5, custo 4. O RIP escolheria R1–R2–R5, com 2 saltos e custo OSPF 11.",
+      porque: { pergunta: "Por que a distância de R2 mudou de 10 para 3 no meio da conta?", resposta: "Porque 10 era só a melhor opção conhecida até ali, a do enlace direto. Quando R4 foi fixado com 2, apareceu um caminho por ele: 2 + 1 = 3. Enquanto o nó não é fixado, a distância dele é provisória." },
     },
     {
       statement:
@@ -119,6 +129,7 @@ Resumo:
         "Em geral: 2(n − 2) + 1 = 2n − 3, que cresce linearmente com n, e não com n².",
       ],
       answer: "15 sem DR; 9 com DR e BDR.",
+      porque: { pergunta: "Por que o DR reduz tanto as adjacências?", resposta: "Porque ninguém mais precisa trocar a base com todo mundo: cada roteador entrega a sua ao DR e recebe dele a de todos. O total passa a crescer com n, e não com n²." },
     },
   ],
   simulation: {

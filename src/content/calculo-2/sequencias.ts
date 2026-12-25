@@ -12,6 +12,12 @@ export const topic: Topic = {
     "Mostrar que uma sequência recursiva converge pelo teorema da sequência monótona e achar o limite pela equação L = f(L).",
     "Explicar a definição de limite com ε e N e interpretá-la como uma faixa em torno de L.",
   ],
+  antes: [
+    { tema: "Limite no infinito", lembrete: "1/n → 0, e k/n → 0 para qualquer k fixo. Numa fração, divida tudo pela maior potência de n." },
+    { tema: "Logaritmo e exponencial", lembrete: "ln(aᵇ) = b·ln a; e^(ln x) = x; ln 1 = 0; ln e = 1." },
+    { tema: "Conjugado", lembrete: "(√a − b)(√a + b) = a − b². Troca uma diferença de raízes por uma fração." },
+    { tema: "Indução", lembrete: "Prove o primeiro caso e depois mostre que, valendo para n, vale para n + 1." },
+  ],
   hook: {
     question:
       "Considere aₙ = (1 + 1/n)ⁿ. Para n = 1 ela vale 2; para n = 2, 2,25. A base (1 + 1/n) tende a 1, e 1 elevado a qualquer coisa é 1. Então o limite é 1? Ou, como o expoente vai ao infinito, a sequência explode?",
@@ -46,6 +52,7 @@ Se esse L não existe, a sequência **diverge**. Há dois jeitos de divergir:
 - **Oscilando:** os termos não se fixam, como (−1)ⁿ.
 
 O limite, quando existe, é **único**, e alterar uma quantidade finita de termos não muda nada: só a cauda importa.`,
+      pausa: { pergunta: "Se você trocar os mil primeiros termos de uma sequência que converge para 3, o limite muda?", resposta: "Não. O limite só olha a cauda: a partir de algum N, todos os termos ficam perto de 3, e mil termos trocados no começo não mexem nisso." },
     },
     {
       title: "Ferramentas para calcular limites",
@@ -77,6 +84,7 @@ $$ \\ln n \\ll n^p\\ (p > 0) \\ll b^n\\ (b > 1) \\ll n! \\ll n^n
 Quem está à direita vence quem está à esquerda numa fração: 10ⁿ/n! → 0, mesmo que 10ⁿ comece muito maior.
 
 > Formas indeterminadas como 1^∞, ∞⁰ e 0⁰ se resolvem com logaritmo: escreva aₙ = e^(ln aₙ), ache o limite do expoente e exponencie no fim.`,
+      pausa: { pergunta: "Quem vence quando n → ∞: 1000ⁿ ou n!?", resposta: "n!. Depois de n = 1000, cada fator novo de n! é maior que 1000, e a fração 1000ⁿ/n! passa a encolher a cada passo, até zero. Demora, mas vence." },
     },
     {
       title: "Sequências monótonas e recursivas",
@@ -96,6 +104,7 @@ As duas hipóteses são necessárias: (−1)ⁿ é limitada e diverge, porque n�
 O **método de Newton**, xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ), é uma sequência recursiva. Para f(x) = x² − 5, ele vira xₙ₊₁ = (xₙ + 5/xₙ)/2 e converge para √5. É assim que computadores calculam raízes.
 
 > O passo 4 sozinho não prova nada: a equação L = f(L) só dá o candidato a limite **se** a sequência convergir. Com a₁ = 1 e aₙ₊₁ = 2aₙ, L = 2L dá L = 0, mas a sequência vai ao infinito.`,
+      pausa: { pergunta: "Uma sequência é decrescente e nunca fica abaixo de 0. Ela converge para 0?", resposta: "Converge, porque é monótona e limitada, mas não necessariamente para 0: 1 + 1/n é decrescente, positiva, e vai a 1. O teorema garante que o limite existe, não quanto ele vale." },
     },
   ],
   workedExamples: [
@@ -110,6 +119,7 @@ O **método de Newton**, xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ), é uma sequê
         "Conferência numérica: para n = 10⁶, √(10¹² + 3·10⁶) − 10⁶ ≈ 1,4999989.",
       ],
       answer: "O limite é 3/2 = 1,5. A sequência converge.",
+      porque: { pergunta: "Por que não dá para dizer que √(n² + 3n) ≈ n e responder 0?", resposta: "Porque a diferença entre os dois não some: ela vai para 1,5. Dizer que dois números grandes são parecidos não diz quanto é a diferença entre eles. O conjugado troca a diferença por uma fração, e na fração dá para ver quem domina." },
     },
     {
       statement:
@@ -123,6 +133,7 @@ O **método de Newton**, xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ), é uma sequê
         "L = −2 é impossível, porque todos os termos são positivos. Logo L = 3.",
       ],
       answer: "A sequência é crescente e limitada por 3, logo converge, e o limite é 3.",
+      porque: { pergunta: "Por que foi preciso provar que a sequência converge antes de escrever L = √(6 + L)?", resposta: "Porque essa equação só vale se o limite existir. Sem a prova ela pode dar um número falso: com a₁ = 1 e aₙ₊₁ = 2aₙ, L = 2L dá 0, e a sequência vai ao infinito." },
     },
   ],
   simulation: { id: "limite-epsilon", prompt: "Preveja: com ε = 0,01, a partir de que n todos os termos de (−1)ⁿ/n ficam na faixa? Depois diminua ε, troque a sequência e veja o N crescer, sem nunca deixar de existir." },

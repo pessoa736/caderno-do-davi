@@ -12,6 +12,11 @@ export const topic: Topic = {
     "Montar ΣF = 0 em 3D usando vetores unitários dos cabos",
   ],
   prerequisites: ["vetores-forca"],
+  antes: [
+    { tema: "Componentes de uma força", lembrete: "Com o ângulo medido da horizontal, Fx = F·cos θ e Fy = F·sen θ. O sinal diz o lado." },
+    { tema: "Peso", lembrete: "W = m·g, para baixo, com g = 9,81 m/s². Uma massa de 10 kg pesa 98,1 N." },
+    { tema: "Sistema de duas equações", lembrete: "Isole uma incógnita numa equação e ponha na outra." },
+  ],
   hook: {
     question: `Um quadro de 50 N está pendurado por um fio que passa por um prego. Você estica o fio até que os dois lados fiquem quase horizontais, a 5° da horizontal. A tração no fio fica **maior ou menor que 50 N**? Quanto, aproximadamente?`,
     answer: `Muito maior: cerca de **287 N**, quase 6 vezes o peso. Só as componentes verticais das trações seguram o quadro:
@@ -48,6 +53,7 @@ Cada equação escalar resolve no máximo **uma** incógnita. Logo, uma partícu
 Entram só forças **externas que atuam sobre** o corpo isolado. Forças que a partícula exerce nos outros (reações de Newton) ficam no DCL do outro corpo.
 
 > Sem DCL, sem equação. Em prova, o DCL costuma valer parte dos pontos.`,
+      pausa: { pergunta: "Dois cabos seguram uma lâmpada num nó. No DCL do nó entra a força que ele faz nos cabos?", resposta: "Não. Entram só as forças que agem sobre o nó: o peso da lâmpada e a tração de cada cabo. A força do nó nos cabos é a reação, e fica no DCL de cada cabo." },
     },
     {
       title: "Cabos, polias e molas",
@@ -63,6 +69,7 @@ $$ F = k\\,s \\qquad s = l - l_0
 - s > 0: mola esticada, puxa; s < 0: comprimida, empurra.
 
 > O erro comum com molas é usar o comprimento total l no lugar da deformação l − l₀.`,
+      pausa: { pergunta: "Um fio passa por uma polia ideal, e de um lado a tração é 80 N. Quanto é do outro?", resposta: "80 N. A polia sem atrito e sem massa só muda a direção do fio. Com atrito, os dois lados seriam diferentes." },
     },
     {
       title: "Resolvendo em 2D",
@@ -83,6 +90,7 @@ Leituras importantes:
 - O cabo mais **inclinado** (mais perto da vertical) carrega **mais** carga.
 - Se θ₁ + θ₂ → 0 (cabos horizontais), o denominador → 0 e as trações explodem.
 - Escolha eixos alinhados com incógnitas para que cada equação tenha só uma delas, quando possível.`,
+      pausa: { pergunta: "Um peso está em dois cabos, um a 20° e o outro a 70° da horizontal. Qual puxa mais?", resposta: "O de 70°. As partes horizontais têm de ser iguais, T₁·cos 20° = T₂·cos 70°, e como cos 70° é menor, T₂ precisa ser maior. O cabo mais perto da vertical carrega mais." },
     },
     {
       title: "Equilíbrio em 3D",
@@ -116,6 +124,7 @@ Isso dá um sistema linear 3×3 nas trações. Resolva por substituição, Crame
         `Interpretação: o cabo a 60° (mais vertical) leva a maior parte da carga.`,
       ],
       answer: `T_AB = 490,5 N e T_AC ≈ 849,6 N.`,
+      porque: { pergunta: "Por que a soma das trações, 1340 N, é maior que o peso, 981 N?", resposta: "Porque parte de cada tração é horizontal e não ajuda a segurar o peso: uma cancela a outra. Só as partes verticais somam 981 N." },
     },
     {
       statement: `Uma luminária de 10 kg está presa ao nó A. Do nó sai um cabo AC a 30° acima da horizontal, para a esquerda, e uma mola AB horizontal, para a direita, com k = 500 N/m e comprimento natural 0,40 m. Determine a tração no cabo e o comprimento esticado da mola.`,
@@ -128,6 +137,7 @@ Isso dá um sistema linear 3×3 nas trações. Resolva por substituição, Crame
         `Comprimento esticado: l = l₀ + s = 0,40 + 0,34 = 0,74 m.`,
       ],
       answer: `T_AC = 196,2 N; a mola fica com aproximadamente 0,74 m (deformação de 0,34 m).`,
+      porque: { pergunta: "Por que começar por ΣFy, e não por ΣFx?", resposta: "Porque em y só aparece uma incógnita, T_AC: a mola é horizontal e não entra. Achada a tração, ΣFx também fica com uma incógnita só. Começar por x deixaria duas incógnitas numa equação." },
     },
   ],
   simulation: {

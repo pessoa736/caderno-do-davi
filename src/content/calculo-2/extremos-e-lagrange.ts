@@ -13,6 +13,12 @@ export const topic: Topic = {
     "Escrever o polinômio de Taylor de 2ª ordem de f(x, y) num ponto.",
   ],
   prerequisites: ["gradiente-e-plano-tangente"],
+  antes: [
+    { tema: "Máximo e mínimo em uma variável", lembrete: "Num extremo dentro do intervalo, f′ = 0. Se f″ > 0 ali, é mínimo; se f″ < 0, é máximo." },
+    { tema: "Gradiente", lembrete: "∇f = (f_x, f_y) aponta para onde f mais cresce e é perpendicular à curva de nível." },
+    { tema: "Sistema de equações", lembrete: "Fatore antes de dividir: de x·(y − 1) = 0 saem dois casos, x = 0 ou y = 1." },
+    { tema: "Segundas derivadas", lembrete: "f_xx, f_yy e a mista f_xy, que dá o mesmo nas duas ordens." },
+  ],
   hook: {
     question:
       "Na origem, f(x, y) = x² − y² tem f_x = f_y = 0, ou seja, plano tangente horizontal. É máximo, mínimo ou nenhum dos dois? Ande pelo eixo x e depois pelo eixo y e veja o que acontece com f.",
@@ -29,6 +35,7 @@ $$ \\nabla f(a,b) = \\mathbf{0} \\quad\\Longleftrightarrow\\quad f_x(a,b) = 0 \\
 Pontos onde isso acontece (ou onde alguma parcial não existe) são os **pontos críticos**. Todo extremo local interior é crítico, mas nem todo crítico é extremo: o ponto de sela também tem gradiente zero.
 
 Para achá-los, resolva o **sistema** f_x = 0, f_y = 0. Fatore sempre que puder e não divida por uma variável que pode ser zero: dividir perde soluções.`,
+      pausa: { pergunta: "O sistema é xy = 0 e x² + y = 4. Quem divide a primeira equação por y perde alguma solução?", resposta: "Perde. Dividir por y supõe y ≠ 0 e deixa só x = 0, que dá o ponto (0, 4). O caso y = 0 dá x² = 4, e os pontos (2, 0) e (−2, 0) somem." },
     },
     {
       title: "Teste da segunda derivada",
@@ -42,6 +49,7 @@ $$ D = f_{xx}(a,b)\\,f_{yy}(a,b) - \\left[f_{xy}(a,b)\\right]^2
 - D = 0: o teste **não decide** (analise f perto do ponto).
 
 Por que funciona: perto de um ponto crítico, o termo de 1ª ordem de Taylor some e f − f(a, b) ≈ ½(f_xx Δx² + 2f_xy ΔxΔy + f_yy Δy²). Essa forma quadrática tem sinal fixo quando D > 0 (o sinal de f_xx) e muda de sinal quando D < 0.`,
+      pausa: { pergunta: "O teste olha D e o sinal de f_xx. Se você olhasse f_yy no lugar de f_xx, a conclusão mudaria?", resposta: "Não. Quando D = f_xx·f_yy − f_xy² é positivo, o produto f_xx·f_yy também é, e os dois têm o mesmo sinal. Dá para conferir com qualquer um." },
     },
     {
       title: "Extremos absolutos em região fechada e limitada",
@@ -69,6 +77,7 @@ Em três variáveis, é o mesmo com uma equação a mais. Com duas restrições,
 $$ \\nabla f = \\lambda\\,\\nabla g + \\mu\\,\\nabla h
 
 > λ tem significado: é a taxa de variação do valor ótimo de f quando k aumenta, dM/dk.`,
+      pausa: { pergunta: "Em f = xy sobre x² + y² = 8, por que as soluções vêm em pares, como (2, 2) e (−2, −2)?", resposta: "Porque nem f nem a restrição mudam quando se troca (x, y) por (−x, −y). Toda solução tem uma irmã do outro lado da origem, com o mesmo valor de f." },
     },
     {
       title: "Fórmula de Taylor em duas variáveis",
@@ -92,6 +101,7 @@ Ex.: para eˣcos y em (0, 0), f = 1, f_x = 1, f_y = 0, f_xx = 1, f_xy = 0, f_yy 
         "Não há máximo local. Também não há mínimo absoluto em ℝ²: com y = 2 e x → −∞, f → −∞.",
       ],
       answer: "Mínimo local em (1, 2), com f = −6; ponto de sela em (−1, 2).",
+      porque: { pergunta: "Por que o mínimo local em (1, 2) não é o mínimo absoluto?", resposta: "Porque o teste só olha a vizinhança do ponto. Longe dali quem manda é o x³: com x → −∞, f vai a −∞, bem abaixo de −6. Mínimo absoluto garantido, só em região fechada e limitada." },
     },
     {
       statement:
@@ -105,6 +115,7 @@ Ex.: para eˣcos y em (0, 0), f = 1, f_x = 1, f_y = 0, f_xx = 1, f_xy = 0, f_yy 
         "A = 16 + 16 + 16 = 48 m². Conferência: x = y = 5 com z = 1,28 dá A = 25 + 25,6 = 50,6, maior.",
       ],
       answer: "Base 4 m × 4 m e altura 2 m; área mínima 48 m².",
+      porque: { pergunta: "Por que multiplicar a 1ª equação por x, a 2ª por y e a 3ª por z?", resposta: "Para os três lados direitos virarem a mesma coisa, λxyz. Aí λ sai da conta: basta igualar os lados esquerdos e comparar x, y e z entre si. Pode, porque nenhum deles é zero: o volume é 32." },
     },
   ],
   simulation: { id: "lagrange-circulo", prompt: "Preveja: na circunferência x² + y² = 5, onde x + 2y é máxima? Depois percorra a volta toda e veja o ponto ficar verde quando ∇f e ∇g se alinham." },

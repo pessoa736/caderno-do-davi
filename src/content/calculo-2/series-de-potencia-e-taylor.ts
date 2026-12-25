@@ -13,6 +13,12 @@ export const topic: Topic = {
     "Estimar o erro de um polinômio de Taylor pelo resto de Lagrange ou por Leibniz.",
   ],
   prerequisites: ["series-e-testes"],
+  antes: [
+    { tema: "Série geométrica", lembrete: "1 + r + r² + … = 1/(1 − r) quando |r| < 1." },
+    { tema: "Teste da razão", lembrete: "ρ = lim |aₙ₊₁/aₙ|: converge se ρ < 1, diverge se ρ > 1 e não decide se ρ = 1." },
+    { tema: "Módulo como distância", lembrete: "|x − a| < R quer dizer x entre a − R e a + R." },
+    { tema: "Derivadas de ordem n", lembrete: "f⁽ⁿ⁾ é a derivada feita n vezes. A de eˣ é sempre eˣ, e as do seno se repetem de quatro em quatro." },
+  ],
   hook: {
     question:
       "Sua calculadora não tem uma tabela com o valor de e^0,5 nem de sen(0,2). Ela só sabe somar e multiplicar. Como ela calcula essas funções? E quantos termos precisa para acertar umas 6 casas?",
@@ -31,6 +37,7 @@ Ela é uma função de x: para cada x, vira uma série numérica, que converge o
 $$ \\sum x^n = 1 + x + x^2 + \\cdots = \\dfrac{1}{1-x}, \\quad \\text{para } |x| < 1
 
 Isso é a geométrica com r = x. Fora de |x| < 1 a série diverge, mesmo que 1/(1 − x) exista, por exemplo em x = 2. **A série e a função só coincidem dentro do intervalo de convergência.**`,
+      pausa: { pergunta: "1/(1 − x) vale −1 em x = 2. A série 1 + x + x² + … também dá −1 ali?", resposta: "Não: vira 1 + 2 + 4 + …, que vai ao infinito. A fórmula existe em x = 2, mas a série só é igual a ela quando |x| < 1." },
     },
     {
       title: "Raio e intervalo de convergência",
@@ -49,6 +56,7 @@ Equivalentemente, R = lim |cₙ/cₙ₊₁|, quando o limite existe.
 **Os extremos x = a ± R ficam de fora da conclusão.** Neles o teste dá ρ = 1, que é inconclusivo, e cada extremo precisa ser testado à parte, substituindo x e usando os testes do tópico anterior. Por isso o intervalo pode ser (·,·), [·,·), (·,·] ou [·,·].
 
 Ex.: Σ xⁿ/n tem R = 1. Em x = 1 vira a harmônica, que diverge; em x = −1 vira a harmônica alternada, que converge. Intervalo: [−1, 1).`,
+      pausa: { pergunta: "Uma série centrada em 5 converge em x = 8. Ela converge em x = 3?", resposta: "Sim. Se converge a 3 de distância do centro, o raio é pelo menos 3, e x = 3 está a 2 de distância. Já em x = 2, também a 3 de distância, não dá para garantir: pode ser o outro extremo." },
     },
     {
       title: "Derivar e integrar termo a termo",
@@ -81,6 +89,7 @@ As séries que valem a pena memorizar:
 - (1 + x)ᵏ = Σ C(k, n) xⁿ, a binomial, com C(k, n) = k(k−1)…(k−n+1)/n!   (|x| < 1)
 
 > Paridade ajuda a conferir: sen x é ímpar e só tem potências ímpares; cos x é par e só tem pares.`,
+      pausa: { pergunta: "Sem fazer conta: a série de Maclaurin de sen x pode ter um termo em x²?", resposta: "Não. O seno é ímpar, sen(−x) = −sen x, e um termo em x² não troca de sinal quando x troca. Por isso só aparecem potências ímpares." },
     },
     {
       title: "Polinômio de Taylor e o erro",
@@ -113,6 +122,7 @@ Se a série truncada for **alternada** (sen x, cos x, ln(1 + x) e arctan x com x
         "Junte tudo: o extremo esquerdo entra, o direito não.",
       ],
       answer: "R = 3; intervalo de convergência [−1, 5).",
+      porque: { pergunta: "Por que os dois extremos foram testados separados do resto?", resposta: "Porque neles o teste da razão dá ρ = 1 e não decide nada. Cada extremo vira uma série numérica própria e pede outro teste: em x = 5 aparece a harmônica, que diverge, e em x = −1, a harmônica alternada, que converge." },
     },
     {
       statement:
@@ -126,6 +136,7 @@ Se a série truncada for **alternada** (sen x, cos x, ln(1 + x) e arctan x com x
         "Conferência: e^0,5 = 1,6487213, e o erro real é 0,0029, de fato abaixo de 0,0052. Ele é positivo, como o resto prevê, já que f⁽⁴⁾ > 0.",
       ],
       answer: "e^0,5 ≈ 1,6458, com erro de no máximo ≈ 0,0052 (erro real ≈ 0,0029).",
+      porque: { pergunta: "Por que foi preciso uma cota para e^c, se c está entre 0 e 0,5?", resposta: "Porque ninguém sabe qual é o c, só que ele existe. Trocando e^c pelo maior valor possível no intervalo, que é menor que 2, o erro calculado fica com folga: o verdadeiro é com certeza menor." },
     },
   ],
   simulation: { id: "taylor-raio", prompt: "Preveja: para 1/(1 + x²), subir o grau melhora a aproximação em x = 1,5? Depois compare com sen x e eˣ, que convergem na reta toda, e com ln(1 + x)." },

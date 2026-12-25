@@ -13,6 +13,12 @@ export const topic: Topic = {
     "Estimar variações e erros com a diferencial total.",
   ],
   prerequisites: ["derivadas-parciais"],
+  antes: [
+    { tema: "Derivadas parciais", lembrete: "f_x congela y e deriva em x; f_y congela x e deriva em y." },
+    { tema: "Produto escalar", lembrete: "(a, b)·(c, d) = ac + bd = |u||v|cos θ. Dá zero quando os vetores são perpendiculares." },
+    { tema: "Módulo e vetor unitário", lembrete: "|v| = √(v₁² + v₂²), e v/|v| aponta para o mesmo lado, com tamanho 1." },
+    { tema: "Reta tangente", lembrete: "Perto de a, f(x) ≈ f(a) + f′(a)(x − a). O plano tangente é a mesma ideia com duas variáveis." },
+  ],
   hook: {
     question:
       "Você está num morro cuja altura é h(x, y) = 100 − x² − 2y², no ponto (2, 1). Sem fazer conta: andar para leste (direção x) ou para norte (direção y) desce mais rápido? E existe uma direção que desce ainda mais rápido que as duas?",
@@ -31,6 +37,7 @@ Se f é diferenciável, isso se reduz a um produto escalar:
 $$ D_{\\mathbf{u}} f = f_x\\,u_1 + f_y\\,u_2 = \\nabla f \\cdot \\mathbf{u}
 
 > A direção precisa ser **unitária**. Se o enunciado der v = (3, 4), use u = v/|v| = (0,6; 0,8). Sem normalizar, a resposta sai multiplicada por |v|.`,
+      pausa: { pergunta: "Na direção u, a taxa de variação é 5. Quanto ela vale na direção oposta?", resposta: "−5. Na conta, ∇f · (−u) = −(∇f · u). Se andar para um lado sobe, andar para o lado contrário desce, no mesmo ritmo." },
     },
     {
       title: "Vetor gradiente",
@@ -43,6 +50,7 @@ Como $D_{\\mathbf{u}} f = |\\nabla f|\\cos\\theta$, onde θ é o ângulo entre �
 - **taxa zero** nas direções perpendiculares a ∇f (θ = π/2).
 
 As direções de taxa zero são as que andam ao longo da curva de nível. Por isso o **gradiente é ortogonal às curvas de nível** (e, em três variáveis, às superfícies de nível). No mapa topográfico, ele cruza as curvas de cota em ângulo reto, apontando morro acima.`,
+      pausa: { pergunta: "Você está num morro e quer andar sem subir nem descer. Para que lado vai, em relação ao gradiente?", resposta: "Perpendicular a ele, para um lado ou para o outro. Aí cos θ = 0 e a taxa é zero: você anda em cima da curva de nível." },
     },
     {
       title: "Plano tangente e reta normal",
@@ -71,6 +79,7 @@ $$ dz = f_x\\,dx + f_y\\,dy
 Uso típico: **propagação de erro**. Se V = πr²h com r = 5 cm e h = 10 cm medidos com erros dr e dh, então dV = 2πrh·dr + πr²·dh. Cada termo mostra o peso de cada medida no erro final.
 
 f é **diferenciável** em (a, b) quando o erro dessa aproximação some mais rápido que a distância ao ponto. Parciais contínuas perto de (a, b) garantem isso.`,
+      pausa: { pergunta: "No cilindro V = πr²h com r = 5 cm e h = 10 cm, 1 mm de erro pesa mais no raio ou na altura?", resposta: "No raio. Os pesos são V_r = 2πrh = 100π e V_h = πr² = 25π: o mesmo erro no raio muda o volume quatro vezes mais." },
     },
   ],
   workedExamples: [
@@ -86,6 +95,7 @@ f é **diferenciável** em (a, b) quando o erro dessa aproximação some mais r�
         "Conferência: 12,8 < 13,6, como deve ser, porque v não aponta exatamente na direção do gradiente.",
       ],
       answer: "D_u f(1, 2) = 12,8; taxa máxima √185 ≈ 13,6, na direção de ∇f = (4, 13).",
+      porque: { pergunta: "Por que dividir v pelo módulo antes de fazer o produto escalar?", resposta: "Porque a taxa é por unidade de distância andada. Com v = (3, 4), que mede 5, o produto daria 64, que é 5 vezes a taxa verdadeira, 12,8." },
     },
     {
       statement: "Ache o plano tangente à esfera x² + y² + z² = 14 no ponto (1, 2, 3).",
@@ -97,6 +107,7 @@ f é **diferenciável** em (a, b) quando o erro dessa aproximação some mais r�
         "Conferência: o ponto (1, 2, 3) satisfaz 1 + 4 + 9 = 14, e a normal (1, 2, 3) é o próprio raio, como deve ser numa esfera.",
       ],
       answer: "x + 2y + 3z = 14.",
+      porque: { pergunta: "Por que o gradiente de F serve como vetor normal do plano tangente?", resposta: "Porque a esfera é uma superfície de nível: andando sobre ela, F não muda, e a taxa ∇F · u é zero para toda direção u tangente. Um vetor perpendicular a todas as direções tangentes é a normal." },
     },
   ],
   simulation: { id: "gradiente-direcional", prompt: "Preveja: girando a direção u em volta do ponto, quando a derivada direcional vale zero? Depois mova o ponto e compare o gráfico de baixo com |∇f|." },

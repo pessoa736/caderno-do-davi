@@ -13,6 +13,11 @@ export const topic: Topic = {
     "Reconhecer que o centroide pode cair fora do material (L, U, anel)",
   ],
   prerequisites: ["momento"],
+  antes: [
+    { tema: "Média ponderada", lembrete: "(p₁x₁ + p₂x₂)/(p₁ + p₂). Quem pesa mais puxa a média para perto de si." },
+    { tema: "Áreas", lembrete: "Retângulo b·h; triângulo b·h/2; círculo π·r²; semicírculo π·r²/2." },
+    { tema: "Momento", lembrete: "Força vezes distância. O momento estático é a mesma conta com área no lugar da força." },
+  ],
   hook: {
     question: `Um perfil em L tem duas abas iguais: 10 cm de lado externo e 2 cm de espessura. Você quer equilibrá-lo na ponta de um alfinete. O ponto de equilíbrio cai **dentro do material** ou **no vazio** do L? E a que distância dos lados externos, mais ou menos?`,
     answer: `Cai **no vazio**, a cerca de **3,2 cm** de cada lado externo: (3,22; 3,22) cm.
@@ -35,6 +40,7 @@ $$ y_C = \\dfrac{\\int y\\,dA}{A}
 Se o corpo é **homogêneo**, os três coincidem. Num martelo (cabeça de aço, cabo de madeira) o centro de massa fica perto da cabeça, bem longe do centroide do desenho.
 
 > Tudo o que vem a seguir é geometria pura: a densidade nunca aparece. Por isso o nome "centro geométrico".`,
+      pausa: { pergunta: "Uma chapa é metade aço e metade alumínio, em pedaços iguais. O centro de massa coincide com o centroide?", resposta: "Não. O centroide só vê a forma e fica no meio; o centro de massa vai para o lado do aço, que pesa mais. Os dois coincidem quando o corpo é homogêneo." },
     },
     {
       title: "Momento estático (1º momento de área)",
@@ -64,6 +70,7 @@ Formas básicas (distâncias medidas a partir do lado indicado):
 - Setor circular de ângulo total 2α (em rad): a 2r·sen α / (3α) do vértice, sobre o eixo de simetria. Com α = π/2 volta o semicírculo.
 
 > Pensar "fica no meio" só vale quando a figura é simétrica nas duas direções. O centroide de um triângulo não está a h/2.`,
+      pausa: { pergunta: "O centroide de um triângulo fica na metade da altura?", resposta: "Não, fica a um terço dela, do lado da base, porque é lá que está a maior parte da área. Na metade da altura fica o do retângulo." },
     },
     {
       title: "Figuras compostas: o método da tabela",
@@ -81,6 +88,7 @@ $$ y_C = \\dfrac{\\sum A_i\\,y_i}{\\sum A_i}
 6. Confira: o resultado cai dentro da caixa que envolve a figura? Está do lado esperado da simetria? Numa figura sem furo, x_C fica entre o menor e o maior x_i.
 
 > Mudar os eixos muda os números x_C e y_C, mas não o ponto físico. Bom teste: refaça com outra origem e veja se o ponto continua o mesmo.`,
+      pausa: { pergunta: "Um furo é aberto à direita do centro de uma placa. Para que lado o centroide anda?", resposta: "Para a esquerda. Tirar material de um lado faz o outro pesar mais na média. Na tabela isso sai sozinho, porque o furo entra com área negativa." },
     },
     {
       title: "O centroide pode estar fora do material",
@@ -109,6 +117,7 @@ Isso não atrapalha nenhum cálculo: só precisamos das coordenadas. Mas serve d
         `**Conferência:** (3,22; 3,22) está na diagonal e tem x > 2 e y > 2, portanto fora do material. O centroide cai no vazio do L, como a pergunta do início sugeria.`,
       ],
       answer: `(x_C, y_C) = (3,22; 3,22) cm do canto externo, fora do material.`,
+      porque: { pergunta: "Por que a aba vertical foi contada com 8 cm, e não com 10 cm?", resposta: "Para não contar duas vezes o quadrado de 2 × 2 cm do canto, que já está na aba horizontal. Outra divisão também serve, desde que as partes não se sobreponham nem deixem buraco." },
     },
     {
       statement: `Placa retangular de 40 × 30 cm com um furo circular de raio 5 cm, centrado em (30; 15) cm. A origem fica no canto inferior esquerdo. Calcule o centroide da placa furada.`,
@@ -121,6 +130,7 @@ Isso não atrapalha nenhum cálculo: só precisamos das coordenadas. Mas serve d
         `**Sentido:** tirou-se material à direita do centro (x = 30 > 20), então o centroide se deslocou para a **esquerda**: 19,30 < 20. Se a conta tivesse dado para a direita, o sinal do furo estaria errado.`,
       ],
       answer: `(x_C, y_C) = (19,30; 15,0) cm.`,
+      porque: { pergunta: "Por que o furo entra com área negativa também em ΣA?", resposta: "Porque o denominador é a área que existe de verdade, 1200 − 78,54. Se o furo entrasse só no numerador, a média seria dividida por uma área que não está lá." },
     },
   ],
   simulation: {

@@ -14,6 +14,12 @@ export const topic: Topic = {
     "Aplicar o princípio de Le Chatelier a concentração, volume/pressão, temperatura e catalisador, dizendo quando K muda.",
   ],
   prerequisites: ["estequiometria", "gases-ideais"],
+  antes: [
+    { tema: "Concentração", lembrete: "[A] = n/V, em mol/L." },
+    { tema: "Proporção da equação", lembrete: "Em N₂ + 3 H₂ ⇌ 2 NH₃, gastar x de N₂ gasta 3x de H₂ e forma 2x de NH₃." },
+    { tema: "Equação do 2º grau", lembrete: "ax² + bx + c = 0 dá x = [−b ± √(b² − 4ac)]/(2a)." },
+    { tema: "Pressão parcial", lembrete: "P = nRT/V, para cada gás da mistura." },
+  ],
   hook: {
     question:
       "Você fecha N₂O₄ (incolor) num frasco. Aos poucos o gás fica marrom-avermelhado, por causa do NO₂, e depois de um tempo a cor para de mudar. Isso significa que a reação parou?",
@@ -31,6 +37,7 @@ Duas consequências importantes:
 - Equilíbrio não significa "metade reagentes, metade produtos". A posição pode estar muito perto dos produtos (K grande) ou dos reagentes (K pequeno).
 
 > Só há equilíbrio verdadeiro em sistema **fechado**. Se um produto sai (um gás que escapa, por exemplo), a reação continua avançando para a direita.`,
+      pausa: { pergunta: "Um frasco começa só com reagente e outro só com produto, com os mesmos átomos. No fim, eles ficam diferentes?", resposta: "Não, chegam à mesma composição. O equilíbrio depende da temperatura e das quantidades totais, e não do lado de onde se partiu." },
     },
     {
       title: "A constante de equilíbrio: Kc e Kp",
@@ -74,6 +81,7 @@ Consequência prática: no primeiro exemplo, adicionar ou retirar CaCO₃ ou CaO
 Exemplo: se 2 SO₂ + O₂ ⇌ 2 SO₃ tem Kc = 280 numa certa temperatura, então 2 SO₃ ⇌ 2 SO₂ + O₂ tem 1/280 = 3,57 × 10⁻³, e SO₂ + ½ O₂ ⇌ SO₃ tem √280 = 16,7.
 
 > Ao citar um valor de K, cite a equação. K = 280 com 2 SO₃ e K = 16,7 com 1 SO₃ descrevem a mesma reação.`,
+      pausa: { pergunta: "Se o K de A ⇌ B é 4, quanto vale o K de 2 B ⇌ 2 A?", resposta: "1/16. Inverter dá 1/4, e dobrar os coeficientes eleva ao quadrado." },
     },
     {
       title: "Quociente de reação Q: para onde a reação vai?",
@@ -115,6 +123,7 @@ Dois atalhos:
 - **Catalisador:** acelera os dois sentidos do mesmo modo. Não muda K nem a composição de equilíbrio, só o tempo para chegar lá.
 
 > Regra de bolso: concentração, volume e pressão **deslocam o equilíbrio mudando Q**. Só a temperatura muda o próprio K.`,
+      pausa: { pergunta: "Você comprime N₂O₄(g) ⇌ 2 NO₂(g). Para que lado o equilíbrio vai, e o K muda?", resposta: "Para o N₂O₄, o lado com menos mols de gás. O K não muda: só a temperatura muda K." },
     },
     {
       title: "K e energia livre",
@@ -141,6 +150,7 @@ A mesma relação reaparece em Eletroquímica 2, onde ΔG° = −nFE°: por isso
         "Verificação: Q = 0,780² / 0,110² = 50,5. Confere com K (a pequena diferença é arredondamento).",
       ],
       answer: "[H₂] = [I₂] ≈ 0,110 mol/L e [HI] ≈ 0,780 mol/L.",
+      porque: { pergunta: "Por que dá para tirar a raiz dos dois lados, em vez de usar a fórmula do 2º grau?", resposta: "Porque H₂ e I₂ começaram iguais e reagem 1 para 1, então continuam iguais: o denominador é um quadrado perfeito, (0,500 − x)². Com quantidades diferentes, o atalho não vale." },
     },
     {
       statement:
@@ -155,6 +165,7 @@ A mesma relação reaparece em Eletroquímica 2, onde ΔG° = −nFE°: por isso
         "Δn = (1 + 1) − 1 = +1, então Kp = Kc · RT = 0,0245 × 0,082057 × 523 = 1,05.",
       ],
       answer: "[PCl₅] ≈ 0,0613 mol/L; [PCl₃] = [Cl₂] ≈ 0,0387 mol/L; 38,7 % dissociado; Kp ≈ 1,05.",
+      porque: { pergunta: "Por que a outra raiz, −0,0632, foi jogada fora?", resposta: "Porque x é a concentração de PCl₃, e concentração não pode ser negativa. A equação dá as duas raízes sem saber de química; quem escolhe é você." },
     },
   ],
   simulation: {

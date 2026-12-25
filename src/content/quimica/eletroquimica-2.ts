@@ -14,6 +14,12 @@ export const topic: Topic = {
     "Explicar baterias primárias e secundárias, a célula a combustível e a proteção catódica contra a corrosão.",
   ],
   prerequisites: ["eletroquimica-1", "equilibrio-quimico"],
+  antes: [
+    { tema: "Semirreações", lembrete: "Oxidação perde elétrons, redução ganha. No balanço final os elétrons se cancelam." },
+    { tema: "Carga, corrente e tempo", lembrete: "Q = I·t: 1 ampère durante 1 segundo leva 1 coulomb." },
+    { tema: "Volt", lembrete: "1 V = 1 J/C: é a energia que cada coulomb ganha ou perde." },
+    { tema: "Quociente de reação", lembrete: "Tem a forma de K, com as concentrações do momento: produtos sobre reagentes." },
+  ],
   hook: {
     question:
       "Zinco metálico mergulhado numa solução de Cu²⁺ reage sozinho: o Zn se dissolve e o cobre se deposita. Mas toda a energia da reação se perde como calor na própria solução. Como fazer essa mesma reação acender uma lâmpada? E se, em vez disso, você ligar uma fonte e empurrar a reação no sentido contrário, o que passa a acontecer?",
@@ -38,6 +44,7 @@ $$ \\text{Cátodo } (+):\\quad \\ce{Cu^2+(aq) + 2e- -> Cu(s)}
 - No fio, os elétrons vão **do ânodo para o cátodo**. Na ponte salina, os ânions seguem para o ânodo e os cátions para o cátodo.
 
 > Para lembrar: **Ân**odo e **Ox**idação começam com vogal; **Cát**odo e **Red**ução, com consoante.`,
+      pausa: { pergunta: "Se você tirar a ponte salina, a lâmpada apaga. Por quê?", resposta: "Porque a carga se acumula: sobram íons positivos do lado do ânodo e faltam do lado do cátodo, e os elétrons param. A ponte deixa os íons passarem e mantém cada lado neutro." },
     },
     {
       title: "Diagrama de célula e eletrodos inertes",
@@ -74,6 +81,7 @@ $$ E^\\circ_{\\text{cel}} = E^\\circ_{\\text{red}}(\\text{cátodo}) - E^\\circ_{
 - **E° é propriedade intensiva:** ao multiplicar uma semirreação para igualar os elétrons, nunca se multiplica o E° pelos coeficientes.
 
 Exemplos com a tabela abaixo: Cu²⁺/Fe: 0,34 − (−0,44) = 0,78 V (2 e⁻). Ag⁺/Ni: 0,80 − (−0,28) = 1,08 V (2 e⁻). Cl₂/Zn: 1,36 − (−0,76) = 2,12 V (2 e⁻). Ordem decrescente de agente oxidante para Cl₂ (1,36 V), Fe³⁺ (0,77 V) e Ni²⁺ (−0,28 V): Cl₂ > Fe³⁺ > Ni²⁺.`,
+      pausa: { pergunta: "A semirreação da prata foi multiplicada por 2 para igualar os elétrons. O E° dela também dobra?", resposta: "Não. O potencial é energia por coulomb: dobrar a reação dobra a energia e a carga, e a razão fica igual. O ΔG°, sim, dobra." },
     },
     {
       title: "Tabela de potenciais de redução",
@@ -132,6 +140,7 @@ Q é o quociente de reação (produtos sobre reagentes; sólidos e líquidos pur
 - Atenção à constante: com **ln**, RT/F = 0,0257 V; com **log**, 0,0257 × 2,303 = 0,0592 V.
 
 Exemplo: Daniell com [Zn²⁺] = 1,0 mol/L e [Cu²⁺] = 0,010 mol/L. Q = [Zn²⁺]/[Cu²⁺] = 100, então E = 1,10 − (0,0592/2) · log 100 = 1,10 − 0,0592 = **1,04 V**.`,
+      pausa: { pergunta: "Uma pilha funciona até parar. Quanto valem E e Q nessa hora?", resposta: "E = 0 e Q = K: a reação chegou ao equilíbrio. É isso que se chama de pilha gasta." },
     },
     {
       title: "Célula eletrolítica",
@@ -193,6 +202,7 @@ Na **proteção catódica** um metal **mais ativo** que o ferro (zinco, magnési
         "ΔG° = −n F E° = −6 × 96 500 × 1,08 = −6,25 × 10⁵ J/mol = **−625 kJ/mol**.",
       ],
       answer: "2 Cr + 3 Cu²⁺ → 2 Cr³⁺ + 3 Cu; Cr(s) │ Cr³⁺(aq) ║ Cu²⁺(aq) │ Cu(s); E° = +1,08 V; ΔG° ≈ −625 kJ/mol.",
+      porque: { pergunta: "Por que o cromo é o ânodo, e não o cobre?", resposta: "Porque ele tem o menor potencial de redução: dos dois, é o que menos segura elétrons. Se fosse o contrário, E° daria −1,08 V, e a pilha não funcionaria sozinha." },
     },
     {
       statement:
@@ -206,6 +216,7 @@ Na **proteção catódica** um metal **mais ativo** que o ferro (zinco, magnési
         "Conferência: Q > 1 (produto em excesso, reagente escasso) deixa a pilha abaixo do padrão, então E < E° = 1,38 V.",
       ],
       answer: "E ≈ 1,33 V.",
+      porque: { pergunta: "Por que a fem ficou menor que 1,38 V?", resposta: "Porque há pouco Ni²⁺, que é o reagente: a reação tem menos força para seguir do que nas condições padrão. Na equação, Q > 1 faz o termo do log descontar." },
     },
     {
       statement:
@@ -219,6 +230,7 @@ Na **proteção catódica** um metal **mais ativo** que o ferro (zinco, magnési
         "t = Q ÷ I = 2,099 × 10⁴ C ÷ 15,0 A = **1,40 × 10³ s** (cerca de 23 min).",
       ],
       answer: "(a) 10,7 g de Na. (b) 1,40 × 10³ s.",
+      porque: { pergunta: "Por que o número de mols de sódio é igual ao de elétrons?", resposta: "Porque cada Na⁺ precisa de um elétron só para virar Na. Com Mg²⁺ seriam dois por átomo, e a mesma carga formaria metade dos mols." },
     },
   ],
   simulation: {

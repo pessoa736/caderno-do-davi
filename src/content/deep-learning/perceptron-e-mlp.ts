@@ -12,6 +12,12 @@ export const topic: Topic = {
     "Executar o forward pass de um MLP na forma matricial aˡ = σ(Wˡaˡ⁻¹ + bˡ).",
     "Contar os parâmetros de um MLP e explicar por que camadas lineares empilhadas colapsam numa só.",
   ],
+  antes: [
+    { tema: "Produto escalar", lembrete: "w·x = w₁x₁ + w₂x₂ + …: multiplica par a par e soma." },
+    { tema: "Reta no plano", lembrete: "ax + by + c = 0. De um lado dela a conta dá positivo; do outro, negativo." },
+    { tema: "Matriz vezes vetor", lembrete: "Cada linha da matriz faz um produto escalar com o vetor e dá um número da saída." },
+    { tema: "AND, OR e XOR", lembrete: "AND dá 1 só com os dois em 1; OR, com pelo menos um; XOR, com exatamente um." },
+  ],
   hook: {
     question:
       "Um MLP com 10 camadas ocultas, todas sem função de ativação (só Wx + b), é mais poderoso que um modelo de uma camada só?",
@@ -32,6 +38,7 @@ $$ \\hat y = \\sigma(z)
 - **σ:** a **função de ativação**.
 
 Geometricamente, w · x + b = 0 é um **hiperplano**: uma reta em 2D, um plano em 3D. O neurônio diz de que lado dele o ponto está.`,
+      pausa: { pergunta: "O que acontece com a fronteira z = 0 quando só o viés b muda?", resposta: "Ela anda de lugar sem girar. Os pesos dão a inclinação da reta; o viés, a distância dela até a origem." },
     },
     {
       title: "O perceptron e sua regra de aprendizado",
@@ -48,6 +55,7 @@ $$ \\mathbf w \\leftarrow \\mathbf w + \\eta\\,(y - \\hat y)\\,\\mathbf x \\qqua
 η é a **taxa de aprendizado**. **Teorema de convergência:** se os dados forem **linearmente separáveis**, o perceptron encontra uma reta que os separa num número finito de passos.
 
 Ex.: AND lógico com w = (1, 1) e b = −1,5. z = x₁ + x₂ − 1,5 só é ≥ 0 quando x₁ = x₂ = 1. É a reta x₁ + x₂ = 1,5.`,
+      pausa: { pergunta: "O perceptron acertou um exemplo. Quanto os pesos mudam?", resposta: "Nada: y − ŷ = 0, e a correção é zero. Ele só aprende quando erra." },
     },
     {
       title: "O limite: separabilidade e o XOR",
@@ -56,6 +64,7 @@ Ex.: AND lógico com w = (1, 1) e b = −1,5. z = x₁ + x₂ − 1,5 só é ≥
 Minsky e Papert formalizaram esse limite em 1969, no livro *Perceptrons*. A obra contribuiu para o desinteresse pelas redes neurais nos anos seguintes, embora já se soubesse que **mais de uma camada** resolveria o problema. O que faltava era um jeito eficiente de **treinar** as camadas internas, e isso veio com a popularização do backpropagation em 1986.
 
 **Como o MLP resolve o XOR:** XOR = (x₁ OR x₂) AND NOT (x₁ AND x₂). Um neurônio oculto faz o OR, outro faz o AND, e o neurônio de saída combina os dois. A camada oculta **transforma o espaço** para que, nele, as classes fiquem separáveis por uma reta.`,
+      pausa: { pergunta: "Com duas retas em vez de uma, dá para resolver o XOR?", resposta: "Dá. Uma reta separa o (0, 0), a outra separa o (1, 1), e a classe 1 fica na faixa entre elas. É o que uma camada oculta com 2 neurônios faz." },
     },
     {
       title: "MLP: camadas e forward pass",
@@ -90,6 +99,7 @@ $$ z^l = W^l a^{l-1} + b^l \\qquad a^l = \\sigma(z^l) \\qquad a^0 = x
         "Conferência: o novo z para o mesmo x é 0,2·0 + 0·1 + 0,1 = 0,1 ≥ 0, então ŷ = 1. Esse exemplo agora está certo.",
       ],
       answer: "w = (0,2; 0,0) e b = 0,1. O exemplo passa a ser classificado corretamente.",
+      porque: { pergunta: "Por que só o segundo peso mudou?", resposta: "Porque a correção é η·erro·x, e a primeira entrada era 0. Quem não participou da conta não leva culpa do erro." },
     },
     {
       statement:
@@ -102,6 +112,7 @@ $$ z^l = W^l a^{l-1} + b^l \\qquad a^l = \\sigma(z^l) \\qquad a^0 = x
         "Sem a ReLU, a¹ seria (−1, 2) e ŷ = −1 + 6 + 0,5 = 5,5. A não linearidade mudou a resposta.",
       ],
       answer: "ŷ = 6,5 (seria 5,5 sem a ReLU).",
+      porque: { pergunta: "Por que o primeiro neurônio da camada oculta não contou na saída?", resposta: "Porque a soma dele deu −1, e a ReLU troca negativo por 0. Sem esse corte, a rede inteira seria uma conta linear só, por mais camadas que tivesse." },
     },
   ],
   simulation: {

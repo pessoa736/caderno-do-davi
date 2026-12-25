@@ -13,6 +13,12 @@ export const topic: Topic = {
     "Explicar o gradiente que some com sigmoide em redes profundas e o papel da taxa de aprendizado.",
   ],
   prerequisites: ["perceptron-e-mlp"],
+  antes: [
+    { tema: "Regra da cadeia", lembrete: "Se L depende de ŷ, e ŷ depende de z, então dL/dz = (dL/dŷ)·(dŷ/dz)." },
+    { tema: "Derivada como inclinação", lembrete: "Positiva: aumentar w aumenta L. Negativa: aumentar w diminui L." },
+    { tema: "Exponencial e logaritmo", lembrete: "e⁰ = 1, e⁻ᶻ = 1/eᶻ, ln 1 = 0, e o ln de um número entre 0 e 1 é negativo." },
+    { tema: "Probabilidade", lembrete: "Fica entre 0 e 1, e as de todas as classes somam 1." },
+  ],
   hook: {
     question:
       "Uma rede de 10 camadas usa sigmoide em todas. A derivada da sigmoide nunca passa de 0,25. Quanto do gradiente da saída, no máximo, chega aos pesos da primeira camada?",
@@ -30,6 +36,7 @@ export const topic: Topic = {
 Uso típico: **ReLU nas ocultas**. Na saída: **linear** para regressão, **sigmoide** para classificação binária e **softmax** para multiclasse.
 
 > Na prática, a softmax é calculada como e^(zᵢ − max z) para não estourar o exponencial. O resultado é o mesmo.`,
+      pausa: { pergunta: "Numa sigmoide com z = 10, a saída muda muito se z passar para 11?", resposta: "Quase nada: de 0,99995 para 0,99998. A curva já está plana, a derivada é quase zero, e o peso quase não aprende. É a saturação." },
     },
     {
       title: "Funções de perda",
@@ -40,6 +47,7 @@ Uso típico: **ReLU nas ocultas**. Na saída: **linear** para regressão, **sigm
 - **Entropia cruzada categórica** (saída softmax, alvo one-hot): L = −Σ yᵢ ln ŷᵢ = −ln(ŷ da classe correta).
 
 Por que entropia cruzada, e não MSE, na classificação? Porque ela pune com força previsões **confiantes e erradas**: ŷ = 0,01 para a classe certa dá L = −ln 0,01 ≈ 4,6. Além disso, combinada com sigmoide ou softmax, ela produz um gradiente simples, **ŷ − y**, que não satura.`,
+      pausa: { pergunta: "O alvo é y = 1, e duas previsões erram: ŷ = 0,4 e ŷ = 0,01. Quantas vezes a entropia cruzada castiga mais a segunda?", resposta: "Cerca de 5 vezes: −ln 0,4 ≈ 0,92 e −ln 0,01 ≈ 4,6. Errar com certeza custa caro, e é isso que empurra a rede para fora do erro." },
     },
     {
       title: "Backpropagation: a regra da cadeia de trás para frente",
@@ -72,6 +80,7 @@ $$ w \\leftarrow w - \\eta\\,\\nabla L
 - **Batch, mini-batch e SGD:** calcular o gradiente com todos os dados, com lotes (o padrão, de 32 a 256 exemplos) ou com um exemplo por vez. Lotes menores dão passos mais ruidosos, mas mais baratos, e o ruído ajuda a sair de platôs.
 
 Otimizadores como **momentum** e **Adam** ajustam o passo usando a história dos gradientes. São o assunto seguinte, junto com regularização.`,
+      pausa: { pergunta: "A perda sobe e desce a cada passo, cada vez mais alto. O que está errado?", resposta: "A taxa de aprendizado, grande demais: cada passo atravessa o mínimo e cai mais longe do outro lado. Diminua o η." },
     },
   ],
   workedExamples: [
@@ -87,6 +96,7 @@ Otimizadores como **momentum** e **Adam** ajustam o passo usando a história dos
         "Conferência: com os novos pesos, L cai de 0,03616 para ≈ 0,03185. O passo foi na direção certa.",
       ],
       answer: "w ≈ 0,8397 e b ≈ −0,1736. A perda caiu de 0,0362 para 0,0318.",
+      porque: { pergunta: "Por que w aumentou, se o gradiente deu negativo?", resposta: "Porque se anda contra o gradiente, e tirar um número negativo soma. Gradiente negativo quer dizer que aumentar w diminui a perda, e a previsão, 0,73, estava mesmo abaixo do alvo, 1." },
     },
     {
       statement:
@@ -100,6 +110,7 @@ Otimizadores como **momentum** e **Adam** ajustam o passo usando a história dos
         "Se fosse z₁ < 0, a ReLU daria derivada 0, e w₁ e b₁ não receberiam gradiente nenhum: é o neurônio \"morto\".",
       ],
       answer: "∂L/∂w₂ = −0,5; ∂L/∂b₂ = −0,5; ∂L/∂w₁ = −0,25; ∂L/∂b₁ = −0,25.",
+      porque: { pergunta: "Por que a conta começa pela saída, e não pela entrada?", resposta: "Porque o gradiente de cada camada usa o da seguinte: ∂L/∂h precisa de ∂L/∂ŷ, e ∂L/∂w₁ precisa de ∂L/∂h. De trás para a frente, cada número é calculado uma vez só e reaproveitado." },
     },
   ],
   simulation: {

@@ -14,6 +14,11 @@ export const topic: Topic = {
     "Explicar diferenças de ponto de ebulição usando forças intermoleculares.",
   ],
   prerequisites: ["estrutura-atomica"],
+  antes: [
+    { tema: "Elétrons de valência", lembrete: "São os da última camada, e nos grupos 13 a 18 saem do último algarismo do grupo: C tem 4, N 5, O 6, Cl 7." },
+    { tema: "Regra do octeto", lembrete: "Muitos átomos ficam estáveis com 8 elétrons na última camada; o H, com 2." },
+    { tema: "Vetores se somam", lembrete: "Duas setas iguais e opostas se cancelam. É assim que os dipolos das ligações se somam na molécula." },
+  ],
   hook: {
     question:
       "CO₂ e H₂O têm três átomos cada, e as ligações C=O e O–H são bastante polares. Qual das duas moléculas é polar: as duas, só uma ou nenhuma?",
@@ -44,6 +49,7 @@ Classificação usual pela diferença Δχ:
 > Os cortes são convenções, não leis. O caráter iônico cresce de forma contínua com Δχ. O HF tem Δχ = 1,78, mas é uma substância molecular (líquido que ferve a 19,5 °C), não um sólido iônico. Já compostos com metais e Δχ < 1,7, como o AlCl₃, mostram comportamento intermediário.
 
 A ligação polar tem cargas parciais δ+ e δ− e um momento de dipolo μ = q·d, medido em debye (D).`,
+      pausa: { pergunta: "Qual ligação é mais polar: O–H (3,44 e 2,20) ou N–H (3,04 e 2,20)?", resposta: "O–H: a diferença é 1,24, contra 0,84 do N–H. Quanto maior a diferença, mais o par de elétrons fica de um lado só." },
     },
     {
       title: "Estruturas de Lewis e carga formal",
@@ -72,6 +78,7 @@ Exceções ao octeto: BF₃ (B com 6 elétrons), radicais como NO (número ímpa
 - 5 domínios: bipirâmide trigonal (PCl₅); 6 domínios: octaédrica (SF₆)
 
 Distinga **geometria eletrônica** (todos os domínios) de **geometria molecular** (só as posições dos átomos). Pares livres ocupam mais espaço que pares ligantes e comprimem os ângulos, por isso 109,5° → 107° → 104,5° de CH₄ para H₂O.`,
+      pausa: { pergunta: "NH₃ e BF₃ têm três ligações cada. Por que um é piramidal e o outro é plano?", resposta: "Porque o N ainda tem um par livre, que ocupa espaço e empurra as ligações: são 4 domínios. O B não tem par livre, fica com 3 domínios, e a forma que mais os afasta é plana, a 120°." },
     },
     {
       title: "Polaridade e forças intermoleculares",
@@ -86,6 +93,7 @@ A polaridade define as forças entre moléculas, que controlam ponto de ebuliç�
 Exemplo: H₂O (18 g/mol) ferve a 100 °C e H₂S (34 g/mol) a cerca de −60 °C. A água forma ligações de hidrogênio; o H₂S não forma de modo significativo.
 
 > Ferver separa moléculas, não quebra ligações covalentes internas.`,
+      pausa: { pergunta: "O CCl₄ tem quatro ligações polares. A molécula é polar?", resposta: "Não. As quatro apontam para os vértices de um tetraedro regular, e os dipolos se cancelam. Se um Cl virar H, como no CHCl₃, a soma deixa de dar zero." },
     },
     {
       title: "Hibridização e ligações σ e π",
@@ -115,6 +123,7 @@ Exemplos: no etano (C₂H₆) os C são sp³; no eteno (C₂H₄), sp², molécu
       ],
       answer:
         "H₂C=O: trigonal plana, ≈ 120°, C sp² (3 ligações σ e 1 π), todas as cargas formais nulas, molécula polar.",
+      porque: { pergunta: "Por que um par livre do O virou a segunda ligação da dupla?", resposta: "Porque o C tinha ficado com 6 elétrons, e faltava um par para o octeto dele. Dividindo mais um par do O, os dois ficam com 8, e as cargas formais dão zero." },
     },
     {
       statement:
@@ -128,6 +137,7 @@ Exemplos: no etano (C₂H₆) os C são sp³; no eteno (C₂H₄), sp², molécu
       ],
       answer:
         "NaCl iônica (2,23); HCl covalente polar (0,96); C–H covalente apolar (0,35); H–F covalente fortemente polar (1,78), um caso que mostra que o corte em 1,7 é só uma convenção.",
+      porque: { pergunta: "Por que o critério de 1,7 errou no HF?", resposta: "Porque o corte é uma convenção, e não uma lei. O caráter iônico cresce aos poucos com Δχ, sem degrau em 1,7. Quem decide é a substância: o HF é formado por moléculas e ferve a 19,5 °C." },
     },
   ],
   simulation: {

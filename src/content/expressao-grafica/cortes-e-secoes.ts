@@ -14,6 +14,11 @@ export const topic: Topic = {
     "Cotar arcos, ângulos, chanfros e furos repetidos, e calcular a folga de um encaixe pelas tolerâncias.",
   ],
   prerequisites: ["vistas-ortograficas"],
+  antes: [
+    { tema: "Tipos de linha", lembrete: "Contínua grossa é aresta visível; tracejada, aresta escondida; traço e ponto, eixo; contínua fina, cota e hachura." },
+    { tema: "Área do círculo pelo diâmetro", lembrete: "A = π·d²/4. A coroa é a diferença de dois círculos: π·(D² − d²)/4." },
+    { tema: "Tolerância", lembrete: "30 ±0,1 aceita qualquer medida entre 29,9 e 30,1." },
+  ],
   hook: {
     question:
       "Uma polia tem cubo, quatro nervuras finas ligando o cubo ao aro e um furo central. Você faz um corte total pelo eixo. As nervuras cortadas no sentido do comprimento devem aparecer hachuradas?",
@@ -45,6 +50,7 @@ O corte é imaginário e vale só para aquela vista: nas outras vistas a peça c
 - Áreas muito estreitas, como chapas finas e juntas, podem ser **enegrecidas**.
 
 **Não se hachuram, quando cortados longitudinalmente:** eixos, pinos, parafusos, porcas, rebites, chavetas, esferas, **nervuras**, raios de rodas e dentes de engrenagem. Eles aparecem em vista, mesmo estando no plano de corte. Cortados transversalmente, recebem hachura normalmente.`,
+      pausa: { pergunta: "Num corte, duas áreas da mesma peça estão com hachuras em direções diferentes. Está certo?", resposta: "Não. A mesma peça tem sempre a mesma hachura, mesmo em pedaços separados. Direção diferente quer dizer outra peça." },
     },
     {
       title: "Tipos de corte",
@@ -68,6 +74,7 @@ Seções são ideais para mostrar o perfil de peças longas e de seção constan
 - **Seção interrompida:** desenhada numa interrupção da vista, em peças longas.
 
 Uma seção pode ter **escala própria**, por exemplo uma seção A–A em 2:1, desde que indicada.`,
+      pausa: { pergunta: "Corte e seção passam pelo mesmo plano. O que o corte mostra a mais?", resposta: "O que fica visível atrás do plano. A seção mostra só a fatia, o material que o plano tocou." },
     },
     {
       title: "Cotagem (NBR 17068)",
@@ -87,6 +94,7 @@ Uma seção pode ter **escala própria**, por exemplo uma seção A–A em 2:1, 
 - **Combinada** e **por coordenadas**, esta útil para usinagem CNC.
 
 > Em paralelo, a posição de cada elemento fica precisa, mas a **distância entre dois deles** junta as duas tolerâncias. Se é essa distância que importa na montagem, cote-a direto.`,
+      pausa: { pergunta: "Por que não cotar a mesma medida em duas vistas, para garantir?", resposta: "Porque, se o projeto mudar, alguém corrige uma e esquece a outra, e o desenho passa a dizer duas coisas. Cada medida aparece uma vez só, na vista que melhor a mostra." },
     },
     {
       title: "Cotagem: casos especiais e tolerâncias",
@@ -126,6 +134,7 @@ Folga mínima positiva é ajuste com folga (o eixo gira). Se as duas saem negati
         "Área ≈ 549,8 mm².",
       ],
       answer: "Meio corte na vista frontal; a seção transversal é uma coroa de ≈ 549,8 mm² hachurada.",
+      porque: { pergunta: "Por que meio corte, e não corte total?", resposta: "Porque o rasgo está por fora e de um lado só. O corte total mostraria o furo, mas tiraria o exterior. Como a peça é simétrica, metade da vista basta para o furo, e a outra metade mostra o rasgo." },
     },
     {
       statement:
@@ -137,6 +146,7 @@ Folga mínima positiva é ajuste com folga (o eixo gira). Se as duas saem negati
         "Conclusão de projeto: se a posição do último furo importa para a montagem (cotagem funcional), cote em paralelo a partir da referência funcional.",
       ],
       answer: "Em série: ±0,3 mm (os erros acumulam). Em paralelo: ±0,1 mm.",
+      porque: { pergunta: "Por que em série os erros se somam, e em paralelo não?", resposta: "Porque em série cada cota começa onde a anterior terminou e leva junto o erro dela. Em paralelo todas começam na mesma borda, e cada posição carrega só a própria tolerância." },
     },
   ],
   simulation: {

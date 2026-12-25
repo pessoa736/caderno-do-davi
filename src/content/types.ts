@@ -124,10 +124,17 @@ export type Question =
       nivel?: Nivel;
     };
 
+/** Pergunta com a resposta fechada: no meio da leitura (Pausa) ou depois de um exemplo (Explique com suas palavras). */
+export interface Pergunta {
+  pergunta: Md; // uma frase, que se responde sem voltar o texto
+  resposta: Md; // curta: a resposta e o porquê
+}
+
 export interface WorkedExample {
   statement: Md;
-  steps: Md[]; // cada passo = 1 ideia; o aluno revela um por vez
+  steps: Md[]; // cada passo = 1 ideia; o aluno revela um por vez, e depois refaz com passos apagados
   answer: Md;
+  porque: Pergunta; // "Explique com suas palavras": um porquê deste exemplo, e não a conta de novo
 }
 
 export interface Topic {
@@ -135,9 +142,10 @@ export interface Topic {
   title: string;
   summary: string; // 1 frase
   objectives: string[]; // verbos observáveis: "calcular", "prever", "explicar"
-  prerequisites?: string[];
+  prerequisites?: string[]; // slugs de tópicos da mesma matéria; o que vem de fora vai em `antes`
+  antes: { tema: string; lembrete: Md }[]; // "Antes de começar": de 2 a 5 lembretes para quem parte do zero; fica fechado
   hook: { question: Md; answer: Md }; // pergunta de previsão ANTES da teoria
-  sections: { title: string; body: Md }[]; // teoria em blocos curtos
+  sections: { title: string; body: Md; pausa?: Pergunta }[]; // teoria em blocos curtos; a pausa vem no fim da seção, 2 ou mais por tópico
   workedExamples: WorkedExample[]; // 1-2
   simulation?: { id: SimulationId; prompt: Md }; // prompt = "preveja X, depois mexa e observe"
   moreSimulations?: { id: SimulationId; prompt: Md }[]; // simulações extras, mostradas depois da principal na aba Simular

@@ -13,6 +13,11 @@ export const topic: Topic = {
     "Explicar sequestro de prefixo e route leak, e como o RPKI ajuda a mitigar.",
   ],
   prerequisites: ["roteamento-interior"],
+  antes: [
+    { tema: "Sistema autônomo", lembrete: "Redes sob uma mesma administração, identificadas por um número, o ASN." },
+    { tema: "Prefixo mais longo", lembrete: "Se duas rotas servem, o pacote segue a mais específica: /24 ganha de /16." },
+    { tema: "Dentro e fora do AS", lembrete: "Dentro, OSPF ou IS-IS procuram o menor custo. Entre ASes, o BGP segue contrato e política." },
+  ],
   hook: {
     question:
       "Em 2008, o YouTube ficou fora do ar em boa parte do mundo por cerca de duas horas. Não foi ataque aos servidores nem falha de DNS. O que um provedor do outro lado do mundo poderia ter feito para \"roubar\" o tráfego do YouTube?",
@@ -46,6 +51,7 @@ O BGP é diferente de um IGP:
 **Soluções:** **route reflectors** (RFC 4456), em que um refletor repassa rotas entre seus clientes e cada cliente fala só com o refletor; ou **confederações** (RFC 5065).
 
 **Estados da sessão:** Idle → Connect → Active → OpenSent → OpenConfirm → **Established**. Em Established trocam-se UPDATE, KEEPALIVE e NOTIFICATION. Timers padrão: **hold time 180 s** e **keepalive 60 s**, um terço do hold.`,
+      pausa: { pergunta: "Um roteador aprendeu uma rota de um par iBGP. Ele a repassa a outro par iBGP?", resposta: "Não. Dentro do AS o `AS_PATH` não muda, e não haveria como perceber um laço. Por isso todos precisam falar com todos, ou com um refletor de rotas." },
     },
     {
       title: "Atributos de caminho",
@@ -57,6 +63,7 @@ O BGP é diferente de um IGP:
 - **COMMUNITY:** etiquetas para política, como \`NO_EXPORT\`, ou para pedir blackhole.
 
 > **WEIGHT** não é atributo do padrão: é proprietário da Cisco, local ao roteador e não anunciado. Aparece no topo da ordem de decisão dos roteadores Cisco.`,
+      pausa: { pergunta: "Você quer que o tráfego saia do seu AS pelo provedor B. Mexe no `LOCAL_PREF` ou no MED?", resposta: "No `LOCAL_PREF`, que decide a saída: maior ganha. O MED é uma dica ao vizinho sobre por onde entrar, e ele pode ignorar." },
     },
     {
       title: "Processo de decisão",
@@ -88,6 +95,7 @@ Uma política comum (de Gao e Rexford): rotas de clientes são anunciadas a todo
 **Sequestro de prefixo (hijack):** um AS anuncia um prefixo que não é dele, ou um mais específico, como no caso do YouTube em 2008.
 
 **RPKI:** certificados que ligam prefixos aos ASes autorizados a originá-los, por meio de **ROAs**. Roteadores com validação de origem descartam anúncios **inválidos**. O RPKI protege a **origem**; a segurança do caminho inteiro (BGPsec, ASPA) ainda está em adoção.`,
+      pausa: { pergunta: "Por que um anúncio falso de /24 rouba o tráfego de quem anuncia um /22?", resposta: "Porque o roteador escolhe o prefixo mais longo antes de olhar qualquer atributo. O /24 é mais específico e ganha em todo lugar que aceitar o anúncio." },
     },
   ],
   workedExamples: [
@@ -102,6 +110,7 @@ Uma política comum (de Gao e Rexford): rotas de clientes são anunciadas a todo
         "B é escolhida. A política (`LOCAL_PREF`) se sobrepõe à \"distância\" (`AS_PATH`), que só decide quando a política empata.",
       ],
       answer: "Com `LOCAL_PREF` 150, escolhe C. Com tudo em 100, escolhe B, pelo `AS_PATH` mais curto (2 ASes).",
+      porque: { pergunta: "Por que a rota C ganhou, mesmo passando por mais ASes?", resposta: "Porque o `LOCAL_PREF` é comparado antes, e C tem 150. Ele é a vontade do administrador: um contrato mais barato, por exemplo, vale mais que um caminho curto. O tamanho do `AS_PATH` só decide quando essa vontade empata." },
     },
     {
       statement:
@@ -113,6 +122,7 @@ Uma política comum (de Gao e Rexford): rotas de clientes são anunciadas a todo
         "A redução vem de o refletor ter permissão para repassar rotas iBGP aos clientes. Ele usa `ORIGINATOR_ID` e `CLUSTER_LIST` para evitar laços, já que o `AS_PATH` não muda dentro do AS.",
       ],
       answer: "66 sessões em malha completa; 21 com dois route reflectors.",
+      porque: { pergunta: "Por que usar dois refletores, se um já repassa as rotas?", resposta: "Porque com um só, a queda dele deixaria os outros sem as rotas externas. O segundo leva o total de 11 para 21 sessões, ainda bem abaixo das 66 da malha completa." },
     },
   ],
   simulation: {

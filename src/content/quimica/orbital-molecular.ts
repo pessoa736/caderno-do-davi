@@ -13,6 +13,11 @@ export const topic: Topic = {
     "Explicar por que o O₂ é paramagnético, o que a estrutura de Lewis não prevê, e por que He₂ e Ne₂ não existem como moléculas estáveis.",
   ],
   prerequisites: ["estrutura-atomica", "ligacoes-quimicas"],
+  antes: [
+    { tema: "Configuração eletrônica", lembrete: "Encha por ordem de energia, no máximo 2 elétrons por orbital, e um em cada orbital de mesma energia antes de formar par (Hund)." },
+    { tema: "Ondas se somam", lembrete: "Duas ondas em fase se reforçam; fora de fase, se cancelam. Com os orbitais é igual." },
+    { tema: "Elétrons de valência", lembrete: "Do B ao F, no 2º período: B 3, C 4, N 5, O 6, F 7." },
+  ],
   hook: {
     question:
       "A estrutura de Lewis do O₂ é O=O, com todos os elétrons emparelhados. Mas oxigênio líquido despejado entre os polos de um ímã forte fica preso ali, suspenso. O que a estrutura de Lewis está deixando de mostrar?",
@@ -44,6 +49,7 @@ Os elétrons ocupam os OM pelas mesmas regras dos átomos: **Aufbau** (do de men
 Quanto **maior** a ordem de ligação, **mais forte** e **mais curta** a ligação, comparando o mesmo par de átomos: O₂⁺ (2½) > O₂ (2) > O₂⁻ (1½) > O₂²⁻ (1).
 
 Exemplo do 1º período. H₂: 2 elétrons, ambos no σ1s, ordem (2 − 0)/2 = **1**. He₂: 4 elétrons, σ1s² σ*1s², ordem (2 − 2)/2 = **0**: o antiligante desfaz o ganho do ligante, e por isso o hélio é monoatômico.`,
+      pausa: { pergunta: "O He₂ teria 4 elétrons. Qual seria a ordem de ligação, e o que isso diz?", resposta: "(2 − 2)/2 = 0. O que os dois ligantes ganham, os dois antiligantes desfazem: a molécula não é mais estável que dois átomos soltos, e o hélio fica monoatômico." },
     },
     {
       title: "Diatômicas do 2º período",
@@ -72,6 +78,7 @@ Resultado para as neutras, com elétrons de valência:
 Para contar desemparelhados, olhe o último nível ocupado. Num par degenerado (π ou π*) com 2 elétrons, Hund manda um em cada orbital: **2 desemparelhados**. Com 3 elétrons, sobra 1; com 4, nenhum.
 
 O O₂ é o caso clássico: σ2s² σ*2s² σ2p² π2p⁴ π*2p². Os dois elétrons nos π* ficam em orbitais diferentes, com spins paralelos.`,
+      pausa: { pergunta: "Um par de orbitais π* com 3 elétrons deixa quantos desemparelhados?", resposta: "Um. São dois orbitais: um fica com um par e o outro com um elétron só. Com 2 elétrons seriam dois desemparelhados, e com 4, nenhum." },
     },
     {
       title: "Íons e espécies isoeletrônicas",
@@ -82,6 +89,7 @@ O O₂ é o caso clássico: σ2s² σ*2s² σ2p² π2p⁴ π*2p². Os dois elét
 - Pôr elétrons em antiligantes enfraquece: O₂ (2) → O₂⁻ (1½, superóxido) → O₂²⁻ (1, peróxido).
 
 Espécies com o mesmo número de elétrons de valência e a mesma ordem dos níveis têm a mesma ordem de ligação: N₂, CO e CN⁻ têm 10 elétrons de valência e ordem **3**. (Em heteronucleares os orbitais ficam desiguais, mas a contagem da ordem de ligação funciona igual.)`,
+      pausa: { pergunta: "Tirar um elétron do N₂ enfraquece a ligação; do O₂, fortalece. Por quê?", resposta: "Depende de onde ele sai. No N₂ sai de um orbital ligante, que segurava a molécula. No O₂ sai de um π*, antiligante, que atrapalhava." },
     },
     {
       title: "TLV × TOM",
@@ -104,6 +112,7 @@ Espécies com o mesmo número de elétrons de valência e a mesma ordem dos nív
         "Os 2 elétrons nos π* ficam um em cada orbital (Hund): **2 desemparelhados**, então o O₂ é **paramagnético**.",
       ],
       answer: "σ2s² σ*2s² σ2p² π2p⁴ π*2p²; ordem 2; paramagnético, com 2 elétrons desemparelhados.",
+      porque: { pergunta: "Por que os dois últimos elétrons do O₂ não formam um par?", resposta: "Porque há dois orbitais π* com a mesma energia. Um elétron em cada um, com o mesmo spin, sofre menos repulsão que os dois juntos. Por isso o O₂ é atraído por ímã, o que a estrutura de Lewis não mostra." },
     },
     {
       statement: "Ordene O₂⁺, O₂, O₂⁻ e O₂²⁻ por força de ligação e por comprimento de ligação, e diga quais são paramagnéticos.",
@@ -116,6 +125,7 @@ Espécies com o mesmo número de elétrons de valência e a mesma ordem dos nív
         "Desemparelhados no par π*: 1 elétron → 1; 2 → 2; 3 → 1; 4 → 0. Paramagnéticos: O₂⁺, O₂ e O₂⁻. O peróxido O₂²⁻ é diamagnético.",
       ],
       answer: "Força: O₂⁺ > O₂ > O₂⁻ > O₂²⁻ (ordens 2½, 2, 1½, 1); comprimento na ordem inversa; paramagnéticos: O₂⁺, O₂ e O₂⁻.",
+      porque: { pergunta: "Por que a ligação enfraquece do O₂⁺ para o O₂²⁻?", resposta: "Porque os elétrons que entram vão para os π*, que são antiligantes. Os ligantes ficam em 8 nos quatro casos; só os antiligantes aumentam, de 3 para 6, e a ordem cai." },
     },
     {
       statement: "O B₂ tem 6 elétrons de valência e é paramagnético. Mostre que só a ordem de níveis com mistura s-p explica isso.",
@@ -126,6 +136,7 @@ Espécies com o mesmo número de elétrons de valência e a mesma ordem dos nív
         "O experimento diz paramagnético: a ordem correta para o B₂ é a com mistura s-p.",
       ],
       answer: "Só com π2p abaixo de σ2p o B₂ fica com 2 elétrons desemparelhados; nos dois casos a ordem de ligação é 1.",
+      porque: { pergunta: "Por que a ordem de ligação não decide entre os dois diagramas do B₂?", resposta: "Porque ela conta quantos elétrons são ligantes, e não em que orbital ligante eles estão: dá 1 dos dois jeitos. O que muda é o magnetismo, e é ele que separa os dois." },
     },
   ],
   simulation: {

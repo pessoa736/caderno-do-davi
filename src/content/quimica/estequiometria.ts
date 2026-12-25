@@ -12,7 +12,12 @@ export const topic: Topic = {
     "Identificar o reagente limitante e calcular a quantidade de produto e a sobra do reagente em excesso.",
     "Calcular rendimento teórico e rendimento percentual.",
   ],
-  prerequisites: ["Notação científica e algarismos significativos"],
+  antes: [
+    { tema: "Notação científica", lembrete: "6,02 × 10²³ é 602 seguido de 21 zeros. Para multiplicar, some os expoentes; para dividir, subtraia." },
+    { tema: "Algarismos significativos", lembrete: "O resultado não tem mais precisão que o dado menos preciso: 28,0 g tem 3 algarismos." },
+    { tema: "Regra de três", lembrete: "Se 1 mol pesa 18 g, 0,5 mol pesa 9 g. Toda conta de estequiometria é proporção." },
+    { tema: "Fórmula química", lembrete: "Em C₃H₈ há 3 átomos de C e 8 de H por molécula; 2 H₂O são duas moléculas." },
+  ],
   hook: {
     question:
       "Para fazer água (2 H₂ + O₂ → 2 H₂O) você mistura 10 g de H₂ com 10 g de O₂. A equação pede o dobro de H₂. Qual reagente acaba primeiro?",
@@ -33,6 +38,7 @@ $$ n = \\dfrac{m}{M} \\qquad N = n\\,N_A
 Exemplo: M(H₂O) = 2(1,008) + 15,999 = 18,015 g/mol. Então 9,0 g de água são 0,50 mol, ou 3,0 × 10²³ moléculas.
 
 > Carregue as unidades em toda conta: g ÷ (g/mol) = mol. Se a unidade final não fizer sentido, a conta está errada.`,
+      pausa: { pergunta: "O que pesa mais: 1 mol de H₂ ou 1 mol de O₂? E qual tem mais moléculas?", resposta: "O O₂ pesa 16 vezes mais, 32 g contra 2 g. O número de moléculas é o mesmo, 6,02 × 10²³: mol é contagem, como dúzia." },
     },
     {
       title: "Fórmula empírica e molecular",
@@ -65,6 +71,7 @@ $$ \\ce{C3H8 + 5O2 -> 3CO2 + 4H2O}
 > Nunca altere os índices das fórmulas para balancear: isso muda a substância. Só os coeficientes podem variar.
 
 Para reações complexas (redox), use o método algébrico (um sistema linear nos coeficientes) ou o de semirreações.`,
+      pausa: { pergunta: "Para balancear H₂ + O₂ → H₂O, por que não dá para trocar H₂O por H₂O₂?", resposta: "Porque aí é outra substância, a água oxigenada. Só os coeficientes mudam; o índice dentro da fórmula diz de que a molécula é feita." },
     },
     {
       title: "Reagente limitante e excesso",
@@ -77,6 +84,7 @@ Para reações complexas (redox), use o método algébrico (um sistema linear no
 5. Sobra do reagente em excesso: n_B,sobra = n_B − b · ξ.
 
 > Erro clássico: escolher o reagente com menos mols ou com menor massa sem dividir pelo coeficiente. Em N₂ + 3 H₂ → 2 NH₃, 2 mol de N₂ e 3 mol de H₂ têm o H₂ como limitante (3/3 = 1 < 2/1 = 2), mesmo havendo mais mols de H₂.`,
+      pausa: { pergunta: "Há 2 mol de H₂ e 1,5 mol de O₂ para 2 H₂ + O₂ → 2 H₂O. Qual é o limitante?", resposta: "O H₂, mesmo com mais mols: 2/2 = 1 e 1,5/1 = 1,5, e o menor quociente manda. Sobra 0,5 mol de O₂." },
     },
     {
       title: "Rendimento, pureza e solução",
@@ -105,6 +113,7 @@ Em processos em várias etapas, os rendimentos se multiplicam: três etapas de 9
         "Rendimento = 25,5 g ÷ 34,04 g × 100 = 74,9 %.",
       ],
       answer: "N₂ é o limitante; teoricamente formam-se 34,0 g de NH₃; sobram 2,96 g de H₂; rendimento de 74,9 %.",
+      porque: { pergunta: "Por que o N₂ é o limitante, se há 28 g dele e só 9 g de H₂?", resposta: "Porque quem reage são moléculas, não gramas. O H₂ é tão leve que 9 g são 4,46 mol, mais que os 3 mol que 1 mol de N₂ pede. Massa só serve para comparar depois de virar mol." },
     },
     {
       statement:
@@ -118,6 +127,7 @@ Em processos em várias etapas, os rendimentos se multiplicam: três etapas de 9
         "Fórmula molecular: (CH₂O)₆ = C₆H₁₂O₆.",
       ],
       answer: "Empírica CH₂O; molecular C₆H₁₂O₆ (glicose ou outra hexose).",
+      porque: { pergunta: "Por que dividir pelo menor número de mols?", resposta: "Porque a fórmula só quer a proporção entre os átomos. Dividindo pelo menor, ele vira 1, e os outros mostram quantas vezes maiores são: 1 C para 2 H para 1 O." },
     },
   ],
   simulation: {
