@@ -1,31 +1,36 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Star } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Info } from "@/components/ui/info";
-import { docentes } from "@/content/grade/docentes";
-import { notaTexto } from "@/lib/docentes";
-import { alternarProfessor } from "@/lib/grade-store";
 import { descreverHorario } from "@/lib/horario";
 import type { Contexto, Opcao, PerfilParty } from "@/lib/party";
 import { carga, type Ajustes, type Estilo } from "@/lib/party-ajustes";
-import { MAX_PERGUNTAS, proximaPergunta, responder, respondidas, semRespostas, type Pergunta, type Resposta } from "@/lib/party-perguntas";
+import type { EstadoPub } from "@/lib/party-jogo";
+import { escolherTurma, genteDe, verMateria } from "@/lib/party-materias";
+import { juntarNomes, type Sugestao } from "@/lib/party-optativas";
+import { escolhidasDeFora, MAX_PERGUNTAS, proximaPergunta, responder, respondidas, semRespostas, type Pergunta, type Resposta } from "@/lib/party-perguntas";
+import { SEM_TETO } from "@/lib/party-store";
+import { contaTurmas, DevemEstar, Docente, TurmasDaMateria } from "./materias";
 import { Botao, Hud, mola, Titulo } from "./ui";
 
-// Passos 2 e 3 da fase 1: os limites da agenda e as perguntas sobre as turmas sugeridas. Tudo roda no navegador da
+// Passos 2 e 4 da fase 1: os limites da agenda e as perguntas sobre as turmas sugeridas. Tudo roda no navegador da
 // pessoa; o host recebe os limites e as turmas aceitas e recusadas, e os outros só o motivo de alguém ficar de fora.
 
 export const HORAS_SEMANA = 15; // 60 h no semestre = 4 aulas por semana
 
 /** Uma linha de opções de um toque: "sem limite", 1, 2, 3… */
-function Opcoes<T extends number | string>({ rotulo, info, valor, opcoes, travada, aoMudar, id }: { rotulo: string; info?: ReactNode; valor: T | undefined; opcoes: { v: T | undefined; t: string }[]; travada: boolean; aoMudar: (v: T | undefined) => void; id: string }) {
+function Opcoes<T extends number | string>({ rotulo, info, lado, valor, opcoes, travada, aoMudar, id }: { rotulo: string; info?: ReactNode; lado?: ReactNode; valor: T | undefined; opcoes: { v: T | undefined; t: string }[]; travada: boolean; aoMudar: (v: T | undefined) => void; id: string }) {
   return (
     <div className="space-y-1.5" data-limite={id}>
-      <p className="flex items-center gap-1 text-sm">
-        {rotulo}
-        {info}
-      </p>
+      <div className="flex items-center justify-between gap-3 text-sm">
+        <p className="flex items-center gap-1">
+          {rotulo}
+          {info}
+        </p>
+        {lado}
+      </div>
       <div role="radiogroup" aria-label={rotulo} className="flex flex-wrap gap-1.5">
         {opcoes.map((o) => (
           <button
@@ -47,6 +52,7 @@ function Opcoes<T extends number | string>({ rotulo, info, valor, opcoes, travad
 }
 
 const numeros = (ns: number[], sufixo = "") => [{ v: undefined, t: "sem limite" }, ...ns.map((n) => ({ v: n, t: `${n}${sufixo}` }))];
+const HORAS = [8, 12, 16, 20, 24, 28]; // por semana; o "sem limite" vai até o teto do SIGAA
 const ESTILO: { v: Estilo | undefined; t: string }[] = [
   { v: undefined, t: "Tanto faz" },
   { v: "dias", t: "Ir menos dias" },
@@ -54,28 +60,55 @@ const ESTILO: { v: Estilo | undefined; t: string }[] = [
   { v: "janela", t: "Sem aula vaga no meio" },
 ];
 
-export function PassoLimites({ chMax, vibe, ajustes, travada, aoMudar }: { chMax: number; vibe: string; ajustes: Ajustes; travada: boolean; aoMudar: (p: { chMax?: number; ajustes?: Ajustes }) => void }) {
+export function PassoLimites({ chMax, escolhido, sigaa, vibe, ajustes, travada, aoMudar }: { chMax: number; escolhido: number; sigaa: number; vibe: string; ajustes: Ajustes; travada: boolean; aoMudar: (p: { chMax?: number; ajustes?: Ajustes }) => void }) {
   const muda = (p: Partial<Ajustes>) => aoMudar({ ajustes: { ...ajustes, ...p } });
+  const { semMin, semN } = ajustes;
   return (
     <div className="space-y-6">
       <Titulo>Quanto você aguenta?</Titulo>
       <section className="space-y-4" aria-label="Por semana">
         <Hud>por semana</Hud>
-        <div className="space-y-1">
-          <div className="flex items-center justify-between text-sm">
-            <span className="flex items-center gap-1">
-              Horas de aula
-              <Info jogo titulo="Horas por semana">
-                <p>Cada aula da grade conta 1 hora. Uma matéria de 60 h no semestre tem 4 aulas por semana, então {chMax / HORAS_SEMANA} h por semana são {chMax} h no semestre.</p>
-              </Info>
-            </span>
+        <Opcoes
+          id="horas"
+          rotulo="Horas de aula"
+          info={
+            <Info jogo titulo="Horas por semana">
+              <p>Cada aula da grade conta 1 hora. Uma matéria de 60 h no semestre tem 4 aulas por semana, então {chMax / HORAS_SEMANA} h por semana são {chMax} h no semestre.</p>
+              <p>Auto é um semestre cheio do seu curso, ou o que o seu mínimo de matérias pedir. Sem limite vai até o teto do SIGAA, {sigaa / HORAS_SEMANA} h por semana.</p>
+            </Info>
+          }
+          lado={
             <span className="font-mono" data-teto={chMax}>
               {chMax / HORAS_SEMANA} h · {vibe}
             </span>
-          </div>
-          <input type="range" min={120} max={480} step={30} value={chMax} disabled={travada} onChange={(e) => aoMudar({ chMax: Number(e.target.value) })} className="w-full accent-[#e6a93f]" aria-label="Horas de aula por semana" aria-valuetext={`${chMax / HORAS_SEMANA} horas`} data-teto-range />
-        </div>
-        <Opcoes id="semN" rotulo="Máximo de matérias" valor={ajustes.semN} opcoes={numeros([3, 4, 5, 6, 7, 8])} travada={travada} aoMudar={(v) => muda({ semN: v })} />
+          }
+          valor={escolhido >= sigaa ? SEM_TETO : escolhido}
+          opcoes={[{ v: 0, t: "auto" }, ...HORAS.filter((h) => h * HORAS_SEMANA < sigaa).map((h) => ({ v: h * HORAS_SEMANA, t: `${h} h` })), { v: SEM_TETO, t: "sem limite" }]}
+          travada={travada}
+          aoMudar={(v) => aoMudar({ chMax: v })}
+        />
+        <Opcoes
+          id="semMin"
+          rotulo="Mínimo de matérias"
+          info={
+            <Info jogo titulo="Mínimo de matérias">
+              <p>Se as obrigatórias não chegarem nele, o jogo completa com optativas que combinam com você. Se nem assim couber, ele avisa.</p>
+            </Info>
+          }
+          valor={semMin}
+          opcoes={[{ v: undefined, t: "auto" }, ...[2, 3, 4, 5, 6, 7, 8].map((n) => ({ v: n, t: String(n) }))]}
+          travada={travada}
+          aoMudar={(v) => muda({ semMin: v, ...(v && semN && semN < v ? { semN: v } : {}) })}
+        />
+        <Opcoes id="semN" rotulo="Máximo de matérias" valor={semN} opcoes={numeros([3, 4, 5, 6, 7, 8])} travada={travada} aoMudar={(v) => muda({ semN: v, ...(v && semMin && semMin > v ? { semMin: v } : {}) })} />
+        <Opcoes
+          id="optativas"
+          rotulo="Optativas"
+          valor={ajustes.soMinhas ? "minhas" : undefined}
+          opcoes={[{ v: undefined, t: "sugerir para mim" }, { v: "minhas", t: "só as que eu marquei" }]}
+          travada={travada}
+          aoMudar={(v) => muda({ soMinhas: v ? true : undefined })}
+        />
       </section>
       <section className="space-y-4" aria-label="Por dia">
         <Hud>por dia</Hud>
@@ -108,7 +141,7 @@ function Previa({ previa, foco }: { previa: Opcao; foco?: string }) {
         </span>
       ))}
       {AULAS.filter((a) => turnos.has(a[0])).flatMap((a) => [
-        <span key={a} className="font-mono text-[9px] leading-[12px] text-[#8d816c]">
+        <span key={a} className="font-mono text-[9px] leading-[12px] text-[#a99c84]">
           {a}
         </span>,
         ...DIAS.map((d) => {
@@ -135,21 +168,6 @@ function ResumoAgenda({ previa }: { previa: Opcao }) {
   );
 }
 
-export function Docente({ id, gosto }: { id: string; gosto: boolean }) {
-  const d = docentes[id];
-  if (!d) return null;
-  return (
-    <span className="flex items-center gap-1.5">
-      <button type="button" aria-pressed={gosto} aria-label={`Gosto de ${d.nome}`} onClick={() => alternarProfessor(id)} className="-ml-2 grid size-10 shrink-0 place-items-center rounded-full hover:bg-white/10" data-gosto={id}>
-        <Star aria-hidden className={cn("size-5", gosto ? "fill-[#e6a93f] text-[#e6a93f]" : "text-[#a99c84]")} />
-      </button>
-      <span className="min-w-0 text-sm">
-        {d.nome} <span className="whitespace-nowrap text-[#a99c84]">{d.nota !== undefined ? `nota ${notaTexto(d.nota)}` : "sem nota"}</span>
-      </span>
-    </span>
-  );
-}
-
 /** A pergunta na tela, com o número dela e as respostas (`chave`) de que ela saiu. */
 interface Vez {
   previa: Opcao | null;
@@ -159,15 +177,39 @@ interface Vez {
 }
 const ENTRADA_MS = 220; // o cartão leva isso para entrar
 
-export function PassoPerguntas({ motor, lim, perfil, aoMudar, aoAcabar, galera }: { motor: Contexto; lim: { inicio: string; fim: string } | null; perfil: PerfilParty; aoMudar: (a: Ajustes) => void; aoAcabar: (acabou: boolean) => void; galera?: (q: Pergunta) => ReactNode }) {
+export function PassoPerguntas({
+  estado,
+  meuApelido,
+  motor,
+  lim,
+  perfil,
+  sugestoes,
+  aoMudar,
+  aoAcabar,
+}: {
+  estado: EstadoPub;
+  meuApelido: string;
+  motor: Contexto;
+  lim: { inicio: string; fim: string } | null;
+  perfil: PerfilParty;
+  sugestoes: Sugestao[] | null; // null = ainda calculando
+  aoMudar: (a: Ajustes) => void;
+  aoAcabar: (acabou: boolean) => void;
+}) {
   const [vez, setVez] = useState<Vez | null>(null);
   const naTela = useRef<{ id: string; desde: number } | null>(null); // o cartão que a pessoa está vendo
   const [antes, setAntes] = useState<Ajustes[]>([]); // para desfazer
+  const [todas, setTodas] = useState(""); // a pergunta com a lista de turmas aberta
   const ajustes = perfil.ajustes ?? {};
   const gosto = new Set(perfil.professores ?? []);
-  // a estrela não troca a pergunta que está na tela: vale para as próximas
-  const chave = useMemo(() => JSON.stringify([perfil.ajustes, perfil.bloqueios, perfil.chMax, perfil.estrutura, perfil.marcas]), [perfil]);
+  // nem a estrela nem uma sugestão nova trocam a pergunta que está na tela: valem para as próximas
+  const temSugestoes = !!sugestoes;
+  const chave = useMemo(() => {
+    const { sugeridas: _s, ...respostas } = perfil.ajustes ?? {};
+    return JSON.stringify([respostas, perfil.bloqueios, perfil.chMax, perfil.estrutura, perfil.marcas, temSugestoes]);
+  }, [perfil, temSugestoes]);
   useEffect(() => {
+    if (!temSugestoes) return;
     // num timer: a tela responde ao toque antes de o motor rodar
     const t = setTimeout(() => setVez({ ...proximaPergunta(motor, perfil), n: antes.length + 1, chave }), 30);
     return () => clearTimeout(t);
@@ -182,12 +224,13 @@ export function PassoPerguntas({ motor, lim, perfil, aoMudar, aoAcabar, galera }
   const { previa } = vez;
   const pensando = vez.chave !== chave; // já respondeu, e o motor ainda está refazendo a agenda
   const id = q ? `${q.code}/${q.turma}` : "";
-  const dizer = (r: Resposta) => {
+  const mudar = (novos: () => Ajustes) => {
     // num toque duplo, o segundo cairia na pergunta seguinte antes de ela aparecer: só vale com o cartão dela já na tela
     if (pensando || naTela.current?.id !== id || performance.now() < naTela.current.desde) return;
     setAntes((a) => [...a, ajustes]);
-    aoMudar(responder(motor, perfil, q!, r));
+    aoMudar(novos());
   };
+  const dizer = (r: Resposta) => mudar(() => responder(motor, perfil, q!, r));
   const desfazer = () => {
     aoMudar(antes[antes.length - 1]);
     setAntes((a) => a.slice(0, -1));
@@ -212,20 +255,39 @@ export function PassoPerguntas({ motor, lim, perfil, aoMudar, aoAcabar, galera }
         {refazer}
       </div>
     );
-  if (!q)
+  if (!q) {
+    const deFora = escolhidasDeFora(motor, perfil, previa);
+    const falta = (ajustes.semMin ?? 0) > previa.escolhas.length;
     return (
       <div className="space-y-4" data-perguntas-fim>
         <Titulo>Sua agenda até aqui</Titulo>
         <ResumoAgenda previa={previa} />
+        {falta && (
+          <p className="text-sm text-[#ffb547]" data-falta-minimo>
+            O mínimo que você pôs é {ajustes.semMin}, e só {previa.escolhas.length === 1 ? "coube 1" : `couberam ${previa.escolhas.length}`}. Mais horas ou horários livres ajudam.
+          </p>
+        )}
         <Previa previa={previa} />
         <ul className="space-y-1 text-sm">
           {previa.escolhas.map((e) => (
             <li key={e.code} className="flex justify-between gap-3">
-              <span className="min-w-0">{e.name}</span>
+              <span className="min-w-0">
+                {e.name}
+                {e.motivo !== "obrigatoria" && <span className="text-xs text-[#a99c84]"> · optativa</span>}
+              </span>
               <span className="shrink-0 font-mono text-xs text-[#a99c84]">{e.turma}</span>
             </li>
           ))}
         </ul>
+        {deFora.length > 0 && (
+          <ul className="space-y-1 text-sm text-[#ffb547]" data-escolhidas-fora>
+            {deFora.map((x) => (
+              <li key={x.code}>
+                {x.name}, turma {x.turma}, não coube: {x.porque}.
+              </li>
+            ))}
+          </ul>
+        )}
         <p className="text-sm text-[#cbbfa8]">A votação com a galera ainda pode mexer nela.</p>
         <div className="flex flex-wrap gap-2">
           {antes.length > 0 && (
@@ -237,12 +299,20 @@ export function PassoPerguntas({ motor, lim, perfil, aoMudar, aoAcabar, galera }
         </div>
       </div>
     );
+  }
+  const materia = verMateria(motor, perfil, q.code, genteDe(estado.chances ?? [], meuApelido));
+  const nTurmas = materia?.professores.reduce((a, g) => a + g.turmas.length, 0) ?? 0;
+  const aberta = todas === id;
+  const sugerida = q.motivo === "sugerida";
+  const s = sugerida ? sugestoes?.find((x) => x.code === q.code) : undefined;
+  const porque = [...(s?.amigos.length ? [`${juntarNomes(s.amigos)} ${s.amigos.length > 1 ? "devem" : "deve"} pagar`] : []), ...(s?.porque ?? [])];
   return (
     <div aria-busy={pensando} className={cn("space-y-4 transition-opacity", pensando && "opacity-50 delay-200")}>
       <div className="flex items-center justify-between">
         <Hud>pergunta {vez.n}</Hud>
         <Info jogo titulo="Como funcionam as perguntas">
           <p>O jogo monta sua agenda e pergunta sobre cada turma que entrou nela. Se você trocar uma, ele remonta tudo antes da próxima pergunta.</p>
+          <p>As obrigatórias entram primeiro. O que sobra das suas horas ele completa com optativas que combinam com você, e você troca as que não quiser.</p>
           <p>A nota, de 0 a 10, é a que os alunos dão ao professor no SIGAA, publicada nos dados abertos da UFRN.</p>
           <p>As respostas vão para quem criou a party, que monta as grades. Os outros veem a chance de você estar em cada turma e, no fim, que você preferiu outra ou que ela passava do seu limite, mas não por causa de qual professor.</p>
         </Info>
@@ -260,15 +330,36 @@ export function PassoPerguntas({ motor, lim, perfil, aoMudar, aoAcabar, galera }
           className="space-y-3 rounded-3xl border-2 border-[#e6a93f] bg-[#221e18] p-5"
           data-pergunta={id}
         >
-          <h3 className="text-2xl font-bold leading-tight">{q.name}</h3>
+          <div>
+            {q.motivo !== "obrigatoria" && <Hud className="text-[#e6a93f]">{sugerida ? "optativa sugerida" : "optativa que você quer"}</Hud>}
+            <h3 className="text-2xl font-bold leading-tight">{q.name}</h3>
+            {porque.length > 0 && (
+              <p className="mt-1 text-sm text-[#cbbfa8]" data-porque>
+                {porque.slice(0, 2).join("; ")}
+              </p>
+            )}
+          </div>
           <div>
             {q.docentes.length ? q.docentes.map((id) => <Docente key={id} id={id} gosto={gosto.has(id)} />) : <p className="text-sm text-[#a99c84]">Professor a definir</p>}
             <p className="mt-1 text-sm text-[#cbbfa8]">
               Turma {q.turma} · {descreverHorario(q.periodos, lim ?? undefined)}
             </p>
           </div>
-          {galera?.(q)}
+          <DevemEstar estado={estado} meuApelido={meuApelido} code={q.code} turma={q.turma} />
           <Previa previa={previa} foco={q.code} />
+          {materia && nTurmas > 1 && (
+            <div>
+              <button type="button" aria-expanded={aberta} onClick={() => setTodas(aberta ? "" : id)} className="flex min-h-10 w-full items-center justify-between gap-2 text-left text-sm text-[#e6a93f]" data-ver-todas>
+                <span>Ver todas: {contaTurmas(materia)}</span>
+                <ChevronDown aria-hidden className={cn("size-5 shrink-0 transition-transform", aberta && "rotate-180")} />
+              </button>
+              {aberta && (
+                <div className="mt-1 border-t border-[#3a342a] pt-3">
+                  <TurmasDaMateria estado={estado} m={materia} lim={lim} gosto={gosto} aoEscolher={(t) => mudar(() => escolherTurma(ajustes, q.code, t))} />
+                </div>
+              )}
+            </div>
+          )}
         </motion.article>
       </AnimatePresence>
       <p className="text-center font-semibold">Essa turma serve?</p>
@@ -287,7 +378,7 @@ export function PassoPerguntas({ motor, lim, perfil, aoMudar, aoAcabar, galera }
           </Botao>
         )}
         <Botao variante="fantasma" onClick={() => dizer("depois")} className="col-span-2 min-h-10 text-sm" data-resposta="depois">
-          Não quero pagar essa matéria agora
+          {sugerida ? "Não quero, sugira outra" : "Não quero pagar essa matéria agora"}
         </Botao>
       </motion.div>
       {antes.length > 0 && (

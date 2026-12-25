@@ -11,15 +11,24 @@ export interface PartyState {
   apelido: string;
   avatar: Avatar;
   bloqueios: string[]; // blocos "3M1" em que a pessoa não pode
-  chMax: number;
+  chMax: number; // horas de aula no semestre: 0 = automático (tetoDeHoras, em party.ts), SEM_TETO = só o teto do SIGAA
   ajustes: Ajustes; // limites, estilo e respostas às perguntas
   semestre: string; // de que semestre são as respostas: no próximo, as turmas são outras
 }
 
 export const PARTY_KEY = "caderno:party:v1";
+export const SEM_TETO = 600;
 // primeira vez: livre de segunda a sexta, manhã e tarde (a noite e o sábado começam bloqueados)
 const BLOQ_PADRAO = TODAS_AULAS.filter((b) => b[1] === "N" || b[0] === "7");
-export const partyVazia: PartyState = { apelido: "", avatar: { e: AVATARES[0], c: 0 }, bloqueios: BLOQ_PADRAO, chMax: 360, ajustes: {}, semestre: "" };
+export const partyVazia: PartyState = { apelido: "", avatar: { e: AVATARES[0], c: 0 }, bloqueios: BLOQ_PADRAO, chMax: 0, ajustes: {}, semestre: "" };
+
+/** As horas salvas. Antes do automático, 360 era o padrão de quem não mexeu, e o ajuste ia de 30 em 30: hoje é de 60 em 60. */
+function horasSalvas(s: { chMax?: unknown; auto?: unknown } | null): number {
+  const h = s?.chMax;
+  if (typeof h !== "number" || !(h >= 30 && h <= SEM_TETO)) return partyVazia.chMax;
+  if (s?.auto === true) return h;
+  return h === 360 ? 0 : h >= 480 ? SEM_TETO : 60 * Math.max(2, Math.round(h / 60));
+}
 
 let cache: PartyState | null = null;
 const listeners = new Set<() => void>();
@@ -34,7 +43,7 @@ function load(): PartyState {
       apelido: typeof s?.apelido === "string" ? s.apelido : "",
       avatar: av && AVATARES.includes(av.e) && Number.isInteger(av.c) && av.c >= 0 && av.c < N_CORES ? { e: av.e, c: av.c } : partyVazia.avatar,
       bloqueios: Array.isArray(s?.bloqueios) ? s.bloqueios.filter((b: unknown) => typeof b === "string" && /^[2-7][MTN][1-6]$/.test(b)) : partyVazia.bloqueios,
-      chMax: typeof s?.chMax === "number" && s.chMax >= 30 && s.chMax <= 600 ? s.chMax : partyVazia.chMax,
+      chMax: horasSalvas(s),
       ajustes: limparAjustes(s?.ajustes),
       semestre: typeof s?.semestre === "string" ? s.semestre : "",
     };
@@ -47,7 +56,7 @@ function load(): PartyState {
 function save(next: PartyState) {
   cache = next;
   try {
-    localStorage.setItem(PARTY_KEY, JSON.stringify(next));
+    localStorage.setItem(PARTY_KEY, JSON.stringify({ ...next, auto: true }));
   } catch {}
   listeners.forEach((l) => l());
 }

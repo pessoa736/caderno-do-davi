@@ -2300,6 +2300,8 @@ let nEx = 0;
   if (c2 !== '{"diaN":1,"diaH":2,"semN":1}') ae(`turmas em metades do semestre: ${c2}`);
   if (A.estoura({ diaN: 1 }, [t(`2M1 ${S}`), t(`2M2 ${S}`)]) !== "limite de 1 matéria por dia" || A.estoura({ diaN: 2, diaH: 2, semN: 2 }, [t(`2M1 ${S}`), t(`2M2 ${S}`)]) !== null || A.estoura({}, [t(`2M123456 ${S}`)]) !== null) ae("estoura");
   if (A.pontosEstilo("janela", [t(`2M1 ${S}`), t(`2M4 ${S}`)]) !== -3 || A.pontosEstilo("leve", [t(`2M123456 ${S}`)]) !== -3 || A.pontosEstilo(undefined, [t(`2M1 ${S}`), t(`2N4 ${S}`)]) !== 0) ae("pontos do estilo");
+  const dez = [t(`2M123456 ${S}`), t(`2T1234 ${S}`)]; // dia cheio desconta em todo estilo, menos no de quem quer ir menos dias
+  if (A.pontosEstilo(undefined, dez) !== -3 || A.pontosEstilo("janela", dez) !== -3 || A.pontosEstilo("leve", dez) !== -9 || A.pontosEstilo("dias", dez) !== 0) ae("dia de 10 aulas");
   // o que vem de fora: lixo cai, o bom fica, e link e mensagem devolvem o mesmo
   const bom = { diaN: 3, diaH: 6, semN: 5, estilo: "dias" as const, aceitas: { ECT3302: "04" }, rejeitadas: ["ECT3301/03", "DCA3506/01+02"], puladas: ["ECT3307"] };
   if (JSON.stringify(A.limparAjustes({ ...bom, x: 1 })) !== JSON.stringify(bom)) ae("ajustes bons mudaram");
@@ -2351,6 +2353,7 @@ let nEx = 0;
   const H = await import("../src/lib/horario.ts");
   const P = await import("../src/lib/party.ts");
   const C = await import("../src/lib/party-chances.ts");
+  const V = await import("../src/lib/party-materias.ts");
   const J = await import("../src/lib/party-jogo.ts");
   const D = await import("../src/content/grade/dados.ts");
   const T = await import("../src/content/grade/turmas.ts");
@@ -2433,7 +2436,7 @@ let nEx = 0;
     { a: "Bia", m: C.chancesDe(ctx, M, perf({ ajustes: { aceitas: { ECT3302: "04" } } })) },
     { a: "Caio", m: C.chancesDe(ctx, M, perf({ marcas: {} })) },
   ];
-  const lista = C.galera(ctx, perf({ bloqueios: H.lerCodigo("24N34") }), "Ana", todos);
+  const lista = V.galera(ctx, perf({ bloqueios: H.lerCodigo("24N34") }), V.genteDe(todos, "Ana"));
   if (lista[0]?.code !== "ECT3302" || lista[0].quem[0].apelido !== "Bia" || lista[0].professores[0].turmas[0].turma !== "04" || lista[0].professores[0].turmas[0].cabe) ce(`a primeira da lista: ${JSON.stringify(lista[0]).slice(0, 300)}`);
   if (lista.some((m) => m.quem.some((q) => q.apelido === "Ana"))) ce("a própria pessoa apareceu na lista dela");
   if (lista.some((m) => Math.max(...m.quem.map((q) => q.p)) < C.CHANCE_ALTA)) ce("matéria sem ninguém com chance alta");
@@ -2441,9 +2444,200 @@ let nEx = 0;
   if (lista.find((m) => m.code === "ECT3104")?.porque !== "já pagou") ce("faltou dizer que ela já pagou Lógica");
   for (const m of lista) if (m.professores.flatMap((g) => g.turmas).length !== P.opcoesDeTurma(ctx.turmas, m.code).length) ce(`${m.code}: faltou turma na lista`);
   // optativa de outra estrutura: sem o requisito, não é "marque Quero"
-  const op = C.galera(ctx, perf({ marcas: nivel(1, "feita") }), "Ana", [{ a: "Bia", m: [["ECT3402", 90, [["01", 90]]], ["ECT3414", 90, [["01", 90]]]] }]);
-  if (op.find((m) => m.code === "ECT3402")?.quero || !/^falta /.test(op.find((m) => m.code === "ECT3402")?.porque ?? "")) ce(`Cálculo III sem Cálculo II: ${JSON.stringify(op.map((m) => [m.code, m.porque, m.quero]))}`);
+  const op = V.galera(ctx, perf({ marcas: nivel(1, "feita") }), V.genteDe([{ a: "Bia", m: [["ECT3402", 90, [["01", 90]]], ["ECT3414", 90, [["01", 90]]]] }], "Ana"));
+  if (!/^falta /.test(op.find((m) => m.code === "ECT3402")?.porque ?? "") || op.find((m) => m.code === "ECT3414")?.porque !== null) ce(`Cálculo III sem Cálculo II, e a optativa que ela já pode: ${JSON.stringify(op.map((m) => [m.code, m.porque]))}`);
   console.log(`chances da party: ${perfis.length} perfis, ${linhas} chances conferidas`);
+}
+
+// optativas sugeridas, horas no automático, mínimo de matérias e a lista de turmas (party-optativas.ts, party-materias.ts)
+{
+  const H = await import("../src/lib/horario.ts");
+  const P = await import("../src/lib/party.ts");
+  const A = await import("../src/lib/party-ajustes.ts");
+  const C = await import("../src/lib/party-chances.ts");
+  const Q = await import("../src/lib/party-perguntas.ts");
+  const O = await import("../src/lib/party-optativas.ts");
+  const V = await import("../src/lib/party-materias.ts");
+  const J = await import("../src/lib/party-jogo.ts");
+  const G = await import("../src/lib/grade.ts");
+  const D = await import("../src/content/grade/dados.ts");
+  const T = await import("../src/content/grade/turmas.ts");
+  const X = await import("../src/content/grade/docentes.ts");
+  const { chances: M } = await import("../src/content/grade/chances.ts");
+  const oe = (m: string) => err(`optativas da party: ${m}`);
+  type Perfil = Parameters<typeof O.sugerirOptativas>[1];
+  const base = { docentes: X.docentes, porTurma: X.docentesDaTurma, media: X.docentesConsulta.media };
+  const ctx = P.montarContexto(D.estruturas, D.componentes, H.turmasPorCodigo(T.turmas), base);
+  const estruturas = Object.values(D.estruturas);
+  let semente = 11;
+  const acaso = (n: number) => (semente = (semente * 48271) % 2147483647) % n;
+  const sabe = (p: Perfil, notas: Record<string, string> = {}) => G.contextoDasLinhas(Object.entries(notas).map(([code, nota]) => ({ code, nome: D.componentes[code]?.name ?? code, nota, situacao: "aprovado" as const })), estruturas, D.estruturas[p.estrutura]);
+  const comSug = (p: Perfil, s = O.sugerirOptativas(ctx, p, sabe(p))): Perfil => ({ ...p, ajustes: { ...p.ajustes, sugeridas: s.map((x) => x.code) } });
+  const perfis: Perfil[] = [];
+  for (const e of estruturas)
+    for (const ate of [1, 2, 4]) {
+      const marcas = Object.fromEntries(e.obrigatorias.filter((o) => o.nivel <= ate).map((o) => [o.code, acaso(6) ? ("feita" as const) : ("cursando" as const)]));
+      for (const c of e.optativas) if (acaso(40) === 0) marcas[c] = "quero" as never;
+      const p = { apelido: "Ana", estrutura: e.id, marcas, bloqueios: J.TODAS_AULAS.filter((b) => (ate === 2 ? b[1] === "N" : acaso(6) === 0)), chMax: 0, ajustes: A.limparAjustes([{}, { diaN: 3 }, { estilo: "leve" }, { estilo: "dias", semMin: 6 }, { semMin: 8 }][acaso(5)]) };
+      perfis.push({ ...p, chMax: P.tetoDeHoras(ctx, p, [0, 0, 240, 600][acaso(4)]) });
+    }
+  // nestas duas, a grade sem uma obrigatória pontua mais que a melhor com ela ou quase igual, e a sugestão poderia tomar o lugar
+  for (const [id, chMax, estilo] of [["aeroespacial", 390, "dias"], ["mecanica", 300, "janela"]] as const)
+    perfis.push({ apelido: "Ana", estrutura: id, marcas: Object.fromEntries(D.estruturas[id].obrigatorias.filter((o) => o.nivel <= 4).map((o) => [o.code, "feita" as const])), bloqueios: J.TODAS_AULAS.filter((b) => b[1] === "N"), chMax, ajustes: { estilo } });
+
+  // o que é sugerido: só optativa que ela já pode, com turma que serve, sem repetir nada do que ela já tem nem entre si
+  let sugeridas = 0, entraram = 0, avisadas = 0;
+  for (const p of perfis) {
+    const g = ctx.grades.get(p.estrutura)!;
+    const s = O.sugerirOptativas(ctx, p, sabe(p));
+    if (JSON.stringify(s) !== JSON.stringify(O.sugerirOptativas(ctx, p, sabe(p)))) oe(`${p.estrutura}: o mesmo perfil deu duas listas`);
+    if (s.length > O.N_SUGERIDAS || new Set(s.map((x) => x.code)).size !== s.length) oe(`${p.estrutura}: lista estranha`);
+    const tem = G.ocupadosDe(g, [...Object.keys(p.marcas), ...g.estrutura.obrigatorias.map((o) => o.code)]);
+    for (const { code } of s) {
+      sugeridas++;
+      if (g.itens.get(code)?.obrigatoria !== false) oe(`${p.estrutura}: ${code} não é optativa`);
+      if (G.equivalentes(g, code).some((c) => tem.has(c))) oe(`${p.estrutura}: ${code} repete o que ela já tem ou ainda deve`);
+      if (!G.satisfaz(g.itens.get(code)!.pre, (c) => P.feitasDe(p).has(c))) oe(`${p.estrutura}: ${code} sem o requisito`);
+      if (!P.opcoesDeTurma(ctx.turmas, code).some((o) => !o.periodos.some((x) => x.blocos.some((b) => p.bloqueios.includes(b))) && !A.estoura(p.ajustes, [o]))) oe(`${p.estrutura}: ${code} não tem turma que serve`);
+    }
+    for (const [i, a] of s.entries()) for (const b of s.slice(i + 1)) if (G.equivalentes(g, a.code).some((c) => G.equivalentes(g, b.code).includes(c))) oe(`${p.estrutura}: ${a.code} e ${b.code} são a mesma matéria`);
+    // na grade: nenhuma tira a vaga de obrigatória ou de Quero, tudo continua valendo, e o mínimo é cumprido ou avisado
+    const sem = P.montarParty(ctx, [{ ...p, ajustes: { ...p.ajustes, semMin: undefined } }]).pessoas[0].opcoes[0];
+    const r = P.montarParty(ctx, [comSug(p, s)]).pessoas[0];
+    const com = r.opcoes[0];
+    const pedidas = (o: typeof com) => o?.escolhas.filter((x) => x.motivo !== "sugerida").length ?? 0;
+    if (pedidas(com) < pedidas(sem)) oe(`${p.estrutura}: sugestão tirou a vaga de matéria pedida (${pedidas(sem)} → ${pedidas(com)})`);
+    for (const o of r.opcoes) for (const m of P.conferirOpcao(ctx, comSug(p, s), o)) oe(`${p.estrutura}: ${m}`);
+    entraram += com?.escolhas.filter((x) => x.motivo === "sugerida").length ?? 0;
+    const min = p.ajustes?.semMin ?? 0;
+    const avisou = r.avisos.some((a) => a.startsWith(`mínimo de ${min} matérias`));
+    if (min && (com?.escolhas.length ?? 0) < min !== avisou) oe(`${p.estrutura}: mínimo de ${min}, entraram ${com?.escolhas.length}, aviso=${avisou}`);
+    avisadas += Number(avisou);
+    // sugestão que ela não aceitou não muda a chance que os outros veem
+    if (JSON.stringify(C.chancesDe(ctx, M, p, 60)) !== JSON.stringify(C.chancesDe(ctx, M, comSug(p, s), 60))) oe(`${p.estrutura}: a sugestão mudou as chances`);
+  }
+  if (sugeridas < 300 || entraram < 25) oe(`poucas sugestões: ${sugeridas} na lista, ${entraram} na semana`);
+
+  // horas no automático: um semestre cheio, ou mais se o mínimo pedir; o que a pessoa escolhe manda, e o SIGAA manda nela
+  for (const e of estruturas) {
+    const g = ctx.grades.get(e.id)!;
+    const cheio = P.semestreCheio(g);
+    const maior = Math.max(...e.obrigatorias.map((o) => e.obrigatorias.filter((x) => x.nivel === o.nivel).reduce((a, x) => a + D.componentes[x.code].ch, 0)));
+    if (cheio % 30 || cheio < Math.min(e.chMaxPeriodo, maior) || cheio < (e.chTotal - e.chCompl) / e.prazoPadrao || cheio > e.chMaxPeriodo) oe(`semestre cheio da ${e.id}: ${cheio} h, e o nível mais pesado tem ${maior} h`);
+    const p = { apelido: "Ana", estrutura: e.id, marcas: {}, bloqueios: [] };
+    if (P.tetoDeHoras(ctx, p, 0) !== cheio || P.tetoDeHoras(ctx, p, 240) !== 240 || P.tetoDeHoras(ctx, p, 600) !== e.chMaxPeriodo) oe(`teto da ${e.id}`);
+  }
+  const nivel = (n: number) => Object.fromEntries(D.estruturas.generalista.obrigatorias.filter((o) => o.nivel <= n).map((o) => [o.code, "feita" as const]));
+  const ana = (extra: Partial<Perfil> = {}): Perfil => ({ apelido: "Ana", estrutura: "generalista", marcas: nivel(2), bloqueios: [], chMax: 390, ...extra });
+  for (const semMin of [7, 8]) {
+    const p = ana({ marcas: nivel(4), ajustes: { semMin } });
+    const chMax = P.tetoDeHoras(ctx, p, 0);
+    const o = P.montarParty(ctx, [comSug({ ...p, chMax })]).pessoas[0].opcoes[0];
+    if (!o || o.escolhas.length < semMin || chMax > 480) oe(`mínimo de ${semMin} no automático: ${o?.escolhas.length} matérias, teto de ${chMax} h`);
+  }
+
+  // o limite de horas por dia vale para a turma sugerida; e a mesma matéria em dois departamentos é sugerida uma vez só
+  const curtas = ana({ marcas: nivel(3), ajustes: { diaH: 2 } });
+  for (const { code } of O.sugerirOptativas(ctx, curtas, sabe(curtas), [], 60)) if (!P.opcoesDeTurma(ctx.turmas, code).some((o) => !A.estoura({ diaH: 2 }, [o]))) oe(`${code} só tem dia de mais de 2 aulas`);
+  const progs = O.sugerirOptativas(ctx, ana(), sabe(ana()), [], 90).filter((s) => D.componentes[s.code].name === "Programação Avançada");
+  if (progs.length !== 1) oe(`Programação Avançada sugerida ${progs.length} vezes`);
+  // completar a melhor grade não basta aqui: 7 matérias em 300 h, só trocando uma grande por duas pequenas
+  const comp: Perfil = { ...ana({ chMax: 300, ajustes: { semMin: 7 } }), estrutura: "computacao", marcas: Object.fromEntries(D.estruturas.computacao.obrigatorias.filter((o) => o.nivel === 1).map((o) => [o.code, "feita" as const])) };
+  const troca = P.montarParty(ctx, [comSug(comp)]).pessoas[0];
+  if (troca.opcoes[0]?.escolhas.length !== 7 || troca.opcoes[0].ch > 300 || troca.avisos.some((a) => /^mínimo/.test(a))) oe(`7 matérias em 300 h: ${troca.opcoes[0]?.escolhas.length}, ${troca.avisos}`);
+  // com poucas horas, o mínimo troca matéria grande por pequenas, mas nunca a turma que ela já escolheu (Cálculo I, 90 h)
+  for (const [semMin, chMax, cabem] of [[5, 180, 4], [6, 240, 6], [8, 240, 6]]) {
+    const p = comSug(ana({ marcas: nivel(1), chMax, ajustes: { semMin, aceitas: { ECT3207: P.opcoesDeTurma(ctx.turmas, "ECT3207")[0].turma } } }));
+    const o = P.montarParty(ctx, [p]).pessoas[0].opcoes[0];
+    if (o?.escolhas.find((e) => e.code === "ECT3207")?.turma !== p.ajustes?.aceitas?.ECT3207) oe(`mínimo de ${semMin} em ${chMax} h tirou a turma escolhida: ${JSON.stringify(o?.escolhas.map((e) => e.name))}`);
+    if ((o?.escolhas.length ?? 0) < cabem) oe(`mínimo de ${semMin} em ${chMax} h: ${o?.escolhas.length} matérias, e cabem ${cabem}`);
+  }
+
+  // o que puxa uma optativa para cima: continuar o que ela fez, um amigo que deve pagar, um professor com estrela
+  const lista = O.sugerirOptativas(ctx, ana(), sabe(ana()), [], 60).map((s) => s.code);
+  const alvo = lista[lista.length - 1];
+  const doAlvo = P.opcoesDeTurma(ctx.turmas, alvo).flatMap((o) => X.docentesDaTurma[`${alvo}/${o.turma}`] ?? [])[0];
+  const amigos = O.sugerirOptativas(ctx, ana(), sabe(ana()), [{ a: "Bia", m: [[alvo, 90, []]] }, { a: "Caio", m: [[alvo, 55, []]] }, { a: "Ana", m: [[lista[5], 95, []]] }], 60);
+  if (amigos.findIndex((s) => s.code === alvo) > 3 || amigos.find((s) => s.code === alvo)?.amigos.join() !== "Bia,Caio" || amigos.some((s) => s.amigos.includes("Ana"))) oe(`amigos: ${JSON.stringify(amigos.slice(0, 5))}`);
+  const comEstrela = doAlvo ? O.sugerirOptativas(ctx, ana({ professores: [doAlvo] }), sabe(ana()), [], 60) : [];
+  if (doAlvo && (comEstrela.findIndex((s) => s.code === alvo) >= lista.indexOf(alvo) || !/que você marcou$/.test(comEstrela.find((s) => s.code === alvo)?.porque[0] ?? ""))) oe(`estrela: ${JSON.stringify(comEstrela.find((s) => s.code === alvo))}`);
+  const continua = O.sugerirOptativas(ctx, ana({ marcas: { ...nivel(2), DCO3001: "feita" } }), sabe(ana(), { DCO3001: "9,5" }));
+  if (!continua.slice(0, 3).some((s) => s.porque.some((t) => t === "continua Sinais e Sistemas Lineares"))) oe(`continuar o que ela fez: ${JSON.stringify(continua.slice(0, 3))}`);
+  if (O.sugerirOptativas(ctx, ana({ ajustes: { soMinhas: true } }), sabe(ana())).length) oe("quem pediu só as que marcou recebeu sugestão");
+  if (O.sugerirOptativas(ctx, ana({ ajustes: { puladas: [lista[0]] } }), sabe(ana())).some((s) => s.code === lista[0])) oe("a que ela não quis voltou");
+
+  // a ordem de entrada não muda nada, e a mesma sugestão para dois amigos vira turma junta
+  const grupo = ["Ana", "Bia", "Caio"].map((apelido, i) => comSug(ana({ apelido, marcas: nivel(i === 2 ? 2 : 3) })));
+  const ida = JSON.stringify(P.montarParty(ctx, grupo));
+  if (ida !== JSON.stringify(P.montarParty(ctx, [grupo[2], grupo[0], grupo[1]]))) oe("a ordem de entrada mudou o resultado");
+  const junta = P.montarParty(ctx, grupo);
+  if (!junta.juntas.some((t) => ctx.grades.get("generalista")!.itens.get(t.code)?.obrigatoria === false)) oe("dois amigos com as mesmas sugestões deviam cair na mesma optativa");
+  // pela rede: a semana diz o que foi sugerido, e só aceita isso como verdadeiro
+  const semana = J.semanaPublica(junta, grupo, null);
+  if (!semana.pessoas.some((p) => p.escolhas.some((e) => e.sugerida === true))) oe("a semana não diz qual optativa foi sugerida");
+
+  // perguntas: a sugerida vem com esse nome, "não quero" traz outra, e a aceita fica
+  let p = comSug(ana({ marcas: nivel(3) }));
+  const vistas = new Set<string>();
+  let trocas = 0;
+  for (let i = 0; i < 40; i++) {
+    const { pergunta: q } = Q.proximaPergunta(ctx, p);
+    if (!q) break;
+    if (q.motivo === "sugerida") {
+      if (vistas.has(q.code)) oe(`${q.code} foi recusada e voltou`);
+      vistas.add(q.code);
+      const r = trocas++ < 2 ? "depois" : "quero";
+      p = { ...p, ajustes: Q.responder(ctx, p, q, r) };
+      const tem = Q.proximaPergunta(ctx, p).previa?.escolhas.find((e) => e.code === q.code);
+      if (r === "quero" ? tem?.turma !== q.turma || tem.motivo !== "quero" : tem) oe(`${q.code}: respondeu ${r} e ficou ${JSON.stringify(tem)}`);
+    } else p = { ...p, ajustes: Q.responder(ctx, p, q, "quero") };
+  }
+  if (vistas.size < 3) oe(`recusar duas sugestões devia trazer uma terceira: ${[...vistas]}`);
+
+  // a lista de turmas: todas, por quem dá, com o que impede a pessoa de pegar; as sem professor no fim
+  let turmas = 0;
+  for (const code of new Set(T.turmas.map((t) => t.code.replace(/\.\d$/, "")))) {
+    const m = V.verMateria(ctx, ana({ bloqueios: H.lerCodigo("23456N1234") }), code);
+    if (!m) continue;
+    const todas = P.opcoesDeTurma(ctx.turmas, code);
+    const nela = m.professores.flatMap((g) => g.turmas);
+    turmas += nela.length;
+    if (nela.length !== todas.length || new Set(nela.map((t) => t.turma)).size !== todas.length) oe(`${code}: a lista tem ${nela.length} de ${todas.length} turmas`);
+    if (new Set(m.professores.map((g) => g.ids.join())).size !== m.professores.length || m.professores.slice(0, -1).some((g) => !g.ids.length)) oe(`${code}: professor repetido, ou turma sem professor antes das outras`);
+    for (const g of m.professores) for (const t of g.turmas) if (t.cabe === t.periodos.some((x) => x.blocos.some((b) => b[1] === "N" && b[0] !== "7"))) oe(`${code}/${t.turma}: cabe=${t.cabe}`);
+  }
+  if (turmas < 300) oe(`só ${turmas} turmas na lista`);
+  // turma sem professor fica no fim mesmo quando um amigo deve estar nela
+  const semProf = P.opcoesDeTurma(ctx.turmas, "ECT3107").filter((o) => !X.docentesDaTurma[`ECT3107/${o.turma}`]).map((o) => o.turma);
+  const comAmigo = V.verMateria(ctx, ana(), "ECT3107", V.genteDe([{ a: "Bia", m: [["ECT3107", 90, [[semProf[0], 90]]]] }], "Ana"))!.professores;
+  if (comAmigo.length < 2 || comAmigo[0].ids.length === 0 || comAmigo[comAmigo.length - 1].turmas[0].quem[0]?.apelido !== "Bia") oe(`turma sem professor com amigo: ${JSON.stringify(comAmigo.map((g) => [g.ids, g.turmas.map((t) => t.turma)]))}`);
+  // escolher na lista vale como aceitar, desfaz o "não quero", e o choque aparece nas outras
+  const antes = { puladas: ["ECT3302", "ECT3306"], rejeitadas: ["ECT3302/01", "ECT3302/04"] };
+  const pega = V.escolherTurma(antes, "ECT3302", "01");
+  if (JSON.stringify([pega.aceitas, pega.puladas, pega.rejeitadas]) !== '[{"ECT3302":"01"},["ECT3306"],["ECT3302/04"]]' || Object.keys(V.escolherTurma(pega, "ECT3302", null).aceitas ?? {}).length) oe(`escolher na lista: ${JSON.stringify(pega)}`);
+  const duas = V.escolherTurma(V.escolherTurma({}, "ECT3302", "01"), "ECT3306", "02");
+  const vista = V.verMateria(ctx, ana({ ajustes: duas }), "ECT3306")!.professores.flatMap((g) => g.turmas).find((t) => t.turma === "02");
+  if (!vista?.escolhida || vista.bate !== D.componentes.ECT3302.name) oe(`choque com a já escolhida: ${JSON.stringify(vista)}`);
+  const pd = ana({ ajustes: duas });
+  const fora = Q.escolhidasDeFora(ctx, pd, P.montarSozinho(ctx, pd));
+  if (fora.length !== 1 || !/^choca com |^pegou a turma /.test(fora[0].porque)) oe(`duas escolhidas no mesmo horário: ${JSON.stringify(fora)}`);
+  // a busca: sem acento, pelo nome, pelo código e por quem dá; as que ela pode pagar primeiro
+  const achou = (t: string, q = ana()) => V.procurar(ctx, q, t);
+  if (achou("calculo dif")[0] !== "ECT3302" || !achou("ect3302").includes("ECT3302") || achou("c").length || achou("zzzz").length) oe(`busca: ${achou("calculo dif")}`);
+  const prof = X.docentesDaTurma["ECT3302/04"][0];
+  if (!achou(X.docentes[prof].nome.toLowerCase()).includes("ECT3302")) oe(`busca por ${X.docentes[prof].nome}`);
+  const abertas = V.obrigatoriasAbertas(ctx, ana());
+  if (abertas.length < 4 || abertas.some((c) => P.porQueNao(ctx, ana(), c) !== null || !ctx.grades.get("generalista")!.itens.get(c)?.obrigatoria)) oe(`obrigatórias abertas: ${abertas}`);
+  // as optativas dela mesma, marcadas na Grade ou escolhidas aqui, e só as que já pode pagar
+  if (!D.estruturas.generalista.optativas.includes("ECT3402") || !/^falta /.test(P.porQueNao(ctx, ana({ marcas: { ...nivel(2), ECT3402: "quero" } }), "ECT3402") ?? "")) oe("o teste precisa de uma optativa sem o requisito cumprido");
+  const livre3 = O.sugerirOptativas(ctx, ana(), sabe(ana()), [], 60).map((s) => s.code);
+  const dela = V.optativasMinhas(ctx, ana({ marcas: { ...nivel(2), [livre3[0]]: "quero", ECT3402: "quero" }, ajustes: { aceitas: { [livre3[1]]: P.opcoesDeTurma(ctx.turmas, livre3[1])[0].turma, ECT3302: "04" } } }));
+  if ([...dela].sort().join() !== [livre3[0], livre3[1]].sort().join()) oe(`optativas dela: ${dela}`);
+  // o que vem de fora
+  const lixo = A.limparAjustes({ semMin: 0, soMinhas: "sim", sugeridas: ["<b>", 3, "ect3302"] });
+  const cheia = A.limparAjustes({ semMin: 7, semN: 5, soMinhas: true, sugeridas: [...Array.from({ length: 40 }, (_, i) => `ECT3${100 + i}`), "ECT3100"] });
+  if (JSON.stringify(lixo) !== "{}" || cheia.semMin !== 5 || cheia.sugeridas?.length !== A.MAX_SUGERIDAS || cheia.soMinhas !== true) oe(`ajustes de fora: ${JSON.stringify([lixo, cheia])}`);
+  console.log(`optativas da party: ${perfis.length} perfis, ${sugeridas} sugestões, ${entraram} na semana, ${avisadas} mínimos avisados, ${turmas} turmas listadas`);
 }
 
 // party da grade (src/lib/party.ts): sem choque, sem bloqueio, dentro do teto, requisito cumprido, juntos de verdade

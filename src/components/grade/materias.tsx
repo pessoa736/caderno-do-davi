@@ -5,11 +5,10 @@ import type { Grade, Item } from "@/lib/grade";
 import { niveis, semestreInteiro } from "@/lib/grade-resumo";
 import { lerGradeSalva, setGrade, type Marca } from "@/lib/grade-store";
 import { Info } from "@/components/ui/info";
+import { semAcento } from "@/lib/texto";
 import { cn } from "@/lib/utils";
 import { Detalhe, MarcaBotoes } from "./comum";
 import { ProfessoresPreferidos } from "./professores";
-
-const semAcento = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 function Linha({ g, item, marca, marcas }: { g: Grade; item: Item; marca?: Marca; marcas: Record<string, Marca> }) {
   const [aberto, setAberto] = useState(false);

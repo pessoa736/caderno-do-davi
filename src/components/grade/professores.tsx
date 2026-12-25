@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Star } from "lucide-react";
 import { Info } from "@/components/ui/info";
 import { cn } from "@/lib/utils";
+import { semAcento } from "@/lib/texto";
 import { MAX_PREFERIDOS, notaTexto, type BaseDocentes } from "@/lib/docentes";
 import { alternarProfessor } from "@/lib/grade-store";
 
@@ -44,8 +45,6 @@ export function Professor({ id, base, gosto }: { id: string; base: BaseDocentes;
     </span>
   );
 }
-
-const semAcento = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 /** Lista para marcar os professores de que a pessoa gosta, com busca. As marcas valem nas turmas e na Party. */
 export function ProfessoresPreferidos({ preferidos }: { preferidos: string[] }) {

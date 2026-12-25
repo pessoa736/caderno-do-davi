@@ -1,5 +1,6 @@
 // Grade curricular: requisitos, árvore, planejador de semestres e índices acadêmicos da UFRN.
 // Funções puras, sem React nem localStorage, para o `npm test` chamar direto (imports relativos com .ts).
+import { semAcento } from "./texto.ts";
 import type { Componente, Estrutura } from "../content/grade/tipos.ts";
 
 // ---------------------------------------------------------------------------------------------
@@ -513,14 +514,39 @@ export function planejar(g: Grade, ent: EntradaPlano): Plano {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Optativas sugeridas: o que pôr em cada vaga de optativa do plano
+// Optativas sugeridas: o que pôr em cada vaga de optativa do plano, e na semana da party (party-optativas.ts)
 // ---------------------------------------------------------------------------------------------
+
+/** O que as sugestões sabem da pessoa: as médias das linhas dos índices, ou do histórico, e as outras estruturas do curso. */
+export function contextoDasLinhas(linhas: { code: string; nome: string; nota: string; situacao: Situacao }[], todas: Estrutura[], atual: Estrutura): ContextoSugestao {
+  const notas: Record<string, number> = {};
+  const nomes: Record<string, string> = {};
+  for (const l of linhas) {
+    if (!l.code || l.situacao !== "aprovado") continue;
+    const n = Number(l.nota.replace(",", "."));
+    if (l.nota.trim() && Number.isFinite(n)) notas[l.code] = n;
+    nomes[l.code] = l.nome;
+  }
+  return { notas, outras: outrasEstruturas(todas, atual), nomes };
+}
 
 const CODIGO_EM = /[A-Z]{3}\d{4}(?:\.\d)?/g;
 
-/** O código e os que o SIGAA lista como equivalentes a ele. Fora da grade, só o próprio código. */
+const mesmas = new WeakMap<Grade, Map<string, string[]>>();
+
+/**
+ * O código, os que o SIGAA lista como equivalentes a ele e os de mesmo nome na grade: Programação Avançada existe em dois
+ * departamentos sem equivalência cadastrada, e sugerir as duas seria repetir. Fora da grade, só o próprio código.
+ */
 export function equivalentes(g: Grade, code: string): string[] {
-  return [code, ...(g.itens.get(code)?.equiv?.match(CODIGO_EM) ?? [])];
+  let t = mesmas.get(g);
+  if (!t) {
+    const porNome = new Map<string, string[]>();
+    for (const it of g.itens.values()) porNome.set(semAcento(it.name), [...(porNome.get(semAcento(it.name)) ?? []), it.code]);
+    t = new Map([...g.itens.values()].map((it) => [it.code, [...new Set([it.code, ...(it.equiv?.match(CODIGO_EM) ?? []), ...porNome.get(semAcento(it.name))!])]]));
+    mesmas.set(g, t);
+  }
+  return t.get(code) ?? [code];
 }
 
 export interface Candidata {
@@ -632,6 +658,52 @@ export function rankearOptativas(
   return out.sort((a, b) => b.pontos - a.pontos || a.code.localeCompare(b.code));
 }
 
+/** Uma sugestão saiu: a próxima pode continuar esta, com metade do peso, e outra do mesmo lugar vale menos. */
+function anotarSugestao(p: Pessoa, it: Item) {
+  p.escolhidas.add(it.code);
+  p.sugeridas.add(it.code);
+  const dep = it.code.slice(0, 3);
+  p.jaPorDep.set(dep, (p.jaPorDep.get(dep) ?? 0) + 1);
+  for (const c of codigosDe(it.pre)) if (p.escolhidas.has(c)) p.jaPorFonte.set(c, (p.jaPorFonte.get(c) ?? 0) + 1);
+}
+
+/**
+ * As `n` optativas que mais combinam com a pessoa entre as que ela já pode cursar, uma de cada vez: cada escolhida muda o
+ * peso das próximas, para não saírem todas do mesmo lugar. `extra` tira uma (null) ou soma pontos, com o motivo na frente.
+ */
+export function escolherOptativas(
+  g: Grade,
+  ent: Pick<EntradaPlano, "feitas" | "quero">,
+  ctx: ContextoSugestao,
+  onde: Parameters<typeof rankearOptativas>[3],
+  n: number,
+  extra: (it: Item) => { pontos: number; porque: string[] } | null,
+): Candidata[] {
+  const pessoa = pessoaDe(g, ent, ctx);
+  const ocupados = new Set(onde.ocupados);
+  const mais = new Map<string, { pontos: number; porque: string[] }>();
+  for (const c of rankearOptativas(g, ent, ctx, onde, pessoa)) {
+    const x = extra(g.itens.get(c.code)!);
+    if (x) mais.set(c.code, x);
+  }
+  const out: Candidata[] = [];
+  while (out.length < n && mais.size) {
+    let melhor: Candidata | null = null;
+    for (const [code, x] of mais) {
+      const c = pontuar(g, g.itens.get(code)!, pessoa, ctx, onde.chVaga ?? OPT_LIVRE_CH);
+      c.pontos += x.pontos;
+      c.porque = [...x.porque, ...c.porque];
+      if (!melhor || c.pontos > melhor.pontos || (c.pontos === melhor.pontos && c.code < melhor.code)) melhor = c;
+    }
+    out.push(melhor!);
+    const it = g.itens.get(melhor!.code)!;
+    anotarSugestao(pessoa, it);
+    for (const e of equivalentes(g, it.code)) ocupados.add(e);
+    for (const code of [...mais.keys()]) if (equivalentes(g, code).some((e) => ocupados.has(e))) mais.delete(code);
+  }
+  return out;
+}
+
 /** Os códigos e equivalentes de tudo o que já está feito, nas linhas das notas ou no plano. */
 export function ocupadosDe(g: Grade, codigos: Iterable<string>): Set<string> {
   const out = new Set<string>();
@@ -679,11 +751,7 @@ function preencherVagas(g: Grade, ent: EntradaPlano, semestres: Vaga[][], feitas
       resta -= it.ch;
       agora.add(it.code);
       for (const e of equivalentes(g, it.code)) ocupados.add(e);
-      pessoa.escolhidas.add(it.code); // a próxima vaga pode continuar esta, com metade do peso
-      pessoa.sugeridas.add(it.code);
-      const dep = it.code.slice(0, 3);
-      pessoa.jaPorDep.set(dep, (pessoa.jaPorDep.get(dep) ?? 0) + 1);
-      for (const c of codigosDe(it.pre)) if (pessoa.escolhidas.has(c)) pessoa.jaPorFonte.set(c, (pessoa.jaPorFonte.get(c) ?? 0) + 1);
+      anotarSugestao(pessoa, it);
     }
     for (const v of sem) antes.add(v.code);
   }

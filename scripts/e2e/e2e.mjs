@@ -2237,33 +2237,91 @@ if (only("party")) {
   await B.shot("party-horarios");
   // passo 2: limites
   await B.tap(`(b)=>b.offsetParent`, "[data-proximo]");
-  await B.waitFor(`document.querySelector("[data-teto-range]")`);
-  await B.ev(`(()=>{const el=document.querySelector("[data-teto-range]");Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(el,"240");el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));return true})()`);
-  check("party: 240 h no semestre aparecem como 16 h por semana, com a vibe", /16 h · normal/.test((await B.waitFor(`document.querySelector("[data-teto]")?.innerText.includes("16 h") && document.querySelector("[data-teto]").innerText || null`)) ?? ""));
+  await B.waitFor(`!!document.querySelector('[data-limite="horas"]')`);
+  const marcada = (id) => B.ev(`document.querySelector('[data-limite="${id}"] [aria-checked=true]')?.innerText ?? "nenhuma"`);
+  const teto = (h) => B.waitFor(`document.querySelector("[data-teto]")?.innerText.includes(${JSON.stringify(h)}) && document.querySelector("[data-teto]").innerText || null`);
+  check("party: as horas salvas de antes continuam (300 h = 20 h por semana)", (await marcada("horas")) === "20 h" && !!(await teto("20 h")), `${await marcada("horas")} ${await B.ev(`document.querySelector("[data-teto]")?.innerText`)}`);
+  await B.tap(`(b)=>b.dataset.v==="0"`, '[data-limite="horas"] button');
+  check("party: horas no automático são um semestre cheio da estrutura (390 h = 26 h)", !!(await teto("26 h")) && (await marcada("horas")) === "auto", await B.ev(`document.querySelector("[data-teto]")?.innerText`));
+  await B.tap(`(b)=>b.dataset.v==="600"`, '[data-limite="horas"] button');
+  check("party: sem limite de horas vai até o teto do SIGAA (480 h = 32 h)", !!(await teto("32 h")) && (await marcada("horas")) === "sem limite");
+  // mínimo e máximo de matérias não se contradizem: o último toque puxa o outro
+  await B.tap(`(b)=>b.dataset.v==="6"`, '[data-limite="semMin"] button');
+  await B.tap(`(b)=>b.dataset.v==="4"`, '[data-limite="semN"] button');
+  const puxou = [await marcada("semMin"), await marcada("semN")].join();
+  await B.tap(`(b)=>b.dataset.v==="7"`, '[data-limite="semMin"] button');
+  check("party: o mínimo de matérias acompanha o máximo, e o máximo acompanha o mínimo", puxou === "4,4" && (await marcada("semMin")) === "7" && (await marcada("semN")) === "7", `${puxou} → ${await marcada("semMin")},${await marcada("semN")}`);
+  for (const id of ["semMin", "semN"]) await B.tap(`(b)=>b.dataset.v==="livre"`, `[data-limite="${id}"] button`);
+  check("party: os dois voltam para auto e sem limite", (await marcada("semMin")) === "auto" && (await marcada("semN")) === "sem limite");
+  await B.tap(`(b)=>b.dataset.v==="240"`, '[data-limite="horas"] button');
+  check("party: 240 h no semestre aparecem como 16 h por semana, com a vibe", /16 h · normal/.test((await teto("16 h")) ?? ""));
   await B.tap(`(b)=>b.dataset.v==="2"`, '[data-limite="diaN"] button');
   await B.tap(`(b)=>b.dataset.v==="4"`, '[data-limite="diaH"] button');
   await B.tap(`(b)=>b.dataset.v==="dias"`, '[data-limite="estilo"] button');
   await sleep(200);
   await B.shot("party-limites");
   await semRolagem(B, "limites");
-  // passo 3: onde a galera deve estar, com quem dá cada matéria e quando
+  // passo 3: as matérias. Primeiro onde a galera deve estar; em qualquer uma, todos os professores e turmas
   await B.tap(`(b)=>b.offsetParent`, "[data-proximo]");
-  await B.waitFor(`document.querySelectorAll("[data-galera-materia]").length > 2 || null`);
+  await B.waitFor(`document.querySelectorAll("[data-galera] [data-materia-party]").length > 2 || null`);
   await sleep(300);
-  const gal = () => B.ev(`(()=>{const ms=[...document.querySelectorAll("[data-galera-materia]")];const a=ms.find(m=>m.querySelector("[aria-expanded=true]"));return {n:ms.length,aberta:a?.dataset.galeraMateria??null,abertas:ms.filter(m=>m.querySelector("[aria-expanded=true]")).length,quem:[...new Set([...document.querySelectorAll("[data-chance-de]")].map(x=>x.dataset.chanceDe))].sort().join(","),ps:[...document.querySelectorAll("[data-chance-de]")].map(x=>Number(x.dataset.p)),profs:a?a.querySelectorAll("[data-galera-professor] [data-gosto]").length:0,naTurma:document.querySelectorAll("[data-na-turma]").length,turmas:a?[...a.querySelectorAll("[data-galera-turma]")].map(x=>x.innerText.replace(/\\s+/g," ")):[]}})()`);
-  const g1 = await gal();
+  const gal = await B.ev(`(()=>{const ms=[...document.querySelectorAll("[data-galera] [data-materia-party]")];return {n:ms.length,abertas:ms.filter(m=>m.querySelector("[aria-expanded=true]")).length,quem:[...new Set([...document.querySelectorAll("[data-chance-de]")].map(x=>x.dataset.chanceDe))].sort().join(","),ps:[...document.querySelectorAll("[data-chance-de]")].map(x=>Number(x.dataset.p))}})()`);
   await B.shot("party-galera");
-  check("party: a lista da galera mostra só os outros, com a chance de 5 em 5", g1.quem === "Ana,Caio" && g1.ps.every((x) => x >= 5 && x <= 95 && x % 5 === 0), JSON.stringify(g1).slice(0, 300));
-  check("party: a primeira matéria já abre com professor, estrela e horário", g1.abertas === 1 && g1.profs > 0 && g1.naTurma > 0 && g1.turmas.length > 0 && g1.turmas.every((x) => /(manhã|tarde|noite|horário)/.test(x) && /T\d\d/.test(x)), JSON.stringify(g1.turmas).slice(0, 300));
-  await semRolagem(B, "galera");
-  await B.tap(`(b)=>b.offsetParent&&b.getAttribute("aria-expanded")==="false"`, "[data-galera-materia] > button");
-  await sleep(200);
-  const g2 = await gal();
-  check("party: abrir outra matéria fecha a anterior", g2.abertas === 1 && g2.aberta !== g1.aberta, `${g1.aberta} → ${g2.aberta}`);
-  await B.tap(`(b)=>b.offsetParent`, '[data-info="De onde sai a chance"]');
+  check("party: a lista da galera mostra só os outros, com a chance de 5 em 5", gal.quem === "Ana,Caio" && gal.abertas === 0 && gal.ps.every((x) => x >= 5 && x <= 95 && x % 5 === 0), JSON.stringify(gal).slice(0, 300));
+  await semRolagem(B, "matérias");
+  const { turmasPorCodigo } = await import(`${ROOT}/src/lib/horario.ts`);
+  const { opcoesDeTurma } = await import(`${ROOT}/src/lib/party.ts`);
+  const { turmas: todasTurmas } = await import(`${ROOT}/src/content/grade/turmas.ts`);
+  const { docentesDaTurma: quemDa } = await import(`${ROOT}/src/content/grade/docentes.ts`);
+  const porCod = turmasPorCodigo(todasTurmas);
+  /** O que falta na lista aberta de uma matéria, contra os dados: turma, professor ou horário. */
+  const faltaNaLista = async (P, onde) => {
+    const v = await P.ev(`(()=>{const u=document.querySelector(${JSON.stringify(`${onde} [data-turmas-de]`)});if(!u)return null;return {code:u.dataset.turmasDe,turmas:[...u.querySelectorAll("[data-turma-da]")].map(t=>[t.dataset.turmaDa,t.closest("[data-professor-da]").dataset.professorDa,t.innerText.replace(/\\s+/g," ")]),estrelas:u.querySelectorAll("[data-gosto]").length}})()`);
+    if (!v) return "nenhuma lista aberta";
+    const quer = opcoesDeTurma(porCod, v.code).map((o) => o.turma);
+    const erros = quer.filter((t) => !v.turmas.some((x) => x[0] === t)).map((t) => `falta a turma ${t}`);
+    if (v.turmas.length !== quer.length) erros.push(`${v.turmas.length} de ${quer.length} turmas`);
+    for (const [t, ids, texto] of v.turmas) {
+      const certo = quemDa[`${v.code}/${t}`] ?? [];
+      if (!t.includes("+") && certo.join() !== ids) erros.push(`${t}: ${ids} em vez de ${certo}`);
+      if (!/(manhã|tarde|noite|horário)/.test(texto)) erros.push(`${t} sem horário: ${texto}`);
+    }
+    return erros.length ? `${v.code}: ${erros.join("; ")}` : v;
+  };
+  await B.tap(`(b)=>b.offsetParent`, "[data-galera] [data-materia-party] > button");
   await sleep(250);
-  check("party: o botão de info diz de onde sai a chance", /alunos do C&T/.test((await B.ev(`document.querySelector("[data-info-aberto]")?.innerText`)) ?? ""));
-  await B.shot("party-galera-info");
+  const l1 = await faltaNaLista(B, "[data-galera]");
+  await B.shot("party-galera-aberta");
+  check("party: a matéria aberta mostra todos os professores e todas as turmas, com a estrela", typeof l1 === "object" && l1.estrelas > 0 && l1.turmas.length > 3, typeof l1 === "string" ? l1 : JSON.stringify(l1).slice(0, 200));
+  check("party: ao lado da turma aparece quem deve estar nela", (await B.ev(`document.querySelectorAll("[data-na-turma]").length`)) > 0);
+  // escolher uma turma ali vale como resposta; tocar de novo desfaz
+  const ajB = async () => JSON.parse(await B.ev(`localStorage.getItem("caderno:party:v1")`)).ajustes;
+  await B.tap(`(b)=>b.offsetParent`, "[data-galera] [data-escolher]");
+  await sleep(200);
+  const pegou = await B.ev(`(()=>{const b=document.querySelector("[data-escolher][aria-pressed=true]");return b?b.closest("[data-materia-party]").dataset.materiaParty+"/"+b.dataset.escolher:null})()`);
+  const guardada = (await ajB()).aceitas ?? {};
+  await B.shot("party-escolhida");
+  check("party: Quero na lista escolhe a turma e fica guardado", !!pegou && guardada[pegou.split("/")[0]] === pegou.split("/")[1], `${pegou} ${JSON.stringify(guardada)}`);
+  await B.tap(`(b)=>b.offsetParent`, "[data-escolher][aria-pressed=true]");
+  await sleep(200);
+  check("party: tocar de novo desfaz a escolha", Object.keys((await ajB()).aceitas ?? {}).length === 0, JSON.stringify(await ajB()));
+  // as outras listas e a busca
+  await B.tap(`(b)=>b.offsetParent`, '[data-aba="optativas"]');
+  const opt = await B.waitFor(`(()=>{const ms=[...document.querySelectorAll('[data-lista-materias="optativas"] > li')];return ms.length?{n:ms.length,codes:ms.map(m=>m.dataset.materiaParty),texto:ms[0].innerText}:null})()`);
+  const daGen = D.estruturas.generalista;
+  check("party: a lista de optativas sugere só optativas da estrutura, com o motivo", opt?.n >= 5 && opt.codes.every((c) => daGen.optativas.includes(c) && !daGen.obrigatorias.some((o) => o.code === c)) && /continua|departamento|obrigatória|libera|você marcou/.test(opt.texto), JSON.stringify(opt).slice(0, 300));
+  await B.shot("party-optativas");
+  await B.tap(`(b)=>b.offsetParent`, '[data-aba="obrigatorias"]');
+  const obr = await B.waitFor(`(()=>{const ms=[...document.querySelectorAll('[data-lista-materias="obrigatorias"] > li')];return ms.length?ms.map(m=>m.dataset.materiaParty):null})()`);
+  check("party: a lista de obrigatórias traz as que ela já pode pagar", obr?.length > 3 && obr.includes("ECT3302") && obr.every((c) => daGen.obrigatorias.some((o) => o.code === c)), String(obr));
+  await digitar(B, "[data-busca-party]", "calculo diferencial e integral i");
+  const bus = await B.waitFor(`(()=>{const ms=[...document.querySelectorAll('[data-lista-materias="busca"] > li')];return ms.length?ms.map(m=>[m.dataset.materiaParty,m.innerText]):null})()`);
+  check("party: a busca acha sem acento, e diz por que não dá para pagar o que ela já pagou", bus?.[0]?.[0] === "ECT3302" && /você já pagou/.test(bus.find((x) => x[0] === "ECT3207")?.[1] ?? ""), JSON.stringify(bus).slice(0, 300));
+  await digitar(B, "[data-busca-party]", "");
+  await B.tap(`(b)=>b.offsetParent`, '[data-info="Sobre estas listas"]');
+  await sleep(250);
+  check("party: o botão de info diz de onde saem as turmas e a chance", /SIGAA, consultado em \d\d\/\d\d\/\d{4}/.test((await B.ev(`document.querySelector("[data-info-aberto]")?.innerText`)) ?? "") && /alunos do C&T/.test((await B.ev(`document.querySelector("[data-info-aberto]")?.innerText`)) ?? ""));
+  await B.shot("party-materias-info");
   await B.tap(`(b)=>b.getAttribute("aria-label")==="Fechar"`, "[data-info-aberto] button");
   await sleep(200);
   // passo 4: perguntas. Aceita a primeira, pede outro professor na seguinte, desfaz e segue até acabar
@@ -2282,7 +2340,13 @@ if (only("party")) {
   await B.tap(`(b)=>b.offsetParent`, "[data-pergunta] [data-gosto]");
   await sleep(200);
   check("party: tocar de novo tira a estrela", (await estrela()) === "false", await estrela());
-  const ajB = async () => JSON.parse(await B.ev(`localStorage.getItem("caderno:party:v1")`)).ajustes;
+  // todos os professores e turmas também no cartão da pergunta
+  await B.tap(`(b)=>b.offsetParent`, "[data-ver-todas]");
+  await sleep(250);
+  const l2 = await faltaNaLista(B, "[data-pergunta]");
+  await B.shot("party-pergunta-todas");
+  check("party: no cartão da pergunta, Ver todas mostra todos os professores e turmas", typeof l2 === "object" && l2.code === q1.split("/")[0], typeof l2 === "string" ? l2 : l2.code);
+  await B.tap(`(b)=>b.offsetParent`, "[data-ver-todas]");
   // dedo nervoso: toques seguidos valem por uma resposta só, senão a pessoa aceitaria uma turma que nem viu
   for (let i = 0; i < 3; i++) await B.tap(`(b)=>b.offsetParent`, '[data-resposta="quero"]');
   const q2 = await B.waitFor(`(()=>{const x=document.querySelector("[data-pergunta]")?.dataset.pergunta;return x&&x!==${JSON.stringify(q1)}?x:null})()`);
@@ -2297,7 +2361,17 @@ if (only("party")) {
   await sleep(300);
   await B.tap(`(b)=>b.offsetParent`, "[data-desfazer]");
   check("party: desfazer volta à pergunta anterior", (await B.waitFor(`document.querySelector("[data-pergunta]")?.dataset.pergunta===${JSON.stringify(q2)}||null`)) === true && !(await ajB()).puladas, JSON.stringify(await ajB()));
-  for (let i = 0; i < 12 && !(await B.ev(`!!document.querySelector("[data-perguntas-fim]")`)); i++) {
+  await sleep(350);
+  const q3 = await perg();
+  await B.tap(`(b)=>b.offsetParent`, "[data-ver-todas]");
+  await sleep(200);
+  const outraT = await B.ev(`[...document.querySelectorAll("[data-pergunta] [data-escolher]")].map(b=>b.dataset.escolher).find(t=>t!==${JSON.stringify(q3?.split("/")[1])}) ?? null`);
+  if (outraT) {
+    await B.tap(`(b)=>b.dataset.escolher===${JSON.stringify(outraT)}`, "[data-pergunta] [data-escolher]");
+    await B.waitFor(`(()=>{const x=document.querySelector("[data-pergunta]")?.dataset.pergunta;return x!==${JSON.stringify(q3)}||null})()`);
+    check("party: escolher outra turma na lista do cartão responde a pergunta", (await ajB()).aceitas?.[q3.split("/")[0]] === outraT, `${q3} → ${outraT} ${JSON.stringify((await ajB()).aceitas)}`);
+  }
+  for (let i = 0; i < 14 && !(await B.ev(`!!document.querySelector("[data-perguntas-fim]")`)); i++) {
     await sleep(350);
     await B.tap(`(b)=>b.offsetParent`, i === 0 ? '[data-resposta="horario"],[data-resposta="quero"]' : '[data-resposta="quero"]');
     await sleep(500);
@@ -2309,7 +2383,7 @@ if (only("party")) {
   const salvo = JSON.parse(await B.ev(`localStorage.getItem("caderno:party:v1")`));
   check("party: os horários e o teto ficam guardados no navegador", salvo.chMax === 240 && !salvo.bloqueios.includes("2N1") && salvo.bloqueios.includes("3M1") === (antes === "true"), JSON.stringify(salvo));
   await B.tap(`(b)=>b.offsetParent`, "[data-pronto]");
-  check("party: depois de pronta, a lista da galera continua na tela de espera", !!(await B.waitFor(`document.querySelector("[data-estou-pronto]") && document.querySelectorAll("[data-galera-materia]").length > 2 || null`)));
+  check("party: depois de pronta, a lista da galera continua na tela de espera", !!(await B.waitFor(`document.querySelector("[data-estou-pronto]") && document.querySelectorAll("[data-galera] [data-materia-party]").length > 2 || null`)) && !(await B.ev(`!!document.querySelector("[data-escolher]")`)));
   await sleep(300); await B.shot("party-pronta");
   for (const P of [C, A]) await P.tap(`(b)=>b.offsetParent`, "[data-pular-tudo]"); // quem não quer responder fica pronto direto
   check("party: o host vê os três prontos", !!(await A.waitFor(`document.querySelectorAll("[data-pronto-de][data-ok]").length===3 || null`)));
@@ -2395,8 +2469,74 @@ if (only("party")) {
   await B.shot("party-fim");
   await B.tap(`(b)=>b.offsetParent`, "[data-voltar-lobby]");
   check("party: do fim volta ao lobby, sem a party fechada na lista", !!(await naTela(B, "lobby")) && !!(await B.waitFor(`!document.querySelector('[data-anuncio="Turma do fundão"]') && !!document.querySelector("[data-lobby-status]") || null`, 8000)));
-  check("party: sem erro de runtime nas três abas", errCount() === e0, errors.slice(e0).join(" || "));
-  for (const P of [A, B, C]) await P.fechar();
+  passo("sozinha");
+  // Dani sozinha, com quase todas as obrigatórias pagas: o site completa a semana com optativas, no automático
+  const E = await aba("Dani");
+  await E.go("/sobre", 800);
+  const gradeDani = grade("generalista", { ...ate("generalista", 3), DCO3001: "feita" });
+  gradeDani.linhas = [{ id: "1", code: "DCO3001", nome: "Sinais e Sistemas Lineares", ch: 60, nota: "9,1", situacao: "aprovado" }];
+  await E.ev(`localStorage.setItem("caderno:grade:v1", ${JSON.stringify(JSON.stringify(gradeDani))}); localStorage.setItem("caderno:party:v1", ${JSON.stringify(JSON.stringify({ apelido: "Dani", avatar: { e: "🦉", c: 1 }, bloqueios: [], chMax: 360 }))}); true`);
+  await E.go("/grade/party?rede=local");
+  await E.waitFor(`!!document.querySelector("[data-party-pronta]")`);
+  await tapSel(E, "[data-start]");
+  await naTela(E, "lobby"); await sleep(500);
+  await tapSel(E, "[data-criar]");
+  await naTela(E, "criar"); await sleep(500);
+  await tapSel(E, "[data-abrir]");
+  await naTela(E, "sala"); await sleep(600); // a tela ainda sobe por meio segundo, e o toque mira onde o botão estava
+  await tapSel(E, "[data-comecar]");
+  check("party: dá para começar sozinha", !!(await naTela(E, "horarios")));
+  await sleep(300);
+  await tapSel(E, '[data-ir-passo="limites"]');
+  const eT = await E.waitFor(`/26 h/.test(document.querySelector("[data-teto]")?.innerText ?? "") && document.querySelector('[data-limite="horas"] [aria-checked=true]')?.innerText || null`);
+  check("party: o padrão de antes (360 h) passa a ser o automático", eT === "auto", String(eT));
+  await E.tap(`(b)=>b.dataset.v==="6"`, '[data-limite="semMin"] button');
+  await tapSel(E, '[data-ir-passo="matérias"]');
+  const abasE = await E.waitFor(`(()=>{const a=[...document.querySelectorAll("[data-aba]")];return a.length?{abas:a.map(x=>x.dataset.aba).join(),n:document.querySelectorAll('[data-lista-materias="optativas"] > li').length||null}:null})()`);
+  check("party: sozinha, o passo de matérias existe e abre nas optativas", abasE?.abas === "optativas,obrigatorias" && abasE.n >= 5, JSON.stringify(abasE));
+  // escolher uma sugerida ali mesmo: ela fica no lugar, marcada, e a lista não pula
+  const listaE = () => E.ev(`[...document.querySelectorAll('[data-lista-materias="optativas"] > li')].map(l=>l.dataset.materiaParty)`);
+  const antesE = await listaE();
+  const segunda = '[data-lista-materias="optativas"] > li:nth-child(2)';
+  await tapSel(E, `${segunda} > button`);
+  await sleep(250);
+  await tapSel(E, `${segunda} [data-escolher]`);
+  await sleep(700);
+  const depoisE = await listaE();
+  check("party: a optativa escolhida continua no mesmo lugar da lista, marcada", depoisE.slice(0, antesE.length).join() === antesE.join() && /você escolheu esta/.test(await E.ev(`document.querySelector(${JSON.stringify(segunda)}).innerText`)) && (await E.ev(`!!document.querySelector(${JSON.stringify(`${segunda} [data-escolher][aria-pressed=true]`)})`)), `${antesE} → ${depoisE}`);
+  await tapSel(E, `${segunda} [data-escolher][aria-pressed=true]`);
+  await sleep(500);
+  check("party: tirar a escolha também não mexe na ordem", (await listaE()).slice(0, antesE.length).join() === antesE.join() && !/você escolheu/.test(await E.ev(`document.querySelector(${JSON.stringify(segunda)}).innerText`)), String(await listaE()));
+  await tapSel(E, '[data-ir-passo="perguntas"]');
+  const pergE = () => E.ev(`(()=>{const p=document.querySelector("[data-pergunta]");return p?{id:p.dataset.pergunta,sugerida:/optativa sugerida/i.test(p.innerText),porque:document.querySelector("[data-porque]")?.innerText??""}:null})()`);
+  await E.waitFor(`!!document.querySelector("[data-pergunta]")`);
+  const sugeridasE = [];
+  for (let i = 0; i < 14 && !(await E.ev(`!!document.querySelector("[data-perguntas-fim]")`)); i++) {
+    await sleep(450);
+    const p = await pergE();
+    if (!p) break;
+    if (p.sugerida) sugeridasE.push(p);
+    if (sugeridasE.length === 1 && p.sugerida) { await E.shot("party-optativa-sugerida"); await tapSel(E, '[data-resposta="depois"]'); }
+    else if (sugeridasE.length >= 2 && p.sugerida) { await tapSel(E, "[data-pronto]"); break; } // a última fica sem resposta, só sugerida
+    else await tapSel(E, '[data-resposta="quero"]');
+    await E.waitFor(`(()=>{const x=document.querySelector("[data-pergunta]")?.dataset.pergunta;return x!==${JSON.stringify(p.id)}||null})()`);
+  }
+  check("party: o site sugere optativa com o motivo, e recusar traz outra", sugeridasE.length === 2 && sugeridasE.every((s) => s.porque.length > 5) && sugeridasE[0].id.split("/")[0] !== sugeridasE[1].id.split("/")[0], JSON.stringify(sugeridasE));
+  await E.waitFor(`!!document.querySelector("[data-rodar]")`);
+  await sleep(500);
+  await tapSel(E, "[data-rodar]");
+  check("party: sozinha, rodar vai direto à semana", !!(await naTela(E, "semana", 20000)));
+  await sleep(900); await E.shot("party-semana-dani");
+  const semE = await E.ev(`(()=>{const li=[...document.querySelectorAll("[data-escolha]")];return {n:li.length,sugeridas:li.filter(x=>/optativa sugerida/.test(x.innerText)).map(x=>x.dataset.escolha),resumo:document.querySelector("[data-semana-resumo]")?.innerText}})()`);
+  const horasE = /(\d+) h de (\d+) h/.exec(semE?.resumo ?? "");
+  check("party: a semana chega ao mínimo de 6 matérias, dentro das horas, e diz o que foi sugerido", semE?.n >= 6 && semE.sugeridas.length >= 1 && !semE.sugeridas.includes(sugeridasE[0]?.id) && horasE && Number(horasE[1]) <= Number(horasE[2]), JSON.stringify(semE));
+  await semRolagem(E, "semana de quem está sozinha");
+  const salvoE = JSON.parse(await E.ev(`localStorage.getItem("caderno:party:v1")`));
+  check("party: as sugestões não ficam guardadas, só o que ela respondeu", salvoE.ajustes?.sugeridas === undefined && salvoE.ajustes?.puladas?.length === 1 && salvoE.chMax === 0, JSON.stringify(salvoE.ajustes));
+  await tapSel(E, "[data-sair]");
+  await naTela(E, "lobby");
+  check("party: sem erro de runtime nas quatro abas", errCount() === e0, errors.slice(e0).join(" || "));
+  for (const P of [A, B, C, E]) await P.fechar();
   browserWs.close();
 }
 

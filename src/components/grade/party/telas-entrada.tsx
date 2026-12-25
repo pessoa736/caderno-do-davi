@@ -169,7 +169,7 @@ export function CartaoPerfil({
           marcar na Grade
         </Link>
       </p>
-      {resumo.pagas + resumo.pagando === 0 && <p className="mt-1 text-xs text-[#8d816c]">Sem nada marcado, o jogo supõe que você vai começar do 1º semestre.</p>}
+      {resumo.pagas + resumo.pagando === 0 && <p className="mt-1 text-xs text-[#a99c84]">Sem nada marcado, o jogo supõe que você vai começar do 1º semestre.</p>}
     </div>
   );
 }

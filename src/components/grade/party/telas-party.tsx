@@ -11,8 +11,10 @@ import { Info } from "@/components/ui/info";
 import { PassoLimites, PassoPerguntas } from "./agenda";
 import { LIMITE_JOGADORES, TODAS_AULAS, type EstadoPub, type JogadorPub, type PessoaSemana } from "@/lib/party-jogo";
 import { svgDaSemana } from "@/lib/party-imagem";
+import { escolherTurma } from "@/lib/party-materias";
+import type { Sugestao } from "@/lib/party-optativas";
 import { mandarImagem, svgParaPng } from "@/lib/svg-png";
-import { DevemEstar, ListaGalera, PassoGalera } from "./galera";
+import { ListaGalera, PassoMaterias } from "./materias";
 import { Avatar, AvatarDe, Botao, Confete, corDe, CORES, Hud, mola, molaMole, sigla, Tela, Titulo } from "./ui";
 
 const DIAS = [
@@ -247,7 +249,7 @@ function GradePintar({ livres, cor, travada, aoMudar }: { livres: Set<string>; c
 function Linha({ a, livres, cor }: { a: string; livres: Set<string>; cor: string }) {
   return (
     <>
-      <span className={cn("self-center font-mono text-[10px] text-[#8d816c]", (a === "T1" || a === "N1") && "mt-1.5")}>{a}</span>
+      <span className={cn("self-center font-mono text-[10px] text-[#a99c84]", (a === "T1" || a === "N1") && "mt-1.5")}>{a}</span>
       {DIAS.map((d) => {
         const b = d.d + a;
         const on = livres.has(b);
@@ -268,9 +270,10 @@ function Linha({ a, livres, cor }: { a: string; livres: Set<string>; cor: string
   );
 }
 
-type Passo = "horários" | "limites" | "galera" | "perguntas";
+type Passo = "horários" | "limites" | "matérias" | "perguntas";
+const PASSOS: Passo[] = ["horários", "limites", "matérias", "perguntas"];
 
-/** Fase 1: quando estou livre, quanto aguento, onde a galera deve estar e as perguntas sobre as turmas sugeridas. */
+/** Fase 1: quando estou livre, quanto aguento, as matérias com quem dá cada uma e as perguntas sobre as turmas sugeridas. */
 export function TelaHorarios({
   estado,
   meuId,
@@ -278,6 +281,8 @@ export function TelaHorarios({
   motor,
   lim,
   perfil,
+  horas,
+  sugestoes,
   pronto,
   aoMudar,
   aoPronto,
@@ -290,13 +295,15 @@ export function TelaHorarios({
   motor: Contexto;
   lim: { inicio: string; fim: string } | null;
   perfil: PerfilParty;
+  horas: { escolhido: number; sigaa: number }; // o que a pessoa escolheu (0 = auto) e o teto do SIGAA; o número que vale está no perfil
+  sugestoes: Sugestao[] | null;
   pronto: boolean;
   aoMudar: (p: { bloqueios?: string[]; chMax?: number; ajustes?: Ajustes }) => void;
   aoPronto: (p: boolean) => void;
   aoRodar: () => void;
   aoSair: () => void;
 }) {
-  const [escolhido, setPasso] = useState<Passo>("horários");
+  const [passo, setPasso] = useState<Passo>("horários");
   const [semPerguntas, setSemPerguntas] = useState(false);
   const { bloqueios, chMax } = perfil;
   const ajustes = perfil.ajustes ?? {};
@@ -310,21 +317,19 @@ export function TelaHorarios({
   const mudarLivres = (n: Set<string>) => aoMudar({ bloqueios: TODAS_AULAS.filter((b) => !n.has(b)) });
   // sozinho não há galera para procurar; e um host com o site antigo aberto não manda as chances
   const comGalera = estado.jogadores.length > 1 && estado.chances !== undefined;
-  const passos: Passo[] = comGalera ? ["horários", "limites", "galera", "perguntas"] : ["horários", "limites", "perguntas"];
-  const n = passos.includes(escolhido) ? passos.indexOf(escolhido) : passos.length - 1;
-  const passo = passos[n];
-  const ultimo = n === passos.length - 1;
+  const n = PASSOS.indexOf(passo);
+  const ultimo = n === PASSOS.length - 1;
   const ir = (p: Passo) => {
     setPasso(p);
     window.scrollTo({ top: 0 });
   };
-  const daGalera = { estado, meuApelido: eu?.apelido ?? "", motor, lim, perfil };
+  const comum = { estado, meuApelido: eu?.apelido ?? "", motor, lim, perfil };
   return (
     <Tela id="horarios">
       <Cabecalho estado={estado} hud={`fase 1 · ${pronto ? "pronto" : passo}`} />
       {!pronto && (
-        <ol className={cn("grid gap-2", comGalera ? "grid-cols-4" : "grid-cols-3")} aria-label="Passos" data-passo={passo}>
-          {passos.map((t, i) => (
+        <ol className="grid grid-cols-4 gap-2" aria-label="Passos" data-passo={passo}>
+          {PASSOS.map((t, i) => (
             <li key={t}>
               <button type="button" aria-current={i === n ? "step" : undefined} disabled={livres.size === 0} onClick={() => ir(t)} className="w-full space-y-1 py-1 text-left disabled:opacity-50" data-ir-passo={t}>
                 <span className={cn("block h-1.5 rounded-full", i <= n ? "bg-[#e6a93f]" : "bg-[#3a342a]")} />
@@ -380,15 +385,15 @@ export function TelaHorarios({
           </p>
         </>
       ) : passo === "limites" ? (
-        <PassoLimites chMax={chMax} vibe={vibe(chMax)} ajustes={ajustes} travada={false} aoMudar={aoMudar} />
-      ) : passo === "galera" ? (
-        <PassoGalera {...daGalera} />
+        <PassoLimites chMax={chMax} escolhido={horas.escolhido} sigaa={horas.sigaa} vibe={vibe(chMax)} ajustes={ajustes} travada={false} aoMudar={aoMudar} />
+      ) : passo === "matérias" ? (
+        <PassoMaterias {...comum} sugestoes={sugestoes ?? []} comGalera={comGalera} aoEscolher={(code, turma) => aoMudar({ ajustes: escolherTurma(ajustes, code, turma) })} />
       ) : (
-        <PassoPerguntas motor={motor} lim={lim} perfil={perfil} aoMudar={(a) => aoMudar({ ajustes: a })} aoAcabar={setSemPerguntas} galera={(q) => <DevemEstar estado={estado} meuApelido={daGalera.meuApelido} code={q.code} turma={q.turma} />} />
+        <PassoPerguntas {...comum} sugestoes={sugestoes} aoMudar={(a) => aoMudar({ ajustes: a })} aoAcabar={setSemPerguntas} />
       )}
 
       {!pronto && !ultimo && (
-        <Botao onClick={() => ir(passos[n + 1])} disabled={livres.size === 0} data-proximo>
+        <Botao onClick={() => ir(PASSOS[n + 1])} disabled={livres.size === 0} data-proximo>
           Próximo ▸
         </Botao>
       )}
@@ -422,7 +427,7 @@ export function TelaHorarios({
       {pronto && comGalera && (
         <div className="space-y-2">
           <Hud>onde a galera deve estar</Hud>
-          <ListaGalera {...daGalera} />
+          <ListaGalera {...comum} />
         </div>
       )}
       <Botao variante="fantasma" onClick={aoSair} data-sair>
@@ -457,7 +462,7 @@ function MiniSemana({ blocos, cor }: { blocos: string[]; cor: string }) {
 function MiniLinha({ a, set, cor }: { a: string; set: Set<string>; cor: string }) {
   return (
     <>
-      <span className="font-mono text-[9px] leading-[14px] text-[#8d816c]">{a}</span>
+      <span className="font-mono text-[9px] leading-[14px] text-[#a99c84]">{a}</span>
       {DIAS.map((d, i) => (
         <motion.span
           key={d.d}
@@ -724,7 +729,7 @@ function SemanaDe({ pessoa, estado }: { pessoa: PessoaSemana; estado: EstadoPub 
             <span className="min-w-0 flex-1">
               <span className="block font-semibold leading-snug">{e.name}</span>
               <span className="block text-xs text-[#a99c84]">
-                Turma {e.turma} · {e.horario} · {e.ch} h
+                Turma {e.turma} · {e.horario} · {e.ch} h{e.sugerida && <span className="text-[#e6a93f]"> · optativa sugerida</span>}
               </span>
               <Professores code={e.code} turma={e.turma} />
               {e.juntos.length > 0 && (
@@ -770,7 +775,7 @@ function LinhaSemana({
 }) {
   return (
     <>
-      <span className="self-center font-mono text-[10px] text-[#8d816c]">{a}</span>
+      <span className="self-center font-mono text-[10px] text-[#a99c84]">{a}</span>
       {DIAS.map((d, di) => {
         const e = porBloco.get(d.d + a);
         return (

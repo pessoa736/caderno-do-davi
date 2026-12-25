@@ -3,16 +3,15 @@ import { useEffect, useMemo, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { Info } from "@/components/ui/info";
 import { cn } from "@/lib/utils";
-import { entradasDosPerfis, outrasEstruturas, planejar, satisfaz, PERFIS, type ContextoSugestao, type EntradaPlano, type Grade, type Item, type PerfilRitmo, type Plano as PlanoT, type Vaga } from "@/lib/grade";
+import { contextoDasLinhas, entradasDosPerfis, planejar, satisfaz, PERFIS, type EntradaPlano, type Grade, type Item, type PerfilRitmo, type Plano as PlanoT, type Vaga } from "@/lib/grade";
 import { marcar, setGrade, type GradeState, type Marca } from "@/lib/grade-store";
 import { situacaoDoSemestre } from "@/lib/horario";
 import { encaixe, turmasNoPlano } from "@/lib/plano-turmas";
+import { semAcento } from "@/lib/texto";
 import { estruturas } from "@/content/grade/dados";
 import { MarcaBotoes } from "./comum";
 import type { Destino } from "./comeco";
 import { br, carregarTurmas, hojeIso, type DadosTurmas } from "./turmas";
-
-const semAcento = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 /**
  * Um passo do plano. Com `resumo`, o passo pode ficar recolhido: a linha do resumo diz o essencial, e o resto abre num
@@ -331,18 +330,7 @@ export function Plano({ g, st, destino }: { g: Grade; st: GradeState; destino?: 
     return { feitas: [...de("feita"), ...(contar ? de("cursando") : [])], quero: [...de("quero"), ...(contar ? [] : de("cursando"))], ...abertas };
   }, [marcas, contar, abertas]);
   // o que o site sabe de você para sugerir optativas: as médias das linhas dos índices e as obrigatórias da outra estrutura
-  const ctx: ContextoSugestao = useMemo(() => {
-    const notas: Record<string, number> = {};
-    const nomes: Record<string, string> = {};
-    for (const l of st.linhas) {
-      if (!l.code || l.situacao !== "aprovado") continue;
-      const n = Number(l.nota.replace(",", "."));
-      if (l.nota.trim() && Number.isFinite(n)) notas[l.code] = n;
-      nomes[l.code] = l.nome;
-    }
-    const outras = outrasEstruturas(Object.values(estruturas), g.estrutura);
-    return { notas, outras, nomes };
-  }, [st.linhas, g]);
+  const ctx = useMemo(() => contextoDasLinhas(st.linhas, Object.values(estruturas), g.estrutura), [st.linhas, g]);
   // os perfis dependem uns dos outros, porque cada um tenta terminar depois do mais pesado, então saem todos juntos
   const porPerfil = useMemo(() => {
     if (!pode) return null;

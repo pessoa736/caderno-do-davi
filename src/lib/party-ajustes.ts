@@ -11,16 +11,20 @@ export interface Ajustes {
   diaN?: number; // máximo de matérias num dia
   diaH?: number; // máximo de horas de aula num dia (cada aula da grade conta 1 h)
   semN?: number; // máximo de matérias numa semana
+  semMin?: number; // mínimo de matérias no semestre
   estilo?: Estilo;
   aceitas?: Record<string, string>; // code → turma que a pessoa quis
   rejeitadas?: string[]; // "code/turma" que a pessoa não quer
   puladas?: string[]; // matérias que a pessoa não quer pagar agora
+  soMinhas?: true; // só as optativas que ela marcou ou escolheu: o site não sugere outras
+  sugeridas?: string[]; // as que o site sugere a ela, da que mais combina para a que menos (party-optativas.ts)
 }
 
-export const FAIXA = { diaN: [1, 6], diaH: [2, 12], semN: [1, 12] } as const;
+export const FAIXA = { diaN: [1, 6], diaH: [2, 12], semN: [1, 12], semMin: [1, 12] } as const;
 const CODE = /^[A-Z]{3}\d{4}(\.\d)?$/;
 const TURMA = /^\d\d[A-Z]?(\+\d\d[A-Z]?){0,3}$/;
 const MAX_LISTA = 200;
+export const MAX_SUGERIDAS = 20;
 
 const obj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const chaveOk = (s: unknown): s is string => {
@@ -33,11 +37,13 @@ const chaveOk = (s: unknown): s is string => {
 export function limparAjustes(v: unknown): Ajustes {
   const out: Ajustes = {};
   if (!obj(v)) return out;
-  for (const k of ["diaN", "diaH", "semN"] as const) {
+  for (const k of ["diaN", "diaH", "semN", "semMin"] as const) {
     const x = v[k];
     if (Number.isInteger(x) && (x as number) >= FAIXA[k][0] && (x as number) <= FAIXA[k][1]) out[k] = x as number;
   }
+  if (out.semMin !== undefined && out.semN !== undefined && out.semMin > out.semN) out.semMin = out.semN;
   if (ESTILOS.includes(v.estilo as Estilo)) out.estilo = v.estilo as Estilo;
+  if (v.soMinhas === true) out.soMinhas = true;
   if (obj(v.aceitas)) {
     const a = Object.entries(v.aceitas).filter((e): e is [string, string] => CODE.test(e[0]) && typeof e[1] === "string" && TURMA.test(e[1])).slice(0, MAX_LISTA);
     if (a.length) out.aceitas = Object.fromEntries(a);
@@ -46,9 +52,10 @@ export function limparAjustes(v: unknown): Ajustes {
     const r = [...new Set(v.rejeitadas.filter(chaveOk))].slice(0, MAX_LISTA);
     if (r.length) out.rejeitadas = r;
   }
-  if (Array.isArray(v.puladas)) {
-    const p = [...new Set(v.puladas.filter((x): x is string => typeof x === "string" && CODE.test(x)))].slice(0, MAX_LISTA);
-    if (p.length) out.puladas = p;
+  for (const [k, max] of [["puladas", MAX_LISTA], ["sugeridas", MAX_SUGERIDAS]] as const) {
+    const l = v[k];
+    const p = Array.isArray(l) ? [...new Set(l.filter((x): x is string => typeof x === "string" && CODE.test(x)))].slice(0, max) : [];
+    if (p.length) out[k] = p;
   }
   return out;
 }
@@ -107,16 +114,17 @@ export function estoura(a: Ajustes | undefined, turmas: { periodos: Periodo[] }[
 
 const ORDEM: Record<string, number> = { M: 0, T: 6, N: 12 };
 export const DIA_LEVE = 4; // até aqui um dia é leve
+export const DIA_CHEIO = 8; // e daqui em diante é cheio demais, menos para quem pediu para ir menos dias
 
 /** Pontos por dia livre em cada estilo; o equilibrado é o peso que a party sempre teve. */
 export const pesoDiaLivre = (e: Estilo | undefined): number => (e === "dias" ? 8 : e === "leve" ? 0 : 3);
 
-/** Desconto (zero ou negativo) do estilo: aulas além de 4 no dia, ou aulas vagas entre a primeira e a última do dia. */
+/** Desconto (zero ou negativo) do estilo: aulas além de 8 no dia (4 no leve), e aulas vagas entre a primeira e a última. */
 export function pontosEstilo(e: Estilo | undefined, turmas: { periodos: Periodo[] }[]): number {
-  if (e !== "leve" && e !== "janela") return 0;
+  if (e === "dias") return 0;
   const porDia: Record<string, Set<number>> = {};
   for (const t of turmas) for (const p of t.periodos) for (const b of p.blocos) (porDia[b[0]] ??= new Set()).add(ORDEM[b[1]] + Number(b.slice(2)));
   let soma = 0;
-  for (const s of Object.values(porDia)) soma += e === "leve" ? Math.max(0, s.size - DIA_LEVE) : Math.max(...s) - Math.min(...s) + 1 - s.size;
+  for (const s of Object.values(porDia)) soma += Math.max(0, s.size - (e === "leve" ? DIA_LEVE : DIA_CHEIO)) + (e === "janela" ? Math.max(...s) - Math.min(...s) + 1 - s.size : 0);
   return -1.5 * soma;
 }

@@ -12,9 +12,8 @@
 // Com isso o motor sorteia 300 semestres possíveis da pessoa, sem choque, dentro dos horários, do teto e dos limites
 // dela, e conta em quantos cada matéria e cada turma aparecem. Mesmo perfil, mesmo sorteio: o número não fica pulando.
 import { docentesDe, notaPuxada } from "./docentes.ts";
-import { choque, type Periodo } from "./horario.ts";
 import { estoura, temLimite } from "./party-ajustes.ts";
-import { candidatas, feitasDe, opcoesDeTurma, porQueNao, type Contexto, type PerfilParty } from "./party.ts";
+import { candidatas, feitasDe, porQueNao, type Contexto, type PerfilParty } from "./party.ts";
 import { satisfaz } from "./grade.ts";
 
 export interface ModeloChances {
@@ -86,21 +85,20 @@ export function chancesDe(ctx: Contexto, m: ModeloChances, p: PerfilParty, sorte
   const obr = chancesObrigatorias(ctx, m, p);
   const gosta = new Set(p.professores ?? []);
   const b = ctx.docentes;
-  let total = 0;
-  const cs = candidatas(ctx, p).lista.map((c) => {
+  // sugestão do site não conta: não há dado de quem segue uma, e o que a pessoa aceitar passa a ser escolha dela
+  const { lista, batem } = candidatas(ctx, p);
+  const cs = lista.map((c) => {
     const aceita = c.opcoes.filter((o) => o.turma === p.ajustes?.aceitas?.[c.code]);
     const opcoes = (aceita.length ? aceita : c.opcoes).map((o) => {
       const ids = b ? docentesDe(b, c.code, o.turma) : [];
       const nota = ids.length ? ids.reduce((a, id) => a + notaPuxada(b!.docentes[id], b!.media), 0) / ids.length - b!.media : 0;
-      return { ...o, n: total++, peso: Math.exp(m.nota * nota + (ids.some((id) => gosta.has(id)) ? ESTRELA : 0)), vezes: 0 };
+      return { ...o, peso: Math.exp(m.nota * nota + (ids.some((id) => gosta.has(id)) ? ESTRELA : 0)), vezes: 0 };
     });
     return { code: c.code, ch: c.ch, co: c.co, opcoes, p: aceita.length ? ACEITA : c.motivo === "quero" ? QUERO : (obr.get(c.code) ?? 0) };
   });
   type Op = (typeof cs)[number]["opcoes"][number];
-  // choque entre cada par de turmas, calculado uma vez só
-  const par = new Int8Array(total * total);
-  const batem = (x: Op, y: Op) => (par[x.n * total + y.n] ||= choque(x.periodos, y.periodos).length ? 2 : 1) === 2;
-  const sorte = sorteador(JSON.stringify([p.estrutura, p.marcas, p.bloqueios, p.chMax, p.contarCursando, p.professores, p.ajustes]));
+  const { sugeridas: _s, ...ajustes } = p.ajustes ?? {};
+  const sorte = sorteador(JSON.stringify([p.estrutura, p.marcas, p.bloqueios, p.chMax, p.contarCursando, p.professores, ajustes]));
   const limitado = temLimite(p.ajustes);
   for (let k = 0; k < sorteios; k++) {
     // quem entra neste semestre, e em que ordem escolhe horário: a mais provável costuma escolher primeiro
@@ -136,78 +134,4 @@ export function chancesDe(ctx: Contexto, m: ModeloChances, p: PerfilParty, sorte
     ])
     .filter((x) => x[1] >= CHANCE_MINIMA)
     .sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
-}
-
-// ---------------------------------------------------------------- a lista na tela de cada um
-
-export interface Provavel {
-  apelido: string;
-  p: number;
-}
-export interface TurmaGalera {
-  turma: string;
-  periodos: Periodo[];
-  quem: Provavel[]; // quem deve estar nesta turma
-  cabe: boolean; // nos horários livres de quem está olhando
-}
-export interface MateriaGalera {
-  code: string;
-  name: string;
-  ch: number;
-  quem: Provavel[];
-  porque: string | null; // por que quem está olhando não pode pagar (texto de porQueNao), ou null
-  quero: boolean; // ela pode, mas é optativa que não está marcada como Quero
-  professores: { ids: string[]; turmas: TurmaGalera[] }[]; // quem dá a matéria, com as turmas de cada um
-}
-
-const soma = (q: Provavel[]) => q.reduce((a, x) => a + x.p, 0);
-const porChance = (a: Provavel, b: Provavel) => b.p - a.p || a.apelido.localeCompare(b.apelido, "pt-BR");
-
-/**
- * As matérias em que alguém da party (fora eu) tem chance alta de estar, com quem dá cada uma e quando. Primeiro as que
- * eu também posso pagar; em cada grupo, as com mais gente esperada.
- */
-export function galera(ctx: Contexto, eu: PerfilParty, meuApelido: string, chances: ChancesDe[], alta = CHANCE_ALTA): MateriaGalera[] {
-  const por = new Map<string, { quem: Provavel[]; turmas: Map<string, Provavel[]> }>();
-  for (const { a, m } of chances) {
-    if (a === meuApelido) continue;
-    for (const [code, p, turmas] of m) {
-      const x = por.get(code) ?? { quem: [], turmas: new Map<string, Provavel[]>() };
-      x.quem.push({ apelido: a, p });
-      for (const [t, pt] of turmas) x.turmas.set(t, [...(x.turmas.get(t) ?? []), { apelido: a, p: pt }]);
-      por.set(code, x);
-    }
-  }
-  const nome = (code: string) => [eu.estrutura, ...ctx.grades.keys()].map((e) => ctx.grades.get(e)?.itens.get(code)).find(Boolean);
-  const bloqueio: Periodo[] = [{ blocos: eu.bloqueios, inicio: "0000-00-00", fim: "9999-99-99" }];
-  const out: MateriaGalera[] = [];
-  for (const [code, x] of por) {
-    const it = nome(code);
-    if (!it || !x.quem.some((q) => q.p >= alta)) continue;
-    const grupos = new Map<string, { ids: string[]; turmas: TurmaGalera[] }>();
-    for (const o of opcoesDeTurma(ctx.turmas, code)) {
-      const ids = ctx.docentes ? docentesDe(ctx.docentes, code, o.turma) : [];
-      const g = grupos.get(ids.join()) ?? { ids, turmas: [] };
-      g.turmas.push({ turma: o.turma, periodos: o.periodos, quem: (x.turmas.get(o.turma) ?? []).sort(porChance), cabe: choque(bloqueio, o.periodos).length === 0 });
-      grupos.set(ids.join(), g);
-    }
-    // "não marcou Quero" esconde o resto: pergunta de novo como se tivesse marcado, para não prometer o que falta requisito
-    let porque = porQueNao(ctx, eu, code);
-    const quero = porque === "não marcou Quero";
-    if (quero) porque = porQueNao(ctx, { ...eu, marcas: { ...eu.marcas, [code]: "quero" } }, code);
-    const nota = (ids: string[]) => Math.max(0, ...ids.map((id) => ctx.docentes?.docentes[id]?.nota ?? 0));
-    const gente = (g: { turmas: TurmaGalera[] }) => g.turmas.reduce((a, t) => a + soma(t.quem), 0);
-    out.push({
-      code,
-      name: it.name,
-      ch: it.ch,
-      quem: x.quem.sort(porChance),
-      porque,
-      quero: quero && porque === null,
-      professores: [...grupos.values()]
-        .map((g) => ({ ...g, turmas: g.turmas.sort((a, b) => soma(b.quem) - soma(a.quem) || Number(b.cabe) - Number(a.cabe) || a.turma.localeCompare(b.turma)) }))
-        .sort((a, b) => gente(b) - gente(a) || nota(b.ids) - nota(a.ids)),
-    });
-  }
-  return out.sort((a, b) => Number(a.porque !== null) - Number(b.porque !== null) || soma(b.quem) - soma(a.quem) || a.name.localeCompare(b.name, "pt-BR"));
 }

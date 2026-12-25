@@ -116,7 +116,7 @@ export function Campo({ rotulo, dica, ...p }: ComponentProps<"input"> & { rotulo
       <input
         {...p}
         className={cn(
-          "block h-12 w-full rounded-xl border border-[#3a342a] bg-[#0f0d0a] px-3 text-base text-[#f1e6d0] outline-none placeholder:text-[#6f6554] focus:border-[#e6a93f]",
+          "block h-12 w-full rounded-xl border border-[#3a342a] bg-[#0f0d0a] px-3 text-base text-[#f1e6d0] outline-none placeholder:text-[#8d816c] focus:border-[#e6a93f]",
           p.className,
         )}
       />

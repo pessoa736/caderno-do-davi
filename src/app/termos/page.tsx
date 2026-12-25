@@ -164,7 +164,7 @@ export default function Termos() {
           </li>
           <li>
             O que vai para a party: apelido, avatar, estrutura, os horários livres e o teto de horas. As marcas da Grade (paga, pagando,
-            quero), os professores de que você gosta, os seus limites e as respostas às perguntas vão só para quem criou a party, que roda a conta; os outros veem quantas matérias você pagou, a chance estimada de você pagar cada matéria e, no fim, a grade que saiu e por que você ficou de fora de uma turma (por exemplo, "preferiu outra turma" ou o seu limite por dia).
+            quero), os professores de que você gosta, os seus limites, as respostas às perguntas e os códigos das optativas sugeridas a você vão só para quem criou a party, que roda a conta. As suas notas não vão: a sugestão é calculada no seu navegador. Os outros veem quantas matérias você pagou, a chance estimada de você pagar cada matéria e, no fim, a grade que saiu e por que você ficou de fora de uma turma (por exemplo, "preferiu outra turma" ou o seu limite por dia).
             Uma party aberta aparece no lobby, com o nome e quantas pessoas tem, para quem estiver no lobby naquela hora. O convite leva o
             código da sala depois do <code>#</code>, que não vai para servidor nenhum; a senha, quando há, não vai no convite.
           </li>

@@ -1,7 +1,9 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { lerGradeSalva, useGrade } from "@/lib/grade-store";
+import { contextoDasLinhas } from "@/lib/grade";
+import { lerGradeSalva, useGrade, type GradeState } from "@/lib/grade-store";
+import { sugerirOptativas, type Sugestao } from "@/lib/party-optativas";
 import { semRespostas } from "@/lib/party-perguntas";
 import { lerParty, setParty, useParty, type PartyState } from "@/lib/party-store";
 import { chances } from "@/content/grade/chances";
@@ -9,7 +11,8 @@ import { componentes, estruturas } from "@/content/grade/dados";
 import { docentes, docentesConsulta, docentesDaTurma } from "@/content/grade/docentes";
 import { turmas, turmasConsulta } from "@/content/grade/turmas";
 import { limitesDoSemestre, turmasPorCodigo } from "@/lib/horario";
-import { montarContexto, type PerfilParty } from "@/lib/party";
+import { montarContexto, tetoDeHoras, type PerfilParty } from "@/lib/party";
+import { CHANCE_ALTA } from "@/lib/party-chances";
 import { limparApelido } from "@/lib/party-link";
 import { lerConvite, REACOES, type Anuncio, type Avatar as AvatarT, type EstadoPub } from "@/lib/party-jogo";
 import { abrirVitrine, criarParty, entrarParty, type JogoCtx, type Sessao, type Visao, type VisaoVitrine, type Vitrine } from "@/lib/party-sessao";
@@ -111,14 +114,21 @@ function jogoCtx(): JogoCtx {
   return ctxCache;
 }
 
-/** O meu perfil agora, lido das duas stores (não do render, que pode estar velho num callback). */
+/** O perfil como está nas duas stores. O teto de horas em número e as sugestões dependem do motor e entram depois. */
+const perfilSalvo = (p: PartyState, g: GradeState): Omit<PerfilParty, "chMax"> => ({ apelido: limparApelido(p.apelido) || "Eu", estrutura: g.estrutura, marcas: g.marcas, bloqueios: p.bloqueios, contarCursando: g.contarCursando, professores: g.professores, ajustes: p.ajustes });
+
+/** O meu perfil agora, para entrar numa party (lido das stores, porque o do render pode estar velho num callback). */
 function meuPerfil(): { perfil: PerfilParty; avatar: AvatarT } {
   const p = lerParty();
-  const g = lerGradeSalva();
-  return {
-    perfil: { apelido: limparApelido(p.apelido) || "Eu", estrutura: g.estrutura, marcas: g.marcas, bloqueios: p.bloqueios, chMax: p.chMax, contarCursando: g.contarCursando, professores: g.professores, ajustes: p.ajustes },
-    avatar: p.avatar,
-  };
+  const salvo = perfilSalvo(p, lerGradeSalva());
+  return { perfil: { ...salvo, chMax: tetoDeHoras(jogoCtx().motor, salvo, p.chMax) }, avatar: p.avatar };
+}
+
+/** O que o navegador calcula na fase 1: o teto de horas em número, se ele é o automático, e as optativas a sugerir. */
+interface Conta {
+  chMax: number;
+  auto: boolean;
+  sugestoes: Sugestao[];
 }
 
 export function PartyJogo() {
@@ -286,29 +296,57 @@ export function PartyJogo() {
     conhecidos.current = agora;
   }, [estado, sessao, avisar]);
 
-  // ------------------------------------------------ horários: o que pinto vai para a store e para o host
+  // ------------------------------------------------ fase 1: o que a pessoa muda vai para a store, e o perfil para o host
 
-  const envio = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const mudarHorario = useCallback(
-    (p: Partial<Pick<PartyState, "bloqueios" | "chMax" | "ajustes">>) => {
-      setParty({ ...p, semestre: turmasConsulta.semestre });
-      if (envio.current) clearTimeout(envio.current);
-      envio.current = setTimeout(() => {
-        const st = lerParty();
-        sessao?.livre(st.bloqueios, st.chMax, false, st.ajustes, lerGradeSalva().professores);
-      }, 250);
-    },
-    [sessao],
-  );
-  const marcarPronto = useCallback(
-    (p: boolean) => {
-      if (envio.current) clearTimeout(envio.current);
-      setPronto(p);
-      const st = lerParty();
-      sessao?.livre(st.bloqueios, st.chMax, p, st.ajustes, lerGradeSalva().professores);
-    },
-    [sessao],
-  );
+  const mudarHorario = useCallback((p: Partial<Pick<PartyState, "bloqueios" | "chMax" | "ajustes">>) => {
+    const { sugeridas: _s, ...ajustes } = p.ajustes ?? {}; // as sugestões são conta de agora, não escolha dela
+    setParty({ ...p, ...(p.ajustes ? { ajustes } : {}), semestre: turmasConsulta.semestre });
+  }, []);
+
+  const fase1 = !!sessao && estado?.fase === "horarios";
+  const meuApelido = estado?.jogadores.find((j) => j.id === sessao?.meuId)?.apelido ?? "";
+  const chancesDaParty = fase1 ? estado!.chances : undefined;
+  const salvo = useMemo(() => ({ ...perfilSalvo(party, grade), ...(meuApelido ? { apelido: meuApelido } : {}) }), [party, grade, meuApelido]);
+  // das chances, as sugestões só olham quem deve pagar o quê: com a lista inteira, cada número que muda refaria a conta
+  const devem = useMemo(() => JSON.stringify((chancesDaParty ?? []).map((c) => [c.a, c.m.filter((m) => m[1] >= CHANCE_ALTA).map((m) => m[0])])), [chancesDaParty]);
+  const [conta, setConta] = useState<Conta | null>(null);
+  useEffect(() => {
+    if (!fase1) return setConta(null);
+    // só depois que a pessoa para de pintar: a conta olha todas as turmas da estrutura
+    const t = setTimeout(() => {
+      const { motor } = jogoCtx();
+      const chMax = tetoDeHoras(motor, salvo, party.chMax);
+      const sabe = contextoDasLinhas(grade.linhas, Object.values(estruturas), estruturas[salvo.estrutura]);
+      const nova = { chMax, auto: !party.chMax, sugestoes: sugerirOptativas(motor, { ...salvo, chMax }, sabe, chancesDaParty) };
+      setConta((v) => (JSON.stringify(v) === JSON.stringify(nova) ? v : nova));
+    }, 150);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fase1, salvo, party.chMax, grade.linhas, devem]);
+  const perfil = useMemo((): PerfilParty | null => {
+    if (!fase1) return null;
+    const sugeridas = conta?.sugestoes.map((s) => s.code) ?? [];
+    // as horas escolhidas valem na hora; o automático, que pode depender do mínimo de matérias, vem da conta
+    const chMax = !party.chMax && conta?.auto ? conta.chMax : tetoDeHoras(jogoCtx().motor, { ...salvo, ajustes: {} }, party.chMax);
+    return { ...salvo, chMax, ajustes: { ...salvo.ajustes, ...(sugeridas.length ? { sugeridas } : {}) } };
+  }, [fase1, salvo, party.chMax, conta]);
+
+  // o host recebe o perfil quando ele muda, e o Pronto na hora
+  const enviado = useRef<{ sessao: Sessao; texto: string; pronto: boolean } | null>(null);
+  useEffect(() => {
+    if (!sessao || !perfil || !conta) return;
+    const texto = JSON.stringify([perfil, pronto]);
+    const antes = enviado.current?.sessao === sessao ? enviado.current : null;
+    if (antes?.texto === texto) return;
+    const t = setTimeout(
+      () => {
+        enviado.current = { sessao, texto, pronto };
+        sessao.livre(perfil.bloqueios, perfil.chMax, pronto, perfil.ajustes, perfil.professores);
+      },
+      antes?.pronto === pronto ? 250 : 0,
+    );
+    return () => clearTimeout(t);
+  }, [sessao, perfil, conta, pronto]);
 
   // ------------------------------------------------ o que mostrar
 
@@ -332,8 +370,8 @@ export function PartyJogo() {
   else if (sessao && estado) {
     const comum = { estado, meuId: sessao.meuId, souHost: sessao.souHost, aoSair: voltarLobby };
     if (estado.fase === "sala") cena = <TelaSala key="sala" {...comum} link={link} aoComecar={() => sessao.comecar?.()} aoExpulsar={(id) => sessao.expulsar?.(id)} />;
-    else if (estado.fase === "horarios")
-      cena = <TelaHorarios key="horarios" {...comum} motor={jogoCtx().motor} lim={jogoCtx().lim} perfil={{ ...meuPerfil().perfil, bloqueios: party.bloqueios, chMax: party.chMax, ajustes: party.ajustes, professores: grade.professores }} pronto={pronto} aoMudar={mudarHorario} aoPronto={marcarPronto} aoRodar={() => sessao.rodar?.()} />;
+    else if (perfil)
+      cena = <TelaHorarios key="horarios" {...comum} motor={jogoCtx().motor} lim={jogoCtx().lim} perfil={perfil} horas={{ escolhido: party.chMax, sigaa: estruturas[grade.estrutura].chMaxPeriodo }} sugestoes={conta?.sugestoes ?? null} pronto={pronto} aoMudar={mudarHorario} aoPronto={setPronto} aoRodar={() => sessao.rodar?.()} />;
     else if (estado.fase === "votacao") cena = <TelaVotacao key="votacao" {...comum} aoVotar={(n, sim) => sessao.votar(n, sim)} aoPular={() => sessao.pular?.()} aoVerSemana={() => sessao.verSemana?.()} />;
     else cena = <TelaSemana key="semana" {...comum} />;
   } else if (tela.k === "titulo") cena = <TelaTitulo key="titulo" semestre={turmasConsulta.semestre} aoEntrar={() => abrirLobby(rede)} />;

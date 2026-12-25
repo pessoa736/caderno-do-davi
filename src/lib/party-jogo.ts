@@ -2,9 +2,10 @@
 //
 // Fases, todas comandadas pelo host (o navegador de quem criou a party):
 //   sala      quem tem o convite entra; cada um aparece com apelido e avatar
-//   horarios  cada um pinta quando está livre, põe os limites dele e responde às perguntas sobre as turmas sugeridas
-//             (party-perguntas.ts, no navegador de cada um); marca Pronto. Enquanto isso o host estima onde cada um
-//             deve estar (party-chances.ts) e todos veem a lista
+//   horarios  cada um pinta quando está livre, põe os limites dele, vê as matérias com quem dá cada uma
+//             (party-materias.ts) e responde às perguntas sobre as turmas sugeridas (party-perguntas.ts), tudo no
+//             navegador dele, que também escolhe as optativas a sugerir (party-optativas.ts); marca Pronto. Enquanto isso
+//             o host estima onde cada um deve estar (party-chances.ts) e todos veem a lista
 //   votacao   o motor monta a grade de todos e propõe, uma de cada vez, uma turma que dá para pagar junto.
 //             Quem está nela vota Bora (pacto: essa turma entra na grade dela) ou Passo (não paga essa matéria agora).
 //             A cada voto fechado o motor roda de novo com os pactos e os vetos, e vem a próxima proposta.
@@ -74,6 +75,7 @@ export interface EscolhaPub {
   horario: string;
   ch: number;
   juntos: string[];
+  sugerida?: true; // optativa que o site pôs, sem a pessoa pedir
 }
 
 export interface PessoaSemana {
@@ -205,7 +207,7 @@ function estadoOk(s: unknown): s is EstadoPub {
     for (const pe of w.pessoas) {
       if (!obj(pe) || !str(pe.apelido, 32) || !int(pe.ch, 0, 9999) || !int(pe.chMax, 0, 999) || !strs(pe.diasLivres, 7, 12) || !strs(pe.avisos, 60, 300)) return false;
       if (!Array.isArray(pe.escolhas) || pe.escolhas.length > 30) return false;
-      for (const e of pe.escolhas) if (!obj(e) || !str(e.code, 12) || !str(e.name, 200) || !str(e.turma, 20) || !blocosOk(e.blocos) || !str(e.horario, 300) || !int(e.ch, 0, 999) || !strs(e.juntos, 40, 32)) return false;
+      for (const e of pe.escolhas) if (!obj(e) || !str(e.code, 12) || !str(e.name, 200) || !str(e.turma, 20) || !blocosOk(e.blocos) || !str(e.horario, 300) || !int(e.ch, 0, 999) || !strs(e.juntos, 40, 32) || (e.sugerida !== undefined && e.sugerida !== true)) return false;
     }
     for (const t of w.juntas) {
       if (!obj(t) || !str(t.code, 12) || !str(t.name, 200) || !str(t.turma, 20) || !str(t.horario, 300) || !strs(t.quem, 40, 32)) return false;
@@ -317,7 +319,7 @@ export function semanaPublica(r: ResultadoParty, perfis: PerfilParty[], lim: { i
         apelido: p.apelido,
         // na ordem da semana: a primeira aula de segunda vem antes
         escolhas: (o?.escolhas ?? [])
-          .map((e) => ({ code: e.code, name: e.name, turma: e.turma, blocos: blocosDe(e.periodos).sort(ordemBloco), horario: descreverHorario(e.periodos, lim ?? undefined), ch: e.ch, juntos: e.juntos }))
+          .map((e) => ({ code: e.code, name: e.name, turma: e.turma, blocos: blocosDe(e.periodos).sort(ordemBloco), horario: descreverHorario(e.periodos, lim ?? undefined), ch: e.ch, juntos: e.juntos, ...(e.motivo === "sugerida" ? { sugerida: true as const } : {}) }))
           .sort((a, b) => ordemBloco(a.blocos[0] ?? "9", b.blocos[0] ?? "9") || a.name.localeCompare(b.name, "pt-BR")),
         ch: o?.ch ?? 0,
         chMax: chMax.get(p.apelido) ?? 0,
