@@ -509,7 +509,33 @@ let nEx = 0;
 {
   const { luaSpecs } = await import("../src/content/problems/lua.ts");
   const { runLua } = await import("../src/lib/lua-harness.ts");
+  const { blocoImitado, comErro, embaralhar, facilitar, grupo, ehCabeca, monte, proximaAjuda, suspeitos, SEM_AJUDA } = await import("../src/lib/lua-pecas.ts");
   const fengari = (await import("fengari")).default;
+  // Facilitar, em todo problema: cada toque tira uma peça da tela, nenhum bloco certo some, e colado ou solto o programa é o mesmo
+  for (const [pid, spec] of Object.entries(luaSpecs)) {
+    const pecas = monte(spec, pid);
+    if (pecas.filter((x) => x.lugar < 0).length !== spec.distractors.length || spec.blocks.some((b, l) => pecas.find((x) => x.lugar === l)?.texto !== b)) err(`lua ${pid}: monte errado`);
+    const certa = spec.blocks.map((_, l) => pecas.findIndex((x) => x.lugar === l));
+    const cabecas = (a: typeof SEM_AJUDA) => pecas.map((_, i) => i).filter((i) => !a.fora.includes(i) && ehCabeca(pecas, a, i));
+    for (const comeco of [[], certa, [...certa].reverse(), pecas.map((_, i) => i), embaralhar(certa, `${pid}x`).slice(0, Math.ceil(certa.length / 2))]) {
+      let a = SEM_AJUDA, postas: number[] = comeco, toques = 0;
+      while (proximaAjuda(pecas, a)) {
+        const r = facilitar(pecas, a, postas)!;
+        if (cabecas(r.ajuda).length !== cabecas(a).length - 1) err(`lua ${pid}: Facilitar não tirou exatamente uma peça da tela`);
+        a = r.ajuda; postas = r.postas;
+        // grupo sempre inteiro e seguido, sem repetir peça e sem as que saíram
+        const inteiro = postas.every((i, k) => !ehCabeca(pecas, a, i) || grupo(pecas, a, i).every((g, j) => postas[k + j] === g));
+        if (!inteiro || new Set(postas).size !== postas.length || postas.some((i) => a.fora.includes(i))) err(`lua ${pid}: programa desmontado pelo Facilitar`);
+        if (comeco === certa && postas.join() !== certa.join()) err(`lua ${pid}: o Facilitar mexeu num programa que já estava certo`);
+        if (++toques > pecas.length) { err(`lua ${pid}: o Facilitar não termina`); break; }
+      }
+      const restam = cabecas(a);
+      if (restam.some((i) => pecas[i].lugar < 0) || restam.length !== Math.min(3, spec.blocks.length)) err(`lua ${pid}: no fim do Facilitar restam ${restam.length} peças`);
+      const ordem = [...restam].sort((x, y) => pecas[x].lugar - pecas[y].lugar).flatMap((i) => grupo(pecas, a, i));
+      if (ordem.map((i) => pecas[i].texto).join("\n") !== spec.blocks.join("\n")) err(`lua ${pid}: as peças que restam não montam a solução`);
+      if (facilitar(pecas, a, postas) !== null) err(`lua ${pid}: Facilitar continua depois do fim`);
+    }
+  }
   for (const p of problems) if (!p.solution && !luaSpecs[p.id]) err(`${p.id}: sem solution em JS e sem versão Lua: nada confere o gabarito`);
   for (const [pid, spec] of Object.entries(luaSpecs)) {
     const p = problems.find((x) => x.id === pid);
@@ -531,15 +557,16 @@ let nEx = 0;
     });
     // cada distrator, trocado pelo bloco mais parecido, precisa quebrar algum teste
     for (const d of spec.distractors) {
-      const firstWord = d.trim().split(/[ (=]/).slice(0, 3).join(" ");
-      let k = spec.blocks.findIndex((b) => b.trim().split(/[ (=]/).slice(0, 3).join(" ") === firstWord);
-      if (k < 0) k = spec.blocks.findIndex((b) => b.trim().slice(0, 8) === d.trim().slice(0, 8));
-      if (k < 0) k = spec.blocks.findLastIndex((b) => b.trim().split(/\s/)[0] === d.trim().split(/\s/)[0]); // mesma palavra-chave (ex.: return)
-      if (k < 0) {
+      if (blocoImitado(spec, d) < 0) {
         err(`lua ${pid}: distrator sem bloco correspondente para testar: ${d.trim()}`);
         continue;
       }
-      const bad = [spec.signature, ...spec.blocks.map((b, i) => (i === k ? d : b)), "end"].join("\n");
+      // é também o programa que o modo Conserte mostra: com o erro tem de falhar, e trocando só aquele bloco volta a ser a solução
+      const x = comErro(spec, spec.distractors.indexOf(d));
+      if (x.errado !== d || x.blocos.filter((b, i) => b !== spec.blocks[i]).length !== 1) err(`lua ${pid}: o Conserte não tem exatamente um bloco errado em "${d.trim()}"`);
+      const sus = suspeitos(spec.blocks.length, x.onde, pid);
+      if (!sus.includes(x.onde) || sus.length < 2 || sus.length >= spec.blocks.length || sus.some((i) => i < 0 || i >= spec.blocks.length)) err(`lua ${pid}: suspeitos ${sus} para o bloco ${x.onde}`);
+      const bad = [spec.signature, ...x.blocos, "end"].join("\n");
       const rb = runLua(fengari, bad, p.functionName, tests.map((t) => t.args));
       const allOk = !rb.fatal && rb.results!.every((res, i) => res.error === undefined && close(res.value ?? null, p.reference(...structuredClone(tests[i].args)), p.tolerance));
       if (allOk) err(`lua ${pid}: distrator não é pego pelos testes: ${d.trim()}`);
@@ -578,6 +605,32 @@ let nEx = 0;
   }
   ok(roda("local ok, m = pcall(function() local s = 'x' while true do s = s .. s end end) return tostring(ok) .. m")?.value === "falsecodigo:1: texto grande demais", "pcall do aluno não pega o erro de texto grande demais");
   ok(/overflow/.test(roda("local function g(n) return 1 + g(n) end return g(1)")?.error ?? ""), "recursão sem fim não deu erro de pilha");
+  // erro ao rodar, em português: a mensagem vem da própria VM, e nenhuma palavra em inglês pode sobrar
+  for (const [corpo, quer] of [
+    ["local c = {} return c.a.b", "tentou acessar um campo de 'a', que é nil"],
+    ["return x.y", "tentou acessar um campo de 'x', que é nil"],
+    ["return somar(1)", "tentou chamar 'somar', que é nil, e não uma função"],
+    ["local c = {} return 1 + c.P", "tentou fazer conta com 'P', que é nil"],
+    ["local t = {} return t * 2", "tentou fazer conta com 't', que é tabela"],
+    ["return (nil)()", "tentou chamar um valor que é nil, e não uma função"],
+    ['local c = {} return "a" .. c.x', "tentou juntar com .. 'x', que é nil"],
+    ["local n return #n", "tentou medir com # 'n', que é nil"],
+    ["local n return 1 < n", "tentou comparar número com nil"],
+    ["return {} < {}", "tentou comparar dois valores do tipo tabela"],
+    ["for _ in ipairs(nil) do end", "tentou acessar um campo de um valor que é nil"],
+    ["for _ in pairs(nil) do end", "o for precisa percorrer tabela, e veio nil"],
+    ["return math.sqrt()", "argumento 1 de 'sqrt': esperava número, veio nada"],
+    ["for i = 1, nil do end", "o fim do for tem de ser número"],
+    ["return 1 % 0", "resto de divisão por zero"],
+    ["return 1 // 0", "divisão inteira por zero"],
+    ["return 1.5 | 1", "o número não é inteiro"],
+    ["local t, k = {} t[k] = 1", "a chave da tabela é nil"],
+    ["local function g(n) return 1 + g(n) end return g(1)", "pilha cheia: uma função chama a si mesma sem parar"],
+    ['error("minha mensagem")', "minha mensagem"],
+  ]) {
+    const veio = E.traduzir(roda(corpo)?.error ?? "nenhum erro").replace(/^linha \d+: /, "");
+    ok(veio === quer, `erro de "${corpo}" ficou "${veio}"`);
+  }
   // cores: palavra-chave, número, string, comentário e biblioteca, com o código remontado igual
   const cod = 'local r = math.sqrt(2) -- raiz\nreturn "ok", 1e-3';
   const lin = E.colorir(cod);

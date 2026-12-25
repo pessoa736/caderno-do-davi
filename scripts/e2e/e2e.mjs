@@ -738,8 +738,86 @@ if (only("lua")) for (const [pid, spec] of Object.entries(luaSpecs)) {
   check(`lua ${pid}: Testar mostra 'obtido' nos exemplos`, nObt > 0);
   check(`lua ${pid}: Conferir → todos os testes passam, no navegador`, solved, v?.slice(0, 160) ?? "sem veredito");
   check(`lua ${pid}: solução de referência só aparece ao acertar`, solved ? hasRef === true : hasRef === false);
-  check(`lua ${pid}: sem erro de runtime`, errCount() === e0, errors.slice(e0).join(" || "));
   if (pid === "estatica-reacoes-viga") await shot("lua-ok");
+  await tapText("Conserte"); await sleep(200);
+  const comDefeito = await ev(`[...document.querySelectorAll("[data-conserte] [data-bloco]")].map(b=>b.textContent)`);
+  const fora = Array.isArray(comDefeito) && comDefeito.length === spec.blocks.length ? spec.blocks.map((b, i) => (b === comDefeito[i] ? -1 : i)).filter((i) => i >= 0) : null;
+  check(`lua ${pid}: o Conserte mostra o programa com um bloco errado, que é uma armadilha`, fora?.length === 1 && spec.distractors.includes(comDefeito[fora[0]]), JSON.stringify(fora));
+  check(`lua ${pid}: sem erro de runtime`, errCount() === e0, errors.slice(e0).join(" || "));
+}
+
+// Conserte: errado não passa; a dica aperta o cerco; corrigido no texto, passa; nada fica salvo e o problema não conta como feito
+if (only("lua")) for (const pid of ["quimica-massa-molar", "estatica-reacoes-viga"]) {
+  const { comErro } = await import(ROOT + "/src/lib/lua-pecas.ts");
+  const spec = luaSpecs[pid];
+  const e0 = errCount();
+  await go(`/lua/${pid}`, 1500); await ev(`localStorage.clear()`); await go(`/lua/${pid}`, 1500);
+  await tapText("Conserte"); await sleep(250);
+  const veredito = async () => { await waitFor(`document.querySelector("[data-fatal]")||[...document.querySelectorAll("div")].find(d=>/^Testes:/.test(d.innerText||""))?1:0`, 8000); const v = await verdictText(); const m = v?.match(/Testes: (\d+)\/(\d+)/); return { passou: !!m && m[1] === m[2], v: v?.slice(0, 100) ?? null }; };
+  const digitar = (texto) => ev(`(()=>{const t=document.querySelector("[data-conserte] textarea");if(!t)return false;Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set.call(t,${JSON.stringify(texto)});t.dispatchEvent(new Event("input",{bubbles:true}));return true})()`);
+  for (let q = 0; q < Math.min(2, spec.distractors.length); q++) {
+    const d = comErro(spec, q);
+    await tapText("Conferir");
+    const antes = await veredito();
+    check(`conserte ${pid}, erro ${q + 1}: com o erro, os testes não passam`, !antes.passou, antes.v);
+    if (q === 0) await shot(`lua-conserte-${pid}`);
+    await tapText("Dica"); await sleep(150);
+    const s1 = await ev(`[...document.querySelectorAll("[data-conserte] [data-bloco]")].map((b,i)=>/suspeito/.test(b.innerText)?i:-1).filter(i=>i>=0)`);
+    check(`conserte ${pid}, erro ${q + 1}: a primeira dica marca mais de um suspeito, com o errado entre eles`, s1.length > 1 && s1.length < spec.blocks.length && s1.includes(d.onde), JSON.stringify(s1));
+    await tapText("Dica"); await sleep(150);
+    const s2 = await ev(`[...document.querySelectorAll("[data-conserte] [data-bloco]")].map((b,i)=>/o erro está aqui/.test(b.innerText)?i:-1).filter(i=>i>=0)`);
+    check(`conserte ${pid}, erro ${q + 1}: a segunda dica marca só o bloco errado`, s2.join() === String(d.onde), JSON.stringify(s2));
+    if (q === 0) await shot(`lua-conserte-dica-${pid}`);
+    await tap(`(b)=>b.dataset.bloco==="${d.onde}"`, "[data-conserte] [data-bloco]"); await sleep(250);
+    const aberto = await ev(`({v:document.querySelector("[data-conserte] textarea")?.value,foco:document.activeElement===document.querySelector("[data-conserte] textarea"),sw:document.documentElement.scrollWidth})`);
+    check(`conserte ${pid}, erro ${q + 1}: o toque abre o bloco para escrever`, aberto.v === d.errado && aberto.foco && aberto.sw <= VW, JSON.stringify(aberto));
+    if (q === 0) await shot(`lua-conserte-aberto-${pid}`);
+    await digitar(d.certo); await sleep(120);
+    await tapText("Pronto", "[data-conserte] button"); await sleep(150);
+    await tapText("Conferir");
+    const v2 = await waitFor(`document.querySelector("[data-era-isto]")?.innerText||null`, 8000);
+    check(`conserte ${pid}, erro ${q + 1}: corrigido, passa e mostra o que estava errado`, (await veredito()).passou && !!v2 && v2.includes(d.errado.trim().split("\n")[0].trim()) && v2.includes(d.certo.trim().split("\n")[0].trim()), String(v2).slice(0, 160));
+    if (spec.distractors.length > 1) { await tapText("Outro erro"); await sleep(250); }
+  }
+  const salvo = await ev(`JSON.stringify({...localStorage})`);
+  check(`conserte ${pid}: o texto corrigido não fica salvo, e o problema não conta como resolvido`, !salvo.includes("trocas") && !new RegExp(`solved[^}]*${pid}`).test(salvo), salvo.slice(0, 300));
+  check(`conserte ${pid}: sem erro de runtime`, errCount() === e0, errors.slice(e0).join(" || "));
+}
+
+// Facilitar: só depois de dois Conferir errados; tira as armadilhas, junta blocos, e o que sobra ainda monta o programa certo
+if (only("lua")) {
+  const pid = "quimica-massa-molar"; const spec = luaSpecs[pid];
+  await go(`/lua/${pid}`, 1500); await ev(`localStorage.clear()`); await go(`/lua/${pid}`, 1500);
+  const noMonte = () => ev(`[...document.querySelectorAll("button")].filter(b=>!b.hasAttribute("aria-label")&&b.parentElement.className.includes("font-mono")&&!b.closest("[data-conserte]")&&b.offsetParent).map(b=>b.textContent)`);
+  const conferir = async () => { await tapText("Conferir"); await sleep(200); await waitFor(`document.querySelector("[data-fatal]")||[...document.querySelectorAll("div")].find(d=>/^Testes:/.test(d.innerText||""))?1:0`, 8000); await sleep(150); };
+  await poolTap(spec.distractors[0]); await sleep(80); await poolTap(spec.blocks[0]); await sleep(80);
+  await conferir();
+  check("facilitar: não aparece depois de um erro só", (await ev(`!!document.querySelector("[data-facilitar]")`)) === false);
+  await conferir();
+  check("facilitar: aparece no segundo erro", (await ev(`!!document.querySelector("[data-facilitar]")`)) === true);
+  await shot("lua-facilitar");
+  await tapText("Tirar uma armadilha"); await sleep(250);
+  const pos = await ev(`({texto:document.body.innerText.includes("Tirei uma armadilha que estava no seu programa"),postos:document.querySelectorAll('[aria-label="remover bloco"]').length})`);
+  check("facilitar: a primeira armadilha a sair é a que estava no programa", pos.texto && pos.postos === 1, JSON.stringify(pos));
+  // repete errar e facilitar até não haver mais o que facilitar
+  let toques = 1;
+  for (; toques < 30; toques++) {
+    await conferir();
+    const rotulo = await ev(`document.querySelector("[data-facilitar] button")?.innerText||null`);
+    if (!rotulo) break;
+    await tapText(rotulo, "[data-facilitar] button"); await sleep(200);
+  }
+  const total = spec.distractors.length + Math.max(0, spec.blocks.length - 3);
+  check(`facilitar: termina depois de ${total} toques, com 3 peças no máximo`, toques === total && (await noMonte()).length + (await ev(`document.querySelectorAll('[aria-label="remover bloco"]').length`)) <= Math.min(3, spec.blocks.length), `${toques} toques, ${(await noMonte()).length} no monte`);
+  await tapText("limpar"); await sleep(150);
+  // com as peças que restam, na ordem da solução, o programa passa
+  const pecas = await noMonte();
+  const inteiro = spec.blocks.join("\n");
+  for (const t of pecas.sort((a, b) => inteiro.indexOf(a) - inteiro.indexOf(b))) { await poolTap(t); await sleep(80); }
+  await conferir();
+  const v = await verdictText(); const m = v?.match(/Testes: (\d+)\/(\d+)/);
+  check("facilitar: as peças que restam montam o programa certo", m && m[1] === m[2], v?.slice(0, 120));
+  await shot("lua-facilitar-fim");
 }
 
 // armadilha: blocos certos + 1 distrator no fim não pode passar

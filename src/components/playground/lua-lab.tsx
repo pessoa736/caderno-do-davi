@@ -3,19 +3,23 @@ import { useEffect, useMemo, useState } from "react";
 import type { PublicProblem } from "@/content/problems";
 import type { Json } from "@/content/types";
 import type { LuaSpec } from "@/content/problems/lua";
-import type { LuaCaseResult } from "@/lib/lua-harness";
+import type { LuaCaseResult, LuaRun } from "@/lib/lua-harness";
 import { runLuaCases, luaShow } from "@/lib/runner";
 import { close } from "@/lib/compare";
 import { markSolved } from "@/lib/progress";
 import { Linha, Md } from "@/lib/md";
 import { LuaEditor } from "@/components/playground/lua-editor";
-import { gerarAnotacoes } from "@/lib/lua-editor";
+import { Codigo } from "@/components/playground/codigo";
+import { Conserte, type Trocas } from "@/components/playground/conserte";
+import { gerarAnotacoes, traduzir } from "@/lib/lua-editor";
+import { comErro, ehCabeca, facilitar, grupo, monte, proximaAjuda, suspeitos, SEM_AJUDA } from "@/lib/lua-pecas";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { ArrowUp, CheckCircle2, Eraser, ListChecks, ListOrdered, NotebookPen, Play, Puzzle, SquarePen, XCircle } from "lucide-react";
+import { ArrowUp, CheckCircle2, Eraser, ListChecks, ListOrdered, NotebookPen, Play, Puzzle, SquarePen, Wrench, XCircle } from "lucide-react";
 
-type Mode = "blocos" | "pseudo" | "editor";
-const MODOS: unknown[] = ["blocos", "pseudo", "editor"] satisfies Mode[];
+type Mode = "blocos" | "pseudo" | "conserte" | "editor";
+const MODOS: unknown[] = ["blocos", "pseudo", "conserte", "editor"] satisfies Mode[];
+const ERROS_PARA_AJUDAR = 2; // depois de tantos Conferir errados nos blocos, aparece o Facilitar
 
 interface Verdict {
   passed: number;
@@ -23,35 +27,13 @@ interface Verdict {
   cases: { ok: boolean; note?: string; error?: string; args: Json[]; expected: Json; got: Json }[];
 }
 
-function shuffled<T>(arr: T[], seedStr: string): T[] {
-  let s = [...seedStr].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-  const r = [...arr];
-  for (let i = r.length - 1; i > 0; i--) {
-    s = (s * 1103515245 + 12345) >>> 0;
-    const j = s % (i + 1);
-    [r[i], r[j]] = [r[j], r[i]];
-  }
-  return r;
-}
-
-/**
- * Código de um bloco. Linha comprida continua embaixo, com recuo, em vez de sumir à direita: no celular,
- * a diferença entre o bloco certo e a armadilha costuma estar justamente no fim da linha.
- */
-function Codigo({ texto }: { texto: string }) {
-  const linhas = texto.split("\n");
-  return linhas.map((l, i) => {
-    const recuo = l.length - l.trimStart().length + 4;
-    return (
-      <span key={i} className="block whitespace-pre-wrap [overflow-wrap:anywhere]" style={{ paddingLeft: `${recuo}ch`, textIndent: `-${recuo}ch` }}>
-        {l + (i < linhas.length - 1 ? "\n" : "")}
-      </span>
-    );
-  });
-}
+const emPortugues = (r: LuaRun): LuaRun => ({
+  fatal: r.fatal && traduzir(r.fatal),
+  results: r.results?.map((x) => (x.error === undefined ? x : { ...x, error: traduzir(x.error) })),
+});
 
 export function LuaLab({ p, spec }: { p: PublicProblem; spec: LuaSpec }) {
-  const pool = useMemo(() => shuffled([...spec.blocks, ...spec.distractors], p.id), [spec, p.id]);
+  const pecas = useMemo(() => monte(spec, p.id), [spec, p.id]);
   const key = `lua:${p.id}`;
   const [mode, setMode] = useState<Mode>("blocos");
   const [placed, setPlaced] = useState<number[]>([]);
@@ -61,9 +43,17 @@ export function LuaLab({ p, spec }: { p: PublicProblem; spec: LuaSpec }) {
   const [ex, setEx] = useState<LuaCaseResult[] | null>(null);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [hints, setHints] = useState(0);
+  // Facilitar (blocos) e Conserte: nada disto fica salvo
+  const [erros, setErros] = useState(0);
+  const [ajuda, setAjuda] = useState(SEM_AJUDA);
+  const [aviso, setAviso] = useState("");
+  const [qual, setQual] = useState(0);
+  const [trocas, setTrocas] = useState<Trocas>({});
+  const [pista, setPista] = useState(0); // 0 nenhuma, 1 três suspeitos, 2 o bloco
+  const defeito = useMemo(() => comErro(spec, qual), [spec, qual]);
   const hintList = spec.hints ?? p.hints;
   // nomes de campo que o enunciado de formato cita ({ P = ..., a = ... }): entram nas sugestões do editor
-  // definições no formato do Lua Language Server, tiradas das entradas e saídas dos testes
+  // definições no formato do Lua Language Server, visiveis das entradas e saídas dos testes
   const defs = useMemo(() => gerarAnotacoes(spec.signature, [...p.examples, ...p.hidden]), [spec.signature, p.examples, p.hidden]);
   const campos = useMemo(() => [...new Set([...(spec.note ?? "").matchAll(/([A-Za-z_]\w*) = /g)].map((m) => m[1]))], [spec.note]);
 
@@ -75,12 +65,12 @@ export function LuaLab({ p, spec }: { p: PublicProblem; spec: LuaSpec }) {
       if (s) {
         // o que foi salvo pode ser de uma versão antiga do problema ou de um arquivo carregado em /progresso
         if (MODOS.includes(s.mode)) setMode(s.mode);
-        if (Array.isArray(s.placed)) setPlaced([...new Set<unknown>(s.placed)].filter((i): i is number => Number.isInteger(i) && (i as number) >= 0 && (i as number) < pool.length));
+        if (Array.isArray(s.placed)) setPlaced([...new Set<unknown>(s.placed)].filter((i): i is number => Number.isInteger(i) && (i as number) >= 0 && (i as number) < pecas.length));
         if (typeof s.code === "string") setCode(s.code);
       }
     } catch {}
     setLido(true);
-  }, [key, pool.length]);
+  }, [key, pecas.length]);
   useEffect(() => {
     if (!lido) return;
     try {
@@ -88,18 +78,49 @@ export function LuaLab({ p, spec }: { p: PublicProblem; spec: LuaSpec }) {
     } catch {} // armazenamento cheio ou bloqueado: o código vale só até fechar a página
   }, [key, lido, mode, placed, code]);
 
-  const assembled = [spec.signature, ...placed.map((i) => pool[i]), "end"].join("\n");
-  const program = mode === "editor" ? code : assembled;
+  const montar = (blocos: string[]) => [spec.signature, ...blocos, "end"].join("\n");
+  const assembled = montar(placed.map((i) => pecas[i].texto));
+  const program = mode === "editor" ? code : mode === "conserte" ? montar(defeito.blocos.map((b, i) => trocas[i] ?? b)) : assembled;
+  const visiveis = pecas.map((_, i) => i).filter((i) => !ajuda.fora.includes(i) && ehCabeca(pecas, ajuda, i)); // o que aparece: um botão por grupo colado
+  const postos = placed.filter((i) => ehCabeca(pecas, ajuda, i));
+
+  function limparResultado() {
+    setVerdict(null);
+    setFatal(null);
+    setEx(null);
+  }
 
   function switchMode(m: Mode) {
     if (m === "editor" && !code.trim()) setCode(`${defs}\n${placed.length ? assembled : `${spec.signature}\n  \nend`}`);
+    if (m !== mode && (m === "conserte" || mode === "conserte")) limparResultado(); // o resultado é de outro programa
     setMode(m);
+  }
+
+  function outroErro() {
+    setQual((qual + 1) % spec.distractors.length);
+    setTrocas({});
+    setPista(0);
+    limparResultado();
+  }
+
+  const ajudaSeguinte = mode === "blocos" && erros >= ERROS_PARA_AJUDAR ? proximaAjuda(pecas, ajuda) : null;
+  function facilitarMais() {
+    const r = facilitar(pecas, ajuda, placed);
+    if (!r) return;
+    setAviso(
+      ajudaSeguinte === "armadilha"
+        ? r.estava ? "Tirei uma armadilha que estava no seu programa." : "Tirei uma armadilha que ainda estava no monte."
+        : r.estava ? "Juntei dois blocos vizinhos do seu programa num só." : "Juntei num só dois blocos que vêm um depois do outro.",
+    );
+    setAjuda(r.ajuda);
+    setPlaced(r.postas);
+    limparResultado();
   }
 
   async function runExamples() {
     setBusy(true);
     setVerdict(null);
-    const r = await runLuaCases(program, p.functionName, p.examples.map((e) => e.args));
+    const r = emPortugues(await runLuaCases(program, p.functionName, p.examples.map((e) => e.args)));
     setFatal(r.fatal ?? null);
     setEx(r.results ?? null);
     setBusy(false);
@@ -110,10 +131,11 @@ export function LuaLab({ p, spec }: { p: PublicProblem; spec: LuaSpec }) {
     setBusy(true);
     setFatal(null);
     const todos = [...p.examples, ...p.hidden];
-    const r = await runLuaCases(program, p.functionName, todos.map((t) => t.args));
+    const r = emPortugues(await runLuaCases(program, p.functionName, todos.map((t) => t.args)));
     setBusy(false);
     if (r.fatal || !r.results) {
       setFatal(r.fatal ?? "falha ao executar");
+      if (mode === "blocos") setErros(erros + 1);
       return;
     }
     const cases = todos.map((t, i) => {
@@ -123,7 +145,9 @@ export function LuaLab({ p, spec }: { p: PublicProblem; spec: LuaSpec }) {
     });
     const v: Verdict = { passed: cases.filter((c) => c.ok).length, total: cases.length, cases };
     setVerdict(v);
-    if (v.passed === v.total) markSolved(p.id);
+    if (v.passed !== v.total) {
+      if (mode === "blocos") setErros(erros + 1);
+    } else if (mode !== "conserte") markSolved(p.id); // consertar não é montar: o problema só fica marcado quando a pessoa faz o programa
   }
 
   const solved = verdict && verdict.passed === verdict.total;
@@ -136,18 +160,20 @@ export function LuaLab({ p, spec }: { p: PublicProblem; spec: LuaSpec }) {
         </div>
       )}
 
-      <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
+      <div className="grid grid-cols-4 gap-1 rounded-lg bg-muted p-1">
         {(
           [
             ["blocos", "Blocos", <Puzzle key="i" className="size-4" />],
             ["pseudo", "Ideia", <ListOrdered key="i" className="size-4" />],
+            ["conserte", "Conserte", <Wrench key="i" className="size-4" />],
             ["editor", "Editor", <SquarePen key="i" className="size-4" />],
           ] as const
         ).map(([m, label, icon]) => (
           <button
             key={m}
             onClick={() => switchMode(m)}
-            className={cn("flex h-10 items-center justify-center gap-1.5 rounded-md text-sm", mode === m ? "bg-background font-medium shadow-sm" : "text-muted-foreground")}
+            aria-pressed={mode === m}
+            className={cn("flex h-12 flex-col items-center justify-center gap-0.5 rounded-md text-xs sm:h-10 sm:flex-row sm:gap-1.5 sm:text-sm", mode === m ? "bg-background font-medium shadow-sm" : "text-muted-foreground")}
           >
             {icon}
             {label}
@@ -180,22 +206,22 @@ export function LuaLab({ p, spec }: { p: PublicProblem; spec: LuaSpec }) {
             </pre>
             <div className="px-2 py-1 text-stat">{spec.signature}</div>
             {placed.length === 0 && <div className="rounded-lg border-2 border-dashed p-4 text-center font-sans text-xs text-muted-foreground">Toque nos blocos abaixo, na ordem certa. Cuidado: alguns são armadilhas.</div>}
-            {placed.map((pi, k) => (
+            {postos.map((pi, k) => (
               <div key={pi} className="flex items-stretch gap-1 animate-in fade-in slide-in-from-bottom-1">
                 <button
-                  onClick={() => setPlaced(placed.filter((x) => x !== pi))}
+                  onClick={() => { const g = grupo(pecas, ajuda, pi); setPlaced(placed.filter((x) => !g.includes(x))); }}
                   className="min-h-11 min-w-0 flex-1 rounded-lg border border-stat/40 bg-background px-2 py-2 text-left active:scale-[0.98]"
                   aria-label="remover bloco"
                 >
-                  <Codigo texto={pool[pi]} />
+                  <Codigo texto={grupo(pecas, ajuda, pi).map((i) => pecas[i].texto).join("\n")} />
                 </button>
                 {k > 0 && (
                   <button
                     aria-label="subir bloco"
                     onClick={() => {
-                      const n = [...placed];
+                      const n = [...postos];
                       [n[k - 1], n[k]] = [n[k], n[k - 1]];
-                      setPlaced(n);
+                      setPlaced(n.flatMap((i) => grupo(pecas, ajuda, i)));
                     }}
                     className="flex w-10 shrink-0 items-center justify-center rounded-lg border bg-background active:bg-accent"
                   >
@@ -215,20 +241,36 @@ export function LuaLab({ p, spec }: { p: PublicProblem; spec: LuaSpec }) {
             )}
           </div>
           <div className="space-y-1.5 font-mono text-[12.5px]">
-            {pool.map((b, i) =>
+            {visiveis.map((i) =>
               placed.includes(i) ? null : (
                 <button
                   key={i}
-                  onClick={() => setPlaced([...placed, i])}
+                  onClick={() => setPlaced([...placed, ...grupo(pecas, ajuda, i)])}
                   className="block min-h-11 w-full rounded-lg border bg-card px-2 py-2 text-left shadow-sm active:scale-[0.98] active:bg-accent"
                 >
-                  <Codigo texto={b} />
+                  <Codigo texto={grupo(pecas, ajuda, i).map((j) => pecas[j].texto).join("\n")} />
                 </button>
               ),
             )}
-            {placed.length === pool.length && <p className="font-sans text-xs text-muted-foreground">Você usou todos os blocos — inclusive as armadilhas?</p>}
+            {postos.length === visiveis.length && ajuda.fora.length < spec.distractors.length && (
+              <p className="font-sans text-xs text-muted-foreground">Você usou todos os blocos, inclusive as armadilhas?</p>
+            )}
           </div>
         </div>
+      )}
+
+      {mode === "conserte" && (
+        <Conserte
+          key={qual}
+          assinatura={spec.signature}
+          defeito={defeito}
+          trocas={trocas}
+          onTroca={setTrocas}
+          marcados={pista === 0 ? [] : pista === 1 ? suspeitos(spec.blocks.length, defeito.onde, p.id) : [defeito.onde]}
+          qual={qual}
+          total={spec.distractors.length}
+          onOutro={outroErro}
+        />
       )}
 
       {mode === "editor" && <LuaEditor value={code} onChange={setCode} campos={campos} defs={defs} />}
@@ -241,8 +283,8 @@ export function LuaLab({ p, spec }: { p: PublicProblem; spec: LuaSpec }) {
           <Button onClick={submit} disabled={busy} className="h-11 flex-1 px-2 sm:px-4">
             <ListChecks /> Conferir
           </Button>
-          {hints < hintList.length && (
-            <Button onClick={() => setHints(hints + 1)} variant="ghost" className="h-11">
+          {(mode === "conserte" ? pista < 2 : hints < hintList.length) && (
+            <Button onClick={() => (mode === "conserte" ? setPista(pista + 1) : setHints(hints + 1))} variant="ghost" className="h-11">
               Dica
             </Button>
           )}
@@ -253,7 +295,13 @@ export function LuaLab({ p, spec }: { p: PublicProblem; spec: LuaSpec }) {
         </div>
       )}
 
-      {hints > 0 && (
+      {mode === "conserte" && pista > 0 && (
+        <p role="status" className="rounded-lg border border-dashed p-3 text-sm">
+          {pista === 1 ? "O erro está num dos blocos marcados." : "O erro está no bloco marcado. Leia o que ele faz e compare com o enunciado."}
+        </p>
+      )}
+
+      {mode !== "conserte" && hints > 0 && (
         <div className="space-y-1 rounded-lg border border-dashed p-3 text-sm">
           {hintList.slice(0, hints).map((h, i) => (
             <div key={i} className="flex gap-2">
@@ -300,12 +348,34 @@ export function LuaLab({ p, spec }: { p: PublicProblem; spec: LuaSpec }) {
               </div>
             );
           })()}
+          {solved && mode === "conserte" && (
+            <div className="space-y-1 text-sm" data-era-isto>
+              <p>O erro era este bloco:</p>
+              <pre className="overflow-x-auto rounded-lg bg-bad/10 p-2 text-xs">{defeito.errado}</pre>
+              <p>Uma forma certa:</p>
+              <pre className="overflow-x-auto rounded-lg bg-ok/10 p-2 text-xs">{defeito.certo}</pre>
+            </div>
+          )}
           {solved && (
             <details>
               <summary className="cursor-pointer text-sm">Solução de referência</summary>
               <pre className="mt-2 overflow-x-auto rounded-lg bg-muted p-3 text-xs">{[spec.signature, ...spec.blocks, "end"].join("\n")}</pre>
             </details>
           )}
+        </div>
+      )}
+
+      {aviso && mode === "blocos" && !verdict && !fatal && (
+        <p role="status" className="rounded-lg border border-dashed p-3 text-sm">
+          {aviso}
+        </p>
+      )}
+      {ajudaSeguinte && (verdict || fatal) && !solved && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed p-3 text-sm" data-facilitar>
+          <span>Travou? Dá para ficar com menos blocos.</span>
+          <Button size="sm" variant="secondary" onClick={facilitarMais}>
+            {ajudaSeguinte === "armadilha" ? "Tirar uma armadilha" : "Juntar dois blocos"}
+          </Button>
         </div>
       )}
 

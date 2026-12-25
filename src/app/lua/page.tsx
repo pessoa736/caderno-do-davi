@@ -14,8 +14,8 @@ export default function PlaygroundIndex() {
       <div>
         <h1 className="text-2xl font-bold">Lua Lab</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Extra de cada tópico: transformar a conta em algoritmo, em Lua. Monte o programa tocando em blocos (alguns são armadilhas), leia a ideia em pseudocódigo ou
-          escreva no editor. Tudo roda e é conferido no seu navegador, sem servidor.
+          Extra de cada tópico: transformar a conta em algoritmo, em Lua. Monte o programa tocando em blocos (alguns são armadilhas), leia a ideia em pseudocódigo, ache
+          o erro num programa quase certo ou escreva no editor. Tudo roda e é conferido no seu navegador, sem servidor.
         </p>
       </div>
       {subjects.filter((s) => problems.some((p) => p.subject === s.id && luaSpecs[p.id])).map((s) => (

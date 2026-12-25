@@ -152,8 +152,30 @@ export function sugestoes(code: string, pos: number, campos: string[], forcar = 
   return { inicio: pos - prefixo.length, itens: filtrados.slice(0, 8) };
 }
 
+const TIPO: Record<string, string> = { nil: "nil", number: "número", string: "texto", table: "tabela", function: "função", boolean: "true ou false" };
+const tipo = (t: string) => TIPO[t] ?? t;
+/** O nome que o Lua põe no fim do erro: (local 'x'), (field 'P'), (global 'f'). Sem nome, o erro é numa conta do meio. */
+const quem = (nome: string | undefined, t: string) => (nome ? `'${nome}', que é ${tipo(t)}` : `um valor que é ${tipo(t)}`);
+const NOME = String.raw`(?: \((?:local|field|global|upvalue|method|constant) '([^']*)'\))?`;
+
+/** Mensagem de erro do Lua em português: as de sintaxe e as que aparecem ao rodar. O que não estiver aqui sai como veio. */
 export const traduzir = (m: string) =>
   m
+    .replace(new RegExp(`attempt to call a (\\w+) value${NOME}`), (_, t, n) => `tentou chamar ${quem(n, t)}, e não uma função`)
+    .replace(new RegExp(`attempt to index a (\\w+) value${NOME}`), (_, t, n) => `tentou acessar um campo de ${quem(n, t)}`)
+    .replace(new RegExp(`attempt to perform arithmetic on a (\\w+) value${NOME}`), (_, t, n) => `tentou fazer conta com ${quem(n, t)}`)
+    .replace(new RegExp(`attempt to concatenate a (\\w+) value${NOME}`), (_, t, n) => `tentou juntar com .. ${quem(n, t)}`)
+    .replace(new RegExp(`attempt to get length of a (\\w+) value${NOME}`), (_, t, n) => `tentou medir com # ${quem(n, t)}`)
+    .replace(/attempt to compare two (\w+) values/, (_, t) => `tentou comparar dois valores do tipo ${tipo(t)}`)
+    .replace(/attempt to compare (\w+) with (\w+)/, (_, a, b) => `tentou comparar ${tipo(a)} com ${tipo(b)}`)
+    .replace(/bad argument #1 to 'for iterator' \((\w+) expected, got (\w+)\)/, (_, quer, veio) => `o for precisa percorrer ${tipo(quer)}, e veio ${tipo(veio)}`)
+    .replace(/bad argument #(\d+) to '([^']*)' \((\w+) expected, got (?:no value|(\w+))\)/, (_, n, f, quer, veio) => `argumento ${n} de '${f}': esperava ${tipo(quer)}, veio ${veio ? tipo(veio) : "nada"}`)
+    .replace(/'for' (initial value|limit|step) must be a number/, (_, q) => `${({ "initial value": "o começo", limit: "o fim", step: "o passo" } as Record<string, string>)[q]} do for tem de ser número`)
+    .replace(/attempt to perform 'n%+0'/, "resto de divisão por zero")
+    .replace(/attempt to divide by zero/, "divisão inteira por zero")
+    .replace(/number(?: \([^)]*\))? has no integer representation/, "o número não é inteiro")
+    .replace(/table index is nil/, "a chave da tabela é nil")
+    .replace(/(?:JS )?stack overflow[\s\S]*/, "pilha cheia: uma função chama a si mesma sem parar")
     .replace(/'<eof>' expected/, "sobrou algo depois do fim (um 'end' a mais?)")
     .replace(/<name> expected/, "esperava um nome (de variável ou de campo)")
     .replace(/'(\S+?)' expected \(to close '(\S+?)' at line (\d+)\)/, "falta '$1' para fechar o '$2' da linha $3")
