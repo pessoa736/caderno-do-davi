@@ -1620,7 +1620,25 @@ let nEx = 0;
   const D = await import("../src/content/grade/dados.ts");
   const G = await import("../src/lib/grade.ts");
   const P = await import("../src/lib/progress-file.ts");
+  const PT = await import("../src/lib/plano-turmas.ts");
+  const { opcoesDeTurma } = await import("../src/lib/party.ts");
+  const { choque, turmasPorCodigo } = await import("../src/lib/horario.ts");
+  const porTurma = turmasPorCodigo((await import("../src/content/grade/turmas.ts")).turmas);
   const ge = (m: string) => err(`grade: ${m}`);
+
+  // encaixe de turmas, à mão: cabe trocando de turma, par que sempre bate, e três que batem só juntas
+  {
+    const T = (code: string, turma: string, horario: string) => ({ code, nome: code, turma, vagas: 1, horario: `${horario} (22/02/2027 - 03/07/2027)` });
+    const ver = (ts: ReturnType<typeof T>[], cods: string[]) => PT.encaixe(turmasPorCodigo(ts), cods);
+    const a = ver([T("AAA0001", "01", "24M12"), T("AAA0001", "02", "35M12"), T("AAA0002", "01", "24M12")], ["AAA0001", "AAA0002", "AAA0009"]);
+    if (!a?.cabe || a.turmas.AAA0001 !== "02" || a.turmas.AAA0002 !== "01") ge(`encaixe devia trocar a turma: ${JSON.stringify(a)}`);
+    const b = ver([T("AAA0001", "01", "24M12"), T("AAA0002", "01", "24M23"), T("AAA0003", "01", "6N12")], ["AAA0003", "AAA0001", "AAA0002"]);
+    if (!b || b.cabe || b.batem?.join() !== "AAA0001,AAA0002") ge(`par que sempre bate: ${JSON.stringify(b)}`);
+    const tres = ["AAA0001", "AAA0002", "AAA0003"];
+    const c = ver(tres.flatMap((x) => [T(x, "01", "24M12"), T(x, "02", "35M12")]), tres);
+    if (!c || c.cabe || c.batem !== null) ge(`três matérias em dois horários: ${JSON.stringify(c)}`);
+    if (PT.codigosSemTurma(G.montarGrade(D.estruturas.generalista, D.componentes), new Map()).length) ge("sem dados de turma, nenhuma matéria pode ser dada como sem turma");
+  }
 
   // leitor de expressões: precedência (E antes de OU), parênteses e erro em lixo
   const e1 = G.lerExpr("( ECT3101 OU ECT2101 ) E ( ECT3102 )");
@@ -1661,6 +1679,25 @@ let nEx = 0;
       for (const d of r ?? []) if (obrig.get(d)! >= o.nivel) err(`${pre} ${o.code} (${o.nivel}º) depende de ${d} (${obrig.get(d)}º)`);
     }
 
+    // com as turmas do próximo semestre: nada sem turma entra nele, e o que ele põe só é dito sem choque se cabe mesmo
+    const comTurmas = PT.turmasNoPlano(g, porTurma);
+    const { semTurma } = comTurmas;
+    if (!semTurma.length || semTurma.length > 0.75 * g.itens.size) err(`${pre} ${semTurma.length} de ${g.itens.size} matérias sem turma: os dados das turmas mudaram?`);
+    for (const nivel of [0, 1, 2, 3, 4]) {
+      const feitas = e.obrigatorias.filter((o) => o.nivel <= nivel).map((o) => o.code);
+      const ent = G.entradaDoPerfil(g, { feitas, quero: [], ...comTurmas, sugerir: { notas: {}, outras: [] } }, "adequado");
+      const p = G.planejar(g, ent);
+      for (const m of G.conferirPlano(g, ent, p)) err(`${pre} com turmas, ${nivel} semestres pagos: ${m}`);
+      const cods = p.semestres[0].map((v) => v.code);
+      const x = PT.encaixe(porTurma, cods);
+      if (!x?.cabe) err(`${pre} ${nivel} semestres pagos: as matérias do próximo semestre batem no horário: ${cods}`);
+      else {
+        const ps = cods.filter((c) => x.turmas[c]).map((c) => opcoesDeTurma(porTurma, c).find((o) => o.turma === x.turmas[c])!.periodos);
+        if (ps.length !== cods.length || ps.some((a, i) => ps.slice(i + 1).some((b) => choque(a, b).length))) err(`${pre} encaixe com choque ou faltando matéria: ${JSON.stringify(x.turmas)}`);
+      }
+      for (const c of p.porChoque) if (cods.includes(c) || comTurmas.cabe([...cods, c])) err(`${pre} ${c} ficou para depois por choque, mas cabe com ${cods}`);
+    }
+
     // planejador: do zero, no prazo padrão, tem de dar e não violar nada
     const zero = { feitas: [], quero: [], meta: e.prazoPadrao, chMax: e.chMaxPeriodo };
     const p0 = G.planejar(g, zero);
@@ -1686,6 +1723,7 @@ let nEx = 0;
         meta: 1 + Math.floor(rnd() * 9),
         chMax: 120 + 30 * Math.floor(rnd() * 13),
         ...(k % 3 === 0 ? { maxMaterias: 3 + Math.floor(rnd() * 7) } : {}),
+        ...(k % 2 === 0 ? comTurmas : {}),
       };
       const p = G.planejar(g, ent);
       const errs = G.conferirPlano(g, ent, p);
@@ -1742,6 +1780,7 @@ let nEx = 0;
         meta: 1 + Math.floor(rnd() * 9),
         chMax: e.chMaxPeriodo,
         ...(k % 2 === 0 ? { maxMaterias: 4 + Math.floor(rnd() * 5) } : {}),
+        ...(k % 3 === 0 ? comTurmas : {}),
         sugerir: { ...ctx, notas: Object.fromEntries(e.optativas.filter(() => rnd() < 0.02).map((c) => [c, 5 + Math.round(rnd() * 50) / 10])) },
       };
       const p = G.planejar(g, ent);
@@ -1779,6 +1818,11 @@ let nEx = 0;
       if (lista.some((c) => c.code === "DCA3605")) err("grade: DCA3605 apareceu na lista, mas é equivalente a Redes I, já paga");
       if (!lista.some((c) => c.code === "DCA3606")) err("grade: DCA3606 devia aparecer, o pré-requisito está pago");
       if (lista.some((c) => c.code === "DCO3002" || c.code.includes("."))) err("grade: a lista trouxe matéria já paga ou parte de matéria");
+      // a ordem que a página promete: continuar uma optativa sua vale mais que ser obrigatória em outra estrutura, seja em uma ou em dez
+      const soOutras = lista.filter((c) => c.porque.every((m) => m.startsWith("obrigatória")) && c.porque.length);
+      const continuam = lista.filter((c) => c.porque[0]?.startsWith("continua Redes"));
+      if (!soOutras.length || !continuam.length || Math.max(...soOutras.map((c) => c.pontos)) >= Math.min(...continuam.map((c) => c.pontos))) err(`grade: ser obrigatória em outras estruturas passou na frente de continuar Redes I: ${lista.slice(0, 5).map((c) => `${c.code} ${c.pontos.toFixed(1)} (${c.porque.join("; ")})`).join(" | ")}`);
+      if (lista.some((c) => c.porque.join("; ").length > 260)) err("grade: motivo comprido demais numa sugestão");
     }
   }
 
@@ -1942,6 +1986,19 @@ let nEx = 0;
     if (a.foraDaGrade.map((x) => x.code).join() !== "XYZ9001") he(`fora da grade: ${JSON.stringify(a.foraDaGrade)}`);
     if (a.linhas.length !== 8 || a.linhas.some((l) => l.code === "ECT3302" || l.code === "ECT3105")) he(`linhas dos índices: ${a.linhas.length} (sem matrícula em aberto e sem dispensa)`);
     if (a.linhas[0].nome !== g.itens.get("ECT3101")!.name || a.linhas[0].nota !== "8,5" || a.linhas[0].periodo !== "2025.1") he(`linha 0: ${JSON.stringify(a.linhas[0])}`);
+    if (a.equivalentes.length) he(`histórico todo do currículo atual não usa equivalência: ${JSON.stringify(a.equivalentes)}`);
+    // currículo antigo: uma vale por duas obrigatórias, duas juntas valem por uma, em curso marca Pagando, e a eletiva fica de fora
+    {
+      const l = (code: string, destino: "aprovado" | "reprovado" | "cursando", periodo = "2023.1") => ({ periodo, code, nome: code, ch: 60, media: destino === "aprovado" ? 8 : null, sigla: destino === "aprovado" ? "APR" : destino === "cursando" ? "MATR" : "REP", marca: "", destino });
+      const antigo = { ...h, linhas: [l("ECT2104", "aprovado"), l("ECT1112", "aprovado"), l("ECT1211", "aprovado"), l("ECT2201", "cursando"), l("ECT3207", "reprovado"), l("ECT2103", "aprovado", "2023.2"), l("ECT2206", "reprovado"), l("XYZ9001", "aprovado")] };
+      const q = H.aplicarHistorico(antigo as never, g, { ECT3207: "cursando" });
+      const eq = Object.fromEntries(q.equivalentes.filter((x) => g.itens.get(x.code)!.obrigatoria).map((x) => [x.code, `${x.marca}:${x.por.join("+")}`]));
+      const quer = { ECT3102: "feita:ECT1112+ECT1211", ECT3202: "feita:ECT1211", ECT3206: "feita:ECT2104", ECT3301: "feita:ECT2104", ECT3207: "feita:ECT2103", ECT3302: "cursando:ECT2201" };
+      const so = (o: Record<string, string>) => JSON.stringify(Object.entries(o).sort());
+      if (so(eq) !== so(quer)) he(`equivalências do currículo antigo: ${JSON.stringify(eq)}`);
+      if (q.marcas.ECT3207 !== "feita" || q.desmarcadas.length || q.marcas.ECT3303) he(`reprovar na nova e passar na antiga vale; reprovar na antiga não vale: ${JSON.stringify([q.marcas, q.desmarcadas])}`);
+      if (q.foraDaGrade.map((x) => x.code).join() !== "ECT2206,XYZ9001") he(`fora da grade no currículo antigo: ${q.foraDaGrade.map((x) => x.code)}`);
+    }
     const r = G.indices(a.linhas.map((l) => ({ ch: l.ch, nota: l.nota ? Number(l.nota.replace(",", ".")) : null, situacao: l.situacao })), a.periodos, 2400, 6);
     const perto = (x: number | null, y: number, tol = 1e-9) => x !== null && Math.abs(x - y) < tol;
     if (!perto(r.mc, 2467.5 / 330) || !perto(r.mc, h.mcOficial!, 5e-5)) he(`MC ${r.mc}, esperado 2467,5/330 e igual ao cabeçalho (${h.mcOficial})`);

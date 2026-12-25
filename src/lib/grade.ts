@@ -235,6 +235,9 @@ export interface EntradaPlano {
   maxMaterias?: number; // teto de matérias por semestre (perfis); 0 ou ausente = sem teto de matérias
   frente?: boolean; // enche cada semestre até os tetos, na ordem, sem repartir: o perfil Humanamente impossível
   sugerir?: ContextoSugestao; // presente = troca as vagas de optativa por optativas sugeridas para a pessoa
+  // as turmas do próximo semestre, quando já se sabe quais são (src/lib/plano-turmas.ts)
+  semTurma?: string[]; // códigos sem turma nele: entram a partir do 2º semestre do plano
+  cabe?: (codigos: string[]) => boolean; // estas matérias têm turmas que não batem umas com as outras?
 }
 
 /** O que o site sabe da pessoa para sugerir optativas: notas do histórico ou da calculadora e as outras estruturas. */
@@ -267,7 +270,7 @@ export type PerfilRitmo = Exclude<PerfilId, "personalizado">;
  * terminou em S ou depois, S passa a ser um a mais que o anterior quando a média N/S continua no mínimo da faixa.
  * Sem essa regra, faixas que se sobrepõem davam o mesmo plano: 30 matérias com teto 7 ou 6 viram 5 × 6 nos dois.
  */
-export function entradasDosPerfis(g: Grade, base: Pick<EntradaPlano, "feitas" | "quero" | "sugerir">): Record<PerfilRitmo, EntradaPlano> {
+export function entradasDosPerfis(g: Grade, base: Pick<EntradaPlano, "feitas" | "quero" | "sugerir" | "semTurma" | "cabe">): Record<PerfilRitmo, EntradaPlano> {
   const out = {} as Record<PerfilRitmo, EntradaPlano>;
   let anterior = 0;
   for (const p of PERFIS) {
@@ -286,7 +289,7 @@ export function entradasDosPerfis(g: Grade, base: Pick<EntradaPlano, "feitas" | 
 }
 
 /** Entrada de um perfil só. Depende dos mais pesados, então calcula todos. */
-export function entradaDoPerfil(g: Grade, base: Pick<EntradaPlano, "feitas" | "quero" | "sugerir">, perfil: PerfilRitmo): EntradaPlano {
+export function entradaDoPerfil(g: Grade, base: Pick<EntradaPlano, "feitas" | "quero" | "sugerir" | "semTurma" | "cabe">, perfil: PerfilRitmo): EntradaPlano {
   return entradasDosPerfis(g, base)[perfil];
 }
 
@@ -311,10 +314,13 @@ export interface Plano {
   nFalta: number; // matérias que faltam (vaga de optativa conta como uma)
   chOptFalta: number; // optativas que faltam além das marcadas, cobertas por "optativa a escolher"
   semRequisito: { code: string; falta: string }[]; // marcadas que dependem de algo fora da grade
+  porChoque: string[]; // caberiam no próximo semestre, mas batem com as que entraram antes em todas as turmas
   avisos: string[];
 }
 
 const OPT_LIVRE_CH = 60;
+/** Aviso de quando nada do que falta tem turma no próximo semestre: aí o plano sai como se todas tivessem. */
+export const NADA_COM_TURMA = "Nenhuma matéria que falta tem turma no próximo semestre, então o plano não levou as turmas em conta.";
 
 /** Conjunto do que falta cursar, com pré-requisitos de optativas puxados para dentro. */
 export function oQueFalta(g: Grade, ent: Pick<EntradaPlano, "feitas" | "quero">) {
@@ -405,7 +411,11 @@ export function planejar(g: Grade, ent: EntradaPlano): Plano {
     altura(b) - altura(a) || nivel(a) - nivel(b) || prioridadeMotivo(alvo.get(a)!) - prioridadeMotivo(alvo.get(b)!) || a.localeCompare(b);
   const maxN = ent.maxMaterias && ent.maxMaterias > 0 ? ent.maxMaterias : Infinity;
 
+  const semTurma = new Set(ent.semTurma ?? []); // só entram do 2º semestre em diante
+
+  const choques = new Map<Vaga[][], string[]>(); // por plano montado: quem ficou de fora do próximo semestre só pelo horário
   const encher = (meta: number | null): Vaga[][] => {
+    const porChoque = new Set<string>();
     const feito = new Set<string>(); // agendado em semestre anterior
     const sems: Vaga[][] = [];
     const resta = () => [...alvo.keys()].filter((c) => !feito.has(c));
@@ -415,7 +425,7 @@ export function planejar(g: Grade, ent: EntradaPlano): Plano {
       const semRest = meta === null ? Infinity : Math.max(1, meta - s);
       const alvoCh = meta === null ? chMax : Math.min(chMax, Math.ceil(chResta / semRest));
       const alvoN = meta === null ? maxN : Math.min(maxN, Math.ceil(faltam.length / semRest));
-      const pronto = (c: string) => pre.get(c)!.every((d) => feito.has(d));
+      const pronto = (c: string) => (s > 0 || !semTurma.has(c)) && pre.get(c)!.every((d) => feito.has(d));
       const agora = new Set<string>();
       let ch = 0;
       const tenta = (c: string, forcar: boolean): boolean => {
@@ -427,6 +437,10 @@ export function planejar(g: Grade, ent: EntradaPlano): Plano {
         if (ch + soma > chMax) return false;
         if (agora.size + pacote.length > maxN) return false; // teto de matérias do perfil vale até para o caminho crítico
         if (!forcar && (ch >= alvoCh || agora.size >= alvoN)) return false;
+        if (s === 0 && ent.cabe && !ent.cabe([...agora, ...pacote])) {
+          porChoque.add(c);
+          return false;
+        }
         pacote.forEach((d) => agora.add(d));
         ch += soma;
         return true;
@@ -435,6 +449,12 @@ export function planejar(g: Grade, ent: EntradaPlano): Plano {
       // primeiro o que está no caminho crítico (sem ele a meta escapa), depois enche até a carga alvo
       for (const c of cands) if (meta !== null && altura(c) >= semRest) tenta(c, true);
       for (const c of cands) tenta(c, false);
+      if (agora.size === 0 && s === 0 && semTurma.size) {
+        semTurma.clear();
+        avisos.push(NADA_COM_TURMA);
+        s = -1;
+        continue;
+      }
       if (agora.size === 0) {
         // nada coube: algo com correquisito impossível, ou teto baixo demais
         avisos.push(`Não consegui encaixar: ${faltam.join(", ")}.`);
@@ -444,6 +464,7 @@ export function planejar(g: Grade, ent: EntradaPlano): Plano {
       sems.push(sem);
       agora.forEach((c) => feito.add(c));
     }
+    choques.set(sems, [...porChoque]);
     return sems;
   };
 
@@ -464,14 +485,14 @@ export function planejar(g: Grade, ent: EntradaPlano): Plano {
   }
 
   let semFinal = final;
-  if (ent.sugerir && chOptFalta > 0) semFinal = preencherVagas(g, ent, final, feitas, chOptFalta, chMax);
+  if (ent.sugerir && chOptFalta > 0) semFinal = preencherVagas(g, ent, final, feitas, chOptFalta, chMax, semTurma);
   // o que não coube em semestre nenhum continua contando no que falta
   const noPlano = new Set(final.flat().map((v) => v.code));
   const naoCoube = [...alvo.values()].filter((v) => !noPlano.has(v.code));
   const tudo = [...semFinal.flat(), ...naoCoube];
   const chFalta = tudo.reduce((a, v) => a + v.ch, 0);
   const nFalta = tudo.length;
-  return { semestres: semFinal, minimo, cadeiaCritica, metaPossivel, chFalta, nFalta, chOptFalta, semRequisito, avisos };
+  return { semestres: semFinal, minimo, cadeiaCritica, metaPossivel, chFalta, nFalta, chOptFalta, semRequisito, porChoque: choques.get(final) ?? [], avisos };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -552,11 +573,12 @@ function pontuar(g: Grade, it: Item, p: Pessoa, ctx: ContextoSugestao, chVaga: n
     pontos += 2 * Math.min(a.peso, 1.5) * 0.6 ** (p.jaPorDep.get(dep) ?? 0);
     porque.push(`mesmo departamento de ${a.exemplo}`);
   }
-  for (const o of ctx.outras)
-    if (o.obrigatorias.includes(it.code)) {
-      pontos += 2;
-      porque.push(`obrigatória na ${o.nome}`);
-    }
+  // vale uma vez, e não por estrutura: com 17 delas, uma matéria comum a dez ênfases passava na frente de tudo o que a pessoa escolheu
+  const emOutras = ctx.outras.filter((o) => o.obrigatorias.includes(it.code));
+  if (emOutras.length) {
+    pontos += 2 + Math.min(emOutras.length - 1, 9) * 0.05;
+    porque.push(emOutras.length <= 2 ? emOutras.map((o) => `obrigatória na ${o.nome}`).join(" e ") : `obrigatória em ${emOutras.length} outras estruturas do curso`);
+  }
   const libera = (g.libera.get(it.code) ?? []).filter((c) => !g.itens.get(c)!.obrigatoria && !c.includes(".")).length;
   if (libera >= 2) {
     pontos += 0.25 * Math.min(libera, 4);
@@ -605,14 +627,14 @@ export function ocupadosDe(g: Grade, codigos: Iterable<string>): Set<string> {
  * cobre pelo menos o que a vaga cobria e cabe no teto do semestre; quando as escolhidas já cobrem o mínimo de
  * optativas, as vagas que sobraram saem. Vaga sem candidata fica como estava.
  */
-function preencherVagas(g: Grade, ent: EntradaPlano, semestres: Vaga[][], feitas: Set<string>, chOptFalta: number, chMax: number): Vaga[][] {
+function preencherVagas(g: Grade, ent: EntradaPlano, semestres: Vaga[][], feitas: Set<string>, chOptFalta: number, chMax: number, semTurma: Set<string>): Vaga[][] {
   const ctx = ent.sugerir!;
   const pessoa = pessoaDe(g, ent, ctx);
   const ocupados = ocupadosDe(g, [...feitas, ...Object.keys(ctx.notas), ...semestres.flat().map((v) => v.code)]);
   const antes = new Set(feitas);
   let resta = chOptFalta;
   const out = semestres.map((s) => [...s]);
-  for (const sem of out) {
+  for (const [i, sem] of out.entries()) {
     const agora = new Set(sem.map((v) => v.code));
     for (let k = 0; k < sem.length; k++) {
       const v = sem[k];
@@ -623,8 +645,11 @@ function preencherVagas(g: Grade, ent: EntradaPlano, semestres: Vaga[][], feitas
       }
       const chSem = sem.reduce((a, x) => a + x.ch, 0);
       const lista = rankearOptativas(g, ent, ctx, { antes, agora, ocupados, chVaga: v.ch, chMin: Math.min(v.ch, resta), chMax: chMax - (chSem - v.ch) }, pessoa);
-      if (!lista.length) continue;
-      const [melhor, ...resto] = lista;
+      // no próximo semestre, só as que têm turma e não batem com o que já está nele; testa em ordem e para nas 7 primeiras
+      const outras = sem.filter((x) => x !== v && x.motivo !== "livre").map((x) => x.code);
+      const servem = i > 0 ? lista : primeiras(lista, 7, (x) => !semTurma.has(x.code) && (!ent.cabe || ent.cabe([...outras, x.code])));
+      if (!servem.length) continue;
+      const [melhor, ...resto] = servem;
       const it = g.itens.get(melhor.code)!;
       sem[k] = {
         code: it.code,
@@ -649,6 +674,15 @@ function preencherVagas(g: Grade, ent: EntradaPlano, semestres: Vaga[][], feitas
   return out.filter((s) => s.length > 0);
 }
 
+function primeiras<T>(xs: T[], n: number, serve: (x: T) => boolean): T[] {
+  const out: T[] = [];
+  for (const x of xs) {
+    if (out.length === n) break;
+    if (serve(x)) out.push(x);
+  }
+  return out;
+}
+
 function prioridadeMotivo(v: Vaga) {
   return { requisito: 0, obrigatoria: 1, quero: 2, livre: 3, sugerida: 3 }[v.motivo];
 }
@@ -671,6 +705,9 @@ export function conferirPlano(g: Grade, ent: EntradaPlano, p: Plano): string[] {
       if (!satisfaz(it.co, ate(i, true))) erros.push(`${v.code} no semestre ${i + 1} sem o correquisito ${exprTexto(it.co)}`);
     }
   });
+  if (!p.avisos.includes(NADA_COM_TURMA))
+    for (const v of p.semestres[0] ?? []) if (ent.semTurma?.includes(v.code)) erros.push(`${v.code} no próximo semestre, em que não tem turma`);
+  if (ent.cabe && p.semestres[0] && !ent.cabe(p.semestres[0].map((v) => v.code))) erros.push(`o próximo semestre tem choque de horário: ${p.semestres[0].map((v) => v.code).join(", ")}`);
   for (const it of g.itens.values())
     if (it.obrigatoria && !feitas.has(it.code) && !quando.has(it.code) && !p.semRequisito.some((s) => s.code === it.code))
       erros.push(`obrigatória ${it.code} ficou fora do plano`);

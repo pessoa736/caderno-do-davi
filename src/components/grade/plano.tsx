@@ -5,9 +5,12 @@ import { Info } from "@/components/ui/info";
 import { cn } from "@/lib/utils";
 import { entradasDosPerfis, planejar, satisfaz, PERFIS, type ContextoSugestao, type EntradaPlano, type Grade, type Item, type PerfilRitmo, type Plano as PlanoT, type Vaga } from "@/lib/grade";
 import { marcar, setGrade, type GradeState, type Marca } from "@/lib/grade-store";
+import { situacaoDoSemestre } from "@/lib/horario";
+import { encaixe, turmasNoPlano } from "@/lib/plano-turmas";
 import { estruturas } from "@/content/grade/dados";
 import { MarcaBotoes } from "./comum";
 import type { Destino } from "./comeco";
+import { br, carregarTurmas, hojeIso, type DadosTurmas } from "./turmas";
 
 const semAcento = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
@@ -85,11 +88,14 @@ const motivoTexto = (v: Vaga, g: Grade) =>
         ? `pré-requisito de ${g.itens.get(v.requisitoDe!)?.name ?? v.requisitoDe}`
         : "escolha qualquer optativa";
 
+/** Numa busca do próximo semestre: dá para querer a matéria, mas ela vai para mais tarde. */
+const SemTurma = () => <span className="block text-xs text-[var(--hl)]" data-sem-turma>sem turma no próximo semestre: entra num dos seguintes</span>;
+
 /**
  * Optativa que o site pôs numa vaga, com os motivos. "Quero esta" fixa a sugestão como Quero; "Trocar" mostra as
  * próximas melhores para a mesma vaga e uma busca, e a escolhida vira Quero no lugar.
  */
-function Sugerida({ v, g, marcas }: { v: Vaga; g: Grade; marcas: Record<string, Marca> }) {
+function Sugerida({ v, g, marcas, semTurma }: { v: Vaga; g: Grade; marcas: Record<string, Marca>; semTurma?: string[] }) {
   const [aberto, setAberto] = useState(false);
   const [busca, setBusca] = useState("");
   const q = semAcento(busca.trim());
@@ -101,6 +107,7 @@ function Sugerida({ v, g, marcas }: { v: Vaga; g: Grade; marcas: Record<string, 
         <span className="min-w-0 text-sm">
           {it.name} <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">{it.code} · {it.ch} h</span>
           {porque && porque.length > 0 && <span className="block text-xs text-muted-foreground">{porque.join("; ")}</span>}
+          {semTurma?.includes(code) && <SemTurma />}
         </span>
         <button
           type="button"
@@ -172,7 +179,7 @@ function Sugerida({ v, g, marcas }: { v: Vaga; g: Grade; marcas: Record<string, 
  * Vaga de optativa no plano: as horas de optativa que faltam e que nenhuma optativa marcada cobre. "Escolher" abre
  * uma busca ali mesmo; a optativa escolhida vira "Quero" e o plano se refaz com ela no lugar da vaga.
  */
-function VagaOptativa({ v, g, marcas, feitas }: { v: Vaga; g: Grade; marcas: Record<string, Marca>; feitas: Set<string> }) {
+function VagaOptativa({ v, g, marcas, feitas, semTurma }: { v: Vaga; g: Grade; marcas: Record<string, Marca>; feitas: Set<string>; semTurma?: string[] }) {
   const [aberto, setAberto] = useState(false);
   const [busca, setBusca] = useState("");
   const q = semAcento(busca.trim());
@@ -180,7 +187,7 @@ function VagaOptativa({ v, g, marcas, feitas }: { v: Vaga; g: Grade; marcas: Rec
   const lista = q
     ? livres.filter((it) => semAcento(`${it.code} ${it.name}`).includes(q)).slice(0, 8)
     : livres
-        .filter((it) => satisfaz(it.pre, (c) => feitas.has(c)))
+        .filter((it) => satisfaz(it.pre, (c) => feitas.has(c)) && !semTurma?.includes(it.code))
         .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
         .slice(0, 8);
   return (
@@ -216,6 +223,7 @@ function VagaOptativa({ v, g, marcas, feitas }: { v: Vaga; g: Grade; marcas: Rec
               <li key={it.code} className="flex items-center justify-between gap-2 border-b py-1.5 last:border-b-0">
                 <span className="min-w-0 text-sm">
                   {it.name} <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">{it.code} · {it.ch} h</span>
+                  {semTurma?.includes(it.code) && <SemTurma />}
                 </span>
                 <button
                   type="button"
@@ -278,12 +286,28 @@ export function Plano({ g, st, destino }: { g: Grade; st: GradeState; destino?: 
   // veio de uma pergunta do começo da página: o plano já aparece montado, no pedaço que responde a ela
   const n = destino?.n;
   const alvo = destino?.alvo;
+  // as turmas do próximo semestre entram na conta; se não carregarem, o plano sai sem elas
+  const [turmas, setTurmas] = useState<DadosTurmas | "sem" | null>(null);
   useEffect(() => {
-    if (!alvo) return;
-    setMostrar(true);
+    let vivo = true;
+    carregarTurmas().then((x) => vivo && setTurmas(x), () => vivo && setTurmas("sem"));
+    return () => {
+      vivo = false;
+    };
+  }, []);
+  // começadas as aulas, o próximo semestre já é outro, e as turmas dele não estão aqui
+  const doProximo = turmas && turmas !== "sem" && situacaoDoSemestre(turmas.lim, hojeIso()) === "futuro" ? turmas : null;
+  const abertas = useMemo(() => (doProximo ? turmasNoPlano(g, doProximo.porCodigo) : null), [g, doProximo]);
+  const semTurma = useMemo(() => abertas?.semTurma ?? [], [abertas]);
+  const pode = mostrar && turmas !== null;
+  useEffect(() => {
+    if (alvo) setMostrar(true);
+  }, [n, alvo]);
+  useEffect(() => {
+    if (!alvo || !pode) return;
     const t = setTimeout(() => document.querySelector(alvo === "proximo" ? '[data-semestre="1"], [data-veredito]' : "[data-plano]")?.scrollIntoView({ block: "start" }), 60);
     return () => clearTimeout(t);
-  }, [n, alvo]);
+  }, [n, alvo, pode]);
   const marcas = st.marcas;
   const jaMarcou = Object.keys(marcas).length > 0;
   const chMax = st.chMax || g.estrutura.chMaxPeriodo;
@@ -304,8 +328,8 @@ export function Plano({ g, st, destino }: { g: Grade; st: GradeState; destino?: 
   // plano: obrigatória entra de qualquer jeito, optativa entra como "quero".
   const base = useMemo(() => {
     const de = (m: string) => Object.keys(marcas).filter((c) => marcas[c] === m);
-    return { feitas: [...de("feita"), ...(contar ? de("cursando") : [])], quero: [...de("quero"), ...(contar ? [] : de("cursando"))] };
-  }, [marcas, contar]);
+    return { feitas: [...de("feita"), ...(contar ? de("cursando") : [])], quero: [...de("quero"), ...(contar ? [] : de("cursando"))], ...abertas };
+  }, [marcas, contar, abertas]);
   // o que o site sabe de você para sugerir optativas: as médias das linhas dos índices e as obrigatórias da outra estrutura
   const ctx: ContextoSugestao = useMemo(() => {
     const notas: Record<string, number> = {};
@@ -323,14 +347,14 @@ export function Plano({ g, st, destino }: { g: Grade; st: GradeState; destino?: 
   }, [st.linhas, g]);
   // os perfis dependem uns dos outros, porque cada um tenta terminar depois do mais pesado, então saem todos juntos
   const porPerfil = useMemo(() => {
-    if (!mostrar) return null;
+    if (!pode) return null;
     const ents = entradasDosPerfis(g, { ...base, sugerir: ctx });
     return Object.fromEntries(Object.entries(ents).map(([id, e]) => [id, { e, p: planejar(g, e) }])) as Record<PerfilRitmo, { e: EntradaPlano; p: PlanoT }>;
-  }, [mostrar, g, base, ctx]);
+  }, [pode, g, base, ctx]);
   const entrada: EntradaPlano | null = useMemo(() => {
-    if (!mostrar) return null;
+    if (!pode) return null;
     return perfil.id === "personalizado" ? { ...base, meta: st.meta, chMax, sugerir: ctx } : porPerfil![perfil.id].e;
-  }, [mostrar, perfil.id, base, st.meta, chMax, ctx, porPerfil]);
+  }, [pode, perfil.id, base, st.meta, chMax, ctx, porPerfil]);
   const plano = useMemo(() => (entrada ? (perfil.id !== "personalizado" && porPerfil ? porPerfil[perfil.id].p : planejar(g, entrada)) : null), [g, entrada, perfil.id, porPerfil]);
   // perfil que deu exatamente o mesmo plano que o mais pesado anterior: a página diz por quê
   const assinatura = (pl: PlanoT) => pl.semestres.map((s) => s.map((v) => v.code).sort().join("+")).join("|");
@@ -347,6 +371,13 @@ export function Plano({ g, st, destino }: { g: Grade; st: GradeState; destino?: 
     return { igual, texto: leve.min ? `com ${N} matérias, terminar em ${S + 1} semestres deixaria a média abaixo de ${leve.min} por semestre, o mínimo do ${leve.nome}` : `com ${N} matérias, não sobra o que repartir de outro jeito` };
   })();
   const feitasSet = useMemo(() => new Set(base.feitas), [base.feitas]);
+  const nome = (c: string) => g.itens.get(c)?.name ?? c;
+  // o que a pessoa já poderia pagar, mas não tem turma: ficou para depois, e ela precisa saber por quê
+  const adiadas = useMemo(
+    () => (plano ? plano.semestres.slice(1).flat().filter((v) => v.motivo !== "sugerida" && semTurma.includes(v.code) && satisfaz(g.itens.get(v.code)!.pre, (c) => feitasSet.has(c))) : []),
+    [plano, semTurma, g, feitasSet],
+  );
+  const horarios = useMemo(() => (doProximo && plano?.semestres[0] ? encaixe(doProximo.porCodigo, plano.semestres[0].map((v) => v.code)) : null), [doProximo, plano]);
 
   // em que período do curso a pessoa termina: os fechados (P), mais o atual se está pagando algo, mais o plano
   const atual = Object.values(marcas).includes("cursando") ? 1 : 0;
@@ -526,7 +557,7 @@ export function Plano({ g, st, destino }: { g: Grade; st: GradeState; destino?: 
               </p>
               <p data-criterio-sugestao>
                 As optativas sugeridas pesam, do mais forte ao mais fraco: continuar uma optativa ou eletiva sua; ser do mesmo departamento das suas,
-                com mais peso para as de nota maior; ser obrigatória na outra estrutura do curso; e liberar outras optativas. Cada sugestão a mais do
+                com mais peso para as de nota maior; ser obrigatória em outra estrutura do curso; e liberar outras optativas. Cada sugestão a mais do
                 mesmo departamento vale menos. As notas vêm da aba Índices ou do PDF do histórico.
               </p>
             </Info>
@@ -608,16 +639,20 @@ export function Plano({ g, st, destino }: { g: Grade; st: GradeState; destino?: 
             </p>
           ))}
 
-          <p className="text-xs text-muted-foreground">O plano não sabe quais turmas vão abrir: confira no SIGAA antes da matrícula.</p>
+          <p className="text-xs text-muted-foreground" data-turmas-no-plano={doProximo?.semestre ?? ""}>
+            {doProximo
+              ? `No próximo semestre só entra matéria com turma em ${doProximo.semestre} para o C&T, sem choque de horário (consulta de ${br(doProximo.data)}). Dos seguintes ainda não há turmas. Confira no SIGAA antes da matrícula.`
+              : "O plano não sabe quais turmas vão abrir: confira no SIGAA antes da matrícula."}
+          </p>
           <ol className="space-y-3">
             {plano.semestres.map((s, i) => (
               <Semestre key={i} n={i + 1} s={s} aberto={i === 0 || todos} proximo={i === 0}>
                 <ul className={cn("mt-2 space-y-1.5", i === 0 && "lg:grid lg:grid-cols-2 lg:gap-x-8 lg:gap-y-2 lg:space-y-0")}>
                   {s.map((v) =>
                     v.motivo === "livre" ? (
-                      <VagaOptativa key={v.code} v={v} g={g} marcas={marcas} feitas={feitasSet} />
+                      <VagaOptativa key={v.code} v={v} g={g} marcas={marcas} feitas={feitasSet} semTurma={i === 0 ? semTurma : undefined} />
                     ) : v.motivo === "sugerida" ? (
-                      <Sugerida key={v.code} v={v} g={g} marcas={marcas} />
+                      <Sugerida key={v.code} v={v} g={g} marcas={marcas} semTurma={i === 0 ? semTurma : undefined} />
                     ) : (
                       <li key={v.code} className="text-sm leading-snug" data-code={v.code}>
                         <span>{v.name}</span>{" "}
@@ -630,6 +665,21 @@ export function Plano({ g, st, destino }: { g: Grade; st: GradeState; destino?: 
                     ),
                   )}
                 </ul>
+                {i === 0 && (horarios || adiadas.length > 0 || plano.porChoque.length > 0) && (
+                  <div className="mt-3 space-y-1 border-t pt-2 text-xs text-muted-foreground">
+                    {horarios && (
+                      <p data-horarios={horarios.cabe ? "cabe" : "bate"}>
+                        {horarios.cabe
+                          ? "Dá para pegar todas sem choque de horário."
+                          : horarios.batem
+                            ? `${nome(horarios.batem[0])} e ${nome(horarios.batem[1])} têm choque de horário em todas as turmas: fique com uma delas agora.`
+                            : "Não há combinação de turmas sem choque para todas juntas: tire uma."}
+                      </p>
+                    )}
+                    {plano.porChoque.length > 0 && <p data-por-choque={plano.porChoque.join(",")}>Bate com estas em todas as turmas, ficou para depois: {plano.porChoque.map(nome).join(", ")}.</p>}
+                    {adiadas.length > 0 && <p data-adiadas={adiadas.map((v) => v.code).join(",")}>Sem turma no próximo semestre, ficou para depois: {adiadas.map((v) => v.name).join(", ")}.</p>}
+                  </div>
+                )}
               </Semestre>
             ))}
           </ol>

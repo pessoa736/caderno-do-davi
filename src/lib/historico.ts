@@ -3,7 +3,7 @@
 // direita a partir de x≈370: hora-aula, CH, turma, frequência, nota mínima, média e situação.
 // Nada de nome, matrícula ou CPF sai daqui: só o que os índices e a grade precisam.
 import type { ItemTexto } from "./pdf-texto.ts";
-import type { Grade, Situacao } from "./grade.ts";
+import { codigosDe, lerExpr, satisfaz, type Grade, type Situacao } from "./grade.ts";
 import type { LinhaSalva, Marca } from "./grade-store.ts";
 
 export type Destino = Situacao | "cursando" | "fora";
@@ -202,7 +202,8 @@ export interface Aplicado {
   pagas: string[]; // marcadas como pagas (aprovada, dispensada ou aproveitada)
   cursando: string[]; // marcadas como "estou pagando" (matrícula em aberto)
   desmarcadas: string[]; // tinham Paguei/Pagando, mas no histórico só há reprovação, trancamento ou cancelamento
-  foraDaGrade: { code: string; nome: string; sigla: string }[]; // no histórico, mas não nesta estrutura (eletiva, currículo antigo)
+  foraDaGrade: { code: string; nome: string; sigla: string }[]; // no histórico, mas não nesta estrutura nem equivalente a algo dela (eletiva)
+  equivalentes: { code: string; por: string[]; marca: "feita" | "cursando" }[]; // marcadas porque o SIGAA aceita as do currículo antigo no lugar
   mantidas: number; // marcas que já existiam para códigos que o histórico não tem (ficam como estavam)
 }
 
@@ -210,7 +211,9 @@ export interface Aplicado {
  * Leva o histórico para a grade: marcas (paguei > pagando), linhas da calculadora de índices e P.
  * - aprovada, dispensa ou aproveitamento → Paguei; matrícula em aberto → Pagando (a não ser que já tenha passado);
  * - código que no histórico só tem reprovação/trancamento/cancelamento perde Paguei/Pagando, mas não perde Quero;
- * - código do histórico que não está na estrutura não vira marca: aparece em `foraDaGrade`;
+ * - código do histórico que não está na estrutura marca a matéria equivalente, pela coluna de equivalências do SIGAA
+ *   (`equivalentes`); uma antiga pode valer por duas obrigatórias novas (Química Geral e a Experimental), mas por uma
+ *   optativa só. O que não equivale a nada aparece em `foraDaGrade`;
  * - as linhas dos índices são trocadas pelas do histórico (aprovada, reprovada, trancada, cancelada);
  *   matrícula em aberto, dispensa e aproveitamento não entram em índice nenhum.
  */
@@ -241,7 +244,26 @@ export function aplicarHistorico(h: Historico, g: Grade, marcasAntes: Record<str
       desmarcadas.push(code);
     }
   }
-  const mantidas = Object.keys(marcasAntes).filter((c) => !melhor.has(c)).length;
+  // currículo antigo: as que não estão nesta estrutura, mas que o SIGAA aceita no lugar de alguma dela
+  const deFora = (...ms: string[]) => new Set(foraDaGrade.map((x) => x.code).filter((c) => ms.includes(melhor.get(c) ?? "")));
+  const prontas = deFora("feita");
+  const prontasOuEmCurso = deFora("feita", "cursando");
+  const equivalentes: Aplicado["equivalentes"] = [];
+  const usadas = new Set<string>();
+  const comEquiv = [...g.itens.values()].filter((it) => it.equiv && !(melhor.get(it.code) === "feita"));
+  for (const it of [...comEquiv.filter((x) => x.obrigatoria), ...comEquiv.filter((x) => !x.obrigatoria)]) {
+    const e = lerExpr(it.equiv);
+    const livre = (s: Set<string>) => (c: string) => s.has(c) && (it.obrigatoria || !usadas.has(c));
+    const marca = satisfaz(e, livre(prontas)) ? "feita" : satisfaz(e, livre(prontasOuEmCurso)) ? "cursando" : null;
+    if (!marca || (marca === "cursando" && melhor.get(it.code) === "cursando")) continue;
+    const por = [...codigosDe(e)].filter(livre(marca === "feita" ? prontas : prontasOuEmCurso));
+    por.forEach((c) => usadas.add(c));
+    marcas[it.code] = marca;
+    const i = desmarcadas.indexOf(it.code); // reprovou na nova, mas a antiga vale
+    if (i >= 0) desmarcadas.splice(i, 1);
+    equivalentes.push({ code: it.code, por, marca });
+  }
+  const mantidas = Object.keys(marcasAntes).filter((c) => !melhor.has(c) && !equivalentes.some((x) => x.code === c)).length;
   const linhas: LinhaSalva[] = h.linhas
     .filter((l): l is LinhaHistorico & { destino: Situacao } => l.destino !== "cursando" && l.destino !== "fora")
     .map((l, i) => ({
@@ -253,5 +275,5 @@ export function aplicarHistorico(h: Historico, g: Grade, marcasAntes: Record<str
       situacao: l.destino,
       periodo: l.periodo,
     }));
-  return { marcas, linhas, periodos: h.periodos, pagas, cursando, desmarcadas, foraDaGrade, mantidas };
+  return { marcas, linhas, periodos: h.periodos, pagas, cursando, desmarcadas, foraDaGrade: foraDaGrade.filter((x) => !usadas.has(x.code)), equivalentes, mantidas };
 }

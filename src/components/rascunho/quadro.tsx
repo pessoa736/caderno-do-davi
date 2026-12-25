@@ -40,7 +40,7 @@ function lerCores(): Cores {
   const s = getComputedStyle(document.documentElement);
   const v = (n: string, alt: string) => s.getPropertyValue(n).trim() || alt;
   const escuro = document.documentElement.classList.contains("dark");
-  return { tinta: v("--foreground", "#22201d"), vermelho: v("--red", "#b0372a"), verde: v("--green", "#4e6851"), ocre: v("--hl", "#8f6219"), azul: escuro ? "#8fb3dc" : "#2f5b8f", fundo: v("--background", "#ece3d2") };
+  return { tinta: v("--foreground", "#22201d"), vermelho: v("--red", "#b0372a"), verde: v("--green", "#4e6851"), ocre: v("--hl", "#855b17"), azul: escuro ? "#8fb3dc" : "#2f5b8f", fundo: v("--background", "#ece3d2") };
 }
 
 function pintar(ctx: CanvasRenderingContext2D, el: R.Elemento, cores: Cores) {

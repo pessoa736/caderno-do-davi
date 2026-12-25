@@ -54,6 +54,9 @@ export function HistoricoPdf({ g, st }: { g: Grade; st: GradeState }) {
     }
   };
 
+  // as do histórico e as que o currículo antigo cobre
+  const marcou = (m: "feita" | "cursando") => (lido ? (m === "feita" ? lido.a.pagas : lido.a.cursando).length + lido.a.equivalentes.filter((x) => x.marca === m).length : 0);
+
   const desfazer = () => {
     if (antes) setGrade(antes);
     setAntes(null);
@@ -101,8 +104,8 @@ export function HistoricoPdf({ g, st }: { g: Grade; st: GradeState }) {
           <div className="space-y-1.5 text-xs" data-historico-resumo>
             <p>
               <strong>{lido.h.linhas.length} matérias</strong> lidas ({lido.h.periodosLista[0]} a {lido.h.periodosLista.at(-1)}). Marquei{" "}
-              <strong data-pagas={lido.a.pagas.length}>{lido.a.pagas.length} como pagas</strong> e{" "}
-              <strong data-cursando={lido.a.cursando.length}>{lido.a.cursando.length} como pagando</strong>; {lido.a.linhas.length} linhas nos
+              <strong data-pagas={marcou("feita")}>{marcou("feita")} como pagas</strong> e{" "}
+              <strong data-cursando={marcou("cursando")}>{marcou("cursando")} como pagando</strong>; {lido.a.linhas.length} linhas nos
               índices e P = {lido.a.periodos} {lido.a.periodos === 1 ? "período" : "períodos"}.
             </p>
             <p data-historico-estrutura={lido.det.id ?? "?"}>
@@ -125,6 +128,13 @@ export function HistoricoPdf({ g, st }: { g: Grade; st: GradeState }) {
             {lido.a.desmarcadas.length > 0 && (
               <p>
                 Tirei Paguei/Pagando de {lido.a.desmarcadas.join(", ")}: no histórico só há reprovação, trancamento ou cancelamento.
+              </p>
+            )}
+            {lido.a.equivalentes.length > 0 && (
+              <p data-historico-equivalentes={lido.a.equivalentes.length}>
+                Do currículo antigo, pela tabela de equivalências do SIGAA:{" "}
+                {lido.a.equivalentes.map((x) => `${g.itens.get(x.code)?.name ?? x.code} (${x.marca === "feita" ? "paga" : "pagando"}, por ${x.por.join(" e ")})`).join("; ")}. Quem confirma a
+                equivalência é a coordenação.
               </p>
             )}
             {lido.a.foraDaGrade.length > 0 && (

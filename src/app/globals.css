@@ -30,7 +30,7 @@
   --red: #b0372a;
   --red-texto: #9c2f23; /* letra miúda vermelha sobre fundo tingido: o vermelho normal não chega a 4,5:1 ali */
   --green: #4e6851;
-  --hl: #8f6219;
+  --hl: #855b17; /* 4,7:1 no fundo da página: também é cor de texto */
   --chem: var(--green);
   --stat: var(--red);
   --calc: var(--red);
@@ -48,7 +48,7 @@
   /* cores do editor de Lua */
   --lua-kw: #7a3e8f;
   --lua-str: #4e6851;
-  --lua-num: #8f6219;
+  --lua-num: #855b17;
   --lua-com: #695f4d;
   --lua-lib: #3d6680;
   --lua-typ: #2c7068;
@@ -74,7 +74,7 @@
   --input: #4a463f;
   --ring: #7a705f;
   --red: #e06f5e;
-  --red-texto: #e88372;
+  --red-texto: #ee9686;
   --green: #8eab90;
   --hl: #d6a24a;
   --cat-obrigatoria: #b5a990;

@@ -286,8 +286,7 @@ export function LuaEditor({ value, onChange, campos = [], defs = "" }: { value: 
           wrap="off"
           aria-label="Editor de código Lua"
           aria-autocomplete="list"
-          aria-expanded={!!menu}
-          aria-controls="lua-sugestoes"
+          aria-controls={menu ? "lua-sugestoes" : undefined}
           aria-activedescendant={menu ? `lua-sug-${menu.i}` : undefined}
           aria-invalid={!!erro}
           rows={Math.min(22, Math.max(8, nLinhas + 1))}

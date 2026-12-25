@@ -6,7 +6,7 @@ import { useGrade } from "@/lib/grade-store";
 import { carregarDocentes, Professor, type DadosDocentes } from "./professores";
 import { descreverHorario, limitesDoSemestre, situacaoDoSemestre, turmasDoComponente, turmasPorCodigo, type TurmaLida } from "@/lib/horario";
 
-interface Dados {
+export interface DadosTurmas {
   semestre: string;
   data: string;
   porCodigo: Map<string, TurmaLida[]>;
@@ -14,9 +14,9 @@ interface Dados {
   profs: DadosDocentes;
 }
 
-let cache: Promise<Dados> | null = null;
-/** As turmas só carregam quando alguém abre o detalhe de uma matéria (são ~40 KB), e uma vez só. */
-function carregar(): Promise<Dados> {
+let cache: Promise<DadosTurmas> | null = null;
+/** As turmas só carregam quando alguém abre o detalhe de uma matéria ou o Plano (são ~40 KB), e uma vez só. */
+export function carregarTurmas(): Promise<DadosTurmas> {
   cache ??= Promise.all([import("@/content/grade/turmas"), carregarDocentes()]).then(([m, profs]) => {
     const porCodigo = turmasPorCodigo(m.turmas);
     return { semestre: m.turmasConsulta.semestre, data: m.turmasConsulta.data, porCodigo, lim: limitesDoSemestre([...porCodigo.values()].flat()), profs };
@@ -24,19 +24,19 @@ function carregar(): Promise<Dados> {
   return cache;
 }
 
-const br = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
-const hojeIso = () => {
+export const br = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+export const hojeIso = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
 /** Turmas da matéria no semestre raspado, com o horário em português e o código do SIGAA ao lado. */
 export function TurmasDe({ code }: { code: string }) {
-  const [d, setD] = useState<Dados | null>(null);
+  const [d, setD] = useState<DadosTurmas | null>(null);
   const gosto = new Set(useGrade().professores ?? []);
   useEffect(() => {
     let vivo = true;
-    carregar().then((x) => vivo && setD(x));
+    carregarTurmas().then((x) => vivo && setD(x));
     return () => {
       vivo = false;
     };

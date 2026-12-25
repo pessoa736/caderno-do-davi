@@ -1427,6 +1427,14 @@ if (only("grade")) {
   await tapText("Árvore", "[role=tab]"); await sleep(600);
   const arv = await ev(`(()=>{const nos=(document.querySelector("[data-arvore]")?.dataset.todos||"").split(" ").filter(Boolean).map(no=>({dataset:{no}}));const x=(c)=>{const g=document.querySelector('[data-no="'+c+'"]');return g?Number(g.getAttribute("transform").match(/translate\\(([\\d.]+)/)[1]):null};return {codes:nos.map(n=>n.dataset.no), x1:x("ECT3101"), x2:x("ECT3207"), x3:x("ECT3302")}})()`);
   const g = G.montarGrade(geral, D.componentes);
+  // as turmas do próximo semestre, só enquanto as aulas dele não começaram, como na página
+  const PT = await import(`${ROOT}/src/lib/plano-turmas.ts`);
+  const HO = await import(`${ROOT}/src/lib/horario.ts`);
+  const TU = await import(`${ROOT}/src/content/grade/turmas.ts`);
+  const porTurma = HO.turmasPorCodigo(TU.turmas);
+  const hojeAqui = new Date().toLocaleDateString("sv-SE");
+  const turmasValem = HO.situacaoDoSemestre(HO.limitesDoSemestre([...porTurma.values()].flat()), hojeAqui) === "futuro";
+  const abertasDe = (gx) => (turmasValem ? PT.turmasNoPlano(gx, porTurma) : {});
   // o mesmo contexto que a tela monta: médias das linhas dos índices, nomes e as obrigatórias da outra estrutura
   const ctxDe = (stx) => {
     const notas = {}, nomes = {};
@@ -1478,14 +1486,21 @@ if (only("grade")) {
   const lerPlano = () => ev(`[...document.querySelectorAll("[data-semestre]")].map(s=>({resumo:s.querySelector("[data-resumo]").innerText, codes:[...s.querySelectorAll("li[data-code]")].map(l=>l.dataset.code)}))`);
   let pl = await lerPlano();
   m = await marcas();
-  const ent = { feitas: Object.keys(m).filter((c) => m[c] === "feita"), quero: Object.keys(m).filter((c) => m[c] === "quero"), meta: 5, chMax: geral.chMaxPeriodo, sugerir: ctxDe(JSON.parse((await ev(`localStorage.getItem("caderno:grade:v1")`)) || "{}")) };
+  const ent = { feitas: Object.keys(m).filter((c) => m[c] === "feita"), quero: Object.keys(m).filter((c) => m[c] === "quero"), meta: 5, chMax: geral.chMaxPeriodo, ...abertasDe(g), sugerir: ctxDe(JSON.parse((await ev(`localStorage.getItem("caderno:grade:v1")`)) || "{}")) };
   const esperado = G.planejar(g, ent);
   check("grade plano: mesmos semestres e matérias que o motor calcula", JSON.stringify(pl.map((s) => s.codes)) === JSON.stringify(esperado.semestres.map((s) => s.map((v) => v.code))), JSON.stringify(pl.map((s) => s.codes)).slice(0, 300));
-  const doDom = { semestres: pl.map((s) => s.codes.map((c) => ({ code: c, ch: c.startsWith("OPT-") ? 60 : g.itens.get(c).ch }))), semRequisito: esperado.semRequisito };
+  const doDom = { semestres: pl.map((s) => s.codes.map((c) => ({ code: c, ch: c.startsWith("OPT-") ? 60 : g.itens.get(c).ch }))), semRequisito: esperado.semRequisito, avisos: esperado.avisos };
   check("grade plano: o que aparece na tela não viola pré nem correquisito", G.conferirPlano(g, ent, doDom).length === 0, G.conferirPlano(g, ent, doDom).join("; "));
   const somas = pl.every((s, i) => s.resumo === `${s.codes.length} ${s.codes.length === 1 ? "matéria" : "matérias"} · ${esperado.semestres[i].reduce((a, v) => a + v.ch, 0)} h`);
   check("grade plano: cada semestre diz quantas matérias e quantas horas", somas, pl.map((s) => s.resumo).join(" | "));
   check("grade plano: nada que já foi pago volta ao plano; DCA3606 e o pré-requisito DCA3303 entram", pl.flatMap((s) => s.codes).every((c) => !ent.feitas.includes(c)) && pl.flatMap((s) => s.codes).includes("DCA3606") && pl.flatMap((s) => s.codes).includes("DCA3303"), "");
+  // o próximo semestre só tem matéria com turma, e a tela diz se dá para pegar todas sem choque
+  const turmasTela = await ev(`({sem:document.querySelector("[data-turmas-no-plano]")?.dataset.turmasNoPlano,t:document.querySelector("[data-turmas-no-plano]")?.innerText,h:document.querySelector("[data-horarios]")?.dataset.horarios??null})`);
+  if (turmasValem) {
+    const enc = PT.encaixe(porTurma, pl[0].codes);
+    check("grade plano: diz de que semestre são as turmas, e nada sem turma entra no próximo", turmasTela.sem === TU.turmasConsulta.semestre && turmasTela.t.includes(`com turma em ${TU.turmasConsulta.semestre}`) && pl[0].codes.every((c) => c.startsWith("OPT-") || !ent.semTurma.includes(c)) && ent.semTurma.length > 50, `${JSON.stringify(turmasTela)} ${pl[0].codes}`);
+    check("grade plano: as matérias do próximo semestre cabem sem choque de horário, e a tela diz isso", enc.cabe && turmasTela.h === "cabe", `${turmasTela.h} ${JSON.stringify(enc)}`);
+  } else check("grade plano: turmas de semestre que já começou não entram no plano", turmasTela.sem === "" && turmasTela.h === null, JSON.stringify(turmasTela));
   check("grade plano: veredito de meta possível", (await ev(`document.querySelector("[data-veredito]")?.dataset.veredito`)) === "possivel");
   await semRolagem("[Plano]");
   await shot("grade-plano");
@@ -1599,7 +1614,7 @@ if (only("grade")) {
     await tap(`(b)=>b.dataset.acao==="abrir-semestres"`); await sleep(200);
     const de = (mm, k) => Object.keys(mm).filter((c) => mm[c] === k);
     const planoDe = async () => (await lerPlano()).map((s) => s.codes);
-    const entDe = (stx, base) => (stx.perfil && stx.perfil !== "personalizado" ? G.entradasDosPerfis(g, { ...base, sugerir: ctxDe(stx) })[stx.perfil] : { ...base, meta: stx.meta, chMax: stx.chMax || geral.chMaxPeriodo, sugerir: ctxDe(stx) });
+    const entDe = (stx, base0) => ((base) => stx.perfil && stx.perfil !== "personalizado" ? G.entradasDosPerfis(g, { ...base, sugerir: ctxDe(stx) })[stx.perfil] : { ...base, meta: stx.meta, chMax: stx.chMax || geral.chMaxPeriodo, sugerir: ctxDe(stx) })({ ...base0, ...abertasDe(g) });
     const codigosDe = (p) => JSON.stringify(p.semestres.map((s) => s.map((v) => v.code)));
     const st2 = await lerGrade();
     let tela = await planoDe();
@@ -1614,7 +1629,7 @@ if (only("grade")) {
     await tap(`(i)=>i.dataset.acao==="contar-cursando"`, "input"); await sleep(400);
 
     // perfis: cada um igual ao motor, nenhum semestre acima do teto de matérias, e um perfil mais leve nunca termina antes
-    const baseAgora = (mm) => ({ feitas: [...de(mm, "feita"), ...de(mm, "cursando")], quero: de(mm, "quero") });
+    const baseAgora = (mm) => ({ feitas: [...de(mm, "feita"), ...de(mm, "cursando")], quero: de(mm, "quero"), ...abertasDe(g) });
     const porPerfil = {};
     let antesN = 0;
     for (const pid of ["impossivel", "semvida", "adequado", "trabalho", "eterno"]) {
@@ -1670,7 +1685,7 @@ if (only("grade")) {
     await tap(`(b)=>b.dataset.acao==="trocar-sugerida"`);
     await waitFor(`!!document.querySelector("[data-trocar]")`);
     const alternativas = await ev(`[...document.querySelectorAll("[data-trocar-code]")].map(d=>({c:d.dataset.trocarCode,m:d.closest("li").innerText}))`);
-    check("grade plano: Trocar lista alternativas com motivo, já possíveis naquele semestre", alternativas.length > 0 && alternativas.every((a) => a.m.includes(";") || /continua|obrigatória|libera/.test(a.m)), JSON.stringify(alternativas[0]).slice(0, 200));
+    check("grade plano: Trocar lista alternativas com motivo, já possíveis naquele semestre", alternativas.length > 0 && alternativas.every((a) => a.m.includes(";") || /continua|obrigatória|libera|mesmo departamento/.test(a.m)), JSON.stringify(alternativas[0]).slice(0, 200));
     const troca = alternativas[0]?.c;
     await semRolagem("[Plano, trocando optativa]");
     await shot("grade-plano-trocar");
@@ -1713,6 +1728,21 @@ if (only("grade")) {
     await tap(`(b)=>b.dataset.acao==="desfazer-historico"`); await sleep(300);
     check("grade histórico: Desfazer depois do PDF da ênfase volta para a Generalista", (await lerGrade()).estrutura === "generalista", (await lerGrade()).estrutura);
 
+    // histórico do currículo antigo: as matérias dele marcam as equivalentes da estrutura de hoje, e o resumo diz por quais
+    writeFileSync(`${dir}/historico_antigo.pdf`, S.pdfHistoricoSintetico([
+      { periodo: "2023.1", code: "ECT2104", nome: "QUÍMICA GERAL", ch: 75, media: "7,0", sigla: "APR" },
+      { periodo: "2023.1", code: "ECT2103", nome: "CÁLCULO I", ch: 90, media: "6,0", sigla: "APR" },
+      { periodo: "2023.2", code: "ECT2201", nome: "CÁLCULO II", ch: 90, media: "3,0", sigla: "REP" },
+      { periodo: "2023.2", marca: "#", code: "XYZ9001", nome: "TEATRO", ch: 30, media: "9,0", sigla: "APR" },
+    ]));
+    await escolher("historico_antigo.pdf");
+    const ant = await waitFor(`document.querySelector("[data-historico-equivalentes]")?.innerText || null`);
+    const mAnt = (await lerGrade()).marcas;
+    check("grade histórico: currículo antigo marca as equivalentes (Química vale por duas), reprovada não marca, e a eletiva fica de fora", /Química Geral \(paga, por ECT2104\)/.test(ant ?? "") && /3 como pagas/.test(await ev(`document.querySelector("[data-historico-resumo]").innerText`)) && mAnt.ECT3206 === "feita" && mAnt.ECT3301 === "feita" && mAnt.ECT3207 === "feita" && mAnt.ECT3302 !== "feita" && /Não estão nesta estrutura[^.]*XYZ9001/.test(await ev(`document.querySelector("[data-historico-resumo]").innerText`)), String(ant).slice(0, 300));
+    await semRolagem("[Matérias, currículo antigo]");
+    await shot("grade-historico-antigo");
+    await tap(`(b)=>b.dataset.acao==="desfazer-historico"`); await sleep(300);
+
     // arquivo que não é PDF: erro claro, nada muda
     await escolher("nao-e-pdf.pdf");
     const erroPdf = await waitFor(`document.querySelector("[data-historico-erro]")?.innerText || null`);
@@ -1732,7 +1762,7 @@ if (only("grade")) {
     const comp = G.montarGrade(D.estruturas.computacao, D.componentes);
     const feitasE = ["ECT3101", "ECT3102", "ECT3103", "ECT3104", "ECT3105", "ECT3106", "ECT3107", "ECT3108", "DCO3002", "ECT3201", "ECT3202", "ECT3205", "ECT3207", "ECT3305", "ECT3302", "ECT3308", "ECT3695", "ECT3307", "ECT3414", "ECT3206"].filter((c) => comp.itens.has(c));
     const outrasE = [{ nome: "estrutura generalista", obrigatorias: D.estruturas.generalista.obrigatorias.map((o) => o.code) }];
-    const entsE = G.entradasDosPerfis(comp, { feitas: feitasE, quero: [], sugerir: { notas: {}, outras: outrasE, nomes: {} } });
+    const entsE = G.entradasDosPerfis(comp, { feitas: feitasE, quero: [], ...abertasDe(comp), sugerir: { notas: {}, outras: outrasE, nomes: {} } });
     const pI = G.planejar(comp, entsE.impossivel), pS = G.planejar(comp, entsE.semvida);
     const igualNoMotor = JSON.stringify(pI.semestres.map((s) => s.map((v) => v.code).sort())) === JSON.stringify(pS.semestres.map((s) => s.map((v) => v.code).sort()));
     const estE = { estrutura: "computacao", marcas: Object.fromEntries(feitasE.map((c) => [c, "feita"])), meta: 4, chMax: 0, periodos: 0, contarCursando: true, perfil: "semvida", linhas: [] };
