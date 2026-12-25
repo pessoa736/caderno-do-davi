@@ -50,6 +50,7 @@ async function daRede(req, url) {
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (!/^(GET|HEAD)$/.test(e.request.method) || url.origin !== self.location.origin) return;
+  if (e.request.headers.has("x-baixar")) return; // é a página baixando a versão nova: a cópia antiga não serve
   if (!url.pathname.startsWith(RAIZ) && ![SEM_BARRA, `${SEM_BARRA}.txt`].includes(url.pathname)) return;
   const p = url.pathname.slice(RAIZ.length);
   if (p.startsWith("videos/") || p === "sem-internet.json") return; // os vídeos ficam de fora; a lista de arquivos é sempre a da rede

@@ -14,14 +14,14 @@ const AO_MESMO_TEMPO = 6;
 export interface Lista {
   versao: string;
   bytes: number;
-  arquivos: [caminho: string, bytes: number][];
+  arquivos: [caminho: string, bytes: number, resumo: string][];
 }
 export interface Copia {
   versao: string;
   em: number; // quando terminou de baixar
 }
 
-/** `mudou`: o site foi publicado de novo durante o download, e os arquivos não são mais da mesma versão. */
+/** `mudou`: o site acabou de ser publicado de novo, e veio um arquivo que não é da versão da lista. */
 export type Falha = "rede" | "mudou" | "espaco";
 export class ErroAoBaixar extends Error {
   falha: Falha;
@@ -61,6 +61,9 @@ const buscarLista = async (): Promise<Lista> => {
 /** A versão que está publicada agora, ou null sem internet. */
 export const versaoPublicada = () => buscarLista().then((l) => l.versao, () => null);
 
+/** O começo do SHA-256, como scripts/offline.mjs escreve. O tamanho não basta: duas versões de uma página costumam ter o mesmo. */
+const resumir = async (corpo: ArrayBuffer) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", corpo)).slice(0, 6)].map((b) => b.toString(16).padStart(2, "0")).join("");
+
 export async function baixar(andou: (bytes: number, total: number) => void, sinal: AbortSignal): Promise<Copia> {
   let lista: Lista;
   try {
@@ -72,18 +75,19 @@ export async function baixar(andou: (bytes: number, total: number) => void, sina
   const cache = await caches.open(PREFIXO + lista.versao);
   const jaTem = new Set((await cache.keys()).map((r) => r.url));
   let feitos = 0;
+  let parou = false; // um arquivo falhou ou a pessoa parou: os que ainda estavam no ar são guardados, mas não mexem mais no andamento
   const fila = [...lista.arquivos];
-  const um = async (caminho: string, bytes: number) => {
+  const um = async (caminho: string, bytes: number, resumo: string) => {
     const url = endereco(caminho);
     if (!jaTem.has(url)) {
       // chunk com o conteúdo no nome não muda entre versões: o que a cópia antiga tem serve
       const antigo = caminho.startsWith("_next/static/") ? await caches.match(url) : undefined;
       let r: Response;
       try {
-        r = antigo ?? (await fetch(url, { cache: "no-cache", signal: sinal }));
+        // o cabeçalho avisa public/sw.js para não responder com a cópia antiga quando a rede demora
+        r = antigo ?? (await fetch(url, { cache: "no-cache", signal: sinal, headers: { "x-baixar": "1" } }));
         if (!r.ok) throw new ErroAoBaixar(r.status === 404 ? "mudou" : "rede");
-        const corpo = await r.clone().arrayBuffer();
-        if (corpo.byteLength !== bytes) throw new ErroAoBaixar("mudou");
+        if ((await resumir(await r.clone().arrayBuffer())) !== resumo) throw new ErroAoBaixar("mudou");
       } catch (e) {
         throw e instanceof ErroAoBaixar || sinal.aborted ? e : new ErroAoBaixar("rede");
       }
@@ -94,7 +98,7 @@ export async function baixar(andou: (bytes: number, total: number) => void, sina
       }
     }
     feitos += bytes;
-    andou(feitos, lista.bytes);
+    if (!parou) andou(feitos, lista.bytes);
   };
   const operario = async () => {
     for (let x = fila.shift(); x; x = fila.shift()) {
@@ -105,6 +109,7 @@ export async function baixar(andou: (bytes: number, total: number) => void, sina
   try {
     await Promise.all(Array.from({ length: AO_MESMO_TEMPO }, operario));
   } catch (e) {
+    parou = true;
     fila.length = 0; // os outros param no próximo arquivo
     if (e instanceof ErroAoBaixar && e.falha === "mudou") await caches.delete(PREFIXO + lista.versao);
     throw e;

@@ -2143,8 +2143,8 @@ if (only("offline") && process.env.E2E_ESTATICO === "1") {
   const O = `http://localhost:${porta}${prefixo}`;
   // servidor só desta seção, para poder cair
   const pastaCom = (origem) => { if (!prefixo) return origem; const d = fs.mkdtempSync(`${os.tmpdir()}/site-`); fs.symlinkSync(origem, d + prefixo); return d; };
-  const sobe = async (pasta) => {
-    const p = spawn(process.execPath, [`${ROOT}/scripts/e2e/estatico.mjs`, pasta, String(porta)], { stdio: "ignore" });
+  const sobe = async (pasta, ...lento) => {
+    const p = spawn(process.execPath, [`${ROOT}/scripts/e2e/estatico.mjs`, pasta, String(porta), ...lento], { stdio: "ignore" });
     for (let i = 0; i < 50; i++) { try { await fetch(`${O}/`); return p; } catch { await sleep(100); } }
     throw new Error("o servidor da seção offline não subiu");
   };
@@ -2211,20 +2211,36 @@ if (only("offline") && process.env.E2E_ESTATICO === "1") {
   // a internet volta com uma versão nova: a página já é a nova, e o cartão oferece atualizar a cópia
   const novo = fs.mkdtempSync(`${os.tmpdir()}/novo-`);
   for (const f of fs.readdirSync(`${ROOT}/out`)) if (!["index.html", "sem-internet.json"].includes(f)) fs.symlinkSync(`${ROOT}/out/${f}`, `${novo}/${f}`);
-  const inicial = fs.readFileSync(`${ROOT}/out/index.html`, "utf8").replace(/<meta charset="utf-8"\s*\/?>/i, (m) => `${m}<meta name="marca-teste" content="nova"/>`);
+  const daVelha = (f) => fs.readFileSync(`${ROOT}/out/${f}`, "utf8");
+  // a segunda página fica do mesmo tamanho, como quando de uma versão para a outra só muda o nome de um chunk
+  const novas = { "index.html": daVelha("index.html").replace(/<meta charset="utf-8"\s*\/?>/i, (m) => `${m}<meta name="marca-teste" content="nova"/>`), "calculo-2.html": daVelha("calculo-2.html").replace("Cálculo", "CÁLCULO") };
+  if (Buffer.byteLength(novas["calculo-2.html"]) !== fs.statSync(`${ROOT}/out/calculo-2.html`).size) throw new Error("a página de teste tinha de ficar do mesmo tamanho");
+  const { createHash } = await import("node:crypto");
   const ehNova = () => ev(`document.querySelector("meta[name=marca-teste]")?.content==="nova"`);
-  fs.writeFileSync(`${novo}/index.html`, inicial);
-  const tam = Buffer.byteLength(inicial);
-  fs.writeFileSync(`${novo}/sem-internet.json`, JSON.stringify({ versao: "outra", bytes: 1, arquivos: lista.arquivos.map(([f, b]) => [f, f === "index.html" ? tam : b]) }));
+  const calculoNova = () => ev(`(async()=>(await (await caches.match(${JSON.stringify(`${O}/calculo-2.html`)}))?.text())?.includes("CÁLCULO"))()`);
+  fs.writeFileSync(`${novo}/index.html`, novas["index.html"]);
+  const naLista = ([f, b, r]) => (novas[f] ? [f, Buffer.byteLength(novas[f]), createHash("sha256").update(novas[f]).digest("hex").slice(0, 12)] : [f, b, r]);
+  fs.writeFileSync(`${novo}/sem-internet.json`, JSON.stringify({ versao: "outra", bytes: lista.bytes, arquivos: lista.arquivos.map(naLista) }));
   const srv2 = await sobe(pastaCom(novo));
   await ir("/");
   check("offline: com internet, a página é a da rede, e não a cópia", (await ehNova()) === true);
   check("offline: o cartão avisa da versão nova", !!(await waitFor(`/versão mais nova/.test(document.querySelector("[data-sem-internet]")?.innerText||"")||null`, 5000)), await cartao());
+  // logo depois de publicar, o servidor ainda pode entregar uma página da versão anterior
+  await tapText("Atualizar", "[data-sem-internet] button");
+  const cedo = await waitFor(`/foi atualizado agora há pouco/.test(document.querySelector("[data-sem-internet]")?.innerText||"")||null`, 60000, 50);
+  await sleep(700);
+  check("offline: depois da falha, os arquivos que ainda chegam não reabrem o andamento", !/Baixando/.test((await cartao()) ?? "Baixando"), await cartao());
+  const g15 = await guardados();
+  check("offline: página de outra versão no meio não entra, e a cópia antiga fica", cedo === true && g15.caches === 1 && g15.n === lista.arquivos.length + 1 && (await calculoNova()) === false, `${await cartao()} ${JSON.stringify(g15)}`);
+  await cai(srv2);
+  fs.rmSync(`${novo}/calculo-2.html`); fs.writeFileSync(`${novo}/calculo-2.html`, novas["calculo-2.html"]);
+  // rede lenta: a página nova demora mais do que o service worker espera antes de abrir a cópia
+  const srv3 = await sobe(pastaCom(novo), "calculo-2.html:6000");
   await tapText("Atualizar", "[data-sem-internet] button");
   const atual = await waitFor(`!/versão mais nova|Baixando/.test(document.querySelector("[data-sem-internet]")?.innerText||"versão mais nova")`, 60000, 300);
   const g2 = await guardados();
-  check("offline: atualizar troca a cópia inteira e apaga a antiga", atual === true && g2.caches === 1 && g2.n === lista.arquivos.length + 1, `${await cartao()} ${JSON.stringify(g2)}`);
-  await cai(srv2);
+  check("offline: atualizar troca a cópia inteira e apaga a antiga, mesmo com a rede lenta", atual === true && g2.caches === 1 && g2.n === lista.arquivos.length + 1 && (await calculoNova()) === true, `${await cartao()} ${JSON.stringify(g2)}`);
+  await cai(srv3);
   await ir("/");
   check("offline: sem servidor, agora abre a versão nova", (await ehNova()) === true);
   await waitFor(`!!document.querySelector("[data-sem-internet]")`, 5000);

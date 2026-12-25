@@ -23,7 +23,7 @@ for (const f of (await readdir(pasta, { recursive: true })).map((x) => x.split(p
   if (!entra(f) || !(await stat(arq)).isFile()) continue;
   const conteudo = await readFile(arq);
   soma.update(f).update(conteudo);
-  arquivos.push([f, conteudo.length]);
+  arquivos.push([f, conteudo.length, createHash("sha256").update(conteudo).digest("hex").slice(0, 12)]);
   rede += /\.(html|js|css|txt|json|svg|webmanifest)$/.test(f) ? gzipSync(conteudo).length : conteudo.length; // o GitHub Pages manda texto comprimido
 }
 for (const f of [...DA_INICIAL, "index.html", "manifest.webmanifest"]) if (!arquivos.some(([x]) => x === f)) throw new Error(`falta ${f} em ${pasta}/`);
