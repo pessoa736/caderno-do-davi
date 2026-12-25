@@ -1,6 +1,6 @@
 "use client";
 import type { Json } from "@/content/types";
-import type { LuaRun, SyntaxIssue } from "@/lib/lua-harness";
+import type { LivreRun, LuaRun, SyntaxIssue } from "@/lib/lua-harness";
 
 // Roda Lua num Web Worker (VM fengari). Worker novo a cada execução: loop infinito
 // é morto pelo timeout sem travar a aba. Dois relógios separados: o motor tem `bootMs` para
@@ -47,6 +47,57 @@ export function checarSintaxe(code: string): Promise<SyntaxIssue | null> {
     pendentes.set(id, res);
     checker!.postMessage({ check: code, id });
   });
+}
+
+// Playground: um worker só, que fica de um programa para o outro (carregar o motor é o que mais demora), e um programa por
+// vez. Parar, ou passar do tempo, mata o worker, porque não há outro jeito de sair de um laço sem fim; o próximo já nasce.
+export const LIMITE_LIVRE = 10_000;
+export type FimLivre = LivreRun & { parado?: boolean };
+let livre: { w: Worker; pronto: Promise<boolean> } | null = null;
+let atual: ((r: FimLivre) => void) | null = null;
+
+/** Deixa o motor carregado, para o primeiro Rodar sair na hora. */
+export function prepararLivre() {
+  if (livre) return livre;
+  const w = new Worker(new URL("../workers/lua.worker.ts", import.meta.url));
+  const pronto = new Promise<boolean>((ok) => {
+    const t = setTimeout(() => ok(false), 15_000);
+    w.onmessage = () => (clearTimeout(t), ok(true)); // o {ready} do começo
+    w.onerror = () => (clearTimeout(t), ok(false));
+  });
+  return (livre = { w, pronto });
+}
+function matar(r: FimLivre) {
+  livre?.w.terminate();
+  livre = null;
+  atual?.(r);
+  atual = null;
+}
+export const pararLivre = () => atual && matar({ saida: [], parado: true });
+/** Quando a página do playground sai da tela, o motor sai da memória. */
+export const soltarLivre = () => matar({ saida: [], parado: true });
+
+export async function rodarPrograma(codigo: string, fontes: Record<string, string>): Promise<FimLivre> {
+  pararLivre();
+  const motor = prepararLivre();
+  const fim = new Promise<FimLivre>((ok) => (atual = ok));
+  if (!(await motor.pronto)) {
+    if (livre === motor) matar({ saida: [], erro: "O motor Lua não carregou. Recarregue a página; se persistir, o problema é do site, não do seu código." });
+    return fim;
+  }
+  if (livre !== motor) return fim; // pararam enquanto carregava
+  const t = setTimeout(() => livre === motor && matar({ saida: [], erro: `Passou de ${LIMITE_LIVRE / 1000} segundos. Tem um laço que nunca termina?` }), LIMITE_LIVRE);
+  const acaba = (r: FimLivre) => {
+    if (livre !== motor) return;
+    atual?.(r);
+    atual = null;
+  };
+  motor.w.onmessage = (e) => acaba(e.data);
+  motor.w.onerror = (e) => (e.preventDefault(), matar({ saida: [], erro: e.message || "erro no motor" }));
+  motor.w.postMessage({ livre: codigo, fontes });
+  const r = await fim;
+  clearTimeout(t);
+  return r;
 }
 
 /** Mostra um valor JSON como literal Lua legível, com números arredondados. */

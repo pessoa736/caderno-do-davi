@@ -1,5 +1,6 @@
 // Lógica do editor de Lua (cores, nomes declarados, sugestões, tradução do erro de sintaxe), sem DOM:
 // usada pelo componente lua-editor.tsx e testada no `npm test`.
+import type { BibliotecaDoc } from "./ect-doc.ts";
 
 export const KEYWORDS = ["and", "break", "do", "else", "elseif", "end", "false", "for", "function", "goto", "if", "in", "local", "nil", "not", "or", "repeat", "return", "then", "true", "until", "while"];
 export const LIBS: Record<string, string[]> = {
@@ -71,8 +72,8 @@ function anotacao(linha: string, push: (t: Tipo, s: string) => void) {
   if (resto) push("com", resto);
 }
 
-/** Quebra o código em linhas de tokens coloridos (um token de várias linhas é dividido entre elas). */
-export function colorir(code: string): Tok[][] {
+/** Quebra o código em linhas de tokens coloridos (um token de várias linhas é dividido entre elas). `libs`: nomes de bibliotecas a mais. */
+export function colorir(code: string, libs: BibliotecaDoc[] = []): Tok[][] {
   const linhas: Tok[][] = [[]];
   const push = (t: Tipo, s: string) =>
     s.split("\n").forEach((parte, i) => {
@@ -84,7 +85,7 @@ export function colorir(code: string): Tok[][] {
     else if (m[1] || m[3]) push("com", m[0]);
     else if (m[4] || m[6]) push("str", m[0]);
     else if (m[7]) push("num", m[0]);
-    else if (m[8]) push(KEYWORDS.includes(m[8]) ? "kw" : GLOBAIS.includes(m[8]) ? "lib" : "txt", m[0]);
+    else if (m[8]) push(KEYWORDS.includes(m[8]) ? "kw" : GLOBAIS.includes(m[8]) || libs.some((l) => l.nome === m[8]) ? "lib" : "txt", m[0]);
     else push("txt", m[0]);
   }
   return linhas;
@@ -112,20 +113,31 @@ function camposDoCodigo(code: string): string[] {
   return [...s];
 }
 
-export type Item = { nome: string; tipo: string; detalhe?: string };
+/** `insere`: o que entra no código no lugar do nome (nas bibliotecas do playground, uma chamada pronta). */
+export type Item = { nome: string; tipo: string; detalhe?: string; insere?: string };
 
 /** O que sugerir para o texto antes do cursor. null = nada a sugerir. */
-export function sugestoes(code: string, pos: number, campos: string[], forcar = false, defs = ""): { inicio: number; itens: Item[] } | null {
+export function sugestoes(code: string, pos: number, campos: string[], forcar = false, defs = "", libs: BibliotecaDoc[] = []): { inicio: number; itens: Item[] } | null {
   const antes = code.slice(0, pos);
   const linha = antes.slice(antes.lastIndexOf("\n") + 1);
   if (/--/.test(linha.replace(/"[^"]*"|'[^']*'/g, ""))) return null; // dentro de comentário
   if ((linha.match(/"/g)?.length ?? 0) % 2 === 1 || (linha.match(/'/g)?.length ?? 0) % 2 === 1) return null; // dentro de string
   const membro = antes.match(/(?<![\w.])([A-Za-z_][\w.]*)\.([A-Za-z_]\w*)?$/);
   const tipos = lerAnotacoes(defs + "\n" + code);
-  const vars = tiposDasVariaveis(code, tipos);
+  const vars = tiposDasVariaveis(code, tipos, libs);
   let prefixo: string;
   let itens: Item[];
-  if (membro) {
+  let quantas = 8;
+  const lib = membro && libs.find((l) => l.nome === membro[1]);
+  if (lib) {
+    prefixo = membro[2] ?? "";
+    quantas = 40; // a lista rola: é o jeito de ver tudo que a biblioteca tem
+    const jaChama = /^\w*\s*[({]/.test(code.slice(pos)); // trocando só o nome de uma chamada que já existe
+    itens = [
+      ...lib.funcoes.map((f) => ({ nome: f.nome, tipo: lib.nome, detalhe: f.descricao, insere: jaChama ? undefined : f.exemplo.replace(`${lib.nome}.`, "") })),
+      ...lib.constantes.map((c) => ({ nome: c.nome, tipo: "campo", detalhe: c.descricao })),
+    ];
+  } else if (membro) {
     prefixo = membro[2] ?? "";
     const obj = membro[1];
     const cls = tipoDoCaminho(obj, vars, tipos);
@@ -142,6 +154,7 @@ export function sugestoes(code: string, pos: number, campos: string[], forcar = 
     if (/[\w.]$/.test(antes.slice(0, antes.length - prefixo.length)) && prefixo) return null; // número como 1e5
     itens = [
       ...nomesDoCodigo(code).map((n) => ({ nome: n, tipo: "variável", detalhe: vars.get(n) })),
+      ...libs.map((l) => ({ nome: l.nome, tipo: "biblioteca", detalhe: l.resumo })),
       ...GLOBAIS.map((n) => ({ nome: n, tipo: LIBS[n] ? "biblioteca" : "função", detalhe: DETALHE[n] })),
       ...KEYWORDS.map((n) => ({ nome: n, tipo: "palavra" })),
     ];
@@ -149,7 +162,7 @@ export function sugestoes(code: string, pos: number, campos: string[], forcar = 
   const vistos = new Set<string>();
   const filtrados = itens.filter((i) => i.nome.startsWith(prefixo) && i.nome !== prefixo && !vistos.has(i.nome) && vistos.add(i.nome));
   if (!filtrados.length || (!prefixo && !membro && !forcar)) return null;
-  return { inicio: pos - prefixo.length, itens: filtrados.slice(0, 8) };
+  return { inicio: pos - prefixo.length, itens: filtrados.slice(0, quantas) };
 }
 
 const TIPO: Record<string, string> = { nil: "nil", number: "número", string: "texto", table: "tabela", function: "função", boolean: "true ou false" };
@@ -187,6 +200,14 @@ export const traduzir = (m: string) =>
     .replace(/near <eof>/, "no fim do código")
     .replace(/near '(.+?)'/, "perto de '$1'");
 
+/** Erro do playground ("codigo:12: mensagem") em linha e mensagem. Se estourou dentro de uma biblioteca, diz em qual. */
+export function lerErro(e: string): { linha?: number; msg: string } {
+  const m = e.match(/^codigo:(\d+):\s*([\s\S]*)$/);
+  const resto = m ? m[2] : e;
+  const dentro = resto.match(/^ect\.(\w+):\d+:\s*([\s\S]*)$/);
+  const msg = dentro ? `${traduzir(dentro[2])} (dentro de ${dentro[1]}: confira os valores que você passou)` : traduzir(resto);
+  return { linha: m ? Number(m[1]) : undefined, msg };
+}
 
 // ---------------------------------------------------------------------------------------------
 // Tipos no formato do Lua Language Server (---@class, ---@field, ---@param, ---@return)
@@ -304,9 +325,10 @@ const elemento = (t: string | undefined) => {
 
 /**
  * Tipo de cada variável do código, pelo que dá para ver sem rodar: os parâmetros anotados, o elemento
- * de `for _, v in ipairs(lista)`, `local v = lista[i]`, `local v = obj.campo` e `local v = outra`.
+ * de `for _, v in ipairs(lista)`, `local v = lista[i]`, `local v = obj.campo`, `local v = outra` e,
+ * no playground, o que uma função de biblioteca devolve (`local v = estatica.viga{…}`).
  */
-export function tiposDasVariaveis(code: string, t: Tipos): Map<string, string> {
+export function tiposDasVariaveis(code: string, t: Tipos, libs: BibliotecaDoc[] = []): Map<string, string> {
   const vars = new Map(t.params);
   const campo = (tipo: string | undefined, nome: string) => (tipo ? t.classes.get(semNil(tipo))?.find((c) => c.nome === nome)?.tipo : undefined);
   const re = /for\s+[A-Za-z_]\w*\s*,\s*([A-Za-z_]\w*)\s+in\s+i?pairs\s*\(\s*([A-Za-z_][\w.]*)\s*\)|local\s+([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)\s*\[[^\]\n]*\]|local\s+([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)\.([A-Za-z_]\w*)\s*(?=$|\n|--)|local\s+([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)\s*(?=$|\n|--)/g;
@@ -322,6 +344,11 @@ export function tiposDasVariaveis(code: string, t: Tipos): Map<string, string> {
       if (tc) vars.set(m[5], tc);
     } else if (m[8] && vars.has(m[9])) vars.set(m[8], vars.get(m[9])!);
   }
+  if (libs.length)
+    for (const m of code.matchAll(/local\s+([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)\.([A-Za-z_]\w*)\s*[({]/g)) {
+      const tipo = libs.find((l) => l.nome === m[2])?.funcoes.find((f) => f.nome === m[3])?.retorno?.split(",")[0].trim();
+      if (tipo && t.classes.has(tipo)) vars.set(m[1], tipo);
+    }
   return vars;
 }
 
@@ -385,7 +412,7 @@ export interface Sobre {
 }
 
 /** O que mostrar sobre o nome na posição `pos` do código. null = nada (espaço, número, texto, nome desconhecido). */
-export function sobre(code: string, pos: number, defs = ""): Sobre | null {
+export function sobre(code: string, pos: number, defs = "", libs: BibliotecaDoc[] = []): Sobre | null {
   const ehNome = (c: string | undefined) => !!c && /\w/.test(c);
   if (!ehNome(code[pos])) return null;
   let a = pos;
@@ -424,7 +451,14 @@ export function sobre(code: string, pos: number, defs = ""): Sobre | null {
     while (ehNome(code[s - 1])) s--;
   }
   const caminho = code.slice(s, b);
-  const vars = tiposDasVariaveis(code, tipos);
+  const vars = tiposDasVariaveis(code, tipos, libs);
+  const lib = libs.find((l) => l.nome === caminho.split(".")[0]);
+  if (lib && caminho === lib.nome) return { inicio: a, fim: b, titulo: `biblioteca ${lib.nome}`, texto: lib.resumo };
+  if (lib) {
+    const f = lib.funcoes.find((x) => x.nome === w), c = lib.constantes.find((x) => x.nome === w);
+    if (f) return { inicio: s, fim: b, titulo: f.exemplo, texto: f.descricao, campos: f.params.map((p) => ({ nome: p.nome, opcional: p.opcional, tipo: [p.tipo, p.descricao].filter(Boolean).join(", ") })) };
+    if (c) return { inicio: s, fim: b, titulo: caminho, texto: c.descricao };
+  }
   const descr = (d: string | undefined) => d?.match(/^(\([^)]*\))\s*(.*)$/);
   if (caminho.includes(".")) {
     const pai = caminho.slice(0, caminho.lastIndexOf("."));
@@ -512,7 +546,7 @@ const quisDizer = (nome: string, opcoes: Iterable<string>) => {
  * campo que a classe não tem, lista usada como se fosse um objeto, tabela devolvida sem um campo do
  * ---@return, função sem return e local que nunca é usada. Na dúvida, não avisa.
  */
-export function avisos(code: string, defs = ""): Aviso[] {
+export function avisos(code: string, defs = "", libs: BibliotecaDoc[] = []): Aviso[] {
   type T = { s: string; i: number; nome: boolean };
   const toks: T[] = [];
   for (const m of code.matchAll(RE)) {
@@ -522,8 +556,9 @@ export function avisos(code: string, defs = ""): Aviso[] {
   const out: Aviso[] = [];
   const add = (t: T, msg: string, fim = t.i + t.s.length) => out.push({ inicio: t.i, fim, msg });
   const tipos = lerAnotacoes(defs + "\n" + code);
-  const vars = tiposDasVariaveis(code, tipos);
-  const declarados = new Set([...nomesDoCodigo(code), ...GLOBAIS, ...OUTROS_GLOBAIS]);
+  const vars = tiposDasVariaveis(code, tipos, libs);
+  const doCodigo = nomesDoCodigo(code);
+  const declarados = new Set([...doCodigo, ...GLOBAIS, ...OUTROS_GLOBAIS, ...libs.map((l) => l.nome)]);
   const membro = (k: number) => (toks[k - 1]?.s === "." && toks[k - 2]?.s !== ".") || toks[k - 1]?.s === ":";
   const atribui = (k: number) => toks[k + 1]?.s === "=" && toks[k + 2]?.s !== "=";
   // profundidade de { } em cada token: dentro de tabela, `nome =` é chave, não variável
@@ -554,6 +589,12 @@ export function avisos(code: string, defs = ""): Aviso[] {
         if (!LIBS[pai].includes(t.s)) add(t, `${pai} não tem ${t.s}.${quisDizer(t.s, LIBS[pai])}`);
         continue;
       }
+      const lib = libs.find((l) => l.nome === pai && !doCodigo.includes(pai));
+      if (lib) {
+        const tem = [...lib.funcoes, ...lib.constantes].map((f) => f.nome);
+        if (!tem.includes(t.s) && !atribui(k)) add(t, `${pai} não tem ${t.s}.${quisDizer(t.s, tem)}`);
+        continue;
+      }
       const tp = tipoDoCaminho(pai, vars, tipos);
       if (!tp) continue;
       const u = semNil(tp);
@@ -576,7 +617,7 @@ export function avisos(code: string, defs = ""): Aviso[] {
     }
     if (!avisadas.has(t.s)) {
       avisadas.add(t.s);
-      add(t, `${t.s} não existe aqui.${quisDizer(t.s, nomesDoCodigo(code)) || " Erro de digitação, ou faltou criar com local?"}`);
+      add(t, `${t.s} não existe aqui.${quisDizer(t.s, [...doCodigo, ...libs.map((l) => l.nome)]) || " Erro de digitação, ou faltou criar com local?"}`);
     }
   }
 

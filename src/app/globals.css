@@ -52,6 +52,11 @@
   --lua-com: #695f4d;
   --lua-lib: #3d6680;
   --lua-typ: #2c7068;
+  /* gráficos do playground: quatro cores que não se confundem, nem no daltonismo (ΔE ≥ 7,8 entre quaisquer duas) */
+  --g-vermelho: #a7320c;
+  --g-azul: #2a70ab;
+  --g-ocre: #97750d;
+  --g-verde: #0b6a3e;
 }
 
 .dark {
@@ -85,6 +90,10 @@
   --lua-com: #9c917c;
   --lua-lib: #8db2cc;
   --lua-typ: #74c2b5;
+  --g-vermelho: #dc604a;
+  --g-azul: #77a8e2;
+  --g-ocre: #dfa635;
+  --g-verde: #74c592;
 }
 
 @theme inline {

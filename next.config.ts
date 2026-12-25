@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
       }
     : {}),
   webpack(config, { isServer }) {
+    // as bibliotecas do playground (src/lua/ect/*.lua) entram na página como texto: quem lê é a VM de Lua, e a pessoa
+    config.module.rules.push({ test: /\.lua$/, type: "asset/source" });
     if (!isServer) {
       // fengari (Lua em JS) cita módulos de node em ramos que só rodam no node, mas no bundle do
       // navegador o `process` existe e esses ramos executam. Só dentro do fengari, aponta tudo para um stub.

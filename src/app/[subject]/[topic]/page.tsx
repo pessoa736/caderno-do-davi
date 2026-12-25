@@ -26,6 +26,8 @@ import { TopicToc, type TocItem } from "@/components/topic/topic-toc";
 import { problems } from "@/content/problems";
 import { luaSpecs } from "@/content/problems/lua";
 import { exercises } from "@/content/exercises";
+import { exemplos } from "@/content/playground";
+import { CartaoPlayground } from "@/components/playground/cartao";
 import { Badge } from "@/components/ui/badge";
 import { AlertTriangle, BookOpen, Brain, ChevronLeft, ChevronRight, Code2, Lightbulb, PencilLine, SlidersHorizontal, Wrench } from "lucide-react";
 
@@ -65,7 +67,7 @@ export default async function TopicPage({ params }: P) {
     { id: "quiz", label: "Quiz", icon: <Brain className="size-4" /> },
     ...(exs.length ? [{ id: "exercicios", label: "Exercícios", icon: <PencilLine className="size-4" /> }] : []),
     { id: "curiosidades", label: "Curiosidades", icon: <Lightbulb className="size-4" /> },
-    ...(luaProbs.length ? [{ id: "lua", label: "Lua", icon: <Code2 className="size-4" /> }] : []),
+    ...(luaProbs.length || key in exemplos ? [{ id: "lua", label: "Lua", icon: <Code2 className="size-4" /> }] : []),
   ];
 
   // índice da aba Ler para a coluna da direita (só em tela muito larga); os ids ficam nas seções abaixo
@@ -226,9 +228,10 @@ export default async function TopicPage({ params }: P) {
           <NextTab from="curiosidades" />
         </TabsContent>
 
-        {luaProbs.length > 0 && (
+        {(luaProbs.length > 0 || key in exemplos) && (
           <TabsContent value="lua" className="space-y-2">
-            <p className="text-xs text-muted-foreground">Extra: transforme a conta em algoritmo. Monte com blocos (toque), veja a ideia em pseudocódigo ou escreva no editor.</p>
+            {key in exemplos && <CartaoPlayground exemplo={key} texto="Um programa deste tópico que já roda: mude os números e veja o que acontece." />}
+            {luaProbs.length > 0 && <p className="pt-2 text-xs text-muted-foreground">Transforme a conta em algoritmo. Monte com blocos (toque), veja a ideia em pseudocódigo ou escreva no editor.</p>}
             {luaProbs.map((p) => (
               <Link key={p.id} href={`/lua/${p.id}`} className="flex min-h-12 items-center gap-3 rounded-xl border p-3 hover:bg-accent/50">
                 <SolvedMark id={p.id} />

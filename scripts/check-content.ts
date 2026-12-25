@@ -3008,6 +3008,9 @@ let nEx = 0;
   }
 }
 
+// Playground de Lua: bibliotecas, exemplos e o desenho dos gráficos
+await (await import("./check-playground.ts")).conferirPlayground(err, subjects.flatMap((s) => s.topics.map((t) => `${s.id}/${t.slug}`)));
+
 const nt = subjects.reduce((a, s) => a + s.topics.length, 0);
 console.log(`matérias=${subjects.length} tópicos=${nt} questões=${[...ids].length - problems.length} exercícios=${nEx} problemas=${problems.length}`);
 if (errors.length) {
