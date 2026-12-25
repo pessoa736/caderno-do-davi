@@ -33,7 +33,7 @@ export default function SomasParciais() {
       <label className="block space-y-1.5">
         <div className="flex justify-between text-xs">
           <span className="text-muted-foreground">termos somados</span>
-          <span className="font-mono">n = {n.toLocaleString("pt-BR")}</span>
+          <span className="shrink-0 pl-2 font-mono whitespace-nowrap">n = {n.toLocaleString("pt-BR")}</span>
         </div>
         <Slider value={[m]} min={0} max={4} step={0.05} onValueChange={([v]) => setM(v)} className="py-1" aria-label="termos somados" aria-valuetext={n.toLocaleString("pt-BR")} />
       </label>
@@ -43,8 +43,8 @@ export default function SomasParciais() {
         {s.soma !== null && <line x1={30} y1={sy(s.soma)} x2={W - 8} y2={sy(s.soma)} className="stroke-ok" strokeDasharray="4 3" />}
         <path d={caminho(ks.map((k) => [sx(k), sy(S[k])]))} fill="none" className="stroke-calc" strokeWidth={2.2} />
         <circle cx={sx(n)} cy={sy(S[n])} r={4} className="fill-foreground" />
-        {[1, 10, 100, 1000, 10000].map((k) => (
-          <text key={k} x={sx(k)} y={H - 5} textAnchor="middle" fontSize={9} className="fill-muted-foreground">
+        {[1, 10, 100, 1000, NMAX].map((k) => (
+          <text key={k} x={k === NMAX ? W : sx(k)} y={H - 5} textAnchor={k === NMAX ? "end" : "middle"} fontSize={9} className="fill-muted-foreground">
             {k.toLocaleString("pt-BR")}
           </text>
         ))}

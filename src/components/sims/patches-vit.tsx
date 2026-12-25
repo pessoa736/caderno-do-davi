@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Chip, Readout } from "./controls";
+import { Chip, HALO, Readout } from "./controls";
 import { fmt } from "@/lib/compare";
 import { parametrosPatch, tokensVit } from "@/lib/dl";
 
@@ -8,6 +8,8 @@ const LADOS = [224, 336, 384, 448];
 const PATCHES = [8, 14, 16, 32];
 const REF = tokensVit(224, 16); // ViT-B/16 em 224: a referência de custo
 const Q = 150; // lado do desenho
+const LADO_REF = 30; // lado do quadrado da referência
+const LADO_MAX = 124;
 
 export default function PatchesVit() {
   const [lado, setLado] = useState(224);
@@ -15,6 +17,7 @@ export default function PatchesVit() {
   const divide = lado % p === 0;
   const n = divide ? lado / p : 0;
   const tok = divide ? tokensVit(lado, p) : 0;
+  const custo = Math.min(LADO_MAX, LADO_REF * (tok / REF));
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
@@ -45,26 +48,19 @@ export default function PatchesVit() {
           ))}
         {divide && (
           <>
-            <text x={170} y={20} className="fill-muted-foreground text-[9px]">
+            <text x={170} y={12} className="fill-muted-foreground text-[9px]">
               matriz de atenção (área)
             </text>
-            <rect x={170} y={26} width={36} height={36} className="fill-none stroke-foreground/50" strokeDasharray="2 2" />
-            <text x={170} y={72} className="fill-muted-foreground text-[8px]">
-              ViT-B/16 a 224
+            <text x={170} y={23} className="fill-muted-foreground text-[9px]">
+              tracejado: ViT-B/16 a 224
             </text>
-            {(() => {
-              const s = Math.min(120, 36 * (tok / REF));
-              return (
-                <>
-                  <rect x={214} y={26} width={s} height={s} className="fill-bad/30 stroke-bad" />
-                  {s >= 120 && (
-                    <text x={216} y={140} className="fill-bad text-[8px]">
-                      cortado: maior que o desenho
-                    </text>
-                  )}
-                </>
-              );
-            })()}
+            <rect x={170} y={30} width={custo} height={custo} className="fill-bad/30 stroke-bad" />
+            <rect x={170} y={30} width={LADO_REF} height={LADO_REF} className="fill-none stroke-foreground" strokeDasharray="2 2" />
+            {custo === LADO_MAX && (
+              <text x={170 + LADO_MAX / 2} y={26 + LADO_MAX} textAnchor="middle" className="fill-foreground stroke-background text-[9px]" {...HALO}>
+                não cabe: é bem maior
+              </text>
+            )}
           </>
         )}
         {!divide && (

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Arrow, Chip, Knob, Readout, rad, deg } from "./controls";
+import { Arrow, Chip, deg, Knob, rad, Readout, Tinta } from "./controls";
 import { MapaCampo } from "./campo";
 import { fmt } from "@/lib/compare";
 import { lagranges, caminho } from "@/lib/calculo";
@@ -62,7 +62,7 @@ export default function LagrangeCirculo() {
         ]}
       />
       <p className="text-xs text-muted-foreground">
-        Seta vermelha: ∇f. Seta preta: ∇g, sempre perpendicular à circunferência. Quando as duas ficam na mesma reta, o ponto fica verde: é candidato a máximo ou mínimo.
+        Seta vermelha: ∇f. Seta <Tinta />: ∇g, sempre perpendicular à circunferência. Quando as duas ficam na mesma reta, o ponto fica verde: é candidato a máximo ou mínimo.
         Embaixo, f ao longo da volta toda.
       </p>
       <details className="text-xs text-muted-foreground">

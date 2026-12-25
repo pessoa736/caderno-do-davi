@@ -54,7 +54,7 @@ export default function ClipZeroShot() {
       <label className="block space-y-1.5">
         <div className="flex justify-between text-xs">
           <span className="text-muted-foreground">temperatura τ</span>
-          <span className="font-mono">{fmt(tau, 3)}</span>
+          <span className="shrink-0 pl-2 font-mono whitespace-nowrap">{fmt(tau, 3)}</span>
         </div>
         <Slider value={[lt]} min={-2} max={0} step={0.05} onValueChange={([v]) => setLt(v)} className="py-1" aria-label="temperatura τ" aria-valuetext={fmt(tau, 3)} />
       </label>

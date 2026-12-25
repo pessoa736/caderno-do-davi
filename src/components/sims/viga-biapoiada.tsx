@@ -31,6 +31,10 @@ export default function VigaBiapoiada() {
   const mScale = 50 / Math.max(Mmax, 1);
   const vScale = 28 / Math.max(Math.abs(RA), Math.abs(RB), 1);
 
+  // com as duas cargas perto, o nome da que está mais à esquerda vai para a esquerda da seta
+  const perto = Math.abs(px(x1) - px(x2)) < 18;
+  const esquerda = (i: number) => perto && (i === 0 ? x1 <= x2 : x2 < x1);
+
   // diagrama de esforço cortante (degraus)
   const vPath: string[] = [`M${px(0)},${215}`];
   const xs = [0, ...[x1, x2].sort((a, b) => a - b), L];
@@ -54,7 +58,7 @@ export default function VigaBiapoiada() {
           l.P > 0 ? (
             <g key={i}>
               <Arrow x1={px(l.a)} y1={BY - 8 - l.P * Fs} x2={px(l.a)} y2={BY - 6} className="text-bad" />
-              <text x={px(l.a) + 3} y={BY - 12 - l.P * Fs} className="fill-bad text-[10px] font-bold">P{i + 1}</text>
+              <text x={px(l.a) + (esquerda(i) ? -4 : 4)} y={BY - 12 - l.P * Fs} textAnchor={esquerda(i) ? "end" : "start"} className="fill-bad text-[10px] font-bold">P{i + 1}</text>
             </g>
           ) : null,
         )}
@@ -68,9 +72,11 @@ export default function VigaBiapoiada() {
         <text x={2} y={120} className="fill-muted-foreground text-[9px]">M</text>
         <line x1={X0} x2={X1} y1={115} y2={115} className="stroke-border" />
         <polygon points={[`${px(0)},115`, ...pts.map((x, i) => `${px(x)},${115 + Ms[i] * mScale}`), `${px(L)},115`].join(" ")} className="fill-chem/20 stroke-chem" strokeWidth={1.5} />
-        <text x={px(pts[iMax])} y={115 + Mmax * mScale + 12} textAnchor="middle" className="fill-chem text-[10px] font-bold">
-          {fmt(Mmax)} kN·m
-        </text>
+        {Mmax > 1e-9 && (
+          <text x={Math.min(Math.max(px(pts[iMax]), 36), 284)} y={115 + Mmax * mScale + 12} textAnchor="middle" className="fill-chem text-[10px] font-bold">
+            {fmt(Mmax)} kN·m
+          </text>
+        )}
       </svg>
       <Knob label="Vão L" value={L} set={setL} min={2} max={10} step={0.5} unit="m" />
       <Knob label="P1" value={P1} set={setP1} min={0} max={50} unit="kN" />

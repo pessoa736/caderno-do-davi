@@ -28,7 +28,7 @@
   --ring: #8c8170;
   /* cores semânticas das simulações e dos acertos; as matérias usam a mesma paleta */
   --red: #b0372a;
-  --red-texto: #9c2f23; /* letra miúda vermelha sobre fundo tingido: o vermelho normal não chega a 4,5:1 ali */
+  --red-texto: #982d22; /* letra miúda vermelha sobre fundo tingido: o vermelho normal não chega a 4,5:1 ali */
   --green: #4e6851;
   --hl: #855b17; /* 4,7:1 no fundo da página: também é cor de texto */
   --chem: var(--green);

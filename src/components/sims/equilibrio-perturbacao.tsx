@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Btn, Chip, Readout } from "./controls";
+import { Btn, Chip, Readout, Tinta } from "./controls";
 import { fmt } from "@/lib/compare";
 import { cn } from "@/lib/utils";
 import { sistemas, type SistemaEq } from "@/content/quimica/equilibrios";
@@ -132,7 +132,7 @@ export default function EquilibrioPerturbacao() {
           entra(e) ? <Barra key={e.f} f={`${e.f}(${e.fase})`} v={c[i]} antes={est.antes[i]} max={max} produto={e.nu > 0} /> : null,
         )}
         {esp.some((e) => !entra(e)) && <p className="text-xs text-muted-foreground">Sólidos (excesso): {esp.filter((e) => !entra(e)).map((e) => `${e.f}(s)`).join(", ")} — fora de Q e de K.</p>}
-        <p className="text-[11px] text-muted-foreground">A linha preta marca a concentração antes da perturbação.</p>
+        <p className="text-[11px] text-muted-foreground">A linha <Tinta /> marca a concentração antes da perturbação.</p>
       </div>
 
       <div className="space-y-2 rounded-lg border p-2">

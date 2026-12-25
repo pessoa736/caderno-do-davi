@@ -1,7 +1,7 @@
 // E2E no celular (viewport 412x892, toque real via Input.dispatchTouchEvent): rotas, abas do tópico,
 // exercícios e Lua Lab completo (todos os problemas montados por blocos + armadilha + editor).
 // Não rode direto: `npm run e2e` (scripts/e2e/run.sh) sobe app + 1 Chromium e derruba tudo no fim.
-// Seções: ONLY=rotas,leitura,exercicios,lua,sims,grade,party,offline (padrão: todas; offline só com E2E_ESTATICO=1).
+// Seções: ONLY=rotas,leitura,exercicios,lua,sims,varredura,grade,party,offline (padrão: todas; offline só com E2E_ESTATICO=1).
 import fs from "node:fs";
 const BASE = process.env.E2E_BASE ?? "http://localhost:3123";
 const ROOT = new URL("../..", import.meta.url).pathname.replace(/\/$/, "");
@@ -685,6 +685,20 @@ await shot("t-exercicios");
 const exFila = await ev(`(()=>{const c=JSON.parse(localStorage.getItem("estudos-ect:v1")||"{}").cards||{};return Object.entries(c).filter(([k])=>k.startsWith("ex-")).map(([k,x])=>x.right+"/"+x.seen).sort().join()})()`);
 check("a primeira resposta de cada exercício vai para a fila da revisão: um certo, um errado", exFila === "0/1,1/1", exFila);
 
+// resposta digitada: o ± põe e tira o menos (o teclado de números do iPhone não tem), e o que não é número ganha aviso
+{
+  const { exercises } = await import(ROOT + "/src/content/exercises.ts");
+  const negativo = exercises["quimica/eletroquimica-2"].findIndex((e) => e.id === "ex-e2-4");
+  await go("/quimica/eletroquimica-2#exercicios", 1800);
+  const passo = (js) => ev(`(async()=>{const c=[...document.querySelectorAll('[role=tabpanel][data-state=active] .rounded-xl.border')].find(d=>/^Exercício ${negativo + 1}\\b/.test(d.innerText));if(!c)return null;const i=c.querySelector("form input"),mais=c.querySelector('[aria-label="Trocar o sinal"]');const poe=(v)=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(i,v);i.dispatchEvent(new Event("input",{bubbles:true}))};${js};await new Promise(r=>setTimeout(r,150));return {v:i.value,menos:mais.getAttribute("aria-pressed"),aviso:c.querySelector("[role=alert]")?.innerText??"",t:c.innerText}})()`);
+  const p1 = await passo(`poe("abc");await new Promise(r=>setTimeout(r,80));i.form.requestSubmit()`);
+  check("resposta digitada: o que não é número ganha aviso, e não conta como erro", /Não li um número/.test(p1?.aviso ?? "") && !/Ainda não/.test(p1.t) && (await ev(`!JSON.parse(localStorage.getItem("estudos-ect:v1")||"{}").cards?.["ex-e2-4"]`)) === true, JSON.stringify(p1));
+  const p2 = await passo(`poe("82,99")`), p3 = await passo(`mais.click()`), p4 = await passo(`mais.click()`), p5 = await passo(`mais.click();await new Promise(r=>setTimeout(r,80));i.form.requestSubmit()`);
+  check("resposta digitada: ± põe e tira o sinal de menos", p2?.v === "82,99" && p2.aviso === "" && p3?.v === "-82,99" && p3.menos === "true" && p4?.v === "82,99" && p4.menos === "false", JSON.stringify([p2, p3, p4].map((x) => x && [x.v, x.menos, x.aviso])));
+  check("resposta digitada: com o menos do botão, a resposta certa é aceita", /ΔG° = −n F E°/.test(p5?.t ?? ""), JSON.stringify(p5)?.slice(0, 300));
+  await shot("t-exercicio-sinal");
+}
+
 // valor exato de marcar: a errada trava e a pessoa tenta outra; a certa abre a resolução; só a primeira conta na fila
 {
   const { opcoesExatas } = await import(ROOT + "/src/lib/exato.ts");
@@ -1281,6 +1295,54 @@ if (only("sims")) {
   // texto: fórmulas e mapa mental dos tópicos novos
   await go("/estatica/produto-inercia"); await shot("ler-produto-inercia");
   await go("/estatica/centroide"); await shot("ler-centroide");
+}
+
+// Todas as simulações, com todos os controles nos extremos, todos os botões e todas as listas: nenhum número cru (6,12e-15,
+// NaN, 0.93), nenhum valor quebrado em duas linhas, nenhum texto cortado pela borda do desenho ou em cima de outro, nenhum
+// erro. Simulação nova entra aqui sozinha.
+if (only("varredura")) {
+  const P = `document.querySelector("[role=tabpanel][data-state=active]")`;
+  const OLHA = `(()=>{const p=${P};if(!p)return ["sem painel"];const a=[],vis=(e)=>e.getClientRects().length>0,t=p.innerText;
+    for(const m of t.matchAll(/\\S*(?:\\d[eE][-+]?\\d+|NaN|undefined|Infinity)\\S*/g))a.push("número cru: "+m[0]);
+    for(const m of t.matchAll(/(?<![\\d.])\\d+\\.(?:\\d{1,2}|\\d{4,})(?!\\d)/g))a.push("ponto no lugar da vírgula: "+m[0]);
+    const linhas=(e)=>{const r=document.createRange();r.selectNodeContents(e);const y=[...r.getClientRects()].filter(x=>x.width>1).map(x=>x.top);return y.length?Math.max(...y)-Math.min(...y):0};
+    for(const d of p.querySelectorAll("dl dd"))if(vis(d)&&linhas(d)>9)a.push("valor em duas linhas: "+d.previousElementSibling?.innerText+" "+d.innerText);
+    for(const s of p.querySelectorAll("label span.font-mono"))if(vis(s)&&linhas(s)>9)a.push("controle em duas linhas: "+s.parentElement.innerText);
+    for(const s of p.querySelectorAll("svg")){if(!vis(s)||s.closest("button,a"))continue;const b=s.getBoundingClientRect(),corta=getComputedStyle(s).overflow!=="visible";
+      const ts=[...s.querySelectorAll("text")].filter(x=>vis(x)&&x.textContent.trim()).map(x=>[x.textContent.trim().slice(0,30),x.getBoundingClientRect()]);
+      for(const [n,c] of ts)if(corta&&(c.left<b.left-1.5||c.right>b.right+1.5||c.top<b.top-3||c.bottom>b.bottom+3))a.push("texto cortado no desenho: "+n);
+      ts.forEach(([n,c],i)=>{for(const [m,d] of ts.slice(i+1))if(n!==m&&Math.min(c.right,d.right)-Math.max(c.left,d.left)>3&&Math.min(c.bottom,d.bottom)-Math.max(c.top,d.top)>4)a.push("um texto sobre o outro: "+n+" × "+m)})}
+    if(document.documentElement.scrollWidth>${VW}+1)a.push("passou da largura da tela");return a})()`;
+  const TECLAS = { Home: 36, End: 35, PageDown: 34 };
+  for (const s of conteudo) for (const t of s.topics) {
+    const rota = `/${s.id}/${t.slug}`, e0 = errCount(), achados = new Map();
+    await go(`${rota}#simular`, 1200);
+    if (!(await waitFor(`[...document.querySelectorAll("main [role=tab]")].some(b=>b.innerText.trim()==="Simular")||null`, 1500))) continue;
+    await waitFor(`${P}?.querySelector("svg")&&[...document.querySelectorAll("main [role=tab]")].find(b=>b.innerText.trim()==="Simular").dataset.state==="active"`, 8000);
+    let n = 0;
+    const olha = async (como) => { n++; for (const a of (await ev(OLHA)) ?? ["a página não respondeu"]) if (!achados.has(a)) achados.set(a, como); };
+    const extremos = async (quando) => {
+      const qtd = await ev(`${P}.querySelectorAll("[role=slider]").length`);
+      for (let i = 0; i < qtd; i++) for (const k of ["Home", "End", "PageDown", "PageDown"]) {
+        await ev(`(${P}.querySelectorAll("[role=slider]")[${i}]?.focus(),true)`);
+        for (const type of ["keyDown", "keyUp"]) await cdp("Input.dispatchKeyEvent", { type, key: k, code: k, windowsVirtualKeyCode: TECLAS[k] });
+        await sleep(50); await olha(`${quando}, controle ${i + 1}, ${k}`);
+      }
+    };
+    await olha("ao abrir"); await extremos("no começo");
+    const botoes = Math.min(60, await ev(`${P}.querySelectorAll("button").length`));
+    for (let i = 0; i < botoes; i++) {
+      const nome = await ev(`(()=>{const b=${P}.querySelectorAll("button")[${i}];if(!b||b.disabled||/Próxima etapa|Rascunho|Zerar/.test(b.innerText))return null;b.click();return b.innerText.trim().slice(0,30)||"sem nome"})()`);
+      if (nome) { await sleep(120); await olha(`botão ${nome}`); }
+    }
+    const listas = await ev(`[...${P}.querySelectorAll("select")].map(x=>x.options.length)`);
+    for (const [i, ops] of listas.entries()) for (let j = 0; j < ops; j++) {
+      await ev(`(()=>{const x=${P}.querySelectorAll("select")[${i}];if(!x)return;Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(x,x.options[${j}].value);x.dispatchEvent(new Event("change",{bubbles:true}))})()`);
+      await sleep(90); await olha(`lista ${i + 1}, opção ${j + 1}`);
+    }
+    await extremos("depois dos botões");
+    check(`varredura ${rota}: ${n} estados das simulações sem número cru, texto cortado ou erro`, !achados.size && errCount() === e0, [...[...achados].map(([a, como]) => `${a} (${como})`), ...errors.slice(e0)].slice(0, 6).join(" || "));
+  }
 }
 
 // /grade: matérias, árvore, plano e índices, com toque de verdade e contas conferidas pelo motor em node

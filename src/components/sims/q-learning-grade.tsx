@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useRef, useState } from "react";
-import { Btn, Knob, Readout } from "./controls";
+import { Btn, HALO, Knob, Readout } from "./controls";
 import { fmt } from "@/lib/compare";
 import { caminhoGuloso, episodioQ, gulosa, mundo as M, novoQ, qOtimo, rng, SETA, terminal } from "@/lib/dl";
 
@@ -59,7 +59,7 @@ export default function QLearningGrade() {
           const y = 4 + Math.floor(s / M.colunas) * CEL;
           const parede = s === M.parede;
           const cls = parede ? "fill-foreground/70" : s === M.meta ? "fill-ok" : s === M.buraco ? "fill-bad" : v >= 0 ? "fill-ok" : "fill-bad";
-          const op = parede || terminal(M, s) ? 0.85 : Math.min(0.75, Math.abs(v));
+          const op = parede ? 0.85 : terminal(M, s) ? 1 : Math.min(0.75, Math.abs(v));
           return (
             <g key={s}>
               <rect x={x + 1} y={y + 1} width={CEL - 2} height={CEL - 2} rx={4} className="fill-muted" />
@@ -68,15 +68,15 @@ export default function QLearningGrade() {
               {s === M.buraco && <text x={x + CEL / 2} y={y + CEL / 2 + 5} textAnchor="middle" className="fill-background text-[14px] font-bold">−1</text>}
               {!parede && !terminal(M, s) && (
                 <>
-                  <text x={x + CEL / 2} y={y + 26} textAnchor="middle" className="fill-foreground text-[18px]">
+                  <text x={x + CEL / 2} y={y + (s === M.inicio ? 34 : 28)} textAnchor="middle" className="fill-foreground stroke-background text-[18px]" {...HALO}>
                     {Q.current[s].some((q) => q !== 0) ? SETA[gulosa(Q.current[s])] : "·"}
                   </text>
-                  <text x={x + CEL / 2} y={y + CEL - 9} textAnchor="middle" className="fill-foreground font-mono text-[10px]">
+                  <text x={x + CEL / 2} y={y + CEL - 9} textAnchor="middle" className="fill-foreground stroke-background font-mono text-[10px]" {...HALO}>
                     {fmt(v, 2)}
                   </text>
                 </>
               )}
-              {s === M.inicio && <text x={x + 5} y={y + 12} className="fill-foreground text-[9px]">início</text>}
+              {s === M.inicio && <text x={x + 5} y={y + 11} className="fill-foreground stroke-background text-[9px]" {...HALO}>início</text>}
             </g>
           );
         })}

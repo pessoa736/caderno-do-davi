@@ -2,12 +2,13 @@
 import { useState } from "react";
 import type { Exercise } from "@/content/exercises";
 import { NOME_NIVEL } from "@/content/types";
-import { Linha, Md } from "@/lib/md";
-import { close, parseNum } from "@/lib/compare";
+import { Md } from "@/lib/md";
+import { close } from "@/lib/compare";
 import { opcoesExatas } from "@/lib/exato";
 import { recordAnswer } from "@/lib/progress";
 import { Button } from "@/components/ui/button";
 import { Alternativas, cabemEmPar } from "./alternativas";
+import { RespostaDigitada } from "./resposta-digitada";
 import { cn } from "@/lib/utils";
 import { CheckCircle2, XCircle } from "lucide-react";
 
@@ -16,7 +17,6 @@ import { CheckCircle2, XCircle } from "lucide-react";
  * a pessoa abriu a resolução antes de tentar. Na Revisão, `onAnswer` avisa a sessão e `onNext` passa adiante.
  */
 export function ExerciseCard({ ex, n, onAnswer, onNext, nextLabel = "Continuar" }: { ex: Exercise; n: number; onAnswer?: (ok: boolean) => void; onNext?: () => void; nextLabel?: string }) {
-  const [val, setVal] = useState("");
   const [marcadas, setMarcadas] = useState<number[]>([]);
   const [state, setState] = useState<"idle" | "ok" | "bad">("idle");
   const [tries, setTries] = useState(0);
@@ -57,33 +57,10 @@ export function ExerciseCard({ ex, n, onAnswer, onNext, nextLabel = "Continuar" 
           }}
         />
       ) : (
-        <form
-          className="flex flex-wrap items-center gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const x = parseNum(val);
-            if (!Number.isNaN(x)) responder(close(x, ex.answer, ex.tolerance));
-          }}
-        >
-          <input
-            inputMode="decimal"
-            value={val}
-            onChange={(e) => {
-              setVal(e.target.value);
-              setState("idle");
-            }}
-            placeholder="resultado"
-            className="h-10 w-32 rounded-md border bg-background px-2 font-mono"
-          />
-          <span className="text-sm text-muted-foreground">
-            <Linha text={ex.unit} />
-          </span>
-          <Button type="submit" size="sm" disabled={!val.trim()}>
-            Conferir
-          </Button>
+        <RespostaDigitada unidade={ex.unit} botao="Conferir" aoMudar={() => setState("idle")} aoResponder={(x) => responder(close(x, ex.answer, ex.tolerance))}>
           {state === "ok" && <CheckCircle2 className="size-5 text-ok" />}
           {state === "bad" && <XCircle className="size-5 text-bad" />}
-        </form>
+        </RespostaDigitada>
       )}
       {state === "bad" && <p className="text-xs text-bad">Ainda não. {opcoes ? "Refaça a conta e marque outra" : "Confira unidades e sinais"}{ex.hint && !hint ? ", ou peça uma dica" : ""}.</p>}
       <div className="flex flex-wrap gap-2">

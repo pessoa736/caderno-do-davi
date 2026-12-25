@@ -13,6 +13,7 @@ export function Knob({
   max,
   step = 1,
   unit,
+  antes,
 }: {
   label: React.ReactNode;
   value: number;
@@ -21,19 +22,20 @@ export function Knob({
   max: number;
   step?: number;
   unit?: string;
+  /** O que vem antes do número: "R$". */
+  antes?: string;
 }) {
   const id = useId();
+  const texto = `${antes ? `${antes} ` : ""}${fmt(value, 4)}${!unit ? "" : unit === "°" ? unit : ` ${unit}`}`;
   return (
     <label className="block space-y-1.5">
       <div className="flex justify-between text-xs">
         <span className="text-muted-foreground" id={id}>
           <Idx>{label}</Idx>
         </span>
-        <span className="font-mono">
-          {fmt(value, 4)} {unit}
-        </span>
+        <span className="shrink-0 pl-2 font-mono whitespace-nowrap">{texto}</span>
       </div>
-      <Slider value={[value]} min={min} max={max} step={step} onValueChange={([v]) => set(v)} className="py-1" aria-labelledby={id} aria-valuetext={`${fmt(value, 4)}${unit ? ` ${unit}` : ""}`} />
+      <Slider value={[value]} min={min} max={max} step={step} onValueChange={([v]) => set(v)} className="py-1" aria-labelledby={id} aria-valuetext={texto} />
     </label>
   );
 }
@@ -41,20 +43,31 @@ export function Knob({
 // número e unidade ficam juntos (espaço não separável): "2.250 cm⁴" nunca quebra em duas linhas
 const glue = (v: React.ReactNode) => (typeof v === "string" ? v.replace(/^([\u2212-]?[\d.,]+) (?=\S+$)/, "$1\u00A0") : v);
 
+// valor que é frase, como "converge (extremo)", ganha a linha inteira em vez de quebrar em duas dentro de meia largura
+const comprido = (k: React.ReactNode, v: React.ReactNode) => typeof v === "string" && v.length > 12 && v.length + (typeof k === "string" ? k.length : 8) > 20;
+
 export function Readout({ items }: { items: [React.ReactNode, React.ReactNode][] }) {
   return (
     <dl className="grid grid-cols-2 gap-x-3 gap-y-1 rounded-lg bg-muted/50 p-2 font-mono text-xs sm:grid-cols-3">
       {items.map(([k, v], i) => (
-        <div key={i} className="flex justify-between gap-2">
-          <dt className="text-muted-foreground">
+        <div key={i} className={cn("flex justify-between gap-2", comprido(k, v) && "col-span-2")}>
+          <dt className="min-w-0 break-words text-muted-foreground">
             <Idx>{k}</Idx>
           </dt>
-          <dd className="font-semibold">{glue(v)}</dd>
+          <dd className={cn("text-right font-semibold", typeof v === "string" && !comprido(k, v) && "whitespace-nowrap")}>{glue(v)}</dd>
         </div>
       ))}
     </dl>
   );
 }
+
+/** "preta" no tema claro e "branca" no escuro: a cor do traço muda com o tema, e a legenda tem de acompanhar. */
+export const Tinta = () => (
+  <>
+    <span className="dark:hidden">preta</span>
+    <span className="hidden dark:inline">branca</span>
+  </>
+);
 
 // contorno na cor do fundo: texto de SVG legível mesmo sobre linhas e faixas (use com className="stroke-background")
 export const HALO = { strokeWidth: 3, strokeLinejoin: "round", style: { paintOrder: "stroke" } } as const;

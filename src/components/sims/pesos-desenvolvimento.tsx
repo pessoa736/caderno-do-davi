@@ -8,7 +8,7 @@ const COR: Record<Dimensao, string> = { renda: "fill-foreground/70", vida: "fill
 const LEG: Record<Dimensao, string> = { renda: "bg-foreground/70", vida: "bg-ok", escola: "bg-hl", voz: "bg-bad/70" };
 const W = 300;
 const X0 = 62;
-const BW = W - X0 - 34;
+const BW = W - X0 - 40; // sobra para "0,749" à direita da barra
 
 export default function PesosDesenvolvimento() {
   const [p, setP] = useState<Record<Dimensao, number>>({ renda: 1, vida: 1, escola: 1, voz: 1 });

@@ -112,7 +112,7 @@ export default function CorteBucha() {
           </Chip>
         ))}
       </div>
-      <svg viewBox="0 0 312 192" className="w-full" role="img" aria-label={`${r.nome}: vista longitudinal, ${corte === "externa" ? "sem corte" : `com ${corte === "total" ? "corte total" : corte === "meio" ? "meio corte" : "corte parcial"}`}, e a seção A–A a ${xs} mm da ponta`}>
+      <svg viewBox="0 0 312 202" className="w-full" role="img" aria-label={`${r.nome}: vista longitudinal, ${corte === "externa" ? "sem corte" : `com ${corte === "total" ? "corte total" : corte === "meio" ? "meio corte" : "corte parcial"}`}, e a seção A–A a ${xs} mm da ponta`}>
         <defs>
           <pattern id={hach} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <line x1="0" y1="0" x2="0" y2="6" className="stroke-eg" strokeWidth="1.6" />
@@ -165,10 +165,10 @@ export default function CorteBucha() {
           <line x1={-R * S - 5} x2={R * S + 5} className="stroke-foreground/70" strokeWidth={0.8} strokeDasharray="10 3 2 3" />
           <line y1={-R * S - 5} y2={R * S + 5} className="stroke-foreground/70" strokeWidth={0.8} strokeDasharray="10 3 2 3" />
         </g>
-        <text x={CX} y={189} textAnchor="middle" fontSize={9} className="fill-muted-foreground stroke-background" {...HALO}>
+        <text x={CX} y={198} textAnchor="middle" fontSize={9} className="fill-muted-foreground stroke-background" {...HALO}>
           SEÇÃO A–A
         </text>
-        <text x={x(L / 2)} y={189} textAnchor="middle" fontSize={9} className="fill-muted-foreground stroke-background" {...HALO}>
+        <text x={x(L / 2)} y={198} textAnchor="middle" fontSize={9} className="fill-muted-foreground stroke-background" {...HALO}>
           vista longitudinal
         </text>
       </svg>

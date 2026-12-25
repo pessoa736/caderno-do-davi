@@ -2,17 +2,17 @@
 import { useState } from "react";
 import { NOME_NIVEL, type Question } from "@/content/types";
 import { Md } from "@/lib/md";
-import { close, parseNum } from "@/lib/compare";
+import { close } from "@/lib/compare";
 import { opcoesExatas } from "@/lib/exato";
 import { Button } from "@/components/ui/button";
 import { Alternativas, cabemEmPar } from "./alternativas";
+import { RespostaDigitada } from "./resposta-digitada";
 import { cn } from "@/lib/utils";
 import { CheckCircle2, XCircle } from "lucide-react";
 
 /** Uma questão com feedback imediato e explicativo. `onAnswer` dispara uma vez. */
 export function QuestionCard({ q, onAnswer, onNext, nextLabel = "Próxima" }: { q: Question; onAnswer: (ok: boolean) => void; onNext: () => void; nextLabel?: string }) {
   const [pick, setPick] = useState<number | null>(null);
-  const [val, setVal] = useState("");
   const [result, setResult] = useState<boolean | null>(null);
 
   // múltipla escolha na ordem do conteúdo; valor exato (π, e, √, ln) embaralhado, sempre igual para a mesma questão
@@ -43,28 +43,7 @@ export function QuestionCard({ q, onAnswer, onNext, nextLabel = "Próxima" }: { 
           }}
         />
       ) : (
-        <form
-          className="flex items-center gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const x = parseNum(val);
-            if (Number.isNaN(x) || result !== null) return;
-            if (q.kind === "num") submit(close(x, q.answer, q.tolerance));
-          }}
-        >
-          <input
-            inputMode="decimal"
-            value={val}
-            disabled={result !== null}
-            onChange={(e) => setVal(e.target.value)}
-            placeholder="valor (com sinal)"
-            className="w-44 rounded-md border bg-background px-2 py-1.5 font-mono text-sm"
-          />
-          {q.kind === "num" && q.unit && <span className="text-sm text-muted-foreground">{q.unit}</span>}
-          <Button size="sm" type="submit" disabled={result !== null || !val.trim()}>
-            Checar
-          </Button>
-        </form>
+        q.kind === "num" && <RespostaDigitada unidade={q.unit} botao="Checar" exemplo="com sinal" travada={result !== null} aoResponder={(x) => submit(close(x, q.answer, q.tolerance))} />
       )}
       {result !== null && (
         <div className={cn("space-y-2 rounded-lg p-3 text-sm animate-in fade-in", result ? "bg-ok/10" : "bg-bad/10")}>

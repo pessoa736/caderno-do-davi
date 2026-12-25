@@ -18,7 +18,7 @@ const TXT: Record<Palpite, string> = { acima: "acima de 100 °C", igual: "a 100 
 
 // gráfico P × T
 const TMIN = 270;
-const TMAX = 420;
+const TMAX = 433; // 160 °C: o rótulo de 150 °C cabe inteiro
 const PMAX = 260;
 const W = 300;
 const Hh = 170;
@@ -77,7 +77,7 @@ export default function PressaoVapor() {
           <div className="space-y-1.5">
             <div className="flex justify-between text-xs">
               <span className="text-muted-foreground">pressão externa</span>
-              <span className="font-mono">{fmt(P)} kPa</span>
+              <span className="shrink-0 pl-2 font-mono whitespace-nowrap">{fmt(P)} kPa</span>
             </div>
             <Slider value={[P]} min={20} max={250} step={1} onValueChange={([x]) => setP(x)} className="py-1" aria-label="pressão externa" aria-valuetext={`${fmt(P)} kPa`} />
           </div>

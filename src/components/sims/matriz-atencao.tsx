@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Chip, Readout } from "./controls";
+import { Chip, HALO, Readout } from "./controls";
 import { fmt } from "@/lib/compare";
 import { desvio, dot, matrizAtencao, pesoMaximoMedio, vetoresAleatorios } from "@/lib/dl";
 
@@ -55,7 +55,7 @@ export default function MatrizAtencao() {
             <g key={`${i}-${j}`}>
               <rect x={L + j * S} y={L + i * S} width={S - 1} height={S - 1} className={causal && j > i ? "fill-muted" : "fill-hl"} fillOpacity={causal && j > i ? 1 : 0.08 + 0.92 * p} />
               {!(causal && j > i) && (
-                <text x={L + j * S + S / 2} y={L + i * S + S / 2 + 3} textAnchor="middle" className="fill-foreground font-mono text-[8px]">
+                <text x={L + j * S + S / 2} y={L + i * S + S / 2 + 3} textAnchor="middle" className="fill-foreground stroke-background font-mono text-[9px]" {...HALO}>
                   {Math.round(100 * p)}
                 </text>
               )}

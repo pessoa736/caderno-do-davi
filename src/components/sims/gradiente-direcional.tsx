@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Arrow, Chip, Knob, Readout, rad, deg } from "./controls";
+import { Arrow, Chip, deg, Knob, rad, Readout, Tinta } from "./controls";
 import { MapaCampo } from "./campo";
 import { fmt } from "@/lib/compare";
 import { campos, caminho } from "@/lib/calculo";
@@ -62,7 +62,7 @@ export default function GradienteDirecional() {
       />
       <p className="text-xs text-muted-foreground">
         <Idx>
-          Seta vermelha: direção do gradiente. Seta preta: u. Faixas de tom: curvas de nível. Embaixo, D_u f para cada ângulo de 0° a 360°: o máximo é |∇f|, quando u aponta
+          Seta vermelha: direção do gradiente. Seta <Tinta />: u. Faixas de tom: curvas de nível. Embaixo, D_u f para cada ângulo de 0° a 360°: o máximo é |∇f|, quando u aponta
           como o gradiente.
         </Idx>
       </p>

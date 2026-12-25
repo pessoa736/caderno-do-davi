@@ -99,7 +99,7 @@ export default function DijkstraOspf() {
         </p>
       )}
       <p className="text-xs text-muted-foreground">
-        O número ao lado do roteador é a menor distância conhecida até agora; preto é fixado, e daí em diante não muda. Vá até o fim, depois toque num custo e mude-o. O melhor caminho até
+        O número ao lado do roteador é a menor distância conhecida até agora. Roteador pintado está fixado: a distância dele não muda mais. Vá até o fim, depois toque num custo e mude-o. O melhor caminho até
         R5 dá mais saltos que o do RIP, e mesmo assim custa menos.
       </p>
     </div>

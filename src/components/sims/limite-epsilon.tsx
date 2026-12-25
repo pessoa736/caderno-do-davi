@@ -33,7 +33,7 @@ export default function LimiteEpsilon() {
       <label className="block space-y-1.5">
         <div className="flex justify-between text-xs">
           <span className="text-muted-foreground">tolerância ε</span>
-          <span className="font-mono">{fmt(eps)}</span>
+          <span className="shrink-0 pl-2 font-mono whitespace-nowrap">{fmt(eps)}</span>
         </div>
         <Slider value={[k]} min={0.3} max={3} step={0.1} onValueChange={([v]) => setK(v)} className="py-1" aria-label="tolerância ε" aria-valuetext={fmt(eps)} />
       </label>

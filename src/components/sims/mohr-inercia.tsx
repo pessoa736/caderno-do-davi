@@ -49,7 +49,7 @@ export default function MohrInercia() {
   const [ux, uy] = dir(th);
   const [vx, vy] = dir(th + 90);
   const [p1x, p1y] = dir(thP);
-  const L = 100;
+  const L = 72; // cabe no desenho até com u ou v apontando para baixo
 
   // ---- círculo de Mohr ----
   const ox = 22;
@@ -94,7 +94,7 @@ export default function MohrInercia() {
           v
         </text>
         <circle cx={cx} cy={cy} r={4} className="fill-hl stroke-foreground" />
-        <text x={8} y={228} className="fill-ok stroke-background text-[9px]" {...HALO}>
+        <text x={322} y={228} textAnchor="end" className="fill-ok stroke-background text-[9px]" {...HALO}>
           pontilhado verde: eixos principais
         </text>
       </svg>
@@ -111,7 +111,7 @@ export default function MohrInercia() {
         <circle cx={ccx} cy={oy} r={R * sm} className="fill-none stroke-foreground" strokeWidth={1.5} />
         <line x1={mx(Ix)} y1={my(Ixy)} x2={mx(Iy)} y2={my(-Ixy)} className="stroke-muted-foreground" strokeDasharray="3 3" />
         <circle cx={mx(Ix)} cy={my(Ixy)} r={3} className="fill-muted-foreground" />
-        <text x={mx(Ix) + 5} y={my(Ixy) - 4} className="fill-muted-foreground text-[9px]">
+        <text x={mx(Ix) + (dif > 0.01 ? -7 : 7)} y={my(Ixy) + (Ixy < 0 ? -14 : 20)} textAnchor={dif > 0.01 ? "end" : "start"} className="fill-foreground stroke-background text-[9px]" {...HALO}>
           A (θ = 0)
         </text>
         {arc && <path d={arc} className="fill-none stroke-bad" strokeWidth={2} />}
@@ -126,10 +126,10 @@ export default function MohrInercia() {
         </text>
         <circle cx={mx(I1)} cy={oy} r={4} className="fill-none stroke-ok" strokeWidth={2} />
         <circle cx={mx(I2)} cy={oy} r={4} className="fill-none stroke-ok" strokeWidth={2} />
-        <text x={mx(I1) - 4} y={oy + 16} className="fill-ok text-[10px] font-bold">
+        <text x={mx(I1) + 7} y={oy - 6} className="fill-ok stroke-background text-[10px] font-bold" {...HALO}>
           I₁
         </text>
-        <text x={mx(I2) - 4} y={oy + 16} className="fill-ok text-[10px] font-bold">
+        <text x={mx(I2) - 7} y={oy - 6} textAnchor="end" className="fill-ok stroke-background text-[10px] font-bold" {...HALO}>
           I₂
         </text>
         <text x={ox + 8} y={206} className="fill-bad text-[10px] font-bold">
@@ -158,7 +158,7 @@ export default function MohrInercia() {
       />
       <p className="text-xs text-muted-foreground">
         <Idx>
-          Seção em L com o canto na origem e as pernas ao longo de +x e +y; os eixos x, y e u, v passam pelo centroide (ponto amarelo). No círculo, A = (I_x, I_xy) é o ponto
+          Seção em L com o canto na origem e as pernas ao longo de +x e +y; os eixos x, y e u, v passam pelo centroide (ponto ocre). No círculo, A = (I_x, I_xy) é o ponto
           de θ = 0; girar os eixos de θ leva o diâmetro de 2θ até (I_u, I_uv). Os extremos do círculo no eixo horizontal são I₁ e I₂, e ali I_uv = 0.
         </Idx>
       </p>

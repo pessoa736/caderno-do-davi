@@ -37,6 +37,7 @@ export default function Eletronegatividade() {
   const neg = EN[a] >= EN[b] ? a : b;
   const pos = neg === a ? b : a;
   const MAX = 3.3;
+  const xd = 10 + (Math.min(d, MAX) / MAX) * 300;
   return (
     <div className="space-y-3">
       <Picker label="Átomo A" value={a} set={setA} />
@@ -48,9 +49,9 @@ export default function Eletronegatividade() {
         <text x={14} y={45} className="fill-muted-foreground text-[9px]">apolar</text>
         <text x={10 + (0.9 / MAX) * 300} y={45} className="fill-muted-foreground text-[9px]">polar</text>
         <text x={10 + (2.2 / MAX) * 300} y={45} className="fill-muted-foreground text-[9px]">iônica</text>
-        <line x1={10 + (Math.min(d, MAX) / MAX) * 300} x2={10 + (Math.min(d, MAX) / MAX) * 300} y1={4} y2={36} className="stroke-foreground" strokeWidth={3} />
-        <text x={10 + (Math.min(d, MAX) / MAX) * 300} y={62} textAnchor="middle" className="fill-foreground text-[10px] font-bold">
-          Δ = {fmt(d, 2)}
+        <line x1={xd} x2={xd} y1={4} y2={36} className="stroke-foreground" strokeWidth={3} />
+        <text x={Math.min(Math.max(xd, 28), 292)} y={62} textAnchor="middle" className="fill-foreground text-[10px] font-bold">
+          Δχ = {fmt(d, 2)}
         </text>
       </svg>
       {d > 0 && (
@@ -68,10 +69,10 @@ export default function Eletronegatividade() {
       )}
       <Readout
         items={[
-          [`χ(${a})`, EN[a]],
-          [`χ(${b})`, EN[b]],
+          [`χ(${a})`, fmt(EN[a])],
+          [`χ(${b})`, fmt(EN[b])],
           ["Δχ", fmt(d, 2)],
-          ["caráter iônico", `${Math.round(ionic * 100)}%`],
+          ["caráter iônico", `${Math.round(ionic * 100)} %`],
           ["classificação", kind],
         ]}
       />

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Btn, Knob, Readout } from "./controls";
+import { Btn, HALO, Knob, Readout } from "./controls";
 import { fmt } from "@/lib/compare";
 import { agenda } from "@/lib/cts";
 
@@ -14,10 +14,10 @@ export default function AgendaDecisoria() {
   const [bi, setBi] = useState(4);
   const a = agenda(s / 100, x / 100);
   const seg = [
-    { k: "c", nome: "comunidade de pesquisa", w: a.c, cls: "fill-foreground/60" },
+    { k: "c", nome: "pesquisa", w: a.c, cls: "fill-foreground/60" },
     { k: "g", nome: "governo", w: a.g, cls: "fill-foreground/35" },
     { k: "e", nome: "empresas", w: a.e, cls: "fill-foreground/15" },
-    { k: "s", nome: "movimentos sociais", w: a.s, cls: "fill-ok" },
+    { k: "s", nome: "sociais", w: a.s, cls: "fill-ok" },
   ];
   let xx = X0;
 
@@ -25,7 +25,7 @@ export default function AgendaDecisoria() {
     <div className="space-y-3">
       <Knob label="s: peso político dos movimentos sociais (força centrífuga)" value={s} set={setS} min={2} max={60} step={1} unit="%" />
       <Knob label="parte da agenda da comunidade de pesquisa conquistada para a TS (força centrípeta)" value={x} set={setX} min={0} max={60} step={1} unit="%" />
-      <Knob label="orçamento total de C&T" value={bi} set={setBi} min={1} max={20} step={1} unit="R$ bi" />
+      <Knob label="orçamento total de C&T" value={bi} set={setBi} min={1} max={20} step={1} antes="R$" unit="bi" />
       <div className="flex flex-wrap gap-1.5">
         <Btn onClick={() => { setS(2); setX(0); }}>Ponto de partida (s = 2 %)</Btn>
         <Btn onClick={() => { setS(2); setX(30); }}>Só centrípeta</Btn>
@@ -43,8 +43,8 @@ export default function AgendaDecisoria() {
               <rect x={xx} y={18} width={w} height={26} className={g.cls} />
               {g.k === "c" && <rect x={xx} y={18} width={w * (x / 100)} height={26} className="fill-ok/60" />}
               {w > 22 && (
-                <text x={xx + w / 2} y={35} textAnchor="middle" className="fill-foreground text-[11px] font-semibold">
-                  {g.k}
+                <text x={xx + w / 2} y={35} textAnchor="middle" className="fill-foreground stroke-background text-[11px] font-semibold" {...HALO}>
+                  {w > 64 ? `${g.k}: ${g.nome}` : g.k}
                 </text>
               )}
             </g>

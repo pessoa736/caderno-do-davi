@@ -18,9 +18,14 @@ export function close(a: Json | undefined, b: Json, tol: number): boolean {
   return a === b;
 }
 
-/** Aceita "1,5" e "1.5", notação científica "1,2e-3" e fração "4/3". Campo vazio ou texto dá NaN. */
+/** Aceita "1,5" e "1.5", fração "4/3" e potência de dez como "1,2e-3", "1,2·10^-3" ou "1,2 × 10⁻³". Campo vazio ou texto dá NaN. */
 export function parseNum(s: string): number {
-  const partes = s.replace(/\s/g, "").replace(/−/g, "-").split("/");
+  const partes = s
+    .replace(/\s/g, "")
+    .replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (e) => `^${[...e].map((c) => (c === "⁻" ? "-" : "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c))).join("")}`)
+    .replace(/[−–]/g, "-")
+    .replace(/[x×·*]10\^([-+]?\d+)/gi, "e$1")
+    .split("/");
   const [a, b] = partes.map((p) => (p ? Number(p.replace(",", ".")) : NaN));
   if (partes.length === 1) return a;
   return partes.length === 2 && b !== 0 ? a / b : NaN;
@@ -29,7 +34,8 @@ export function parseNum(s: string): number {
 export function fmt(n: number, digits = 3): string {
   if (!Number.isFinite(n)) return "∞";
   const a = Math.abs(n);
-  if (a !== 0 && (a >= 1e5 || a < 1e-3)) return n.toExponential(digits - 1).replace(".", ",");
+  if (a < 1e-10) return "0"; // resto de conta em ponto flutuante: cos 90° dá 6 × 10⁻¹⁷
+  if (a >= 1e5 || a < 1e-3) return sci(n, digits);
   return Number(n.toPrecision(digits + 1)).toLocaleString("pt-BR", { maximumFractionDigits: 4 });
 }
 

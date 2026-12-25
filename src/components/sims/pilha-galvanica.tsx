@@ -74,7 +74,7 @@ function LogSlider({ label, v, set }: { label: string; v: number; set: (x: numbe
     <div className="space-y-1.5">
       <div className="flex justify-between text-xs">
         <span className="text-muted-foreground">{label}</span>
-        <span className="font-mono">{fmt(Math.pow(10, v))} mol/L</span>
+        <span className="shrink-0 pl-2 font-mono whitespace-nowrap">{fmt(Math.pow(10, v))} mol/L</span>
       </div>
       <Slider value={[v]} min={-3} max={1} step={0.05} onValueChange={([x]) => set(Math.round(x * 100) / 100)} className="py-1" aria-label={label} aria-valuetext={`${fmt(Math.pow(10, v))} mol/L`} />
     </div>

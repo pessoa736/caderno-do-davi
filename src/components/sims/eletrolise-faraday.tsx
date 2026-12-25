@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Slider } from "@/components/ui/slider";
-import { Btn, Readout } from "./controls";
+import { Btn, Readout, Tinta } from "./controls";
 import { fmt, sci } from "@/lib/compare";
 import { cn } from "@/lib/utils";
 import { F, massaFaraday, metais } from "@/lib/eletroquimica";
@@ -71,7 +71,7 @@ export default function EletroliseFaraday() {
         <div className="space-y-1.5">
           <div className="flex justify-between text-xs">
             <span className="text-muted-foreground">corrente I</span>
-            <span className="font-mono">{I} A</span>
+            <span className="shrink-0 pl-2 font-mono whitespace-nowrap">{I} A</span>
           </div>
           <Slider value={[I]} min={1} max={100} step={1} onValueChange={([x]) => {
               setI(x);
@@ -81,7 +81,7 @@ export default function EletroliseFaraday() {
         <div className="space-y-1.5">
           <div className="flex justify-between text-xs">
             <span className="text-muted-foreground">tempo t</span>
-            <span className="font-mono">
+            <span className="shrink-0 pl-2 font-mono whitespace-nowrap">
               {tMin} min = {fmt(t)} s
             </span>
           </div>
@@ -100,7 +100,7 @@ export default function EletroliseFaraday() {
           <div className={cn("absolute inset-y-0 left-0 transition-all duration-300", perto ? "bg-ok" : "bg-chem")} style={{ width: `${Math.min(100, (m / escala) * 100)}%` }} />
           <div className="absolute inset-y-0 w-0.5 bg-foreground" style={{ left: `${(META / escala) * 100}%` }} />
         </div>
-        <p className="text-[11px] text-muted-foreground">A linha preta marca a meta: {fmt(META)} g.</p>
+        <p className="text-[11px] text-muted-foreground">A linha <Tinta /> marca a meta: {fmt(META)} g.</p>
       </div>
 
       <Readout

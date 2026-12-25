@@ -44,7 +44,7 @@ problems.push(...(await import("../src/content/problems/estatica-lua.ts")).estat
 }
 const problemIds = new Set(problems.map((p) => p.id));
 
-const { close, parseNum } = await import("../src/lib/compare.ts"); // o mesmo que corrige no navegador
+const { close, fmt, parseNum } = await import("../src/lib/compare.ts"); // o mesmo que corrige no navegador
 
 // Contas refeitas por outro caminho: cada bloco abaixo chama `refaz` com o valor que calculou por conta própria.
 const refeitas = new Set<string>();
@@ -1486,8 +1486,9 @@ let nEx = 0;
   for (const s of ["80/3π", "2 +", "x + 1", "e^2", "(1 + e", "3 4", ""]) { let leu = true; try { X.lerExato(s); } catch { leu = false; } ok(!leu, `"${s}" devia ser recusado`); }
   ok(X.porSimplificar("√32") !== null && X.porSimplificar("6π/4") !== null && X.porSimplificar("11/√3") !== null && X.porSimplificar("4√2") === null && X.porSimplificar("15π/2") === null, "simplificação");
   // campo digitado: vírgula, ponto, potência de dez, fração e sinal de menos do teclado do celular
-  for (const [t, v] of [["1,5", 1.5], ["-1.5", -1.5], ["−0,25", -0.25], ["1,2e-3", 0.0012], ["4/3", 4 / 3], [" 1 / 4 ", 0.25]] as [string, number][]) if (Math.abs(parseNum(t) - v) > 1e-15) err(`parseNum("${t}") = ${parseNum(t)}`);
-  for (const t of ["", "abc", "1/0", "1/2/3", "/2", "1/"]) if (!Number.isNaN(parseNum(t))) err(`parseNum("${t}") devia ser NaN`);
+  for (const [t, v] of [["1,5", 1.5], ["-1.5", -1.5], ["−0,25", -0.25], ["1,2e-3", 0.0012], ["4/3", 4 / 3], [" 1 / 4 ", 0.25], ["1,8·10^-5", 1.8e-5], ["1,8 × 10⁻⁵", 1.8e-5], ["2x10^3", 2000], ["-3*10²", -300]] as [string, number][]) if (Math.abs(parseNum(t) - v) > 1e-15) err(`parseNum("${t}") = ${parseNum(t)}`);
+  for (const [n, t] of [[6.12e-15, "0"], [-5.68e-14, "0"], [5.88e-7, "5,88\u00A0×\u00A010⁻⁷"], [838010, "8,38\u00A0×\u00A010⁵"], [0.93, "0,93"], [-141.42, "-141,4"], [10000, "10.000"], [Infinity, "∞"]] as [number, string][]) if (fmt(n) !== t) err(`fmt(${n}) = "${fmt(n)}", esperado "${t}"`);
+  for (const t of ["", "abc", "1/0", "1/2/3", "/2", "1/", "1,5*103"]) if (!Number.isNaN(parseNum(t))) err(`parseNum("${t}") devia ser NaN`);
 
   const posicao = [0, 0, 0, 0]; let n = 0;
   const itens = subjects.flatMap((s) => s.topics.flatMap((t) => [
@@ -2868,6 +2869,7 @@ let nEx = 0;
 {
   const vm = await import("node:vm");
   const { readFileSync } = await import("node:fs");
+  const { createHash } = await import("node:crypto");
   const ok = (c: boolean, m: string) => c || err(`sem internet: ${m}`);
   const ORIGEM = "https://exemplo.github.io";
   const RAIZ = "/caderno-do-davi/";
@@ -2902,10 +2904,10 @@ let nEx = 0;
       fetch: (r: { url: string }) => { pedidos.push(r.url); return rede(r.url); },
       setTimeout: (f: (x: unknown) => void, _ms: number, x: unknown) => setTimeout(f, 30, x), // os 4 s viram 30 ms
     });
-    const pede = async (url: string, mode = "navigate", method = "GET"): Promise<string> => {
+    const pede = async (url: string, mode = "navigate", method = "GET", headers = new Headers()): Promise<string> => {
       pedidos = [];
       let r: Promise<Response> | null = null;
-      ouvintes.fetch({ request: { url: url.startsWith("http") ? url : ORIGEM + url, mode, method }, respondWith: (x: Promise<Response>) => { r = x; } });
+      ouvintes.fetch({ request: { url: url.startsWith("http") ? url : ORIGEM + url, mode, method, headers }, respondWith: (x: Promise<Response>) => { r = x; } });
       if (!r) return "passou direto";
       const x = await (r as Promise<Response>);
       return x.type === "error" ? "erro" : `${x.status} ${(await x.text()).replace(/\s+/g, " ")}`;
@@ -2934,7 +2936,7 @@ let nEx = 0;
     await quer("sem rede, endereço com parâmetros", pede(`${RAIZ}revisao?materia=calculo-2&unidade=3`), "200 copia de revisao.html");
     await quer("sem rede, página que não foi baixada", pede(`${RAIZ}nova`), /^503 .*Esta página não está na cópia que você baixou.*href="\/caderno-do-davi\/"/);
     await quer("sem rede, dado que não foi baixado", pede(`${RAIZ}calculo-2.txt?_rsc=1`, "cors"), "erro");
-    for (const [que, v] of [["vídeo", pede(`${RAIZ}videos/x.mp4`, "no-cors")], ["lista de arquivos", pede(`${RAIZ}sem-internet.json`, "cors")], ["outro site", pede("https://outro.com/x")], ["outra página do mesmo domínio", pede("/outro-repo/")], ["POST", pede(`${RAIZ}x`, "cors", "POST")]] as const)
+    for (const [que, v] of [["vídeo", pede(`${RAIZ}videos/x.mp4`, "no-cors")], ["lista de arquivos", pede(`${RAIZ}sem-internet.json`, "cors")], ["outro site", pede("https://outro.com/x")], ["outra página do mesmo domínio", pede("/outro-repo/")], ["POST", pede(`${RAIZ}x`, "cors", "POST")], ["a página baixando a versão nova", pede(`${RAIZ}calculo-2.html`, "cors", "GET", new Headers({ "x-baixar": "1" }))]] as const)
       await quer(`${que}: o service worker não se mete`, v, "passou direto");
   }
   // download: completo, interrompido, retomado, versão nova e site publicado no meio
@@ -2945,23 +2947,28 @@ let nEx = 0;
     const navAntes = Object.getOwnPropertyDescriptor(globalThis, "navigator");
     let site: Record<string, string> = {}, versao = "v1", registros = 0, buscados: string[] = [], quebraEm = "";
     // na lista vai o nome do arquivo no disco ([t]); no endereço, o colchete vai escrito como %5B
-    const lista = () => JSON.stringify({ versao, bytes: Object.values(site).reduce((s, x) => s + x.length, 0), arquivos: Object.entries(site).map(([k, v]) => [decodeURIComponent(k), v.length]) });
+    const lista = () => JSON.stringify({ versao, bytes: Object.values(site).reduce((s, x) => s + x.length, 0), arquivos: Object.entries(site).map(([k, v]) => [decodeURIComponent(k), v.length, createHash("sha256").update(v).digest("hex").slice(0, 12)]) });
     let mentira: string | null = null; // lista de uma versão com arquivos de outra
     g.caches = caches; g.location = new URL(`${ORIGEM}${RAIZ}`); process.env.NEXT_PUBLIC_BASE_PATH = "/caderno-do-davi";
     Object.defineProperty(globalThis, "navigator", { configurable: true, value: { serviceWorker: { register: async (u: URL) => { registros++; if (u.href !== `${ORIGEM}${RAIZ}sw.js`) err(`sem internet: registrou ${u.href}`); }, getRegistration: async () => ({ unregister: async () => { registros = 0; } }) } } });
-    g.fetch = async (u: URL | string) => {
+    let demora: Record<string, number> = {};
+    g.fetch = async (u: URL | string, op?: { headers?: Record<string, string> }) => {
       const f = String(u).slice((ORIGEM + RAIZ).length);
       if (f === "sem-internet.json") return new Response(mentira ?? lista());
+      if (op?.headers?.["x-baixar"] !== "1") err(`sem internet: ${f} foi pedido sem avisar o service worker`);
       buscados.push(f);
+      if (demora[f]) await new Promise((r) => setTimeout(r, demora[f]));
       if (f === quebraEm) throw new TypeError("Failed to fetch");
       return f in site ? new Response(site[f]) : new Response("", { status: 404 });
     };
     const S = await import("../src/lib/sem-internet.ts");
-    const tenta = async () => { try { let ultimo = 0; const c = await S.baixar((b, t) => { ultimo = b / t; }, new AbortController().signal); return `${c.versao} ${ultimo}`; } catch (e) { return `falha ${(e as InstanceType<typeof S.ErroAoBaixar>).falha}`; } };
+    let andou = 0;
+    const tenta = async () => { try { let ultimo = 0; const c = await S.baixar((b, t) => { ultimo = b / t; andou++; }, new AbortController().signal); return `${c.versao} ${ultimo}`; } catch (e) { return `falha ${(e as InstanceType<typeof S.ErroAoBaixar>).falha}`; } };
     site = { "index.html": "a".repeat(10), "calculo-2.html": "b".repeat(20), "_next/static/a1.js": "c".repeat(30), "_next/static/%5Bt%5D/p.js": "e".repeat(7) };
     ok((await S.copiaGuardada()) === null && !(await S.pelaMetade()), "começa sem cópia");
     quebraEm = "calculo-2.html";
     ok((await tenta()) === "falha rede" && (await S.copiaGuardada()) === null && (await S.pelaMetade()), "queda no meio não pode contar como cópia pronta");
+    await new Promise((r) => setTimeout(r, 30)); // os que estavam no ar terminam de chegar e ficam guardados
     quebraEm = ""; buscados = [];
     ok((await tenta()) === "v1 1" && (await S.copiaGuardada())?.versao === "v1" && !(await S.pelaMetade()), "retomar devia completar");
     ok(buscados.join() === "calculo-2.html", `retomar devia buscar só o que faltava, buscou ${buscados}`);
@@ -2976,7 +2983,15 @@ let nEx = 0;
     // o site foi publicado de novo entre a lista e os arquivos: nada de cópia misturada
     versao = "v3"; mentira = lista(); site = { ...site, "index.html": "Z".repeat(99) };
     ok((await tenta()) === "falha mudou" && (await S.copiaGuardada())?.versao === "v2" && (await caches.keys()).join() === "caderno-v2", "arquivo de outra versão tem de ser recusado, sem perder a cópia boa");
-    mentira = null;
+    // do mesmo tamanho: só o resumo do conteúdo acusa
+    site = { ...site, "index.html": "A".repeat(11) }; mentira = lista(); site = { ...site, "index.html": "Y".repeat(11) };
+    ok((await tenta()) === "falha mudou" && (await S.copiaGuardada())?.versao === "v2", "arquivo de outra versão com o mesmo tamanho tem de ser recusado");
+    // depois da falha, o que ainda estava no ar chega e não pode mexer no andamento, senão o cartão volta para "Baixando"
+    demora = { "calculo-2.html": 40 }; quebraEm = "index.html"; mentira = null; versao = "v4"; andou = 0;
+    ok((await tenta()) === "falha rede", "a queda no meio devia falhar");
+    const naFalha = andou; await new Promise((r) => setTimeout(r, 90));
+    ok(andou === naFalha, `o andamento andou ${andou - naFalha} vez(es) depois da falha`);
+    demora = {}; quebraEm = ""; versao = "v3";
     ok((await S.versaoPublicada()) === "v3", "versão publicada");
     await S.apagar();
     ok((await caches.keys()).length === 0 && registros === 0 && (await S.copiaGuardada()) === null, "apagar deixou coisa no aparelho");

@@ -46,7 +46,7 @@ export default function TaylorRaio() {
           <path d={caminho(XS.map((x) => [sx(x), sy(corta(p(x)))]))} fill="none" className="stroke-bad" strokeWidth={2} strokeDasharray="5 3" />
         </g>
         {[-2, -1, 1, 2].map((x) => (
-          <text key={x} x={sx(x)} y={sy(0) + 11} textAnchor="middle" fontSize={9} className="fill-muted-foreground">
+          <text key={x} x={sx(x)} y={sy(0) + 11} textAnchor="middle" fontSize={9} className="fill-muted-foreground stroke-background" {...HALO}>
             {x}
           </text>
         ))}
