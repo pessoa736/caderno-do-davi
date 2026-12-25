@@ -23,14 +23,16 @@ Prioridades, nessa ordem: **metodologia > velocidade > aparência**. Veja [docs/
 **Modo livro.** O botão Livro, no topo, mostra o site inteiro como um livro em `/livro`: capa, sumário com o número das páginas, uma parte por matéria, uma página por informação e as referências no fim. Os problemas em Lua ficam de fora. A folha tem tamanho fixo, que não muda de uma página para outra; o que não cabe continua na folha seguinte, e virar tem animação. Um ícone discreto no alto troca o formato da folha: A4 em pé, livro, quadrada, A4 deitada ou tela inteira. A página aberta fica no `#hash`, e o mesmo botão, que vira Site, volta ao tópico e à aba equivalentes.
 
 
+**Estudar sem internet.** No site publicado, a página inicial tem um botão que baixa o caderno inteiro para o aparelho (uns 6 MB de rede), sem os vídeos. A cópia só existe para quem toca no botão, e só é usada quando a rede falha ou demora: com internet, a página é sempre a nova. Cada versão do site é baixada para um cache próprio, e o antigo só sai quando o novo está completo. O service worker é `public/sw.js`, o download é `src/lib/sem-internet.ts`, e a lista de arquivos sai do build (`scripts/offline.mjs`). O site também pode ser instalado como aplicativo (`public/manifest.webmanifest`).
+
 Cada tópico é uma página com abas, na mesma ordem em todas as matérias:
 
-- **Ler** — pergunta-gatilho antes da teoria (efeito de pré-teste), **mapa mental** interativo (SVG, colapsável, rola no celular), teoria curta, exemplos resolvidos passo a passo + erros comuns.
+- **Ler** — "Antes de começar", com lembretes do que o tópico supõe (fechado, para quem já sabe passar direto), pergunta-gatilho antes da teoria (efeito de pré-teste), **mapa mental** interativo (SVG, colapsável, rola no celular), teoria curta com perguntas "Pare e responda" no meio, exemplos resolvidos passo a passo, que a pessoa explica com as próprias palavras e refaz com passos apagados, + erros comuns. A página da matéria junta os lembretes de todos os tópicos em "Começando do zero".
 - **Simular** — simulação com tarefa prever–observar–explicar.
 - **Quiz** — feedback explicativo; alimenta a **revisão espaçada** (Leitner, localStorage).
 - **Exercícios** — papel e lápis: resolve, digita o número ou marca o valor exato (15π/2, e³, √2/4), confere; a resolução abre por etapas.
 - **Curiosidades** — aplicações reais e curiosidades.
-- **Lua** (opcional) — o **Lua Lab**: a conta vira algoritmo. Monta o programa tocando em blocos (alguns são armadilhas), lê a ideia em pseudocódigo ou escreve no editor. Programar é uma sub-categoria, não o modelo do site.
+- **Lua** (opcional) — o **Lua Lab**: a conta vira algoritmo. Monta o programa tocando em blocos (alguns são armadilhas; depois de dois erros, dá para ficar com menos blocos), lê a ideia em pseudocódigo, acha o erro num programa quase certo ou escreve no editor. Programar é uma sub-categoria, não o modelo do site.
 
 As abas são navegação (o `#hash` guarda a aba); "Próxima etapa" no fim de cada uma sugere a ordem sem obrigar.
 
@@ -79,13 +81,15 @@ No Termux/Android os scripts chamam `node node_modules/...` direto (o shebang `/
 
 ### E2E (`npm run e2e`)
 
-`scripts/e2e/run.sh` sobe `next start` e **um** Chromium headless (viewport 412×892, toque real via CDP), roda `scripts/e2e/e2e.mjs` e derruba tudo ao sair, mesmo se o teste quebrar. Recusa rodar se a porta já responde (processo órfão) ou se o build é mais velho que o código — sem isso o teste passa contra o build antigo sem avisar. Capturas de tela em `.e2e/shots/`. `ONLY=lua npm run e2e` roda uma seção (`rotas`, `exercicios`, `lua`, `sims`, `grade`, `party`). Precisa de Chromium (no Termux: `chromium-browser`, do tur-repo; outro binário via `CHROME=`).
+`scripts/e2e/run.sh` sobe `next start` e **um** Chromium headless (viewport 412×892, toque real via CDP), roda `scripts/e2e/e2e.mjs` e derruba tudo ao sair, mesmo se o teste quebrar. Recusa rodar se a porta já responde (processo órfão) ou se o build é mais velho que o código — sem isso o teste passa contra o build antigo sem avisar. Capturas de tela em `.e2e/shots/`. `ONLY=lua npm run e2e` roda uma seção (`rotas`, `leitura`, `exercicios`, `lua`, `sims`, `grade`, `party`, `offline`). Precisa de Chromium (no Termux: `chromium-browser`, do tur-repo; outro binário via `CHROME=`).
 
 Para testar o site como ele vai para o GitHub Pages, com a política de segurança (CSP) que o `postbuild` põe em cada página:
 
 ```bash
 GITHUB_PAGES=true npm run build && E2E_ESTATICO=1 npm run e2e
 ```
+
+A seção `offline` só roda assim: ela baixa a cópia, derruba o servidor dela e usa o site sem ele. Com `GITHUB_REPOSITORY=pessoa736/caderno-do-davi` no build, testa com o endereço de verdade, dentro de `/caderno-do-davi`.
 
 ## Correção do Lua Lab
 
@@ -101,7 +105,10 @@ src/content/problems/*.ts     problemas, com o gabarito (`reference`) que gera o
 src/content/problems/lua.ts   versão Lua de cada problema: blocos, armadilhas, pseudocódigo, dicas
 src/components/sims/*.tsx     simulações (cada uma é um chunk carregado sob demanda)
 src/components/topic/*        abas, hook, mapa mental, exemplo resolvido, quiz, exercício
-src/components/playground/*   Lua Lab (blocos / ideia / editor)
+src/components/playground/*   Lua Lab (blocos / ideia / conserte / editor)
+src/lib/lua-pecas.ts          embaralha os blocos, planta o erro do Conserte e tira blocos do Facilitar
+src/lib/sem-internet.ts       baixa, atualiza e apaga a cópia do site no aparelho
+public/sw.js                  service worker: serve a cópia quando a rede falha
 src/lib/exato.ts              lê "15π/2" ou "ln(3/2)", calcula e desenha: as respostas de marcar com valor exato
 src/lib/progress.ts           repetição espaçada / progresso
 src/lib/lua-harness.ts        executa Lua (fengari) contra os casos; usado pelo worker e pelo `npm test`
@@ -110,12 +117,13 @@ src/lib/node-stub.cjs         stub de módulos de node que o fengari cita (ver n
 src/workers/lua.worker.ts     worker do Lua
 scripts/check-content.ts      validador do conteúdo (npm test)
 scripts/csp.mjs               põe a CSP nas páginas do site estático (roda sozinho depois do build do Pages)
+scripts/offline.mjs           lista os arquivos que o "Estudar sem internet" baixa (idem)
 scripts/e2e/                  E2E no celular (npm run e2e)
 ```
 
 ## Adicionar um tópico
 
-1. Crie `src/content/<materia>/<slug>.ts` exportando `topic: Topic`.
+1. Crie `src/content/<materia>/<slug>.ts` exportando `topic: Topic`. Além da teoria, todo tópico tem `antes` (2 a 5 lembretes do que ele supõe), `pausa` em pelo menos duas seções e `porque` em cada exemplo resolvido; o `npm test` cobra.
 2. Registre no `index.ts` da matéria.
 3. Exercícios do tópico em `src/content/exercises.ts` (chave `"<materia>/<slug>"`). Se a conta dá múltiplo de π ou de e, raiz, ln, fração que não acaba ou número comprido, use `alternativas` com o valor exato simplificado, a certa primeiro; número digitado fica para resposta curta ou medida. O `npm test` lê cada alternativa, confere o valor e exige que a conta seja refeita em `scripts/check-content.ts`.
 4. Problema com versão Lua: adicione em `src/content/problems/<materia>.ts` (com `reference` e testes ocultos), liste o id em `topic.problemIds` e crie a entrada em `src/content/problems/lua.ts`. Problema sem entrada em `lua.ts` não aparece na interface.

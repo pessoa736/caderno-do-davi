@@ -10,17 +10,17 @@ Sete matérias no site: Química e Estática completas dentro do cronograma, e a
 
 | Matéria | Tópicos | Questões de quiz | Exercícios | Lua Lab | Simulações |
 |---|---|---|---|---|---|
-| Química Geral | estrutura atômica · ligações · orbital molecular · forças intermoleculares, líquidos e sólidos · estequiometria · gases ideais · equilíbrio químico · equilíbrio ácido-base e pH · eletroquímica 1 (oxirredução) · eletroquímica 2 (pilhas, Nernst, eletrólise) | 81 | 93 | 10 | configuração eletrônica · eletronegatividade · diagrama de orbitais moleculares · célula unitária · pressão de vapor · reagente limitante · gás ideal · perturbação de equilíbrio · pH de ácido fraco · balanceamento redox · série de atividade · pilha galvânica · eletrólise (Faraday) |
-| Estática | vetores de força · equilíbrio da partícula · momento · equilíbrio de corpo rígido · centro geométrico e momento estático · centroide por integração e formas irregulares · momento de inércia de área · produto de inércia e eixos principais | 56 | 24 | 40 | soma de vetores · equilíbrio de cabos · momento de força · viga biapoiada · centroide composto · faixas (forma irregular ou dada por função) · perfil I · círculo de Mohr |
+| Química Geral | estrutura atômica · ligações · orbital molecular · forças intermoleculares, líquidos e sólidos · estequiometria · gases ideais · equilíbrio químico · equilíbrio ácido-base e pH · eletroquímica 1 (oxirredução) · eletroquímica 2 (pilhas, Nernst, eletrólise) | 138 | 114 | 15 | configuração eletrônica · eletronegatividade · diagrama de orbitais moleculares · célula unitária · pressão de vapor · reagente limitante · gás ideal · perturbação de equilíbrio · pH de ácido fraco · balanceamento redox · série de atividade · pilha galvânica · eletrólise (Faraday) |
+| Estática | vetores de força · equilíbrio da partícula · momento · equilíbrio de corpo rígido · centro geométrico e momento estático · centroide por integração e formas irregulares · momento de inércia de área · produto de inércia e eixos principais | 96 | 84 | 40 | soma de vetores · equilíbrio de cabos · momento de força · viga biapoiada · centroide composto · faixas (forma irregular ou dada por função) · perfil I · círculo de Mohr |
 | Cálculo II | U2: derivadas parciais e regra da cadeia · gradiente e plano tangente · extremos e Lagrange; U3: sequências · séries e testes de convergência · séries de potência e Taylor | 90 | 64 | — | faixa ε · teia de recorrência · somas parciais · teste da integral · Taylor e raio · intervalo de convergência · fatias das parciais · regra da cadeia num caminho · gradiente e derivada direcional · erro da linearização · Lagrange na circunferência · forma quadrática e ponto crítico |
-| Redes II | roteamento interior (RIP, OSPF, IS-IS) · roteamento exterior (BGP) | 15 | 13 | — | — |
+| Redes II | roteamento interior (RIP, OSPF, IS-IS) · roteamento exterior (BGP) | 26 | 20 | — | Dijkstra contra a escolha do RIP · decisão do BGP critério a critério |
 | CTS II | desenvolvimento (Lisboa e Sen) · tecnologia social (Dagnino; Dagnino e Bagattolli) · modulação algorítmica (Oliveira e Cerqueira) | 45 | — (argumentativa) | — | índice de desenvolvimento com pesos · quantos planetas · agenda decisória AD · escala ótima crescente · acurácia por grupo · variável substituta · ciclo de retroalimentação |
-| Deep Learning | perceptron e MLP · ativação, perda e backpropagation · U3: aprendizado por reforço · modelos pré-treinados (DINOv2 e SAM) · LLMs: Transformer e atenção · VLMs | 64 | 50 | — | Q-learning na grade · retorno descontado · vizinho mais próximo com poucos rótulos · IoU de máscaras · atenção em 2D · matriz de atenção (√dₖ e máscara causal) · zero-shot do CLIP · patches do ViT |
-| Expressão Gráfica | vistas ortográficas, linhas e escalas · perspectivas isométrica e cavaleira · cortes, seções e cotagem | 21 | 20 | — | — |
+| Deep Learning | perceptron e MLP · ativação, perda e backpropagation · U3: aprendizado por reforço · modelos pré-treinados (DINOv2 e SAM) · LLMs: Transformer e atenção · VLMs | 77 | 60 | 4 | fronteira do perceptron (AND, OR, NAND, XOR) · treino de um neurônio · Q-learning na grade · retorno descontado · vizinho mais próximo com poucos rótulos · IoU de máscaras · atenção em 2D · matriz de atenção (√dₖ e máscara causal) · zero-shot do CLIP · patches do ViT |
+| Expressão Gráfica | vistas ortográficas, linhas e escalas · perspectivas isométrica e cavaleira · cortes, seções e cotagem | 45 | 34 | — | peça com as três vistas nos dois diedros · isométrica e cavaleira · cortes de uma bucha e de uma polia |
 
 Infra: Next.js 16 (App Router, SSG) · TS · Tailwind v4 · shadcn/ui · Lua 5.3 via fengari num Web Worker · correção do Lua Lab no navegador · repetição espaçada local · mapas mentais SVG · E2E versionado (`npm run e2e`).
 
-O banco tem 55 problemas; 50 têm versão Lua e aparecem na interface (10 de Química, 40 de Estática). Os 5 restantes, todos de Química, só existem em JavaScript e não aparecem. Desde 17/12 não há API: cada problema leva 10 casos de teste com o esperado para a página, e o Conferir corrige no navegador (seção 20).
+O banco tem 59 problemas, todos com versão Lua (15 de Química, 40 de Estática, 4 de Deep Learning). Desde 17/12 não há API: cada problema leva 10 casos de teste com o esperado para a página, e o Conferir corrige no navegador (seção 20).
 
 ## 2. Verificado (execução real, 02/12/2026)
 
@@ -85,7 +85,6 @@ O banco tem 55 problemas; 50 têm versão Lua e aparecem na interface (10 de Qu�
 - Progresso só no `localStorage`: trocar de navegador/celular perde tudo.
 - Notas dos testes ocultos aparecem quando o caso falha (servem de dica — decisão consciente).
 - O esperado de todos os testes vai para a página (a correção é no navegador, seção 20): quem abrir o código-fonte vê as respostas. É estudo, não prova; aceito.
-- 5 problemas de Química continuam só em JavaScript (`starter`/`solution`), sem aparecer na interface.
 
 ## 5. Lacunas de engenharia
 
@@ -133,15 +132,18 @@ Plano detalhado, tópico a tópico e na ordem do cronograma do SIGAA, na **seç�
 
 ### Etapa C — Lua Lab
 - [x] **Versão Lua dos 9 problemas que ficaram só em JavaScript.** Os 4 de Estática em 17/12 (seção 20) e os 5 de Química em 24/12: configuração eletrônica, tipo de ligação, reagente limitante, parser de fórmula e lei de Dalton. Os 55 problemas daquele momento foram todos para o Lua Lab. O campo `starter`, em JavaScript, saiu do banco e da página, e os enunciados falam a língua do Lua (`nil`, tabela, lista que começa em 1).
-- [ ] Problemas "debug": código com bug plantado para corrigir.
-- [ ] Blocos com indentação a montar (Parsons com indentação) e versão adaptativa que oferece menos blocos após erros.
+- [x] **Problemas "debug" (24/12): modo Conserte.** O programa aparece pronto com um bloco errado, que é uma das armadilhas do problema no lugar do bloco que ela imita. A pessoa testa, compara o esperado com o obtido, toca no bloco e corrige o texto. A dica marca primeiro alguns suspeitos, depois o bloco. São 137 erros nos 59 problemas, um por armadilha, e o `npm test` prova que cada um falha em algum caso e que todos compilam. 14 deles passam nos exemplos e só falham nos outros casos, de propósito: exemplo que passa não prova que está certo. Consertar não marca o problema como feito, e nada fica salvo (`src/lib/lua-pecas.ts`, `src/components/playground/conserte.tsx`).
+- [x] **Menos blocos depois de errar (24/12):** a partir do segundo Conferir errado nos blocos, aparece um botão que tira uma armadilha por vez, a que está no programa antes das outras, e depois junta blocos vizinhos, até sobrarem três. O `npm test` faz isso em todos os problemas, partindo de cinco programas diferentes: nenhum bloco certo some, e o que sobra ainda monta a solução.
+- **Blocos com indentação para acertar: não vão entrar.** Em Lua o recuo não muda o programa, quem fecha é o `end`. Cobrar recuo seria cobrar estilo no lugar de lógica. Os blocos já vêm recuados.
 - Decisão de 02/12: programação só em Lua, pseudocódigo ou blocos, com foco em toque. Python/Pyodide e CodeMirror saem do escopo.
 
 ### Etapa D — metodologia, refinamentos
-- [ ] Exemplos com passos apagados progressivamente (faded examples).
-- [ ] "Explique com suas palavras" (autoexplicação) após cada exemplo.
+- [x] **Exemplos com passos apagados (24/12):** no fim de cada um dos 81 exemplos resolvidos, "Refazer" some com o último passo, depois com a metade de baixo, depois com tudo. De trás para a frente, a pessoa sempre tem um começo pronto. Ela faz no caderno e confere passo a passo.
+- [x] **"Explique com suas palavras" (24/12):** depois de cada exemplo, uma pergunta de porquê sobre ele, um campo para escrever e uma explicação para comparar. O que se escreve não é salvo.
 - [x] Exportar/importar progresso (JSON) para trocar de aparelho: página `/progresso`.
-- [ ] PWA offline (estudar no ônibus sem internet).
+- [x] **Estudar sem internet (24/12):** um botão na página inicial baixa o caderno inteiro (uns 6 MB de rede, 24 MB no aparelho), sem os vídeos. Quem não toca nele não ganha service worker nenhum. Com internet a página vem sempre da rede; a cópia entra quando a rede falha, dá erro de servidor ou passa de 4 s. Cada versão do site vai para um cache próprio, e o antigo só sai com o novo completo: parar no meio não estraga a cópia que já funcionava, e continuar aproveita o que já veio. O tamanho de cada arquivo é conferido, para não misturar duas versões se o site for publicado durante o download. Também dá para instalar como aplicativo.
+  - **Achados pelo teste com o servidor desligado:** chunk em pasta com colchete (`[subject]/[topic]`) era guardado com um nome e pedido com outro, e nenhuma página de tópico funcionava; e o link para a página inicial, que o Next escreve sem a barra no fim, caía fora do alcance do service worker.
+  - **Verificado:** `npm test` com rede e cache de mentira (rede boa, lenta, com erro 5xx, caída; download completo, interrompido, retomado, versão nova e site publicado no meio). E2E `offline`, com o endereço de verdade (`/caderno-do-davi`): baixa, derruba o servidor e abre nove páginas, simulação, quiz, Lua e links, depois volta com uma versão nova, atualiza e apaga: 28/28. **Falta** num celular de verdade, em modo avião.
 
 ### Etapa E — página de apoio
 Planejada para depois da revisão humana do conteúdo. Em 04/12 o autor decidiu antecipar o rodapé e a página, com o aviso de IA no rodapé no lugar da revisão: quem lê sabe de onde o texto veio.
@@ -183,8 +185,8 @@ O objetivo: cada matéria começa do nada absoluto, supondo que a pessoa não sa
 - [x] **Mais questões por tópico:** passar de 6 a 8 para 12 a 15, com pelo menos 2 no nível 5. Distratores continuam sendo erros conceituais reais.
 - [x] **Bancos maiores:** mais exercícios numéricos por tópico, de 5 a 9 para 10 a 15, todos recalculados no `check-content.ts`; mais problemas na API, cada um com versão Lua.
 - [x] **Mais simulações:** pelo menos uma por tópico com conta. Primeiras candidatas: Taylor e raio de convergência em Cálculo, peça 3D com as vistas em EG, treliça e cabos em Estática.
-- [ ] **Trilha "do zero":** um tópico 0 por matéria com os pré-requisitos, por exemplo o que é uma série antes dos testes de convergência, e uma seção "antes de começar" curta em cada tópico, que o leitor pode pular.
-- [ ] **Conteúdo didático mais dinâmico:** os exemplos resolvidos já revelam um passo por vez; falta pôr perguntas de previsão no meio da leitura e os exemplos com passos apagados da Etapa D.
+- [x] **Trilha "do zero" (24/12):** "Antes de começar" abre cada tópico, fechado para quem já sabe: 3 ou 4 lembretes curtos do que ele supõe (138 no total) e o link dos tópicos anteriores, pelo título. O tópico zero de cada matéria é "Começando do zero", no topo da página dela, que junta esses lembretes na ordem das aulas, sem repetir.
+- [x] **Conteúdo didático mais dinâmico (24/12):** 113 perguntas "Pare e responda" no fim das seções, 2 ou 3 por tópico, com a resposta escondida (o Ouvir não a lê), e os exemplos da Etapa D.
 - **Ordem pedida em 04/12:** as matérias com Foco, pela data da prova, e antes da história de CTS da Etapa H. Pelo SIGAA: Cálculo em 07/12, a atividade de CTS em 07/12, EG em 08/12, a recuperação de Química em 11/12, a reposição de Estática em 16/12 e a de Deep Learning em 17/12. Redes II não tem data registrada. CTS não tem conta, então nela o lote é só quiz.
 - **Feito até agora:**
   - [x] Cálculo II (04/12): 6 simulações novas, uma por tópico (faixa ε, somas parciais, Taylor e raio, fatias das parciais, gradiente e derivada direcional, Lagrange na circunferência), com o bloco "preveja" em `src/components/sims/preveja.tsx` e as contas em `src/lib/calculo.ts`, conferidas no `npm test`. Quiz de 45 para 77 questões, de 12 a 14 por tópico, as 32 novas com nível e ao menos 2 no nível 5 por tópico. Exercícios de 41 para 64, de 10 a 11 por tópico, níveis 3 a 5, cada um recalculado por conta direta no `check-content.ts`. O validador cobra a meta nas matérias da lista `etapaG`.
@@ -566,3 +568,12 @@ Pedido: exercícios práticos em Lua de todo o conteúdo de Estática, nos mais 
 - [x] `/sobre` não fala mais do botão Enviar que só funcionava com servidor.
 - **Verificado:** `npm test` (blocos de todos os 50 problemas Lua contra a referência em todos os casos, cada armadilha quebra algum caso, mínimo de 10 casos, tradução de erros, cores, sugestões, anotações de todo problema compilando e rodando) e no navegador (cores, sugestões com tipo, erro sublinhado, recuo automático, Conferir 6/6 marcando como feito, solução errada mostrando o caso que falhou). E2E completo **947/949**: as 2 falhas eram do próprio teste (`\s` dentro de template string virava `s`; e o capítulo do vídeo de Estática começa em 100,86 s, com rótulo 1:40, e a tolerância não contava isso), corrigidas e reexecutadas nas seções rotas e lua: **724/724**.
 
+## 21. Resposta com valor exato, para marcar (pedido de 24/12/2026)
+
+Pedido: quando a conta dá um múltiplo de π ou de e, não pedir para escrever um número comprido; mostrar alternativas com o símbolo, simplificadas, sem valor bruto.
+
+- [x] **119 questões e exercícios convertidos:** múltiplo de π ou de e, raiz, ln, fração que não acaba e contagem comprida de parâmetros viraram quatro alternativas com o valor exato (15π/2, e³, √2/4, ln(3/2)). As erradas são os erros comuns daquela conta, e não números sorteados. Continua de digitar o que tem resposta curta ou é medida de laboratório.
+- [x] **`src/lib/exato.ts`** lê o texto da alternativa, calcula o valor e desenha a fórmula. O `npm test` recalcula cada resposta por outro caminho e recusa alternativa repetida, por simplificar ou com o mesmo valor da certa. A certa cai em cada posição de 24 a 34 vezes.
+- [x] Errar uma alternativa risca só ela, e dá para tentar outra; para a nota e a Revisão, conta a primeira resposta.
+- [x] **Resposta digitada aceita o arredondamento que a resolução mostra.** Nove tolerâncias eram mais apertadas que isso: a resolução dizia 1,43 kg, e 1,43 era recusado. Agora o `npm test` cobra. O campo também aceita fração (7/3).
+- [x] A barra do topo não cabia em celular com menos de 391 px de largura e empurrava a página para o lado. Medido em 320, 360 e 390 px.
