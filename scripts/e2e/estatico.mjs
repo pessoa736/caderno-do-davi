@@ -1,4 +1,5 @@
-// Serve a pasta out/ como o GitHub Pages faz: /x vira x.html, e o que não existe devolve a 404.html com status 404.
+// Serve a pasta out/ como o GitHub Pages faz: /x vira x.html, pasta sem a barra no fim redireciona para a com barra, e o que
+// não existe devolve a 404.html com status 404.
 // Usado pelo E2E com E2E_ESTATICO=1, para testar o site que vai para o ar, com a CSP, e não o `next start`.
 //   node scripts/e2e/estatico.mjs <pasta> <porta>
 import { createReadStream, existsSync, statSync } from "node:fs";
@@ -13,6 +14,10 @@ createServer((req, res) => {
   const url = decodeURIComponent(new URL(req.url, "http://x").pathname);
   const base = path.join(pasta, path.normalize(url));
   const achado = !base.startsWith(pasta) ? undefined : [base, `${base}.html`, path.join(base, "index.html")].find(arquivo);
+  if (achado?.endsWith("/index.html") && !url.endsWith("/") && !url.endsWith("/index.html")) {
+    res.writeHead(301, { location: `${url}/` }).end();
+    return;
+  }
   const p = achado ?? path.join(pasta, "404.html");
   const { size } = statSync(p);
   const cab = { "content-type": TIPOS[path.extname(p)] ?? "application/octet-stream", "accept-ranges": "bytes" };

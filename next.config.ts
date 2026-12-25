@@ -10,7 +10,8 @@ const basePath = isGithubPages && repository && !repository.endsWith(".github.io
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   // prefixo do GitHub Pages para arquivos de public/ citados à mão, como o src dos vídeos
-  env: { NEXT_PUBLIC_BASE_PATH: basePath },
+  // e o botão "Estudar sem internet", que só existe no site estático: a lista de arquivos sai do build dele
+  env: { NEXT_PUBLIC_BASE_PATH: basePath, NEXT_PUBLIC_SEM_INTERNET: isGithubPages ? "1" : "" },
   ...(isGithubPages
     ? {
         output: "export" as const,

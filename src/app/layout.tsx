@@ -19,6 +19,8 @@ export const metadata: Metadata = {
   title: { default: "Caderno do Davi", template: "%s · Caderno do Davi" },
   description:
     "Caderno de estudo do Davi nas matérias que ele cursa na ECT/UFRN: teoria curta, simulações, quizzes com repetição espaçada e exercícios.",
+  // instalar como aplicativo no celular; os endereços lá dentro são relativos ao arquivo
+  manifest: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/manifest.webmanifest`,
 };
 
 export const viewport: Viewport = {

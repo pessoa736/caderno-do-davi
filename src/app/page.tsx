@@ -3,6 +3,7 @@ import { emBreve, subjects } from "@/content/registry";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { HomeReview } from "@/components/home-review";
+import { SemInternet } from "@/components/sem-internet";
 import { SubjectCard } from "@/components/subject-card";
 import { CategoriaLegenda } from "@/components/categoria-legenda";
 import { categorias } from "@/content/categorias";
@@ -48,6 +49,7 @@ export default function Home() {
             <SubjectCard key={s.id} subject={s} />
           ))}
         </div>
+        <SemInternet />
       </section>
 
       {emBreve.length > 0 && (

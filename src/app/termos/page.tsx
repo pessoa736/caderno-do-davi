@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MB_APARELHO } from "@/lib/sem-internet";
 import { avisarErro, repositorio } from "@/content/apoio";
 
 export const metadata: Metadata = { title: "Termos de uso e privacidade" };
@@ -120,6 +121,11 @@ export default function Termos() {
           A Party da grade é um jogo entre navegadores e funciona de outro jeito: veja a seção 4. Ela não guarda nada da party depois que
           a party fecha. Só quando você sai e volta à mesma party o endereço dela fica anotado nesta aba enquanto a página recarrega, por
           até 30 segundos, sem a senha.
+        </p>
+        <p>
+          Se você tocar em Baixar, no quadro Estudar sem internet da página inicial, o navegador guarda também uma cópia das páginas do
+          site, de uns {MB_APARELHO} MB, e um programa pequeno do próprio site (um <em>service worker</em>), que abre essa cópia quando a internet falta.
+          Sem esse toque, nada disso existe no aparelho. Apagar, no mesmo quadro, tira os dois.
         </p>
         <p>
           Nada disso identifica você: não há nome, e-mail, senha nem identificador de aparelho. Sem esse armazenamento o site funciona, mas

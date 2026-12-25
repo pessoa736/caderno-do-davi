@@ -2806,6 +2806,135 @@ let nEx = 0;
   }
 }
 
+// Estudar sem internet: o service worker e o download, com rede e cache de mentira
+{
+  const vm = await import("node:vm");
+  const { readFileSync } = await import("node:fs");
+  const ok = (c: boolean, m: string) => c || err(`sem internet: ${m}`);
+  const ORIGEM = "https://exemplo.github.io";
+  const RAIZ = "/caderno-do-davi/";
+  class CacheFalso {
+    itens = new Map<string, Response>();
+    chave = (r: string | { url: string }) => (typeof r === "string" ? r : r.url);
+    async match(r: string | { url: string }) { return this.itens.get(this.chave(r))?.clone(); }
+    async put(r: string | { url: string }, v: Response) { this.itens.set(this.chave(r), v); }
+    async keys() { return [...this.itens.keys()].map((url) => ({ url })); }
+  }
+  const cachesFalsos = () => {
+    const nomes = new Map<string, CacheFalso>();
+    return {
+      nomes,
+      open: async (n: string) => { if (!nomes.has(n)) nomes.set(n, new CacheFalso()); return nomes.get(n)!; },
+      keys: async () => [...nomes.keys()],
+      delete: async (n: string) => nomes.delete(n),
+      match: async (r: string) => { for (const c of nomes.values()) { const x = await c.match(r); if (x) return x; } },
+    };
+  };
+  // service worker: cada pedido, com a rede em cada estado
+  {
+    const caches = cachesFalsos();
+    const c = await caches.open("caderno-a");
+    for (const f of ["index.html", "calculo-2.html", "calculo-2/sequencias.html", "revisao.html", "index.txt", "_next/static/chunks/a1.js", "_next/static/chunks/%5Bt%5D/p.js"]) await c.put(ORIGEM + RAIZ + f, new Response(`copia de ${f}`));
+    let rede: (url: string) => Promise<Response> = async () => new Response("rede");
+    let pedidos: string[] = [];
+    const ouvintes: Record<string, (e: unknown) => void> = {};
+    vm.runInNewContext(readFileSync(new URL("../public/sw.js", import.meta.url), "utf8"), {
+      self: { location: new URL(`${ORIGEM}${RAIZ}sw.js`), addEventListener: (n: string, f: (e: unknown) => void) => { ouvintes[n] = f; }, skipWaiting() {}, clients: { claim() {} } },
+      caches, URL, Response, Promise,
+      fetch: (r: { url: string }) => { pedidos.push(r.url); return rede(r.url); },
+      setTimeout: (f: (x: unknown) => void, _ms: number, x: unknown) => setTimeout(f, 30, x), // os 4 s viram 30 ms
+    });
+    const pede = async (url: string, mode = "navigate", method = "GET"): Promise<string> => {
+      pedidos = [];
+      let r: Promise<Response> | null = null;
+      ouvintes.fetch({ request: { url: url.startsWith("http") ? url : ORIGEM + url, mode, method }, respondWith: (x: Promise<Response>) => { r = x; } });
+      if (!r) return "passou direto";
+      const x = await (r as Promise<Response>);
+      return x.type === "error" ? "erro" : `${x.status} ${(await x.text()).replace(/\s+/g, " ")}`;
+    };
+    const cai = async () => { throw new TypeError("Failed to fetch"); };
+    const quer = async (que: string, veio: Promise<string>, esperado: string | RegExp) => { const v = await veio; ok(typeof esperado === "string" ? v === esperado : esperado.test(v), `${que}: veio "${v.slice(0, 80)}"`); };
+    await quer("com rede, a página vem da rede", pede(`${RAIZ}calculo-2`), "200 rede");
+    await quer("chunk do build vem do aparelho", pede(`${RAIZ}_next/static/chunks/a1.js`, "no-cors"), "200 copia de _next/static/chunks/a1.js");
+    ok(pedidos.length === 0, "chunk guardado não devia ir à rede");
+    await quer("chunk que não está no aparelho vem da rede", pede(`${RAIZ}_next/static/chunks/b2.js`, "no-cors"), "200 rede");
+    rede = async () => new Response("falhou", { status: 502 });
+    await quer("erro do servidor cai na cópia", pede(`${RAIZ}calculo-2`), "200 copia de calculo-2.html");
+    rede = async () => new Response("não existe", { status: 404 });
+    await quer("página que saiu do site continua 404", pede(`${RAIZ}calculo-2`), "404 não existe");
+    rede = () => new Promise(() => {});
+    await quer("rede que não responde perde para a cópia", pede(`${RAIZ}calculo-2/sequencias`), "200 copia de calculo-2/sequencias.html");
+    rede = cai;
+    await quer("sem rede, página com barra no fim", pede(`${RAIZ}calculo-2/`), "200 copia de calculo-2.html");
+    await quer("sem rede, página inicial", pede(RAIZ), "200 copia de index.html");
+    // o link para a página inicial não tem a barra: o Next pergunta por HEAD e depois pede os dados
+    await quer("sem rede, HEAD da página inicial", pede("/caderno-do-davi", "cors", "HEAD"), "200 ");
+    await quer("sem rede, HEAD de um tópico", pede(`${RAIZ}calculo-2`, "cors", "HEAD"), "200 ");
+    await quer("sem rede, HEAD do que não foi baixado", pede(`${RAIZ}nova`, "cors", "HEAD"), "erro");
+    await quer("sem rede, dados da página inicial", pede("/caderno-do-davi.txt?_rsc=1", "cors"), "200 copia de index.txt");
+    for (const u of ["[t]", "%5Bt%5D"]) await quer(`chunk em pasta com colchete (${u})`, pede(`${RAIZ}_next/static/chunks/${u}/p.js`, "no-cors"), "200 copia de _next/static/chunks/%5Bt%5D/p.js");
+    await quer("sem rede, endereço com parâmetros", pede(`${RAIZ}revisao?materia=calculo-2&unidade=3`), "200 copia de revisao.html");
+    await quer("sem rede, página que não foi baixada", pede(`${RAIZ}nova`), /^503 .*Esta página não está na cópia que você baixou.*href="\/caderno-do-davi\/"/);
+    await quer("sem rede, dado que não foi baixado", pede(`${RAIZ}calculo-2.txt?_rsc=1`, "cors"), "erro");
+    for (const [que, v] of [["vídeo", pede(`${RAIZ}videos/x.mp4`, "no-cors")], ["lista de arquivos", pede(`${RAIZ}sem-internet.json`, "cors")], ["outro site", pede("https://outro.com/x")], ["outra página do mesmo domínio", pede("/outro-repo/")], ["POST", pede(`${RAIZ}x`, "cors", "POST")]] as const)
+      await quer(`${que}: o service worker não se mete`, v, "passou direto");
+  }
+  // download: completo, interrompido, retomado, versão nova e site publicado no meio
+  {
+    const caches = cachesFalsos();
+    const g = globalThis as Record<string, unknown>;
+    const antes = { caches: g.caches, location: g.location, fetch: g.fetch, base: process.env.NEXT_PUBLIC_BASE_PATH };
+    const navAntes = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+    let site: Record<string, string> = {}, versao = "v1", registros = 0, buscados: string[] = [], quebraEm = "";
+    // na lista vai o nome do arquivo no disco ([t]); no endereço, o colchete vai escrito como %5B
+    const lista = () => JSON.stringify({ versao, bytes: Object.values(site).reduce((s, x) => s + x.length, 0), arquivos: Object.entries(site).map(([k, v]) => [decodeURIComponent(k), v.length]) });
+    let mentira: string | null = null; // lista de uma versão com arquivos de outra
+    g.caches = caches; g.location = new URL(`${ORIGEM}${RAIZ}`); process.env.NEXT_PUBLIC_BASE_PATH = "/caderno-do-davi";
+    Object.defineProperty(globalThis, "navigator", { configurable: true, value: { serviceWorker: { register: async (u: URL) => { registros++; if (u.href !== `${ORIGEM}${RAIZ}sw.js`) err(`sem internet: registrou ${u.href}`); }, getRegistration: async () => ({ unregister: async () => { registros = 0; } }) } } });
+    g.fetch = async (u: URL | string) => {
+      const f = String(u).slice((ORIGEM + RAIZ).length);
+      if (f === "sem-internet.json") return new Response(mentira ?? lista());
+      buscados.push(f);
+      if (f === quebraEm) throw new TypeError("Failed to fetch");
+      return f in site ? new Response(site[f]) : new Response("", { status: 404 });
+    };
+    const S = await import("../src/lib/sem-internet.ts");
+    const tenta = async () => { try { let ultimo = 0; const c = await S.baixar((b, t) => { ultimo = b / t; }, new AbortController().signal); return `${c.versao} ${ultimo}`; } catch (e) { return `falha ${(e as InstanceType<typeof S.ErroAoBaixar>).falha}`; } };
+    site = { "index.html": "a".repeat(10), "calculo-2.html": "b".repeat(20), "_next/static/a1.js": "c".repeat(30), "_next/static/%5Bt%5D/p.js": "e".repeat(7) };
+    ok((await S.copiaGuardada()) === null && !(await S.pelaMetade()), "começa sem cópia");
+    quebraEm = "calculo-2.html";
+    ok((await tenta()) === "falha rede" && (await S.copiaGuardada()) === null && (await S.pelaMetade()), "queda no meio não pode contar como cópia pronta");
+    quebraEm = ""; buscados = [];
+    ok((await tenta()) === "v1 1" && (await S.copiaGuardada())?.versao === "v1" && !(await S.pelaMetade()), "retomar devia completar");
+    ok(buscados.join() === "calculo-2.html", `retomar devia buscar só o que faltava, buscou ${buscados}`);
+    // versão nova: página muda, chunk igual é aproveitado, e o cache antigo some só no fim
+    site = { "index.html": "A".repeat(11), "calculo-2.html": "B".repeat(21), "_next/static/a1.js": "c".repeat(30), "_next/static/b2.js": "d".repeat(5) };
+    versao = "v2"; buscados = []; quebraEm = "_next/static/b2.js";
+    ok((await tenta()) === "falha rede" && (await S.copiaGuardada())?.versao === "v1", "atualização que cai no meio mantém a cópia antiga");
+    quebraEm = "";
+    ok((await tenta()) === "v2 1" && (await caches.keys()).join() === "caderno-v2" && !buscados.includes("_next/static/a1.js"), `atualizar: caches ${await caches.keys()}, buscou ${buscados}`);
+    ok((await (await caches.match(`${ORIGEM}${RAIZ}index.html`))?.text())?.startsWith("A") === true, "atualizar deixou a página antiga");
+    ok(!(await caches.match(`${ORIGEM}${RAIZ}_next/static/%5Bt%5D/p.js`)), "arquivo que saiu do site continuou na cópia nova");
+    // o site foi publicado de novo entre a lista e os arquivos: nada de cópia misturada
+    versao = "v3"; mentira = lista(); site = { ...site, "index.html": "Z".repeat(99) };
+    ok((await tenta()) === "falha mudou" && (await S.copiaGuardada())?.versao === "v2" && (await caches.keys()).join() === "caderno-v2", "arquivo de outra versão tem de ser recusado, sem perder a cópia boa");
+    mentira = null;
+    ok((await S.versaoPublicada()) === "v3", "versão publicada");
+    await S.apagar();
+    ok((await caches.keys()).length === 0 && registros === 0 && (await S.copiaGuardada()) === null, "apagar deixou coisa no aparelho");
+    g.caches = antes.caches; g.location = antes.location; g.fetch = antes.fetch;
+    if (antes.base === undefined) delete process.env.NEXT_PUBLIC_BASE_PATH; else process.env.NEXT_PUBLIC_BASE_PATH = antes.base;
+    if (navAntes) Object.defineProperty(globalThis, "navigator", navAntes);
+  }
+  // instalar como aplicativo: o manifesto aponta para arquivos que existem, com endereço relativo (o site mora numa pasta)
+  const m = JSON.parse(readFileSync(new URL("../public/manifest.webmanifest", import.meta.url), "utf8"));
+  ok(m.start_url === "./" && m.scope === "./" && m.display === "standalone", "manifesto: início e alcance relativos");
+  for (const i of m.icons) {
+    const png = readFileSync(new URL(`../public/${i.src}`, import.meta.url));
+    if (`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}` !== i.sizes) err(`sem internet: ${i.src} não tem ${i.sizes}`);
+  }
+}
+
 const nt = subjects.reduce((a, s) => a + s.topics.length, 0);
 console.log(`matérias=${subjects.length} tópicos=${nt} questões=${[...ids].length - problems.length} exercícios=${nEx} problemas=${problems.length}`);
 if (errors.length) {

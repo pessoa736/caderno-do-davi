@@ -1,7 +1,7 @@
 // E2E no celular (viewport 412x892, toque real via Input.dispatchTouchEvent): rotas, abas do tópico,
 // exercícios e Lua Lab completo (todos os problemas montados por blocos + armadilha + editor).
 // Não rode direto: `npm run e2e` (scripts/e2e/run.sh) sobe app + 1 Chromium e derruba tudo no fim.
-// Seções: ONLY=rotas,leitura,exercicios,lua,sims,grade,party (padrão: todas).
+// Seções: ONLY=rotas,leitura,exercicios,lua,sims,grade,party,offline (padrão: todas; offline só com E2E_ESTATICO=1).
 import fs from "node:fs";
 const BASE = process.env.E2E_BASE ?? "http://localhost:3123";
 const ROOT = new URL("../..", import.meta.url).pathname.replace(/\/$/, "");
@@ -2100,6 +2100,108 @@ if (only("party")) {
   check("party: sem erro de runtime nas três abas", errCount() === e0, errors.slice(e0).join(" || "));
   for (const P of [A, B, C]) await P.fechar();
   browserWs.close();
+}
+
+// ---------- estudar sem internet: baixa a cópia, derruba o servidor e usa o site ----------
+if (only("offline") && process.env.E2E_ESTATICO === "1") {
+  const { spawn } = await import("node:child_process");
+  const os = await import("node:os");
+  const lista = JSON.parse(fs.readFileSync(`${ROOT}/out/sem-internet.json`, "utf8"));
+  // o prefixo do GitHub Pages (/caderno-do-davi), quando o build tem: é nele que mora a diferença entre /pasta e /pasta/
+  const prefixo = fs.readFileSync(`${ROOT}/out/index.html`, "utf8").match(/rel="manifest" href="([^"]*)\/manifest\.webmanifest"/)[1];
+  const porta = Number(new URL(BASE).port) + 1;
+  const O = `http://localhost:${porta}${prefixo}`;
+  // servidor só desta seção, para poder cair
+  const pastaCom = (origem) => { if (!prefixo) return origem; const d = fs.mkdtempSync(`${os.tmpdir()}/site-`); fs.symlinkSync(origem, d + prefixo); return d; };
+  const sobe = async (pasta) => {
+    const p = spawn(process.execPath, [`${ROOT}/scripts/e2e/estatico.mjs`, pasta, String(porta)], { stdio: "ignore" });
+    for (let i = 0; i < 50; i++) { try { await fetch(`${O}/`); return p; } catch { await sleep(100); } }
+    throw new Error("o servidor da seção offline não subiu");
+  };
+  const cai = async (p) => { p.kill("SIGKILL"); await sleep(300); };
+  const ir = async (p, espera = 1500) => { await cdp("Page.navigate", { url: O + p }); await sleep(espera); };
+  const quebrou = (de) => errors.slice(de).filter((e) => !/^log\[network\]|Failed to fetch|ERR_|Failed to load|net::/.test(e)); // rede caída enche o console, e isso é esperado
+  const cartao = () => ev(`document.querySelector("[data-sem-internet]")?.innerText.replace(/\\s+/g," ")||null`);
+  const guardados = () => ev(`(async()=>{let n=0;for(const k of await caches.keys())n+=(await (await caches.open(k)).keys()).length;return {caches:(await caches.keys()).length,n,sw:(await navigator.serviceWorker.getRegistrations()).length}})()`);
+  const srv = await sobe(pastaCom(`${ROOT}/out`));
+  let e0 = errCount();
+  await ir("/");
+  const c0 = await waitFor(`document.querySelector("[data-sem-internet]")?.innerText`, 5000);
+  const g0 = await guardados();
+  check("offline: antes do toque, nada é guardado e nenhum service worker existe", /Estudar sem internet/.test(c0 ?? "") && g0.caches === 0 && g0.sw === 0, JSON.stringify({ c0, g0 }));
+  await tapText("Baixar (", "[data-sem-internet] button"); await sleep(150);
+  check("offline: o download mostra o andamento e dá para parar", (await ev(`!!document.querySelector("[data-sem-internet] [role=progressbar]")&&/Parar/.test(document.querySelector("[data-sem-internet]").innerText)`)) === true, await cartao());
+  await tapText("Parar", "[data-sem-internet] button"); await sleep(600);
+  const parado = await guardados();
+  check("offline: parar no meio oferece continuar", /Continuar/.test((await cartao()) ?? ""), `${await cartao()} ${JSON.stringify(parado)}`);
+  await ir("/"); await waitFor(`!!document.querySelector("[data-sem-internet]")`, 5000);
+  await tapText("Continuar", "[data-sem-internet] button");
+  const pronto = await waitFor(`/Pronto para usar/.test(document.querySelector("[data-sem-internet]")?.innerText||"")`, 60000, 300);
+  const g1 = await guardados();
+  check(`offline: baixa os ${lista.arquivos.length} arquivos, num cache só`, pronto === true && g1.caches === 1 && g1.n === lista.arquivos.length + 1 && g1.sw === 1, JSON.stringify(g1));
+  await ev(`document.querySelector("[data-sem-internet]").scrollIntoView({block:"center"})`); await sleep(200); await shot("offline-pronto");
+  check("offline: nenhum erro ao baixar", quebrou(e0).length === 0, quebrou(e0).join(" || "));
+
+  await cai(srv);
+  const caiu = await fetch(`${O}/`).then(() => false, () => true);
+  check("offline: o servidor caiu mesmo", caiu);
+  e0 = errCount();
+  // uma página de cada tipo, abertas pelo endereço
+  for (const [p, quer] of [["/", "Matérias"], ["/calculo-2", "Unidade 3"], ["/calculo-2/sequencias", "Antes de ler"], ["/quimica/gases-ideais", "Antes de ler"], ["/revisao?materia=calculo-2&unidade=3", "questões"], ["/grade", "Grade"], ["/lua", "Lua Lab"], ["/livro", "Caderno"], ["/progresso", "progresso"]]) {
+    await ir(p);
+    const t = await waitFor(`document.querySelector("main")?.innerText.includes(${JSON.stringify(quer)})`, 8000);
+    check(`offline: ${p} abre sem servidor`, t === true, (await ev("document.body.innerText"))?.slice(0, 120));
+  }
+  // fórmulas, fonte e simulação (pedaços que só carregam quando a aba abre)
+  await ir("/quimica/gases-ideais");
+  await tapText("Simular", "[role=tab]");
+  check("offline: a simulação carrega", !!(await waitFor(`!!document.querySelector("[role=tabpanel][data-state=active] svg, [role=tabpanel][data-state=active] canvas")`, 8000)));
+  check("offline: as fontes vêm da cópia", (await ev(`document.fonts.ready.then(()=>[...document.fonts].some(f=>/Plex/i.test(f.family)&&f.status==="loaded"))`)) === true);
+  await shot("offline-simular");
+  await tapText("Quiz", "[role=tab]"); await sleep(500);
+  check("offline: o quiz abre", /1\/\d+/.test((await ev(`document.querySelector("[role=tabpanel][data-state=active]")?.innerText`)) ?? ""));
+  // Lua: o motor roda num Worker, que é outro arquivo
+  const { luaSpecs: esp } = await import(ROOT + "/src/content/problems/lua.ts");
+  await ir("/lua/quimica-massa-molar"); await ev(`localStorage.removeItem("lua:quimica-massa-molar")`); await ir("/lua/quimica-massa-molar");
+  for (const b of esp["quimica-massa-molar"].blocks) { await poolTap(b); await sleep(60); }
+  await tapText("Conferir");
+  const vl = await waitFor(`[...document.querySelectorAll("div")].find(d=>/^Testes:/.test(d.innerText||""))?.innerText||null`, 10000);
+  const ml = vl?.match(/Testes: (\d+)\/(\d+)/);
+  check("offline: o Lua roda e confere", !!ml && ml[1] === ml[2], vl?.slice(0, 80) ?? (await ev(`document.querySelector("[data-fatal]")?.innerText`)));
+  // links tocados na página, incluindo o do nome do site, que com o prefixo é /caderno-do-davi, sem a barra
+  await ir("/calculo-2");
+  await tap(`(a)=>a.getAttribute("href").endsWith("/calculo-2/sequencias")&&!a.closest("details:not([open])")&&a.offsetParent`, "main a");
+  check("offline: tocar num link abre o tópico", (await waitFor(`location.pathname.endsWith("/calculo-2/sequencias")&&/Antes de ler/.test(document.querySelector("main")?.innerText||"")`, 10000)) === true, await ev("location.href+' '+document.body.innerText.slice(0,80)"));
+  await tap(`(a)=>/^Caderno/.test(a.innerText)`, "header a");
+  check("offline: o nome do site leva ao começo", (await waitFor(`/Matérias/.test(document.querySelector("main")?.innerText||"")&&!/Antes de ler/.test(document.body.innerText)`, 10000)) === true, await ev("location.href+' '+document.body.innerText.slice(0,80)"));
+  await ir("/pagina-que-nao-existe");
+  check("offline: página fora da cópia explica, em vez do dinossauro", /Esta página não está na cópia que você baixou/.test((await ev("document.body.innerText")) ?? ""));
+  check("offline: nenhum erro de código sem servidor", quebrou(e0).length === 0, quebrou(e0).join(" || "));
+
+  // a internet volta com uma versão nova: a página já é a nova, e o cartão oferece atualizar a cópia
+  const novo = fs.mkdtempSync(`${os.tmpdir()}/novo-`);
+  for (const f of fs.readdirSync(`${ROOT}/out`)) if (!["index.html", "sem-internet.json"].includes(f)) fs.symlinkSync(`${ROOT}/out/${f}`, `${novo}/${f}`);
+  const inicial = fs.readFileSync(`${ROOT}/out/index.html`, "utf8").replace(/<meta charset="utf-8"\s*\/?>/i, (m) => `${m}<meta name="marca-teste" content="nova"/>`);
+  const ehNova = () => ev(`document.querySelector("meta[name=marca-teste]")?.content==="nova"`);
+  fs.writeFileSync(`${novo}/index.html`, inicial);
+  const tam = Buffer.byteLength(inicial);
+  fs.writeFileSync(`${novo}/sem-internet.json`, JSON.stringify({ versao: "outra", bytes: 1, arquivos: lista.arquivos.map(([f, b]) => [f, f === "index.html" ? tam : b]) }));
+  const srv2 = await sobe(pastaCom(novo));
+  await ir("/");
+  check("offline: com internet, a página é a da rede, e não a cópia", (await ehNova()) === true);
+  check("offline: o cartão avisa da versão nova", !!(await waitFor(`/versão mais nova/.test(document.querySelector("[data-sem-internet]")?.innerText||"")||null`, 5000)), await cartao());
+  await tapText("Atualizar", "[data-sem-internet] button");
+  const atual = await waitFor(`!/versão mais nova|Baixando/.test(document.querySelector("[data-sem-internet]")?.innerText||"versão mais nova")`, 60000, 300);
+  const g2 = await guardados();
+  check("offline: atualizar troca a cópia inteira e apaga a antiga", atual === true && g2.caches === 1 && g2.n === lista.arquivos.length + 1, `${await cartao()} ${JSON.stringify(g2)}`);
+  await cai(srv2);
+  await ir("/");
+  check("offline: sem servidor, agora abre a versão nova", (await ehNova()) === true);
+  await waitFor(`!!document.querySelector("[data-sem-internet]")`, 5000);
+  await tapText("Apagar", "[data-sem-internet] button"); await sleep(800);
+  const g3 = await guardados();
+  check("offline: Apagar tira tudo do aparelho", g3.caches === 0 && g3.sw === 0 && /Baixar \(/.test((await cartao()) ?? ""), `${await cartao()} ${JSON.stringify(g3)}`);
+  fs.rmSync(novo, { recursive: true, force: true });
 }
 
 const failed = results.filter((r) => !r.ok);
