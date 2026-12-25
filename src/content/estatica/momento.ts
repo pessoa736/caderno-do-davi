@@ -212,10 +212,11 @@ Em 2D, se F_R ≠ 0, o sistema pode ainda ser reduzido a uma **única força** c
       kind: "num",
       nivel: 1,
       prompt: `Uma força de 80 N é aplicada na extremidade de uma barra de 0,25 m, formando **60° com a barra**. Qual o módulo do momento em relação à outra extremidade?`,
-      answer: 17.32,
+      answer: 17.3205,
+      alternativas: ["10√3", "20", "10", "20√3/3"],
       tolerance: 0.01,
       unit: "N·m",
-      explanation: `M = F·r·sen θ = 80·0,25·sen 60° = 17,32 N·m. Responder 10 N·m é usar cos 60°, que dá a componente ao longo da barra (sem efeito de giro). Responder 20 N·m é esquecer o ângulo.`,
+      explanation: "M = F·r·sen θ = 80·0,25·sen 60° = 10√3 N·m (≈ 17 N·m). Responder 10 N·m é usar cos 60°, que dá a componente ao longo da barra (sem efeito de giro). Responder 20 N·m é esquecer o ângulo.",
     },
     {
       id: "momento-q5",
@@ -293,11 +294,12 @@ Em 2D, se F_R ≠ 0, o sistema pode ainda ser reduzido a uma **única força** c
       kind: "num",
       nivel: 3,
       prompt: "Uma força de 200 N, dirigida para a direita e 30° abaixo da horizontal, age no ponto (0,3; 0,4) m. Qual é o momento em relação à origem, com sinal (anti-horário positivo)?",
-      answer: -99.3,
+      answer: -99.282,
+      alternativas: ["−30 − 40√3", "−30 + 40√3", "−40 − 30√3", "30 + 40√3"],
       unit: "N·m",
       tolerance: 0.005,
       explanation:
-        "F = (173,2; −100) N. M = x·F_y − y·F_x = 0,3·(−100) − 0,4·173,2 = −30 − 69,3 = −99,3 N·m. As duas parcelas são horárias aqui. Trocar o sinal da segunda dá +39,3.",
+        "F = (200·cos 30°; −200·sen 30°) = (100√3; −100) N. M = x·F_y − y·F_x = 0,3·(−100) − 0,4·100√3 = −30 − 40√3 N·m (≈ −99 N·m). As duas parcelas são horárias aqui. Trocar o sinal da segunda dá −30 + 40√3, e trocar o seno pelo cosseno dá −40 − 30√3.",
     },
     {
       id: "momento-q9",
@@ -315,11 +317,12 @@ Em 2D, se F_R ≠ 0, o sistema pode ainda ser reduzido a uma **única força** c
       kind: "num",
       nivel: 4,
       prompt: "Uma força F = (10; 20; −5) N age no ponto (2; 0; 3) m. Qual é o módulo do momento em relação à origem?",
-      answer: 82.46,
+      answer: 82.4621,
+      alternativas: ["20√17", "20√14", "5√273", "140"],
       unit: "N·m",
       tolerance: 0.003,
       explanation:
-        "M = r × F = (0·(−5) − 3·20; 3·10 − 2·(−5); 2·20 − 0·10) = (−60; 40; 40) N·m, com módulo √6800 ≈ 82,5. Multiplicar |r|·|F| = 3,61 × 22,9 = 82,6 quase acerta por acaso: aqui r e F são quase perpendiculares.",
+        "M = r × F = (0·(−5) − 3·20; 3·10 − 2·(−5); 2·20 − 0·10) = (−60; 40; 40) N·m, com módulo √6800 = 20√17 N·m (≈ 82). Errar o sinal do −5 dá 20√14, e somar os módulos das componentes dá 140. Multiplicar |r|·|F| dá 5√273 (≈ 83) e quase acerta por acaso: aqui r e F são quase perpendiculares.",
     },
     {
       id: "momento-q11",

@@ -235,10 +235,10 @@ export function LuaLab({ p, spec }: { p: PublicProblem; spec: LuaSpec }) {
 
       {mode !== "pseudo" && (
         <div data-barra-lua className="sticky bottom-2 z-20 flex gap-2 rounded-xl border bg-background/95 p-2 shadow-lg backdrop-blur">
-          <Button onClick={runExamples} disabled={busy} variant="secondary" className="h-11 flex-1">
+          <Button onClick={runExamples} disabled={busy} variant="secondary" className="h-11 flex-1 px-2 sm:px-4">
             <Play /> Testar
           </Button>
-          <Button onClick={submit} disabled={busy} className="h-11 flex-1">
+          <Button onClick={submit} disabled={busy} className="h-11 flex-1 px-2 sm:px-4">
             <ListChecks /> Conferir
           </Button>
           {hints < hintList.length && (

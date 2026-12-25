@@ -46,7 +46,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
           <nav className="mx-auto flex h-12 max-w-shell items-center gap-1 px-3 text-sm sm:px-4 lg:px-6">
             <Link href="/" className="mr-auto whitespace-nowrap font-semibold tracking-tight">
-              Caderno<span className="text-muted-foreground"> do Davi</span>
+              {/* a barra inteira pede 391 px: em celular mais estreito que isso, o nome encurta e nada sai da tela */}
+              Caderno<span className="text-muted-foreground max-[404px]:hidden"> do Davi</span>
             </Link>
             <Link href="/revisao" className="relative rounded-md px-1.5 py-1.5 hover:bg-accent sm:px-2">
               Revisão
@@ -58,7 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/lua" className="rounded-md px-1.5 py-1.5 hover:bg-accent sm:px-2">
               Lua
             </Link>
-            <Link href="/sobre" className="rounded-md px-1.5 py-1.5 hover:bg-accent sm:px-2">
+            <Link href="/sobre" className="rounded-md px-1.5 py-1.5 hover:bg-accent max-[339px]:hidden sm:px-2">
               Sobre
             </Link>
             <LivroToggle />

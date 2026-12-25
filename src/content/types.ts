@@ -112,7 +112,13 @@ export type Question =
       kind: "num";
       prompt: Md;
       answer: number;
-      tolerance: number; // relativa, ex: 0.02 = 2%
+      /**
+       * Resposta exata, de marcar: "15π/2", "e³", "−√2/4". A primeira é a certa; a tela embaralha. Use sempre que o
+       * resultado for múltiplo de π ou de e, raiz, ln ou fração que não acaba, em vez de pedir o número digitado
+       * (pedido do Davi em 24/12/2026). O que dá para escrever está em src/lib/exato.ts, e o npm test confere o valor.
+       */
+      alternativas?: string[];
+      tolerance: number; // relativa, ex: 0.02 = 2%; com alternativas, só o npm test usa
       unit?: string;
       explanation: Md;
       nivel?: Nivel;

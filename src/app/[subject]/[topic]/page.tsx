@@ -186,7 +186,7 @@ export default async function TopicPage({ params }: P) {
 
         {exs.length > 0 && (
           <TabsContent value="exercicios" forceMount className={keep}>
-            <p className="text-xs text-muted-foreground">Resolva no caderno, digite o resultado e confira. A resolução abre passo a passo. Conta a primeira resposta: errou, o exercício volta hoje na Revisão; acertou, volta em alguns dias.</p>
+            <p className="text-xs text-muted-foreground">Resolva no caderno e confira: digite o número ou marque o valor exato. A resolução abre passo a passo. Conta a primeira resposta: errou, o exercício volta hoje na Revisão; acertou, volta em alguns dias.</p>
             <Trava>
               {exs.map((ex, i) => (
                 <ExerciseCard key={ex.id} ex={ex} n={i + 1} />

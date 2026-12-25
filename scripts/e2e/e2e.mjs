@@ -613,6 +613,33 @@ check("exercício errado (10) dá feedback sem entregar resposta", typeof ex ===
 await shot("t-exercicios");
 const exFila = await ev(`(()=>{const c=JSON.parse(localStorage.getItem("estudos-ect:v1")||"{}").cards||{};return Object.entries(c).filter(([k])=>k.startsWith("ex-")).map(([k,x])=>x.right+"/"+x.seen).sort().join()})()`);
 check("a primeira resposta de cada exercício vai para a fila da revisão: um certo, um errado", exFila === "0/1,1/1", exFila);
+
+// valor exato de marcar: a errada trava e a pessoa tenta outra; a certa abre a resolução; só a primeira conta na fila
+{
+  const { opcoesExatas } = await import(ROOT + "/src/lib/exato.ts");
+  const { exercises } = await import(ROOT + "/src/content/exercises.ts");
+  const { topic } = await import(ROOT + "/src/content/calculo-2/sequencias.ts");
+  await ev(`localStorage.removeItem("estudos-ect:v1")`);
+  await go("/calculo-2/sequencias#exercicios", 1800);
+  const e2 = exercises["calculo-2/sequencias"].findIndex((e) => e.id === "ex-seq-2"), exato = exercises["calculo-2/sequencias"][e2];
+  const ops = opcoesExatas(exato.id, exato.alternativas, exato.unit), certa = ops.findIndex((o) => o.certa), errada = ops.findIndex((o) => !o.certa);
+  const marca = (i) => ev(`(async()=>{const c=[...document.querySelectorAll('[role=tabpanel][data-state=active] .rounded-xl.border')].find(d=>/^Exercício ${e2 + 1}\\b/.test(d.innerText));const b=c?.querySelectorAll('[aria-label="Alternativas"] button');if(!b)return null;if(${i}>=0){b[${i}].click();await new Promise(r=>setTimeout(r,200))}return {n:b.length,formula:[...b].every(x=>x.querySelector(".katex")),campo:!!c.querySelector("input"),travadas:[...b].map(x=>+x.disabled).join(""),icones:[...b].map(x=>x.querySelector("svg[role=img]")?.getAttribute("aria-label")||"-").join(),texto:c.innerText}})()`);
+  const [z, m1, m2] = [await marca(-1), await marca(errada), await marca(certa)];
+  check("valor exato: quatro alternativas em fórmula, sem campo de digitar", z && z.n === 4 && z.formula && !z.campo && z.travadas === "0000", JSON.stringify(z));
+  check("valor exato: a errada fica marcada e travada, sem entregar a certa", m1 && m1.travadas === ops.map((_, i) => (i === errada ? "1" : "0")).join("") && m1.icones === ops.map((_, i) => (i === errada ? "errada" : "-")).join() && /Ainda não/.test(m1.texto) && !/1\/e²/.test(m1.texto), JSON.stringify(m1));
+  check("valor exato: marcar a certa depois abre a resolução", m2 && m2.travadas === "1111" && m2.icones.split(",")[certa] === "certa" && /Limite = e⁻² = 1\/e²/.test(m2.texto), JSON.stringify(m2));
+  await shot("t-exercicio-exato");
+  const f2 = await ev(`JSON.stringify(JSON.parse(localStorage.getItem("estudos-ect:v1")||"{}").cards?.["ex-seq-2"]??null)`);
+  check("valor exato: só a primeira marcação conta na fila", /"right":0/.test(f2 ?? "") && /"seen":1/.test(f2 ?? ""), f2);
+  // quiz: responde até chegar em (1 + 3/n)ⁿ e marca e³
+  await go("/", 500); await go("/calculo-2/sequencias#quiz", 1800);
+  const k = topic.quiz.findIndex((q) => q.id === "sequencias-q3"), q3 = topic.quiz[k], c3 = opcoesExatas(q3.id, q3.alternativas).findIndex((o) => o.certa);
+  const passo = (i) => ev(`(async()=>{const p=document.querySelector('[role=tabpanel][data-state=active]');const c=p.querySelector("form input");const espera=(t)=>new Promise(r=>setTimeout(r,t));if(c){Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(c,"1/3");c.dispatchEvent(new Event("input",{bubbles:true}));await espera(80);c.form.requestSubmit()}else p.querySelectorAll('[aria-label="Alternativas"] button')[${i}].click();await espera(200);const t=p.innerText;const b=[...p.querySelectorAll("button")].find(b=>b.innerText.trim()==="Próxima");if(${i}===0&&b){b.click();await espera(200)}return t})()`);
+  let t = ""; for (let i = 0; i < k; i++) t = await passo(0);
+  t = await passo(c3);
+  check("quiz com valor exato: marcar e³ é aceito e a explicação aparece", /1 \+ 3\/n/.test(t) && /Correto/.test(t) && /Responder e é esquecer o 3/.test(t), t.slice(0, 400));
+  await shot("t-quiz-exato");
+}
 }
 
 // ---------- 3) Lua Lab, todos os problemas, por toque ----------

@@ -1,9 +1,11 @@
 "use client";
 import { useState } from "react";
 import { NOME_NIVEL, type Question } from "@/content/types";
-import { Linha, Md } from "@/lib/md";
+import { Md } from "@/lib/md";
 import { close, parseNum } from "@/lib/compare";
+import { opcoesExatas } from "@/lib/exato";
 import { Button } from "@/components/ui/button";
+import { Alternativas, cabemEmPar } from "./alternativas";
 import { cn } from "@/lib/utils";
 import { CheckCircle2, XCircle } from "lucide-react";
 
@@ -12,6 +14,9 @@ export function QuestionCard({ q, onAnswer, onNext, nextLabel = "Próxima" }: { 
   const [pick, setPick] = useState<number | null>(null);
   const [val, setVal] = useState("");
   const [result, setResult] = useState<boolean | null>(null);
+
+  // múltipla escolha na ordem do conteúdo; valor exato (π, e, √, ln) embaralhado, sempre igual para a mesma questão
+  const opcoes = q.kind === "mcq" ? q.options.map((texto, i) => ({ texto, certa: i === q.correct })) : q.alternativas ? opcoesExatas(q.id, q.alternativas, q.unit) : null;
 
   function submit(ok: boolean) {
     setResult(ok);
@@ -26,31 +31,17 @@ export function QuestionCard({ q, onAnswer, onNext, nextLabel = "Próxima" }: { 
         </p>
       )}
       <Md text={q.prompt} className="font-medium" />
-      {q.kind === "mcq" ? (
-        <div className="grid gap-2">
-          {q.options.map((o, i) => {
-            const state = result === null ? (pick === i ? "pick" : "") : i === q.correct ? "right" : pick === i ? "wrong" : "";
-            return (
-              <button
-                key={i}
-                disabled={result !== null}
-                onClick={() => {
-                  setPick(i);
-                  submit(i === q.correct);
-                }}
-                className={cn(
-                  "rounded-lg border p-3 text-left text-sm transition-colors",
-                  result === null && "hover:bg-accent active:bg-accent",
-                  state === "right" && "border-ok bg-ok/10",
-                  state === "wrong" && "border-bad bg-bad/10",
-                )}
-              >
-                <span className="mr-2 font-mono text-muted-foreground">{String.fromCharCode(97 + i)})</span>
-                <Linha text={o} />
-              </button>
-            );
-          })}
-        </div>
+      {opcoes ? (
+        <Alternativas
+          opcoes={opcoes}
+          emPar={q.kind === "num" && cabemEmPar(q.alternativas!, q.unit)}
+          marca={(i) => (result === null ? undefined : opcoes[i].certa ? "certa" : pick === i ? "errada" : undefined)}
+          travada={() => result !== null}
+          onMarcar={(i) => {
+            setPick(i);
+            submit(opcoes[i].certa);
+          }}
+        />
       ) : (
         <form
           className="flex items-center gap-2"
@@ -58,7 +49,7 @@ export function QuestionCard({ q, onAnswer, onNext, nextLabel = "Próxima" }: { 
             e.preventDefault();
             const x = parseNum(val);
             if (Number.isNaN(x) || result !== null) return;
-            submit(close(x, q.answer, q.tolerance));
+            if (q.kind === "num") submit(close(x, q.answer, q.tolerance));
           }}
         >
           <input
@@ -69,7 +60,7 @@ export function QuestionCard({ q, onAnswer, onNext, nextLabel = "Próxima" }: { 
             placeholder="valor (com sinal)"
             className="w-44 rounded-md border bg-background px-2 py-1.5 font-mono text-sm"
           />
-          {q.unit && <span className="text-sm text-muted-foreground">{q.unit}</span>}
+          {q.kind === "num" && q.unit && <span className="text-sm text-muted-foreground">{q.unit}</span>}
           <Button size="sm" type="submit" disabled={result !== null || !val.trim()}>
             Checar
           </Button>
@@ -80,7 +71,7 @@ export function QuestionCard({ q, onAnswer, onNext, nextLabel = "Próxima" }: { 
           <div className="flex items-center gap-2 font-semibold">
             {result ? <CheckCircle2 className="size-4 text-ok" /> : <XCircle className="size-4 text-bad" />}
             {result ? "Correto" : "Não foi dessa vez"}
-            {q.kind === "num" && !result && (
+            {q.kind === "num" && !opcoes && !result && (
               <span className="font-normal">
                 — esperado ≈ {q.answer.toLocaleString("pt-BR", { maximumSignificantDigits: 4 })} {q.unit}
               </span>

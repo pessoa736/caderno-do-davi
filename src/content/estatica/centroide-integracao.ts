@@ -299,10 +299,11 @@ Depois varie o expoente n e veja x_C/b se aproximar de 1 quando a curva "encosta
       kind: "num",
       nivel: 4,
       prompt: "Qual é o y_C da região sob y = sen x, de x = 0 a x = π?",
-      answer: 0.3927,
+      answer: 0.392699,
+      alternativas: ["π/8", "π/4", "π/2", "1/2"],
       tolerance: 0.003,
       explanation:
-        "A = ∫ sen x dx = 2. O momento estático é ∫ ½·sen² x dx = π/4. y_C = π/8 ≈ 0,393. Esquecer o ½ do centroide da faixa dá π/4 ≈ 0,785, alto demais para uma curva de altura 1.",
+        "A = ∫ sen x dx = 2. O momento estático é ∫ ½·sen² x dx = π/4. y_C = π/8 (≈ 0,39). Esquecer o ½ do centroide da faixa dá π/4, alto demais para uma curva de altura 1, e π/2 é o x_C.",
     },
     {
       id: "centroide-integracao-q10",

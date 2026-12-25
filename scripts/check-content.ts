@@ -44,7 +44,17 @@ problems.push(...(await import("../src/content/problems/estatica-lua.ts")).estat
 }
 const problemIds = new Set(problems.map((p) => p.id));
 
-const { close } = await import("../src/lib/compare.ts"); // o mesmo que corrige no navegador
+const { close, parseNum } = await import("../src/lib/compare.ts"); // o mesmo que corrige no navegador
+
+// Contas refeitas por outro caminho: cada bloco abaixo chama `refaz` com o valor que calculou por conta própria.
+const refeitas = new Set<string>();
+const refaz = (id: string, alvo: { answer: number; tolerance?: number; alternativas?: string[] } | undefined, v: number, folga = 1) => {
+  refeitas.add(id);
+  if (!alvo) return err(`${id}: exercício ou questão numérica inexistente`);
+  // valor exato: diferença relativa e apertada. Digitado: a folga da tela, que para valor menor que 1 é absoluta
+  const tol = alvo.alternativas ? 2e-3 * Math.abs(v) : folga * alvo.tolerance! * Math.max(1, Math.abs(v));
+  if (!(Math.abs(alvo.answer - v) <= tol)) err(`${id}: resposta ${alvo.answer} ≠ conta ${v}`);
+};
 
 // quem dá a matéria e de onde veio o material: aparece na página da matéria
 const { cursadas } = await import("../src/content/cursadas.ts");
@@ -439,7 +449,8 @@ let nEx = 0;
   ok(perto(ans("ex-sl-2"), C.aresta("fcc", 128), 2e-3), "ex-sl-2: resposta ≠ motor");
   ok(perto(ans("ex-sl-3"), C.raio("bcc", 286.65), 2e-3), "ex-sl-3: resposta ≠ motor");
   ok(perto(ans("ex-sl-4"), (10.5 * C.NA * (408.6e-10) ** 3) / 4, 2e-3), "ex-sl-4: resposta ≠ conta");
-  ok(perto(ans("ex-sl-5"), 100 * (1 - C.empacotamento("sc")), 2e-3), "ex-sl-5: resposta ≠ motor");
+  refaz("ex-sl-5", Object.values(exercises).flat().find((e) => e.id === "ex-sl-5"), 1 - C.empacotamento("sc"));
+  refaz("solidos-liquidos-q4", subjects.flatMap((s) => s.topics.flatMap((t) => t.quiz)).flatMap((q) => (q.kind === "num" && q.id === "solidos-liquidos-q4" ? [q] : []))[0], C.empacotamento("bcc"));
   // Clausius-Clapeyron
   const agua = C.liquidos.find((l) => l.id === "agua")!;
   ok(Math.abs(C.tEbulicao(34, 101.325, agua.Teb, agua.dH) - 273.15 - 71) < 0.5, "Clausius-Clapeyron: água a 34 kPa (Everest) deveria ferver a ≈ 71 °C");
@@ -638,30 +649,30 @@ let nEx = 0;
   const fe: F2 = (x, y) => Math.exp(x) * Math.cos(y);
   const contas: Record<string, number> = {
     "ex-seq-1": (3 * N * N - N + 4) / (5 * N * N + 2),
-    "ex-seq-2": Math.pow(1 - 2 / N, N) * 100,
+    "ex-seq-2": Math.pow(1 - 2 / N, N),
     "ex-seq-3": N * Math.sin(1 / N),
     "ex-seq-4": 5 * N / (Math.sqrt(N * N + 5 * N) + N),
-    "ex-seq-5": Math.pow(N / (N + 1), N) * 100,
+    "ex-seq-5": Math.pow(N / (N + 1), N),
     "ex-seq-6": newton.findIndex((v) => Math.abs(v - Math.sqrt(5)) < 1e-6) + 1,
     "ex-seq-7": a,
     "ex-ser-1": soma((n) => 5 / 4 ** n, 1, 200),
-    "ex-ser-2": 99 / 9,
+    "ex-ser-2": soma((n) => 36 / 100 ** n, 1, 8),
     "ex-ser-3": soma((n) => 2 / (n * (n + 2)), 1, 2e6),
     "ex-ser-4": soma((n) => n / 2 ** n, 1, 200),
-    "ex-ser-5": 1000 / (2 * 10 ** 2),
+    "ex-ser-5": soma((k) => ((k + 0.5) / 1e6) * 1e-6, 0, 1e5 - 1), // ∫₁₀^∞ dx/x³ com u = 1/x: ∫₀^0,1 u du
     "ex-ser-6": primeiro((n) => 1 / fat(n + 1) < 1e-4),
     "ex-ser-7": N / (2 * N + 1),
     "ex-tay-1": 4 * N / (N + 1),
-    "ex-tay-3": soma((n) => ((-1) ** (n - 1) * 0.1 ** n) / n, 1, 3) * 100,
+    "ex-tay-3": soma((n) => ((-1) ** (n - 1) * 0.1 ** n) / n, 1, 3),
     "ex-tay-4": 4 * soma((n) => (-1) ** n / (2 * n + 1), 0, 2e6),
-    "ex-tay-5": fat(3),
+    "ex-tay-5": soma((k) => (-1) ** k * [1, 5, 10, 10, 5, 1][k] * ((x: number) => x * x * Math.exp(x))((5 - 2 * k) * 0.02), 0, 5) / (0.04 ** 5 * fat(5)), // quinta diferença central de x²eˣ em 0, sobre 5!
     "ex-tay-6": primeiro((n) => 3 / fat(n + 1) < 1e-5),
-    "ex-tay-7": (0.5 - 0.5 ** 3 / 3 + 0.5 ** 5 / 10) * 100,
+    "ex-tay-7": soma((i) => { const x = (i + 0.5) / 2e5; return 1 - x * x + x ** 4 / 2; }, 0, 1e5 - 1) / 2e5,
     // Unidade 2: derivadas por diferença finita e extremos por varredura, sem usar as fórmulas da resolução
     "ex-dp-1": dx((x, y) => x ** 3 * y ** 2 - 4 * x * y + y, 1, 2),
     "ex-dp-2": dxx((x, y) => Math.log(x * x + y * y), 1, 2),
     "ex-dp-3": ((t: number) => (t * 2 * t) / (t * t + 4 * t * t))(1e-6),
-    "ex-dp-4": ((z: (t: number) => number, t: number) => ((z(t + H) - z(t - H)) / (2 * H)) * 100)((t) => Math.cos(t) ** 2 * Math.sin(t), Math.PI / 4),
+    "ex-dp-4": ((z: (t: number) => number, t: number) => (z(t + H) - z(t - H)) / (2 * H))((t) => Math.cos(t) ** 2 * Math.sin(t), Math.PI / 4),
     "ex-dp-5": ((z: (x: number) => number) => (z(1 + H) - z(1 - H)) / (2 * H))((x) => Math.sqrt(9 - x * x - 4)),
     "ex-dp-6": (() => { let n = 0; const k = 600; for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) { const x = -3 + (6 * (i + 0.5)) / k, y = -3 + (6 * (j + 0.5)) / k; if (9 - x * x - y * y >= 0) n++; } return (n * 36) / (k * k); })(),
     "ex-dp-7": dxy((x, y) => x ** 3 * y ** 4, 1, 1),
@@ -682,19 +693,19 @@ let nEx = 0;
     "ex-seq-8": (2 ** 500 + 3 ** 500) ** (1 / 500),
     "ex-seq-9": 1e8 * (1 - Math.cos(2e-4)),
     "ex-seq-10": (() => { let v = 1; for (let i = 0; i < 500; i++) v = (v * v + 6) / 5; return v; })(),
-    "ex-seq-11": Math.exp(1e10 * Math.log1p(1e-5) - 1e5) * 100,
+    "ex-seq-11": Math.exp(1e10 * Math.log1p(1e-5) - 1e5),
     "ex-ser-8": soma((n) => (2 ** n + 3 ** n) / 6 ** n, 1, 200),
-    "ex-ser-9": ((n: number) => Math.exp(soma((k) => Math.log(k), 1, n + 1) - (n + 1) * Math.log(n + 1) - soma((k) => Math.log(k), 1, n) + n * Math.log(n)) * 100)(1e5),
+    "ex-ser-9": ((n: number) => Math.exp(soma((k) => Math.log(k), 1, n + 1) - (n + 1) * Math.log(n + 1) - soma((k) => Math.log(k), 1, n) + n * Math.log(n)))(1e5),
     "ex-ser-10": soma((n) => 1 / n ** 2, 1, 10) + (1 / 11 + 1 / 10) / 2,
     "ex-ser-11": soma((n) => n / fat(n + 1), 1, 60),
-    "ex-tay-8": soma((k) => ((-1) ** k * 0.5 ** (2 * k)) / fat(2 * k), 0, 2) * 100,
-    "ex-tay-9": (soma((i) => { const u = ((i + 0.5) / 1e5) ** 2; return u - u ** 3 / 6 + u ** 5 / 120; }, 0, 1e5 - 1) / 1e5) * 100,
-    "ex-tay-10": soma((n) => (-1) ** (n + 1) / (n * 2 ** n), 1, 200) * 100,
+    "ex-tay-8": soma((k) => ((-1) ** k * 0.5 ** (2 * k)) / fat(2 * k), 0, 2),
+    "ex-tay-9": soma((i) => { const u = ((i + 0.5) / 1e5) ** 2; return u - u ** 3 / 6 + u ** 5 / 120; }, 0, 1e5 - 1) / 1e5,
+    "ex-tay-10": soma((n) => (-1) ** (n + 1) / (n * 2 ** n), 1, 200),
     "ex-tay-11": soma((n) => (n + 1) / fat(n), 0, 60),
-    "ex-dp-8": (() => { const F = (x: number, z: number) => x * x * z + z ** 3 - 10; return (-((F(1 + H, 2) - F(1 - H, 2)) / (F(1, 2 + H) - F(1, 2 - H)))) * 100; })(),
+    "ex-dp-8": (() => { const F = (x: number, z: number) => x * x * z + z ** 3 - 10; return -((F(1 + H, 2) - F(1 - H, 2)) / (F(1, 2 + H) - F(1, 2 - H))); })(),
     "ex-dp-9": ((w: (t: number) => number) => (w(3 + H) - w(3 - H)) / (2 * H))((t) => Math.cos(t) ** 2 + Math.sin(t) ** 2 + t * t),
     "ex-dp-10": dx((L, K) => 2 * L ** 0.6 * K ** 0.4, 32, 243),
-    "ex-dp-11": dxx((x) => Math.sqrt(25 - x * x), 3, 0) * 100,
+    "ex-dp-11": dxx((x) => Math.sqrt(25 - x * x), 3, 0),
     "ex-gr-7": ((f: F2) => (f(2 + 0.6 * H, 0.8 * H) - f(2 - 0.6 * H, -0.8 * H)) / (2 * H))((x, y) => x * Math.exp(y)),
     "ex-gr-8": 5 + dx(Math.hypot, 3, 4) * 0.02 + dy(Math.hypot, 3, 4) * -0.03,
     "ex-gr-9": (() => { const n = [6, 3, 2], d = n[0] * 1 + n[1] * 2 + n[2] * 3; return (d / n[0]) * (d / n[1]) * (d / n[2]) / 6; })(),
@@ -703,11 +714,7 @@ let nEx = 0;
     "ex-ext-9": Math.max(...Array.from({ length: 100000 }, (_, i) => { const t = (2 * Math.PI * i) / 100000, x = 5 * Math.cos(t), y = 5 * Math.sin(t); return 4 * x * x - 4 * x * y + y * y; })),
     "ex-ext-10": Math.max(...Array.from({ length: 100000 }, (_, i) => { const t = (2 * Math.PI * i) / 100000; return 1 - Math.cos(t) - Math.sin(t); })),
   };
-  for (const [id, v] of Object.entries(contas)) {
-    const e = ans(id);
-    if (!e) err(`cálculo: exercício inexistente ${id}`);
-    else if (Math.abs(e.answer - v) > e.tolerance * Math.max(1, Math.abs(v))) err(`cálculo ${id}: resposta ${e.answer} ≠ conta ${v}`);
-  }
+  for (const [id, v] of Object.entries(contas)) refaz(id, ans(id), v);
 
   // Etapa G: matérias feitas cumprem a meta por tópico; o nível, quando há, vai de 1 a 5
   const semExercicios = ["cts-2"]; // CTS é argumentativa: a meta dela é quiz e simulação
@@ -787,7 +794,17 @@ let nEx = 0;
   if (cl(1, 0, 1) !== "mínimo" || cl(-1, 1, -1) !== "máximo" || cl(1, 0, -1) !== "sela" || cl(1, 4, 1.5) !== "sela" || cl(1, 2, 1) !== "inconclusivo") err("lib/calculo: classificação de ax² + bxy + cy²");
   // questões numéricas novas de Cálculo II, refeitas pela conta
   const quizCalc = subjects.find((s) => s.id === "calculo-2")!.topics.flatMap((t) => t.quiz);
+  const T21: F2 = (x, y) => 100 - x * x - 2 * y * y, cil: F2 = (r, h) => Math.PI * r * r * h;
+  /** gradiente de uma função de três variáveis, por diferença finita */
+  const grad3 = (f: (p: number[]) => number, p: number[]) => p.map((_, k) => { const a = [...p], b = [...p]; a[k] += H; b[k] -= H; return (f(a) - f(b)) / (2 * H); });
+  const [n1, n2] = [(p: number[]) => p[0] ** 2 + p[1] ** 2 + p[2] ** 2, (p: number[]) => p[0] ** 2 + p[1] ** 2 - p[2]].map((f) => grad3(f, [2, 1, 2]));
   const contaQ: Record<string, number> = {
+    "gradiente-e-plano-tangente-q3": Math.hypot(dx(T21, 2, 1), dy(T21, 2, 1)), "gradiente-e-plano-tangente-q7": dx(cil, 5, 10) * 0.1 + dy(cil, 5, 10) * 0.2,
+    "gradiente-e-plano-tangente-q10": ((w: (t: number) => number) => (w(H) - w(-H)) / (2 * H))((t) => { const u = t / Math.sqrt(3); return (1 + u) * (2 + u) * (3 + u); }),
+    "gradiente-e-plano-tangente-q12": n1.reduce((s, c, k) => s + c * n2[k], 0) / (Math.hypot(...n1) * Math.hypot(...n2)),
+    "extremos-e-lagrange-q12": -minLocal((a, b) => -8 * (2 * Math.sin(a) * Math.cos(b)) * (3 * Math.sin(a) * Math.sin(b)) * Math.cos(a), 0, Math.PI / 2, 0, Math.PI / 2),
+    "sequencias-q3": (1 + 3 / 1e8) ** 1e8, "sequencias-q12": calc.iterar(rc("frac"), 0, 200).at(-1)!, "sequencias-q13": Math.exp(soma((k) => Math.log(k / 1e6), 1, 1e6) / 1e6),
+    "series-de-potencia-e-taylor-q7": calc.taylor(fT("sen"), 3, 0.2),
     "derivadas-parciais-q15": 2 * Math.PI * 5 * 10 * 0.2 + Math.PI * 25 * -0.5,
     "extremos-e-lagrange-q15": minLocal((x, y) => x * x + y * y + (6 - x - y) ** 2, -10, 10, -10, 10),
     "sequencias-q14": (2 ** 400 + 3 ** 400) ** (1 / 400),
@@ -797,11 +814,7 @@ let nEx = 0;
     "series-de-potencia-e-taylor-q14": calc.taylor(fT("exp"), 30, 2),
     "series-de-potencia-e-taylor-q15": calc.somasPotencia({ ...calc.seriesPotencia[0], termo: (n, x) => n * x ** n }, 0.5, 200)[200],
   };
-  for (const [id, v] of Object.entries(contaQ)) {
-    const q = quizCalc.find((x) => x.id === id);
-    if (!q || q.kind !== "num") err(`cálculo: questão numérica inexistente ${id}`);
-    else if (Math.abs(q.answer - v) > q.tolerance * Math.max(1, Math.abs(v))) err(`cálculo ${id}: resposta ${q.answer} ≠ conta ${v}`);
-  }
+  for (const [id, v] of Object.entries(contaQ)) refaz(id, quizCalc.flatMap((q) => (q.kind === "num" && q.id === id ? [q] : []))[0], v);
 }
 
 // Leitura antes da prática: contagem de palavras, fórmula mais lenta que texto, e todo tópico entre 1 e 20 minutos
@@ -956,9 +969,7 @@ let nEx = 0;
   };
   for (const [id, v] of Object.entries(contas)) {
     const q = qs.find((x) => x.id === id), e = exs.find((x) => x.id === id);
-    const alvo = q?.kind === "num" ? q : e;
-    if (!alvo) err(`química: ${id} não existe`);
-    else if (!(Math.abs(alvo.answer - v) <= 0.6 * alvo.tolerance * Math.max(1, Math.abs(v)))) err(`${id}: resposta ${alvo.answer} ≠ conta ${v}`);
+    refaz(id, q?.kind === "num" ? q : e, v, 0.6);
   }
   for (const q of qs) if (q.kind === "num" && (q.nivel ?? 0) >= 4 && !(q.id in contas)) err(`${q.id}: questão difícil sem conta refeita`);
 }
@@ -1007,6 +1018,8 @@ let nEx = 0;
     "vetores-forca-q8": Math.hypot(300 + 500 * Math.cos(g(60)), 500 * Math.sin(g(60))), "vetores-forca-q9": Math.hypot(900 - 400 * Math.cos(g(20)), -400 * Math.sin(g(20))),
     "vetores-forca-q11": Math.min(...Array.from({ length: 1799 }, (_, i) => (500 * Math.sin(g(30))) / Math.sin(g((i + 1) / 10)))),
     "vetores-forca-q12": Math.hypot(...cruz([40, 60, 120], uni([1, 2, 2]))),
+    "ex-vet-1": 250 * Math.cos(g(210)), "momento-q1": Math.hypot(...cruz([0.25, 0, 0], [80 * Math.cos(g(60)), 80 * Math.sin(g(60)), 0])), "ex-mom-2": Math.hypot(...cruz([0.4, 0, 0], [150 * Math.cos(g(60)), 150 * Math.sin(g(60)), 0])),
+    "ex-vet-2": Math.hypot(600 * Math.cos(g(30)) + 400 * Math.cos(g(150)), 600 * Math.sin(g(30)) + 400 * Math.sin(g(150))), "equilibrio-particula-q2": sis([[-Math.SQRT1_2, Math.SQRT1_2], [Math.SQRT1_2, Math.SQRT1_2]], [0, 200])[0],
     "ex-vet-4": 500 * Math.sin(Math.atan2(4, 3)), "ex-vet-5": Math.hypot(100 + 120 * Math.cos(g(225)), 80 + 120 * Math.sin(g(225))), "ex-vet-6": 750 * uni([2, 3, -6])[2],
     "ex-vet-7": (Math.acos(dot(uni([2, 3, -6]), uni([2, -3, -6]))) * 180) / Math.PI, "ex-vet-8": dot([60, -30, 40], uni([2, 1, 2])),
     "ex-vet-9": sis([[Math.cos(g(30)), Math.cos(g(45))], [Math.sin(g(30)), -Math.sin(g(45))]], [800, 0])[0],
@@ -1021,21 +1034,22 @@ let nEx = 0;
     "equilibrio-corpo-rigido-q10": Math.max(...Array.from({ length: 6001 }, (_, i) => momento(i / 1000))), "equilibrio-corpo-rigido-q11": Math.min(0.4 * 600, (600 * 0.5) / 1.5), "ex-cr-11": (8 / 2) * 2,
     "centroide-q8": malha((x, y) => Math.hypot(x, y) < 30, 0, 30, 0, 30).xc, "centroide-q9": (7.85 * 5 + 2.7 * 15) / (7.85 + 2.7), "centroide-q11": lado,
     "centroide-q12": raiz((h) => malha((x, y) => y > 0 || Math.hypot(x, y) < 10, -10, 10, -10, h, 300).yc, 4, 14, 16),
+    "ex-cen-1": malha((x, y) => Math.hypot(x, y) < 20, -20, 20, 0, 20).yc,
     "ex-cen-10": malha((x, y) => Math.hypot(x, y) < 10 && Math.hypot(x, y) > 6, -10, 10, 0, 10).yc, "ex-cen-11": raiz((c) => (2000 - 9 * Math.PI * c) / (200 - 9 * Math.PI) - 9.5, 4, 17),
     "centroide-integracao-q8": entre((x) => 6 * x * x, zero, 0, 1).yc, "centroide-integracao-q9": entre(Math.sin, zero, 0, Math.PI).yc, "centroide-integracao-q12": entre((x) => Math.exp(-x), zero, 0, 40).yc,
     "ex-int-7": malha((x, y) => y * y < x, 0, 9, 0, 3).A, "ex-int-8": (1 / 3) * (0 + 4 * 2 + 2 * 3 + 4 * 3.5 + 3), "ex-int-9": entre(Math.sin, zero, 0, Math.PI / 2).xc, "ex-int-10": entre((x) => 4 - x * x, (x) => x + 2, -2, 1).yc,
+    "momento-inercia-q7": Math.sqrt(malha(() => true, 0, 6, 0, 10, 200).Ix / 60), "ex-ine-5": malha((x, y) => Math.hypot(x, y) < 5, -5, 5, -5, 5).Ix, "ex-ine-6": Math.sqrt(malha(() => true, 0, 4, 0, 12, 200).Ix / 48),
     "momento-inercia-q8": malha(() => true, 0, 5, 0, 20, 200).Ix / malha(() => true, 0, 20, 0, 5, 200).Ix, "momento-inercia-q9": 1000 + 40 * (25 - 9),
     "momento-inercia-q10": malha((x, y) => { const q = x * x + y * y; return q < 100 && q > 75; }, -10, 10, -10, 10).Ix / malha((x, y) => x * x + y * y < 25, -5, 5, -5, 5).Ix,
     "momento-inercia-q11": menor((h) => -Math.sqrt(400 - h * h) * h ** 3, 1, 19.99), "ex-ine-10": malha((x, y) => Math.hypot(x, Math.abs(y) - 6) < 2, -2, 2, -8, 8).Ix,
     "ex-ine-11": 100 * ((15 * Math.sqrt(900 - 225) ** 3) / 12 / ((900 / 2) ** 2 / 12) - 1),
+    "produto-inercia-q5": maior(80, 20, 30), "ex-pi-9": maior(800, 400, -200),
     "produto-inercia-q8": 100 - maior(80, 20, 30), "produto-inercia-q9": giro(80, 20, 30, g(30)).u, "produto-inercia-q10": z.Ixy, "produto-inercia-q11": raiz((t) => maior(700, 300, t) - 900, 0, 800, 40),
     "ex-pi-10": giro(800, 400, -200, g(30)).uv, "ex-pi-11": maior(z.Ix, z.Iy, z.Ixy),
   };
   for (const [id, v] of Object.entries(contas)) {
     const q = qs.find((x) => x.id === id), e = exs.find((x) => x.id === id);
-    const alvo = q?.kind === "num" ? q : e;
-    if (!alvo) err(`estática: ${id} não existe`);
-    else if (!(Math.abs(alvo.answer - v) <= 0.8 * alvo.tolerance * Math.max(1, Math.abs(v)))) err(`${id}: resposta ${alvo.answer} ≠ conta ${v}`);
+    refaz(id, q?.kind === "num" ? q : e, v, 0.8);
   }
   for (const q of qs) if (q.kind === "num" && (q.nivel ?? 0) >= 4 && !(q.id in contas)) err(`${q.id}: questão difícil sem conta refeita`);
 }
@@ -1103,13 +1117,9 @@ let nEx = 0;
     "ex-bgp-1": (12 * 11) / 2, "ex-bgp-2": 10 * 2 + 1, "ex-bgp-5": 24, "ex-bgp-6": 2 ** (32 - 22), "ex-bgp-7": 32 - Math.log2(4 * 256),
     "ex-mlp-1": 2 * 1 - 1 * 3 + 0.5 * 4 + 0.5, "ex-mlp-3": params([784, 128, 64, 10]), "ex-mlp-4": params([3, 4, 1]), "ex-mlp-5": 3 * 1 - 1 * 0 + 2,
     "ex-mlp-6": 1 * Math.max(0, 1 - 2) + 3 * Math.max(0, 2 + 1 - 1) + 0.5, "ex-mlp-7": [[0, 0], [0, 1], [1, 0], [1, 1]].filter(([a, b]) => a + b - 1.5 >= 0).length,
-    "ex-bp-1": sig(2) * 100, "ex-bp-2": sig(2) * (1 - sig(2)) * 100, "ex-bp-3": p1 * 100, "ex-bp-4": -Math.log(p1) * 100, "ex-bp-5": g * 100, "ex-bp-6": (0.5 - 0.1 * g) * 100, "ex-bp-7": 0.25 ** 10 * 1e7,
+    "ex-bp-1": sig(2), "ex-bp-2": (sig(2 + 1e-5) - sig(2 - 1e-5)) / 2e-5, "ex-bp-3": p1, "ex-bp-4": -Math.log(p1), "ex-bp-5": g, "ex-bp-6": 0.5 - 0.1 * g, "ex-bp-7": 0.25 ** 10,
   };
-  for (const [id, v] of Object.entries(contas)) {
-    const e = ans(id);
-    if (!e) err(`matérias novas: exercício inexistente ${id}`);
-    else if (Math.abs(e.answer - v) > e.tolerance * Math.max(1, Math.abs(v))) err(`${id}: resposta ${e.answer} ≠ conta ${v}`);
-  }
+  for (const [id, v] of Object.entries(contas)) refaz(id, ans(id), v);
 }
 
 // Expressão Gráfica: motor das simulações contra vistas desenhadas à mão, e as questões numéricas do quiz refeitas
@@ -1153,11 +1163,12 @@ let nEx = 0;
   const p = (x: number, y: number, z: number) => E.noPapel("desenho", x, y, z);
   for (const [id, v, tol] of [
     ["vistas-ortograficas-q10", 120 + 30 + 50, 1e-9], ["vistas-ortograficas-q11", (126 * 50 ** 2) / 1e4, 1e-9], ["vistas-ortograficas-q12", 42 * (420 / 297) * 5, 0.2],
+    ["perspectivas-q3", 50 * E.K_ISO, 1e-3], ["cortes-e-secoes-q4", Array.from({ length: 500 }, (_, i) => 2 * Math.PI * (15 + (i + 0.5) / 100) * 0.01).reduce((a, b) => a + b, 0), 1e-2],
     ["vistas-ortograficas-q15", [2, 5, 10, 20].find(cabe)!, 0], ["perspectivas-q8", E.distPapel(p(50, 0, 0), p(0, 50, 0)), 0.01],
     ["perspectivas-q10", E.noPapel("cavaleira", 80, 60, 0, 45, 0.5)[0], 0.01], ["perspectivas-q11", p(60, 40, 30)[1], 1e-9],
     ["perspectivas-q13", E.distPapel(p(-30, 0, 0), p(0, 0, 30)), 0.01], ["perspectivas-q15", 40 / E.K_ISO, 0.01],
     ["cortes-e-secoes-q10", 0.1 + 0.2 + 0.1, 1e-9], ["cortes-e-secoes-q11", 100.2 - 39.9 - 34.9, 1e-9], ["cortes-e-secoes-q14", 0.15 / 2, 1e-9],
-  ] as const) perto(q(id), v, tol, `questão ${id}`);
+  ] as const) { perto(q(id), v, tol, `questão ${id}`); refeitas.add(id); }
 }
 
 // Redes II e Deep Learning, Unidade 1: motores das simulações por força bruta, e questões e exercícios novos refeitos por outro caminho
@@ -1228,19 +1239,18 @@ let nEx = 0;
     "ex-bgp-8": 5 * 9 + (5 * 4) / 2, "ex-bgp-9": conta((k) => 4 >> k === 9 >> k) === 4 ? 24 - 4 : NaN, "ex-bgp-10": conta((k) => 2 + k > 4),
     "perceptron-e-mlp-q9": (9 + 16 - 10) / Math.hypot(3, 4), "perceptron-e-mlp-q10": T("AND").correcoes, "perceptron-e-mlp-q11": conta((h) => 100 * (h + 1) + (h + 1) + 10 * (h + 1) + 10 > 5000), "perceptron-e-mlp-q13": tabelas.size,
     "ex-mlp-8": 1 - 1 - 0.5, "ex-mlp-9": T("OR").correcoes, "ex-mlp-10": padroes.size,
+    "ativacao-perda-backprop-q2": Array.from({ length: 1000 }, (_, i) => 0.0002 / (0.8 + (i + 0.5) * 0.0002)).reduce((a, b) => a + b, 0), "ativacao-perda-backprop-q5": D.softmax([2, 1, 0])[0], // ∫ dp/p de 0,8 a 1
     "ativacao-perda-backprop-q8": num((z) => -Math.log(sg(z)), -4), "ativacao-perda-backprop-q10": num((z) => -Math.log(sg(z)), -4) / num((z) => 0.5 * (sg(z) - 1) ** 2, -4),
     "ativacao-perda-backprop-q11": 2 / 10, "ativacao-perda-backprop-q12": conta((n) => 0.99 ** n <= 0.01),
     "ex-bp-8": num((w) => -Math.log(sg(2 * w - 0.5)), 0.5), "ex-bp-9": num((w) => 0.5 * (2 * Math.tanh(w)) ** 2, 0.5), "ex-bp-10": conta((n) => 3 * 0.6 ** n < 0.01),
     "ex-rl-8": 1 + 0.5 * (-1 + 0.9 * 5 - 1), "ex-rl-9": Array.from({ length: 500 }, (_, n) => 0.5 * (0.5 * 0.9) ** n).reduce((a, b) => a + b, 0), "ex-rl-10": D.retorno(Array.from({ length: 800 }, (_, i) => (i % 2 ? 0 : 1)), 0.9),
-    "ex-pt-8": 384 * 5 + 5, "ex-pt-9": (() => { let i = 0, u = 0; for (let x = 0; x < 13; x++) for (let y = 0; y < 12; y++) { const a = x < 10 && y < 10, b = x >= 3 && y >= 2; i += Number(a && b); u += Number(a || b); } return (100 * i) / u; })(), "ex-pt-10": conta((x) => (2 * 400) / (400 + 400 + x + 1) < 0.9),
+    "ex-pt-8": 384 * 5 + 5, "ex-pt-9": (() => { let i = 0, u = 0; for (let x = 0; x < 13; x++) for (let y = 0; y < 12; y++) { const a = x < 10 && y < 10, b = x >= 3 && y >= 2; i += Number(a && b); u += Number(a || b); } return i / u; })(), "ex-pt-10": conta((x) => (2 * 400) / (400 + 400 + x + 1) < 0.9),
     "ex-att-9": Array.from({ length: 2048 }, (_, i) => i + 1).reduce((a, b) => a + b, 0) / 1e6, "ex-att-10": 2 / Math.log(9),
-    "ex-vlm-8": -Math.log(D.softmax(Array(256).fill(0.2))[0]), "ex-vlm-9": (448 / 14) ** 2 / 4, "ex-vlm-10": 100 * (0.05 / Math.log(19)),
+    "ex-vlm-8": -Math.log(D.softmax(Array(256).fill(0.2))[0]), "ex-vlm-9": (448 / 14) ** 2 / 4, "ex-vlm-10": 0.05 / Math.log(19),
   };
   for (const [id, v] of Object.entries(contas)) {
     const q = qs.find((x) => x.id === id), e = exs.find((x) => x.id === id);
-    const alvo = q?.kind === "num" ? q : e;
-    if (!alvo) err(`redes/dl: ${id} não existe`);
-    else if (!(Math.abs(alvo.answer - v) <= 0.8 * alvo.tolerance * Math.max(1, Math.abs(v)))) err(`${id}: resposta ${alvo.answer} ≠ conta ${v}`);
+    refaz(id, q?.kind === "num" ? q : e, v, 0.8);
   }
   // temperatura e τ dos exercícios inversos: põe de volta na softmax
   ok(Math.abs(D.softmax([2, 0], 0.9102)[0] - 0.9) < 1e-3 && Math.abs(D.softmax([0.3, 0.25], 0.01698)[0] - 0.95) < 1e-3, "ex-att-10 e ex-vlm-10: a softmax não devolve 90 % e 95 %");
@@ -1322,44 +1332,36 @@ let nEx = 0;
   ok(boas > 0.95 && ruins < 0.8, `1-NN: características boas com 1 rótulo (${boas}) deveriam ganhar de ruins com 5 (${ruins})`);
 
   const contas: Record<string, number> = {
-    "ex-att-1": (1 * 2 + 2 * 0 + 0 * 1 + 1 * 3) / 2, "ex-att-2": 100 * D.softmax([2, 0, 0])[0], "ex-att-3": 1024 / 16, "ex-att-4": D.parametrosAtencao(768),
+    "ex-att-1": (1 * 2 + 2 * 0 + 0 * 1 + 1 * 3) / 2, "ex-att-2": D.softmax([2, 0, 0])[0], "ex-att-3": 1024 / 16, "ex-att-4": D.parametrosAtencao(768),
     "ex-att-5": 2048 ** 2 / 1e6, "ex-att-6": Math.sqrt(64),
-    "ex-att-8": (7e9 * 0.5) / 1e9, "ex-att-7": 100 * D.atencao([1, 1], [[1, 0], [0, 1], [-1, 0]], [[2, 0], [0, 2], [0, 0]]).saida[0],
+    "ex-att-8": (7e9 * 0.5) / 1e9, "ex-att-7": D.atencao([1, 1], [[1, 0], [0, 1], [-1, 0]], [[2, 0], [0, 2], [0, 0]]).saida[0],
     "ex-rl-1": D.retorno([1, 1, 1], 0.5), "ex-rl-2": 1 / (1 - 0.99), "ex-rl-3": D.retorno([0, 0, 0, 0, 5], 0.9), "ex-rl-4": 0.2 + 0.1 * (0 + 0.9 * 0.6 - 0.2),
     "ex-rl-5": 100 * (1 - 0.2 + 0.2 / 4), "ex-rl-6": vIni, "ex-rl-7": 0.2 ** (1 / 5),
     "ex-vlm-1": D.tokensVit(384, 16, false), "ex-vlm-2": D.parametrosPatch(16, 3, 768), "ex-vlm-3": D.tokensVit(512, 32, false),
-    "ex-vlm-4": 100 * D.softmax([0.3, 0.25, 0.2], 0.1)[0], "ex-vlm-5": 100 * D.softmax([0.3, 0.25, 0.2, 0.29], 0.01)[0], "ex-vlm-6": D.tokensVit(336, 14, false),
-    "ex-vlm-7": 100 * perdaS(S0, 0.1),
-    "ex-pt-1": D.cosseno([1, 2, 2], [2, 1, 2]), "ex-pt-2": 100 * D.iou(caixa(0, 0, 10, 10), caixa(0, 0, 10, 5)), "ex-pt-3": 100 * (2 * 0.8) / 1.8,
+    "ex-vlm-4": D.softmax([0.3, 0.25, 0.2], 0.1)[0], "ex-vlm-5": D.softmax([0.3, 0.25, 0.2, 0.29], 0.01)[0], "ex-vlm-6": D.tokensVit(336, 14, false),
+    "ex-vlm-7": perdaS(S0, 0.1),
+    "ex-pt-1": D.cosseno([1, 2, 2], [2, 1, 2]), "ex-pt-2": 100 * D.iou(caixa(0, 0, 10, 10), caixa(0, 0, 10, 5)), "ex-pt-3": D.dice(caixa(0, 0, 9, 10), caixa(1, 0, 10, 10)), // 8 em comum, 10 na união: IoU = 0,8
     "ex-pt-4": D.tokensVit(224, 14, false), "ex-pt-5": 1024 * 10 + 10, "ex-pt-6": (2e6 * 384 * 4) / 1e9, "ex-pt-7": interPorIou(60, 60, 0.6),
   };
   ok(Math.abs(D.retorno([-1, 0, 0, 0, 0, 5], contas["ex-rl-7"])) < 1e-12, "ex-rl-7: com o γ da resposta o retorno tem de dar zero");
   const todos = Object.values(exercises).flat() as { id: string; answer: number; tolerance: number }[];
-  for (const [id, val] of Object.entries(contas)) {
-    const e = todos.find((x) => x.id === id);
-    if (!e) err(`dl u3: exercício inexistente ${id}`);
-    else if (Math.abs(e.answer - val) > e.tolerance * Math.max(1, Math.abs(val))) err(`${id}: resposta ${e.answer} ≠ conta ${val}`);
-  }
+  for (const [id, val] of Object.entries(contas)) refaz(id, todos.find((x) => x.id === id), val);
   const quizContas: Record<string, number> = {
-    "transformer-e-atencao-q3": 100 * sm[0], "transformer-e-atencao-q4": 768 / 12, "transformer-e-atencao-q6": D.parametrosAtencao(512),
+    "transformer-e-atencao-q3": sm[0], "transformer-e-atencao-q4": 768 / 12, "transformer-e-atencao-q6": D.parametrosAtencao(512),
     "transformer-e-atencao-q9": (12 * 2048 ** 2 * 2) / 2 ** 20, "transformer-e-atencao-q13": (8e9 * 2) / 1e9, "transformer-e-atencao-q10": Ac.flat().filter((p) => p > 0).length,
     "aprendizado-por-reforco-q2": D.retorno([1, 1, 1], 0.9), "aprendizado-por-reforco-q4": 2 / (1 - 0.95), "aprendizado-por-reforco-q5": 0.2 + 0.1 * (0.9 * 0.6 - 0.2),
     "aprendizado-por-reforco-q7": 100 * (0.9 + 0.1 / 4), "aprendizado-por-reforco-q9": D.retorno([0, 0, 10], 0.9), "aprendizado-por-reforco-q11": 84 * 84 * 4 * Math.log10(256), "aprendizado-por-reforco-q14": (1 - 0.5) / D.desvio([1, 0, 0, 1]),
-    "vlms-q1": D.tokensVit(224, 16, false), "vlms-q3": 16 * 16 * 3, "vlms-q5": 100 * D.softmax([0.3, 0.25, 0.2], 0.01)[0], "vlms-q7": D.parametrosPatch(14, 3, 1024),
-    "vlms-q9": (D.tokensVit(336, 14) / D.tokensVit(224, 16)) ** 2, "vlms-q10": 32768 ** 2 - 32768, "vlms-q12": 100 * perdaS(S0, 0.1),
-    "modelos-pre-treinados-q2": 100 * D.cosseno([3, 4], [4, 3]), "modelos-pre-treinados-q4": 100 * D.iou(caixa(0, 0, 10, 10), caixa(5, 0, 15, 10)),
-    "modelos-pre-treinados-q6": 768 * 37 + 37, "modelos-pre-treinados-q7": 100 * (2 * 0.5) / 1.5, "modelos-pre-treinados-q9": (1e6 * 768 * 4) / 1e9,
+    "vlms-q1": D.tokensVit(224, 16, false), "vlms-q3": 16 * 16 * 3, "vlms-q5": D.softmax([0.3, 0.25, 0.2], 0.01)[0], "vlms-q7": D.parametrosPatch(14, 3, 1024),
+    "vlms-q9": (D.tokensVit(336, 14) / D.tokensVit(224, 16)) ** 2, "vlms-q10": 32768 ** 2 - 32768, "vlms-q12": perdaS(S0, 0.1),
+    "modelos-pre-treinados-q2": D.cosseno([3, 4], [4, 3]), "modelos-pre-treinados-q4": D.iou(caixa(0, 0, 10, 10), caixa(5, 0, 15, 10)),
+    "modelos-pre-treinados-q6": 768 * 37 + 37, "modelos-pre-treinados-q7": D.dice(caixa(0, 0, 12, 10), caixa(4, 0, 16, 10)), // 8 em comum, 16 na união: IoU = 0,5 "modelos-pre-treinados-q9": (1e6 * 768 * 4) / 1e9,
     "modelos-pre-treinados-q11": interPorIou(60, 60, 0.6),
   };
   const dl = subjects.find((x) => x.id === "deep-learning")!;
   const novos = ["aprendizado-por-reforco", "modelos-pre-treinados", "transformer-e-atencao", "vlms"];
   const quizU3 = dl.topics.filter((t) => novos.includes(t.slug));
   if (quizU3.length !== 4) err(`dl u3: esperava 4 tópicos, achei ${quizU3.length}`);
-  for (const [id, val] of Object.entries(quizContas)) {
-    const q = quizU3.flatMap((t) => t.quiz).find((x) => x.id === id);
-    if (!q || q.kind !== "num") err(`dl u3: questão numérica inexistente ${id}`);
-    else if (Math.abs(q.answer - val) > q.tolerance * Math.max(1, Math.abs(val))) err(`${id}: resposta ${q.answer} ≠ conta ${val}`);
-  }
+  for (const [id, val] of Object.entries(quizContas)) refaz(id, quizU3.flatMap((t) => t.quiz).flatMap((q) => (q.kind === "num" && q.id === id ? [q] : []))[0], val);
   for (const t of quizU3) {
     if (t.quiz.length < 12 || t.quiz.filter((q) => q.nivel === 5).length < 2) err(`deep-learning/${t.slug}: quiz abaixo da meta (12 questões, 2 no nível 5)`);
     if (t.quiz.some((q) => q.nivel === undefined)) err(`deep-learning/${t.slug}: questão sem nível`);
@@ -1369,6 +1371,56 @@ let nEx = 0;
     if (!t.simulation || !t.moreSimulations?.length) err(`deep-learning/${t.slug}: esperava duas simulações`);
     if ((exercises[`deep-learning/${t.slug}`] ?? []).length < 7) err(`deep-learning/${t.slug}: menos de 7 exercícios`);
   }
+}
+
+// Resposta exata, de marcar (15π/2, e³, √2/4): a expressão é lida e calculada, bate com o gabarito e com a conta refeita,
+// a certa vem simplificada, as erradas são outros números e tudo vira fórmula sem erro
+{
+  const X = await import("../src/lib/exato.ts");
+  const { exercises } = await import("../src/content/exercises.ts");
+  const katex = (await import("katex")).default;
+  const ok = (cond: boolean, msg: string) => cond || err(`lib/exato: ${msg}`);
+  // o leitor, contra valores calculados aqui
+  for (const [s, v, tex] of [
+    ["15π/2", 7.5 * Math.PI, "\\dfrac{15\\pi}{2}"], ["−√2/4", -Math.SQRT2 / 4, "-\\dfrac{\\sqrt{2}}{4}"], ["80/(3π)", 80 / 3 / Math.PI, "\\dfrac{80}{3\\pi}"],
+    ["ln(3/2)", Math.log(1.5), "\\ln\\left(\\dfrac{3}{2}\\right)"], ["2e²/(1 + e)³", (2 * Math.E ** 2) / (1 + Math.E) ** 3, "\\dfrac{2e^{2}}{(1 + e)^{3}}"], ["5^(−1/5)", 0.2 ** 0.2, "5^{-1/5}"],
+    ["1/4¹⁰", 0.25 ** 10, "\\dfrac{1}{4^{10}}"], ["1 − ln 0,8", 1 - Math.log(0.8), "1 - \\ln 0{,}8"], ["10(√5 − 1)", 10 * (Math.sqrt(5) - 1), "10(\\sqrt{5} - 1)"], ["e^(−√2)", Math.exp(-Math.SQRT2), "e^{-\\sqrt{2}}"],
+  ] as [string, number, string][]) ok(Math.abs(X.valorExato(s) - v) < 1e-12 && X.texExato(s) === tex, `${s}: ${X.valorExato(s)} (esperado ${v}), ${X.texExato(s)}`);
+  for (const s of ["80/3π", "2 +", "x + 1", "e^2", "(1 + e", "3 4", ""]) { let leu = true; try { X.lerExato(s); } catch { leu = false; } ok(!leu, `"${s}" devia ser recusado`); }
+  ok(X.porSimplificar("√32") !== null && X.porSimplificar("6π/4") !== null && X.porSimplificar("11/√3") !== null && X.porSimplificar("4√2") === null && X.porSimplificar("15π/2") === null, "simplificação");
+  // campo digitado: vírgula, ponto, potência de dez, fração e sinal de menos do teclado do celular
+  for (const [t, v] of [["1,5", 1.5], ["-1.5", -1.5], ["−0,25", -0.25], ["1,2e-3", 0.0012], ["4/3", 4 / 3], [" 1 / 4 ", 0.25]] as [string, number][]) if (Math.abs(parseNum(t) - v) > 1e-15) err(`parseNum("${t}") = ${parseNum(t)}`);
+  for (const t of ["", "abc", "1/0", "1/2/3", "/2", "1/"]) if (!Number.isNaN(parseNum(t))) err(`parseNum("${t}") devia ser NaN`);
+
+  const posicao = [0, 0, 0, 0]; let n = 0;
+  const itens = subjects.flatMap((s) => s.topics.flatMap((t) => [
+    ...t.quiz.flatMap((q) => (q.kind === "num" ? [{ ...q, onde: s.id, pergunta: q.prompt }] : [])),
+    ...(exercises[`${s.id}/${t.slug}`] ?? []).map((e) => ({ ...e, onde: s.id, pergunta: e.statement })),
+  ]));
+  for (const q of itens) {
+    if (!q.alternativas) {
+      // quem arredonda para 3 algarismos, como a resolução faz, tem de acertar; nestas duas a resposta é o decimal inteiro
+      if (!Number.isInteger(q.answer) && !["ex-gr-8", "ex-ext-6"].includes(q.id) && !close(Number(q.answer.toPrecision(3)), q.answer, q.tolerance)) err(`${q.id}: ${q.answer} arredondado para 3 algarismos é recusado`);
+      // o formato que o Davi pediu para trocar em 24/12: valor exato pedido como número comprido
+      if (["calculo-2", "deep-learning"].includes(q.onde) && /unidades de 10|casas|digite \d|valor numérico/i.test(q.pergunta)) err(`${q.id}: pede um número comprido; use alternativas com o valor exato`);
+      continue;
+    }
+    n++;
+    if (q.alternativas.length !== 4) err(`${q.id}: ${q.alternativas.length} alternativas, esperava 4`);
+    let v: number[];
+    try { v = q.alternativas.map((a) => X.valorExato(a)); } catch (e) { err(`${q.id}: ${(e as Error).message}`); continue; }
+    if (!(Math.abs(v[0] - q.answer) <= 1e-5 * Math.abs(v[0]))) err(`${q.id}: a alternativa certa vale ${v[0]}, e o gabarito é ${q.answer}`);
+    const falta = X.porSimplificar(q.alternativas[0]);
+    if (falta) err(`${q.id}: "${q.alternativas[0]}" não está simplificada: ${falta}`);
+    v.forEach((a, i) => v.slice(0, i).forEach((b, j) => { if (Math.abs(a - b) <= 1e-6 * Math.max(Math.abs(a), Math.abs(b))) err(`${q.id}: "${q.alternativas![i]}" e "${q.alternativas![j]}" valem o mesmo`); }));
+    if (!refeitas.has(q.id)) err(`${q.id}: resposta exata sem conta refeita neste arquivo`);
+    const op = X.opcoesExatas(q.id, q.alternativas, q.unit);
+    if (op.filter((o) => o.certa).length !== 1 || new Set(op.map((o) => o.texto)).size !== 4) err(`${q.id}: alternativas embaralhadas errado`);
+    posicao[op.findIndex((o) => o.certa)]++;
+    for (const a of q.alternativas) try { katex.renderToString(X.texExato(a), { throwOnError: true, strict: (c: string, m: string) => { throw new Error(`${c}: ${m}`); } }); } catch (e) { err(`${q.id}: "${a}": ${(e as Error).message}`); }
+  }
+  if (Math.max(...posicao) > 0.4 * n || Math.min(...posicao) < 0.1 * n) err(`respostas exatas: posição da certa desequilibrada: ${posicao.join(", ")}`);
+  console.log(`respostas exatas de marcar=${n}, posição da certa ${posicao.join("/")}`);
 }
 
 // TeX: toda fórmula ($$ em linha própria, ou $...$ inline) precisa renderizar no KaTeX

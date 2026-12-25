@@ -232,12 +232,12 @@ Limitações que aparecem na prática:
       kind: "num",
       nivel: 3,
       prompt:
-        "Cossenos da imagem com três frases: 0,30, 0,25 e 0,20. Com τ = 0,01, qual é a probabilidade zero-shot da primeira? Dê em porcentagem.",
-      answer: 99.33,
+        "Cossenos da imagem com três frases: 0,30, 0,25 e 0,20. Com τ = 0,01, qual é a probabilidade zero-shot da primeira?",
+      answer: 0.993262,
+      alternativas: ["1/(1 + e⁻⁵ + e⁻¹⁰)", "1/(1 + e^(−1/2) + e⁻¹)", "1/(1 + e^(−0,05) + e^(−0,1))", "2/5"],
       tolerance: 0.002,
-      unit: "%",
       explanation:
-        "Escores 30, 25 e 20; softmax: 1/(1 + e⁻⁵ + e⁻¹⁰) ≈ 0,9933. Quem aplica a softmax direto nos cossenos, sem dividir por τ, obtém ≈ 35 %, quase uniforme.",
+        "Escores 30, 25 e 20. Dividindo tudo por e³⁰, a softmax fica 1/(1 + e⁻⁵ + e⁻¹⁰), mais de 99 %. Quem aplica a softmax direto nos cossenos, sem dividir por τ, fica com os expoentes −0,05 e −0,1 e obtém ≈ 35 %, quase uniforme.",
     },
     {
       id: "vlms-q6",
@@ -261,8 +261,9 @@ Limitações que aparecem na prática:
       nivel: 3,
       prompt: "Quantos parâmetros tem a projeção de patches de um ViT com patch 14, imagem RGB e d = 1 024 (matriz e viés)?",
       answer: 603136,
+      alternativas: ["588·1024 + 1024", "588·1024 + 588", "196·1024 + 1024", "588·1024"],
       tolerance: 0.0001,
-      explanation: "14·14·3 = 588 entradas; 588·1 024 + 1 024 = 603 136. Quem esquece o viés obtém 602 112.",
+      explanation: "14·14·3 = 588 entradas; são 588·1024 pesos e 1024 vieses, um por saída: 603 136. Quem usa 196 entradas esqueceu os três canais de cor, e quem soma 588 pôs o viés do lado da entrada.",
     },
     {
       id: "vlms-q8",
@@ -286,7 +287,7 @@ Limitações que aparecem na prática:
       prompt:
         "Trocar um ViT-B/16 em 224 × 224 (197 tokens) por um ViT-L/14 em 336 × 336 (577 tokens) multiplica o número de entradas da matriz de atenção por quanto?",
       answer: 8.579,
-      tolerance: 0.002,
+      tolerance: 0.01,
       explanation: "(577/197)² ≈ 2,929² ≈ 8,58. Quem faz só 577/197 ≈ 2,93 esqueceu que a matriz é n × n.",
     },
     {
@@ -294,10 +295,11 @@ Limitações que aparecem na prática:
       kind: "num",
       nivel: 4,
       prompt: "O CLIP usou lotes de 32 768 pares. Numa matriz de similaridades desse lote, quantas entradas são pares negativos (fora da diagonal)?",
-      answer: 1073709056,
+      answer: 1073710000,
+      alternativas: ["32768² − 32768", "32768²", "32768²/2", "32767"],
       tolerance: 0.0001,
       explanation:
-        "N² − N = 32 768² − 32 768 = 1 073 741 824 − 32 768 = 1 073 709 056. Mais de um bilhão de comparações por passo, quase todas de graça, porque os vetores já foram calculados: é por isso que lotes grandes compensam.",
+        "A matriz tem N² entradas e N na diagonal: N² − N = 32768² − 32768. É mais de um bilhão de comparações por passo, quase todas de graça, porque os vetores já foram calculados: é por isso que lotes grandes compensam. 32767 são os negativos de uma linha só.",
     },
     {
       id: "vlms-q11",
@@ -320,12 +322,12 @@ Limitações que aparecem na prática:
       kind: "num",
       nivel: 5,
       prompt:
-        "Lote de 2 pares do CLIP com τ = 0,1. Cossenos: s₁₁ = 0,5, s₁₂ = 0,3, s₂₁ = 0,4, s₂₂ = 0,6. Calcule a perda InfoNCE simétrica (média das entropias cruzadas das linhas e das colunas). Dê em unidades de 10⁻² (se for 0,05, digite 5).",
-      answer: 15.39,
+        "Lote de 2 pares do CLIP com τ = 0,1. Cossenos: s₁₁ = 0,5, s₁₂ = 0,3, s₂₁ = 0,4, s₂₂ = 0,6. Quanto vale a perda InfoNCE simétrica (média das entropias cruzadas das linhas e das colunas)?",
+      answer: 0.153926,
+      alternativas: ["ln(1 + e⁻²)/2 + ln(1 + e⁻¹)/4 + ln(1 + e⁻³)/4", "ln(1 + e⁻²)", "ln(1 + e⁻¹)/2 + ln(1 + e⁻³)/2", "ln(1 + e^(−0,2))/2 + ln(1 + e^(−0,1))/4 + ln(1 + e^(−0,3))/4"],
       tolerance: 0.005,
-      unit: "× 10⁻²",
       explanation:
-        "Escores = cossenos/0,1: (5, 3; 4, 6). Linhas: −ln(e⁵/(e⁵ + e³)) = ln(1 + e⁻²) ≈ 0,1269; −ln(e⁶/(e⁴ + e⁶)) ≈ 0,1269; média 0,1269. Colunas: −ln(e⁵/(e⁵ + e⁴)) = ln(1 + e⁻¹) ≈ 0,3133; −ln(e⁶/(e³ + e⁶)) = ln(1 + e⁻³) ≈ 0,0486; média 0,1809. Perda = (0,1269 + 0,1809)/2 ≈ 0,1539 → 15,39. Quem faz só as linhas obtém 12,69: a perda do CLIP é simétrica.",
+        "Escores = cossenos/0,1: (5, 3; 4, 6). Linhas: −ln(e⁵/(e⁵ + e³)) = ln(1 + e⁻²), e a outra, com 6 contra 4, dá o mesmo. Colunas: 5 contra 4 dá ln(1 + e⁻¹), e 6 contra 3 dá ln(1 + e⁻³). A perda é a média das quatro (≈ 0,154). Quem faz só as linhas obtém ln(1 + e⁻²): a perda do CLIP é simétrica. Quem esquece o τ fica com expoentes dez vezes menores.",
     },
   ],
   problemIds: ["dl-zero-shot"],

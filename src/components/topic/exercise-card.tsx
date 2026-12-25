@@ -4,8 +4,10 @@ import type { Exercise } from "@/content/exercises";
 import { NOME_NIVEL } from "@/content/types";
 import { Linha, Md } from "@/lib/md";
 import { close, parseNum } from "@/lib/compare";
+import { opcoesExatas } from "@/lib/exato";
 import { recordAnswer } from "@/lib/progress";
 import { Button } from "@/components/ui/button";
+import { Alternativas, cabemEmPar } from "./alternativas";
 import { cn } from "@/lib/utils";
 import { CheckCircle2, XCircle } from "lucide-react";
 
@@ -15,6 +17,7 @@ import { CheckCircle2, XCircle } from "lucide-react";
  */
 export function ExerciseCard({ ex, n, onAnswer, onNext, nextLabel = "Continuar" }: { ex: Exercise; n: number; onAnswer?: (ok: boolean) => void; onNext?: () => void; nextLabel?: string }) {
   const [val, setVal] = useState("");
+  const [marcadas, setMarcadas] = useState<number[]>([]);
   const [state, setState] = useState<"idle" | "ok" | "bad">("idle");
   const [tries, setTries] = useState(0);
   const [hint, setHint] = useState(false);
@@ -26,10 +29,9 @@ export function ExerciseCard({ ex, n, onAnswer, onNext, nextLabel = "Continuar" 
     recordAnswer(ex.id, ok);
     onAnswer?.(ok);
   };
-  const check = () => {
-    const x = parseNum(val);
-    if (Number.isNaN(x)) return;
-    const ok = close(x, ex.answer, ex.tolerance);
+  // valor exato (π, e, √, ln): marca em vez de digitar; a errada trava, e dá para tentar outra
+  const opcoes = ex.alternativas && opcoesExatas(ex.id, ex.alternativas, ex.unit);
+  const responder = (ok: boolean) => {
     contar(ok && sol === 0);
     setState(ok ? "ok" : "bad");
     setTries(tries + 1);
@@ -43,33 +45,47 @@ export function ExerciseCard({ ex, n, onAnswer, onNext, nextLabel = "Continuar" 
         <span>nível {ex.level}, {NOME_NIVEL[ex.level]}</span>
       </div>
       <Md text={ex.statement} className="text-[15px]" />
-      <form
-        className="flex flex-wrap items-center gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          check();
-        }}
-      >
-        <input
-          inputMode="decimal"
-          value={val}
-          onChange={(e) => {
-            setVal(e.target.value);
-            setState("idle");
+      {opcoes ? (
+        <Alternativas
+          opcoes={opcoes}
+          emPar={cabemEmPar(ex.alternativas!, ex.unit)}
+          marca={(i) => (!marcadas.includes(i) ? undefined : opcoes[i].certa ? "certa" : "errada")}
+          travada={(i) => state === "ok" || marcadas.includes(i)}
+          onMarcar={(i) => {
+            setMarcadas([...marcadas, i]);
+            responder(opcoes[i].certa);
           }}
-          placeholder="resultado"
-          className="h-10 w-32 rounded-md border bg-background px-2 font-mono"
         />
-        <span className="text-sm text-muted-foreground">
-          <Linha text={ex.unit} />
-        </span>
-        <Button type="submit" size="sm" disabled={!val.trim()}>
-          Conferir
-        </Button>
-        {state === "ok" && <CheckCircle2 className="size-5 text-ok" />}
-        {state === "bad" && <XCircle className="size-5 text-bad" />}
-      </form>
-      {state === "bad" && <p className="text-xs text-bad">Ainda não. Confira unidades e sinais{ex.hint && !hint ? " — ou peça uma dica" : ""}.</p>}
+      ) : (
+        <form
+          className="flex flex-wrap items-center gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const x = parseNum(val);
+            if (!Number.isNaN(x)) responder(close(x, ex.answer, ex.tolerance));
+          }}
+        >
+          <input
+            inputMode="decimal"
+            value={val}
+            onChange={(e) => {
+              setVal(e.target.value);
+              setState("idle");
+            }}
+            placeholder="resultado"
+            className="h-10 w-32 rounded-md border bg-background px-2 font-mono"
+          />
+          <span className="text-sm text-muted-foreground">
+            <Linha text={ex.unit} />
+          </span>
+          <Button type="submit" size="sm" disabled={!val.trim()}>
+            Conferir
+          </Button>
+          {state === "ok" && <CheckCircle2 className="size-5 text-ok" />}
+          {state === "bad" && <XCircle className="size-5 text-bad" />}
+        </form>
+      )}
+      {state === "bad" && <p className="text-xs text-bad">Ainda não. {opcoes ? "Refaça a conta e marque outra" : "Confira unidades e sinais"}{ex.hint && !hint ? ", ou peça uma dica" : ""}.</p>}
       <div className="flex flex-wrap gap-2">
         {ex.hint && !hint && state !== "ok" && (
           <Button size="sm" variant="ghost" onClick={() => setHint(true)}>

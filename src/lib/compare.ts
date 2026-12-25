@@ -18,9 +18,12 @@ export function close(a: Json | undefined, b: Json, tol: number): boolean {
   return a === b;
 }
 
-/** Aceita "1,5" e "1.5" e notação científica "1,2e-3". */
+/** Aceita "1,5" e "1.5", notação científica "1,2e-3" e fração "4/3". Campo vazio ou texto dá NaN. */
 export function parseNum(s: string): number {
-  return Number(s.trim().replace(/\s/g, "").replace(",", "."));
+  const partes = s.replace(/\s/g, "").replace(/−/g, "-").split("/");
+  const [a, b] = partes.map((p) => (p ? Number(p.replace(",", ".")) : NaN));
+  if (partes.length === 1) return a;
+  return partes.length === 2 && b !== 0 ? a / b : NaN;
 }
 
 export function fmt(n: number, digits = 3): string {

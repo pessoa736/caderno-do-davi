@@ -311,12 +311,12 @@ O modelo mais completo é o de **bandas**: os orbitais de muitos átomos formam 
       id: "solidos-liquidos-q4",
       kind: "num",
       nivel: 2,
-      prompt: "Qual é a eficiência de empacotamento da rede cúbica de corpo centrado, em %?",
-      answer: 68,
+      prompt: "Qual é a eficiência de empacotamento da rede cúbica de corpo centrado?",
+      answer: 0.680175,
+      alternativas: ["π√3/8", "π√2/6", "π/6", "π√3/16"],
       tolerance: 0.01,
-      unit: "%",
       explanation:
-        "Z = 2 e a√3 = 4r: 2 · (4/3)πr³ / (4r/√3)³ = π√3/8 = 0,680, ou 68 %. A CS tem 52 % e a CFC 74 %.",
+        "Z = 2 e a√3 = 4r: 2 · (4/3)πr³ / (4r/√3)³ = π√3/8, ou 68 %. A CS tem π/6, 52 %, e a CFC, π√2/6, 74 %. Contar um átomo só por célula dá π√3/16.",
     },
     {
       id: "solidos-liquidos-q6",

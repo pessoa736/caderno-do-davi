@@ -297,10 +297,11 @@ Depois compare a barra do perfil com a do retângulo de mesma área e mesma altu
       kind: "num",
       nivel: 3,
       prompt: `Qual o raio de giração k_x do retângulo de 6 × 10 cm (altura de 10 cm), em relação ao eixo horizontal centroidal?`,
-      answer: 2.887,
+      answer: 2.88675,
+      alternativas: ["5√3/3", "10√3/3", "√3", "5"],
       tolerance: 0.01,
       unit: "cm",
-      explanation: `k = √(Ī/A) = √(500/60) = 2,89 cm, que é h/√12. Responder 5 cm (h/2) confunde o raio de giração com a posição da fibra mais afastada.`,
+      explanation: "k = √(Ī/A) = √(500/60) = h/√12 = 5√3/3 cm (≈ 2,9 cm). Responder 5 cm (h/2) confunde o raio de giração com a posição da fibra mais afastada. √3 cm usa a largura no lugar da altura, e 10√3/3 cm é em relação à base, não ao centroide.",
     },
     {
       id: "momento-inercia-q8",
@@ -340,11 +341,12 @@ Depois compare a barra do perfil com a do retângulo de mesma área e mesma altu
       kind: "num",
       nivel: 5,
       prompt: "De uma tora de 20 cm de diâmetro corta-se uma viga retangular. Que altura h dá o maior momento de inércia Ī = bh³/12?",
-      answer: 17.32,
+      answer: 17.3205,
+      alternativas: ["10√3", "10√2", "20√6/3", "10"],
       unit: "cm",
       tolerance: 0.003,
       explanation:
-        "b² + h² = 20², então b = √(400 − h²). Maximizar b²·h⁶ = (400 − h²)·h⁶: com u = h², 1200u² − 4u³ = 0 e u = 300. h = √300 ≈ 17,3 cm e b = 10 cm. O quadrado inscrito (14,1 cm) tem mais área e menos inércia: vale trocar largura por altura.",
+        "b² + h² = 20², então b = √(400 − h²). Maximizar b²·h⁶ = (400 − h²)·h⁶: com u = h², 1200u² − 4u³ = 0 e u = 300. h = √300 = 10√3 cm (≈ 17,3 cm) e b = 10 cm. O quadrado inscrito, de lado 10√2 cm, tem mais área e menos inércia: vale trocar largura por altura. Já 20√6/3 cm maximiza bh², que é outra conta.",
     },
     {
       id: "momento-inercia-q12",

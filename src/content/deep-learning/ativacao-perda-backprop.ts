@@ -222,12 +222,12 @@ Otimizadores como **momentum** e **Adam** ajustam o passo usando a história dos
       kind: "num",
       nivel: 2,
       prompt:
-        "Entropia cruzada binária com y = 1 e ŷ = 0,8. Dê L em unidades de 10⁻² (se L = 0,05, digite 5).",
-      answer: 22.31,
+        "Entropia cruzada binária com y = 1 e ŷ = 0,8. Quanto vale a perda L?",
+      answer: 0.223144,
+      alternativas: ["−ln 0,8", "−ln 0,2", "ln 0,8", "0,04"],
       tolerance: 0.005,
-      unit: "× 10⁻²",
       explanation:
-        "L = −ln 0,8 ≈ 0,2231 → 22,31. Quem usa log na base 10 obtém 0,0969. Quem calcula (1 − 0,8)² = 0,04 usou o MSE.",
+        "Com y = 1 só sobra um termo: L = −ln ŷ = −ln 0,8 (≈ 0,22). −ln 0,2 seria a perda com y = 0, e 0,04 = (1 − 0,8)² é o erro quadrático. A perda nunca é negativa, e ln 0,8 é.",
     },
     {
       id: "ativacao-perda-backprop-q4",
@@ -249,12 +249,12 @@ Otimizadores como **momentum** e **Adam** ajustam o passo usando a história dos
       kind: "num",
       nivel: 2,
       prompt:
-        "Softmax de z = (2, 1, 0): qual é a probabilidade da primeira classe? Dê em unidades de 10⁻² (se fosse 0,05, digite 5).",
-      answer: 66.52,
+        "Softmax de z = (2, 1, 0): qual é a probabilidade da primeira classe?",
+      answer: 0.665241,
+      alternativas: ["e²/(e² + e + 1)", "e/(e + 1)", "2/3", "1/(1 + e⁻²)"],
       tolerance: 0.005,
-      unit: "× 10⁻²",
       explanation:
-        "e² / (e² + e¹ + e⁰) = 7,389 / 11,107 ≈ 0,6652 → 66,52. Quem divide os escores, 2/(2 + 1 + 0) = 0,667, chega perto só por coincidência, porque normalizou sem exponencial. Com z = (4, 2, 0), por exemplo, a softmax dá 0,867 e a divisão simples continua dando 0,667.",
+        "e²/(e² + e¹ + e⁰) = e²/(e² + e + 1) (≈ 0,665). Quem divide os escores, 2/(2 + 1 + 0) = 2/3, chega perto só por coincidência, porque normalizou sem exponencial. Com z = (4, 2, 0), por exemplo, a softmax dá 0,867 e a divisão simples continua dando 2/3. Esquecer que e⁰ = 1 dá e/(e + 1).",
     },
     {
       id: "ativacao-perda-backprop-q7",
@@ -275,11 +275,12 @@ Otimizadores como **momentum** e **Adam** ajustam o passo usando a história dos
       id: "ativacao-perda-backprop-q8",
       kind: "num",
       nivel: 3,
-      prompt: "Uma saída sigmoide com entropia cruzada tem z = −4 e alvo y = 1. Quanto vale ∂L/∂z, com sinal?",
-      answer: -0.982,
+      prompt: "Uma saída sigmoide com entropia cruzada tem z = −4 e alvo y = 1. Quanto vale ∂L/∂z?",
+      answer: -0.982014,
+      alternativas: ["−1/(1 + e⁻⁴)", "−1/(1 + e⁴)", "1/(1 + e⁴)", "1/(1 + e⁻⁴)"],
       tolerance: 0.002,
       explanation:
-        "Com sigmoide e entropia cruzada, ∂L/∂z = ŷ − y. ŷ = σ(−4) = 0,018, e o gradiente é −0,982. A previsão está confiante e errada, e o gradiente é quase o maior possível: é quando mais se precisa dele.",
+        "Com sigmoide e entropia cruzada, ∂L/∂z = ŷ − y. ŷ = σ(−4) = 1/(1 + e⁴) (≈ 0,018), e o gradiente é ŷ − 1 = −1/(1 + e⁻⁴) (≈ −0,98). A previsão está confiante e errada, e o gradiente é quase o maior possível: é quando mais se precisa dele.",
     },
     {
       id: "ativacao-perda-backprop-q9",
@@ -301,11 +302,12 @@ Otimizadores como **momentum** e **Adam** ajustam o passo usando a história dos
       kind: "num",
       nivel: 4,
       prompt: "No mesmo caso (z = −4, y = 1), troque a perda por ½(ŷ − y)². Quantas vezes o gradiente ∂L/∂z fica menor que o da entropia cruzada?",
-      answer: 56.6,
+      answer: 56.6165,
+      alternativas: ["e⁴ + 2 + e⁻⁴", "e⁴ + 1", "e⁴", "4"],
       unit: "vezes",
       tolerance: 0.01,
       explanation:
-        "Com a MSE aparece mais um fator: (ŷ − y)·ŷ(1 − ŷ). A razão é 1/[ŷ(1 − ŷ)] = 1/(0,018 × 0,982) ≈ 56,6. O neurônio está muito errado e quase não aprende, porque a sigmoide saturou. Na entropia cruzada esse fator se cancela, e é por isso que ela é a perda da classificação.",
+        "Com a MSE aparece mais um fator: (ŷ − y)·ŷ(1 − ŷ). A razão é 1/[ŷ(1 − ŷ)] = (1 + e⁴)(1 + e⁻⁴) = e⁴ + 2 + e⁻⁴ (≈ 57). O neurônio está muito errado e quase não aprende, porque a sigmoide saturou. Na entropia cruzada esse fator se cancela, e é por isso que ela é a perda da classificação. A razão só seria 4 em z = 0, onde a derivada da sigmoide é máxima.",
     },
     {
       id: "ativacao-perda-backprop-q11",

@@ -213,10 +213,11 @@ Isso dá um sistema linear 3×3 nas trações. Resolva por substituição, Crame
       kind: "num",
       nivel: 1,
       prompt: `Uma caixa de 200 N é sustentada por dois cabos simétricos, cada um a 45° da horizontal. Qual a tração em cada cabo?`,
-      answer: 141.42,
+      answer: 141.421,
+      alternativas: ["100√2", "100", "50√2", "200√2"],
       tolerance: 0.01,
       unit: "N",
-      explanation: `2·T·sen 45° = 200 ⇒ T = 200/(2·0,7071) ≈ 141,4 N. Responder 100 N é dividir o peso sem considerar o ângulo. Note que a soma das trações (282,8 N) é maior que o peso: parte delas se cancela na horizontal.`,
+      explanation: "2·T·sen 45° = 200 ⇒ T = 100/sen 45° = 100√2 N (≈ 141 N). Responder 100 N é dividir o peso sem considerar o ângulo, e 50√2 N é multiplicar pelo seno em vez de dividir. Note que a soma das trações, 200√2 N, é maior que o peso: parte delas se cancela na horizontal.",
     },
     {
       id: "equilibrio-particula-q3",
@@ -315,11 +316,12 @@ Isso dá um sistema linear 3×3 nas trações. Resolva por substituição, Crame
       kind: "num",
       nivel: 4,
       prompt: "Um bloco de 100 N está num plano inclinado liso de 30°, seguro por um cabo HORIZONTAL. Qual é a tração no cabo?",
-      answer: 57.74,
+      answer: 57.735,
+      alternativas: ["100√3/3", "200√3/3", "100√3", "50"],
       unit: "N",
       tolerance: 0.003,
       explanation:
-        "Ao longo do plano: T·cos 30° = 100·sen 30°, e T = 100·tan 30° = 57,7 N. A normal vale 100/cos 30° = 115,5 N, maior que o peso, porque também segura a tração. Com o cabo paralelo ao plano seriam 50 N: esse é o valor de quem não viu para onde o cabo aponta.",
+        "Ao longo do plano: T·cos 30° = 100·sen 30°, e T = 100·tan 30° = 100√3/3 N (≈ 58 N). A normal vale 100/cos 30° = 200√3/3 N, maior que o peso, porque também segura a tração. Com o cabo paralelo ao plano seriam 50 N: esse é o valor de quem não viu para onde o cabo aponta.",
     },
     {
       id: "equilibrio-particula-q11",

@@ -232,12 +232,12 @@ Para **usar**, há dois caminhos. Por **API**, o texto vai para o servidor de qu
       id: "transformer-e-atencao-q3",
       kind: "num",
       nivel: 2,
-      prompt: "Escores de uma consulta: (1, 0, −1). Qual é o peso do primeiro token depois da softmax? Dê em porcentagem.",
-      answer: 66.52,
+      prompt: "Escores de uma consulta: (1, 0, −1). Qual é o peso do primeiro token depois da softmax?",
+      answer: 0.665241,
+      alternativas: ["e/(e + 1 + e⁻¹)", "e/(e + 1)", "e/(e + 2)", "1/3"],
       tolerance: 0.005,
-      unit: "%",
       explanation:
-        "e¹/(e¹ + e⁰ + e⁻¹) = 2,718/4,086 ≈ 0,6652 → 66,52 %. Quem normaliza sem exponencial não consegue, porque a soma dos escores é zero. Quem esquece o e⁻¹ obtém 73,1 %.",
+        "e¹/(e¹ + e⁰ + e⁻¹) = e/(e + 1 + e⁻¹), 67 %. Quem normaliza sem exponencial não consegue, porque a soma dos escores é zero. Quem esquece o e⁻¹ obtém e/(e + 1), 73 %.",
     },
     {
       id: "transformer-e-atencao-q4",
@@ -270,10 +270,11 @@ Para **usar**, há dois caminhos. Por **API**, o texto vai para o servidor de qu
       nivel: 3,
       prompt:
         "Quantos parâmetros tem uma camada de atenção com d_model = 512, contando W_Q, W_K, W_V e W_O, todas 512 × 512 e com viés?",
-      answer: 1050624,
+      answer: 1050620,
+      alternativas: ["4·(512² + 512)", "3·(512² + 512)", "4·512² + 512", "4·512²"],
       tolerance: 0.0001,
       explanation:
-        "4·(512² + 512) = 4·262 656 = 1 050 624. O número de cabeças não entra: com 8 cabeças, cada uma usa uma fatia de 64 colunas das mesmas matrizes. Quem conta só três matrizes esquece a W_O, que mistura as cabeças, e chega a 787 968.",
+        "São quatro matrizes de 512 × 512, cada uma com 512 vieses: 4·(512² + 512) = 1 050 624. O número de cabeças não entra: com 8 cabeças, cada uma usa uma fatia de 64 colunas das mesmas matrizes. Quem conta só três matrizes esquece a W_O, que mistura as cabeças.",
     },
     {
       id: "transformer-e-atencao-q7",

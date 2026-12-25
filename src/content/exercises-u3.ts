@@ -916,12 +916,13 @@ export const exercisesU3: Record<string, Exercise[]> = {
     {
       id: "ex-sl-5",
       level: 2,
-      statement: "Que porcentagem do volume de uma célula cúbica simples fica vazia?",
-      answer: 47.64,
-      unit: "%",
+      statement: "Que fração do volume de uma célula cúbica simples fica vazia?",
+      answer: 0.476401,
+      alternativas: ["1 − π/6", "π/6", "1 − π√3/8", "1 − π√2/6"],
+      unit: "",
       tolerance: 0.005,
       hint: "Empacotamento = Z · (4/3)πr³ / a³, com Z = 1 e a = 2r.",
-      solution: ["Ocupado: (4/3)πr³ / (2r)³ = π/6 = 0,5236 = 52,36 %", "Vazio: 100 − 52,36 = **47,6 %**"],
+      solution: ["Ocupado: (4/3)πr³ / (2r)³ = π/6", "Vazio: **1 − π/6** (≈ 48 %)"],
     },
     {
       id: "ex-sl-6",

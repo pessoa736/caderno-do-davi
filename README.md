@@ -28,7 +28,7 @@ Cada tópico é uma página com abas, na mesma ordem em todas as matérias:
 - **Ler** — pergunta-gatilho antes da teoria (efeito de pré-teste), **mapa mental** interativo (SVG, colapsável, rola no celular), teoria curta, exemplos resolvidos passo a passo + erros comuns.
 - **Simular** — simulação com tarefa prever–observar–explicar.
 - **Quiz** — feedback explicativo; alimenta a **revisão espaçada** (Leitner, localStorage).
-- **Exercícios** — papel e lápis: resolve, digita o número, confere; a resolução abre por etapas.
+- **Exercícios** — papel e lápis: resolve, digita o número ou marca o valor exato (15π/2, e³, √2/4), confere; a resolução abre por etapas.
 - **Curiosidades** — aplicações reais e curiosidades.
 - **Lua** (opcional) — o **Lua Lab**: a conta vira algoritmo. Monta o programa tocando em blocos (alguns são armadilhas), lê a ideia em pseudocódigo ou escreve no editor. Programar é uma sub-categoria, não o modelo do site.
 
@@ -96,12 +96,13 @@ Tudo acontece no navegador, sem servidor. Cada problema vai para a página com 1
 ```
 src/content/types.ts          esquema de conteúdo (leia antes de escrever conteúdo)
 src/content/<materia>/*.ts    um arquivo por tópico
-src/content/exercises.ts      exercícios de papel e lápis, por tópico (resposta numérica + resolução)
+src/content/exercises.ts      exercícios de papel e lápis, por tópico (resposta numérica ou exata + resolução)
 src/content/problems/*.ts     problemas, com o gabarito (`reference`) que gera os casos no build
 src/content/problems/lua.ts   versão Lua de cada problema: blocos, armadilhas, pseudocódigo, dicas
 src/components/sims/*.tsx     simulações (cada uma é um chunk carregado sob demanda)
 src/components/topic/*        abas, hook, mapa mental, exemplo resolvido, quiz, exercício
 src/components/playground/*   Lua Lab (blocos / ideia / editor)
+src/lib/exato.ts              lê "15π/2" ou "ln(3/2)", calcula e desenha: as respostas de marcar com valor exato
 src/lib/progress.ts           repetição espaçada / progresso
 src/lib/lua-harness.ts        executa Lua (fengari) contra os casos; usado pelo worker e pelo `npm test`
 src/lib/runner.ts             roda o harness num Web Worker com dois relógios (carga / execução)
@@ -116,7 +117,7 @@ scripts/e2e/                  E2E no celular (npm run e2e)
 
 1. Crie `src/content/<materia>/<slug>.ts` exportando `topic: Topic`.
 2. Registre no `index.ts` da matéria.
-3. Exercícios do tópico em `src/content/exercises.ts` (chave `"<materia>/<slug>"`).
+3. Exercícios do tópico em `src/content/exercises.ts` (chave `"<materia>/<slug>"`). Se a conta dá múltiplo de π ou de e, raiz, ln, fração que não acaba ou número comprido, use `alternativas` com o valor exato simplificado, a certa primeiro; número digitado fica para resposta curta ou medida. O `npm test` lê cada alternativa, confere o valor e exige que a conta seja refeita em `scripts/check-content.ts`.
 4. Problema com versão Lua: adicione em `src/content/problems/<materia>.ts` (com `reference` e testes ocultos), liste o id em `topic.problemIds` e crie a entrada em `src/content/problems/lua.ts`. Problema sem entrada em `lua.ts` não aparece na interface.
 5. (Opcional) nova simulação: componente em `src/components/sims/`, id em `SimulationId` e no `slot.tsx`.
 6. `npm test && npm run typecheck && npm run build && npm run e2e`.

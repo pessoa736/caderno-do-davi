@@ -18,30 +18,32 @@ export default function PesosDesenvolvimento() {
 
   return (
     <div className="space-y-3">
-      <table className="w-full text-xs">
-        <caption className="pb-1 text-left text-muted-foreground">Dados fictícios</caption>
-        <thead>
-          <tr className="text-muted-foreground">
-            <th className="text-left font-normal" />
-            {dimensoes.map((d) => (
-              <th key={d.id} className="px-1 text-right font-normal">
-                {d.nome.split(" ")[0]}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="font-mono">
-          {regioes.map((r) => (
-            <tr key={r.id}>
-              <td>{r.nome}</td>
-              <td className="px-1 text-right">{r.renda.toLocaleString("pt-BR")}</td>
-              <td className="px-1 text-right">{r.vida}</td>
-              <td className="px-1 text-right">{r.escola}%</td>
-              <td className="px-1 text-right">{r.voz}</td>
+      <div className="overflow-x-auto">
+        <table className="w-full text-xs">
+          <caption className="pb-1 text-left text-muted-foreground">Dados fictícios</caption>
+          <thead>
+            <tr className="text-muted-foreground">
+              <th className="text-left font-normal" />
+              {dimensoes.map((d) => (
+                <th key={d.id} className="px-1 text-right font-normal">
+                  {d.nome.split(" ")[0]}
+                </th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="font-mono">
+            {regioes.map((r) => (
+              <tr key={r.id}>
+                <td>{r.nome}</td>
+                <td className="px-1 text-right">{r.renda.toLocaleString("pt-BR")}</td>
+                <td className="px-1 text-right">{r.vida}</td>
+                <td className="px-1 text-right">{r.escola}%</td>
+                <td className="px-1 text-right">{r.voz}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <div className="grid gap-2 sm:grid-cols-2">
         {dimensoes.map((d) => (
           <Knob key={d.id} label={`peso: ${d.nome}`} value={p[d.id]} set={set(d.id)} min={0} max={5} step={1} />

@@ -147,7 +147,7 @@ function paginasDoTopico(s: Subject, t: Topic, n: number, unidade: number, parte
             "exercicios",
             <>
               <Titulo sobre={t.title}>Exercícios</Titulo>
-              <p className="text-sm text-muted-foreground">Resolva no caderno, digite o resultado e confira. A resolução abre passo a passo.</p>
+              <p className="text-sm text-muted-foreground">Resolva no caderno e confira: digite o número ou marque o valor exato. A resolução abre passo a passo.</p>
               {exs.map((ex, k) => (
                 <ExerciseCard key={ex.id} ex={ex} n={k + 1} />
               ))}

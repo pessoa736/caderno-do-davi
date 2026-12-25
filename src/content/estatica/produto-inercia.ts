@@ -251,10 +251,11 @@ Depois gire os eixos com θ e observe o círculo de Mohr: girar os eixos de θ g
       kind: "num",
       nivel: 2,
       prompt: `Uma seção tem I_x = 80 cm⁴, I_y = 20 cm⁴ e I_xy = 30 cm⁴. Qual o momento de inércia máximo (principal)?`,
-      answer: 92.43,
+      answer: 92.4264,
+      alternativas: ["50 + 30√2", "50 + 30√5", "50 − 30√2", "80"],
       tolerance: 0.01,
       unit: "cm⁴",
-      explanation: `I_máx = (80 + 20)/2 + √[((80 − 20)/2)² + 30²] = 50 + √1800 = 50 + 42,43 = 92,43 cm⁴. Esquecer o I_xy dentro da raiz dá 50 + 30 = 80 (o próprio I_x); esquecer o /2 da diferença dá 50 + √(60² + 30²) = 117.`,
+      explanation: "I_máx = (80 + 20)/2 + √[((80 − 20)/2)² + 30²] = 50 + √1800 = 50 + 30√2 cm⁴ (≈ 92 cm⁴). Esquecer o I_xy dentro da raiz dá 80, o próprio I_x. Esquecer o /2 da diferença dá 50 + 30√5. Com o sinal de menos na raiz sai o mínimo.",
     },
     {
       id: "produto-inercia-q6",
@@ -318,11 +319,12 @@ Depois gire os eixos com θ e observe o círculo de Mohr: girar os eixos de θ g
       kind: "num",
       nivel: 5,
       prompt: "Uma seção tem momentos principais de 900 e 100 cm⁴. Num par de eixos girado, I_x = 700 cm⁴. Quanto vale |I_xy| nesses eixos?",
-      answer: 346.4,
+      answer: 346.41,
+      alternativas: ["200√3", "200√5", "200", "400"],
       unit: "cm⁴",
       tolerance: 0.003,
       explanation:
-        "Círculo de Mohr: centro em 500 e raio 400. O ponto tem abscissa 700, a 200 do centro, e |I_xy| = √(400² − 200²) = 346,4 cm⁴. Outro caminho é o invariante I_x·I_y − I_xy² = I₁·I₂, com I_y = 300: 210 000 − 90 000 = 120 000, e a raiz é a mesma.",
+        "Círculo de Mohr: centro em 500 e raio 400. O ponto tem abscissa 700, a 200 do centro, e |I_xy| = √(400² − 200²) = √120 000 = 200√3 cm⁴ (≈ 346 cm⁴). Outro caminho é o invariante I_x·I_y − I_xy² = I₁·I₂, com I_y = 300: 210 000 − 90 000 = 120 000, e a raiz é a mesma.",
     },
     {
       id: "produto-inercia-q12",

@@ -1,4 +1,4 @@
-// Exercícios "de papel e lápis": resolve no caderno, digita o número, confere com a resolução.
+// Exercícios "de papel e lápis": resolve no caderno, digita o número ou marca o valor exato, confere com a resolução.
 // Mais longos que o quiz. Entram na fila da Revisão pela primeira resposta; lá, só aparecem se a pessoa pedir.
 import type { Md, Nivel } from "./types.ts";
 import { exercisesU3 } from "./exercises-u3.ts";
@@ -13,6 +13,7 @@ export interface Exercise {
   level: Nivel; // 1 a 5, ver NOME_NIVEL
   statement: Md;
   answer: number;
+  alternativas?: string[]; // valor exato de marcar, a certa primeiro: mesma regra do quiz, ver types.ts
   unit: string;
   tolerance: number; // relativa
   hint?: Md;
@@ -220,14 +221,15 @@ const exercisesBase: Record<string, Exercise[]> = {
       level: 3,
       statement:
         "O íon nitrato, NO₃⁻, tem três formas de ressonância equivalentes, cada uma com 1 ligação N=O e 2 ligações N–O. Qual é a ordem de cada ligação N–O?",
-      answer: 1.3333,
-      unit: "(ordem)",
+      answer: 1.33333,
+      alternativas: ["4/3", "3/2", "5/3", "2"],
+      unit: "",
       tolerance: 0.005,
       hint: "Divida o total de pares ligantes pelas 3 ligações.",
       solution: [
         "Pares ligantes: 2 da dupla + 1 + 1 das simples = 4",
         "As 3 ligações são iguais na média das formas de ressonância",
-        "Ordem: 4/3 ≈ **1,33**",
+        "Ordem: **4/3** (≈ 1,33), entre a simples e a dupla",
       ],
     },
     {
@@ -463,14 +465,15 @@ const exercisesBase: Record<string, Exercise[]> = {
       level: 4,
       statement:
         "Um balão A, de 2,00 L, tem N₂ a 3,00 atm, e um balão B, de 3,00 L, tem O₂ a 1,00 atm, os dois a 25 °C. Abre-se a torneira entre eles. Qual é a fração molar do O₂ na mistura?",
-      answer: 0.3333,
-      unit: "(fração)",
+      answer: 0.333333,
+      alternativas: ["1/3", "2/3", "1/4", "3/5"],
+      unit: "",
       tolerance: 0.003,
       hint: "A temperatura constante, n é proporcional a P·V.",
       solution: [
         "n(N₂) ∝ 3,00 × 2,00 = 6,00 e n(O₂) ∝ 1,00 × 3,00 = 3,00",
-        "x(O₂) = 3,00/9,00 = **0,333**",
-        "A pressão final é 9,00/5,00 = 1,80 atm, e a parcial do O₂, 0,60 atm.",
+        "x(O₂) = 3,00/9,00 = **1/3**",
+        "Olhar só as pressões dá 1/4, e só os volumes, 3/5. A pressão final é 9,00/5,00 = 1,80 atm, e a parcial do O₂, 0,60 atm.",
       ],
     },
     {
@@ -495,19 +498,21 @@ const exercisesBase: Record<string, Exercise[]> = {
       id: "ex-vet-1",
       level: 1,
       statement: "Uma força de 250 N faz 210° com o eixo +x (anti-horário). Qual a componente Fx (com sinal)?",
-      answer: -216.5,
+      answer: -216.506,
+      alternativas: ["−125√3", "125√3", "−125", "−125√2"],
       unit: "N",
       tolerance: 0.01,
-      solution: ["Fx = F·cos θ = 250 · cos 210°", "cos 210° = −cos 30° = −0,866", "Fx ≈ **−216,5 N** (aponta para −x, como o desenho indica: 3º quadrante)"],
+      solution: ["Fx = F·cos θ = 250 · cos 210°", "cos 210° = −cos 30° = −√3/2", "Fx = **−125√3 N** (≈ −217 N): aponta para −x, como o desenho indica, no 3º quadrante. −125 N é a componente Fy."],
     },
     {
       id: "ex-vet-2",
       level: 2,
       statement: "F₁ = 600 N a 30° e F₂ = 400 N a 150° (ambos a partir de +x). Qual o módulo da resultante?",
-      answer: 529.2,
+      answer: 529.15,
+      alternativas: ["200√7", "1000", "200√13", "200√19"],
       unit: "N",
       tolerance: 0.01,
-      solution: ["ΣFx = 600·cos30° + 400·cos150° = 519,6 − 346,4 = 173,2 N", "ΣFy = 600·sen30° + 400·sen150° = 300 + 200 = 500 N", "|R| = √(173,2² + 500²) ≈ **529 N** (bem menos que 600 + 400)"],
+      solution: ["ΣFx = 600·cos30° + 400·cos150° = 300√3 − 200√3 = 100√3 N", "ΣFy = 600·sen30° + 400·sen150° = 300 + 200 = 500 N", "|R| = √(30 000 + 250 000) = √280 000 = **200√7 N** (≈ 529 N, bem menos que 600 + 400)"],
     },
     {
       id: "ex-vet-3",
@@ -769,10 +774,11 @@ const exercisesBase: Record<string, Exercise[]> = {
       id: "ex-mom-2",
       level: 1,
       statement: "Mesma chave, mas a força de 150 N agora faz 60° com o cabo. Qual o momento?",
-      answer: 51.96,
+      answer: 51.9615,
+      alternativas: ["30√3", "40√3", "60", "30"],
       unit: "N·m",
       tolerance: 0.01,
-      solution: ["Só a componente perpendicular gira: F⊥ = F·sen 60°", "M = 150 × 0,40 × 0,866 ≈ **52,0 N·m** (perdeu 13 %)"],
+      solution: ["Só a componente perpendicular gira: F⊥ = F·sen 60°", "M = 150 × 0,40 × √3/2 = **30√3 N·m** (≈ 52 N·m)", "É 13 % menos que os 60 N·m da força perpendicular ao cabo."],
     },
     {
       id: "ex-mom-3",
@@ -1005,11 +1011,12 @@ const exercisesBase: Record<string, Exercise[]> = {
       id: "ex-cen-1",
       level: 1,
       statement: "Uma chapa tem a forma de um semicírculo de raio 20 cm. A que distância do diâmetro fica o centroide?",
-      answer: 8.4883,
+      answer: 8.48826,
+      alternativas: ["80/(3π)", "40/π", "40/(3π)", "10"],
       unit: "cm",
       tolerance: 0.01,
       hint: "Forma básica: o centroide do semicírculo fica a 4r/(3π) do diâmetro.",
-      solution: ["d = 4r/(3π) = 4·20/(3π) = 80/9,425", "d ≈ **8,49 cm** (0,424·r: menos da metade do raio)"],
+      solution: ["d = 4r/(3π) = 4·20/(3π)", "d = **80/(3π) cm** (≈ 8,5 cm, ou 0,424·r: menos da metade do raio)"],
     },
     {
       id: "ex-cen-2",
@@ -1108,14 +1115,15 @@ const exercisesBase: Record<string, Exercise[]> = {
       level: 4,
       statement:
         "Um arco semicircular espesso tem raio externo de 10 cm e raio interno de 6 cm. A que distância do diâmetro fica o centroide?",
-      answer: 5.199,
+      answer: 5.19906,
+      alternativas: ["49/(3π)", "16/π", "40/(3π)", "16/(3π)"],
       unit: "cm",
       tolerance: 0.003,
       hint: "Semicírculo grande menos o pequeno, pela tabela com área negativa.",
       solution: [
-        "Momento estático: (2/3)·(10³ − 6³) = (2/3)·784 = 522,7 cm³",
-        "Área: (π/2)·(10² − 6²) = 32π = 100,5 cm²",
-        "y_C = 522,7/100,5 ≈ **5,20 cm**: fica fora do material, no vão do arco.",
+        "Momento estático: (2/3)·(10³ − 6³) = 1568/3 cm³",
+        "Área: (π/2)·(10² − 6²) = 32π cm²",
+        "y_C = 1568/(96π) = **49/(3π) cm** (≈ 5,2 cm): fica fora do material, no vão do arco.",
       ],
     },
     {
@@ -1125,7 +1133,7 @@ const exercisesBase: Record<string, Exercise[]> = {
         "Uma placa de 20 × 10 cm leva um furo circular de raio 3 cm, com centro na linha média horizontal. A que distância do lado esquerdo deve ficar o centro do furo para o centroide passar a x = 9,5 cm?",
       answer: 13.04,
       unit: "cm",
-      tolerance: 0.003,
+      tolerance: 0.005,
       hint: "A equação dos momentos estáticos vale nos dois sentidos: a incógnita agora é a posição do furo.",
       solution: [
         "Placa cheia: A = 200 cm², Q = 2000 cm³. Furo: 9π = 28,27 cm²",
@@ -1226,7 +1234,7 @@ const exercisesBase: Record<string, Exercise[]> = {
         "As alturas de uma chapa, medidas a cada 1 m, são 0; 2,0; 3,0; 3,5; 3,0 m (borda de baixo reta). Qual a área pela regra de Simpson?",
       answer: 10.333,
       unit: "m²",
-      tolerance: 0.002,
+      tolerance: 0.005,
       hint: "A ≈ (Δx/3)·(h₀ + 4h₁ + 2h₂ + 4h₃ + h₄).",
       solution: [
         "Pesos 1, 4, 2, 4, 1: 0 + 8 + 6 + 14 + 3 = 31",
@@ -1314,21 +1322,23 @@ const exercisesBase: Record<string, Exercise[]> = {
       id: "ex-ine-5",
       level: 1,
       statement: "Qual o momento de inércia de uma seção circular de **diâmetro** 10 cm em relação a um eixo que passa pelo centro?",
-      answer: 490.87,
+      answer: 490.874,
+      alternativas: ["625π/4", "2500π", "625π/2", "625π/64"],
       unit: "cm⁴",
       tolerance: 0.01,
       hint: "Confira se o dado é raio ou diâmetro.",
-      solution: ["O enunciado deu o diâmetro: r = 5 cm", "I = π·r⁴/4 = π·625/4 ≈ **491 cm⁴**", "Usar r = 10 daria 16 vezes mais"],
+      solution: ["O enunciado deu o diâmetro: r = 5 cm", "I = π·r⁴/4 = **625π/4 cm⁴** (≈ 491 cm⁴)", "Usar r = 10 daria 2500π, 16 vezes mais"],
     },
     {
       id: "ex-ine-6",
       level: 2,
       statement: "Qual o raio de giração de um retângulo de 4 cm de base e 12 cm de altura em relação ao eixo centroidal horizontal?",
       answer: 3.4641,
+      alternativas: ["2√3", "4√3", "2√3/3", "6"],
       unit: "cm",
       tolerance: 0.01,
       hint: "k = √(I/A).",
-      solution: ["Ī_x = 4·12³/12 = 576 cm⁴; A = 48 cm²", "k_x = √(Ī_x/A) = √12", "k_x ≈ **3,46 cm**"],
+      solution: ["Ī_x = 4·12³/12 = 576 cm⁴; A = 48 cm²", "k_x = √(Ī_x/A) = √12", "k_x = **2√3 cm** (≈ 3,5 cm)"],
     },
     {
       id: "ex-ine-7",
@@ -1365,15 +1375,16 @@ const exercisesBase: Record<string, Exercise[]> = {
       level: 4,
       statement:
         "Duas barras redondas de 4 cm de diâmetro são ligadas por chapas finas, com os centros a 12 cm um do outro na vertical. Desprezando as chapas, qual o Ī do conjunto em relação ao eixo horizontal que passa pelo meio?",
-      answer: 929.9,
+      answer: 929.911,
+      alternativas: ["296π", "288π", "1160π", "8π"],
       unit: "cm⁴",
       tolerance: 0.003,
       hint: "Steiner para cada barra, com d = 6 cm.",
       solution: [
-        "Uma barra: π·2⁴/4 = 12,57 cm⁴; área 4π = 12,57 cm²",
-        "Steiner: 12,57 + 12,57 × 6² = 464,96 cm⁴",
-        "As duas: **929,9 cm⁴**",
-        "O Ī próprio das barras é menos de 3 % do total: quase tudo vem da distância. É a ideia da treliça.",
+        "Uma barra: π·2⁴/4 = 4π cm⁴; área 4π cm²",
+        "Steiner: 4π + 4π·6² = 148π cm⁴",
+        "As duas: **296π cm⁴** (≈ 930 cm⁴)",
+        "O Ī próprio das barras, 8π, é menos de 3 % do total: quase tudo vem da distância. É a ideia da treliça.",
       ],
     },
     {
@@ -1487,11 +1498,12 @@ const exercisesBase: Record<string, Exercise[]> = {
       id: "ex-pi-9",
       level: 4,
       statement: "Para a mesma seção (I_x = 800, I_y = 400, I_xy = −200 cm⁴), qual o momento de inércia máximo?",
-      answer: 882.84,
+      answer: 882.843,
+      alternativas: ["600 + 200√2", "600 + 200√5", "600 − 200√2", "800"],
       unit: "cm⁴",
       tolerance: 0.01,
       hint: "Centro + raio do círculo de Mohr.",
-      solution: ["Centro do círculo de Mohr: (800 + 400)/2 = 600", "Raio: √(((800 − 400)/2)² + (−200)²) = √80 000 = 282,84", "I_máx = 600 + 282,84 ≈ **882,8 cm⁴** (e I_mín = 317,2)"],
+      solution: ["Centro do círculo de Mohr: (800 + 400)/2 = 600", "Raio: √(((800 − 400)/2)² + (−200)²) = √80 000 = 200√2", "I_máx = **600 + 200√2 cm⁴** (≈ 883 cm⁴). O mínimo é 600 − 200√2."],
     },
     {
       id: "ex-pi-10",

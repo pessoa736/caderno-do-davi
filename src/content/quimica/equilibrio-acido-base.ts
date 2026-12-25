@@ -366,7 +366,7 @@ Ka grande implica Kb pequeno, e vice-versa. O íon acetato (CH₃COO⁻), base c
       prompt: "Qual é o pH de uma solução de NaCN 0,10 mol/L a 25 °C? (Ka do HCN = 4,9 × 10⁻¹⁰)",
       answer: 11.15,
       unit: "(pH)",
-      tolerance: 0.003,
+      tolerance: 0.005,
       explanation:
         "O Na⁺ não reage; o CN⁻ é a base conjugada de um ácido fraco, com Kb = 10⁻¹⁴/4,9 × 10⁻¹⁰ = 2,04 × 10⁻⁵. [OH⁻] ≈ √(2,04 × 10⁻⁵ × 0,10) = 1,43 × 10⁻³, pOH = 2,85 e pH = 11,15. Sal não é sinônimo de solução neutra: depende de quem são os pais dos íons.",
     },

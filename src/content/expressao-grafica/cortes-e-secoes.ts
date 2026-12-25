@@ -279,12 +279,13 @@ Folga mínima positiva é ajuste com folga (o eixo gira). Se as duas saem negati
       kind: "num",
       nivel: 2,
       prompt:
-        "Qual é a área hachurada (mm²) da seção transversal de um tubo com Ø externo 40 mm e Ø interno 30 mm?",
-      answer: 549.78,
+        "Qual é a área hachurada da seção transversal de um tubo com Ø externo 40 mm e Ø interno 30 mm?",
+      answer: 549.779,
+      alternativas: ["175π", "700π", "25π", "400π"],
       tolerance: 0.005,
       unit: "mm²",
       explanation:
-        "A seção é uma coroa: π/4·(40² − 30²) = π/4·700 ≈ 549,8 mm². Quem usa π·(40² − 30²) esqueceu que a fórmula com diâmetro leva /4, e dá 4 vezes mais. Quem calcula π/4·(40 − 30)² subtraiu antes de elevar ao quadrado.",
+        "A seção é uma coroa: π/4·(40² − 30²) = π/4·700 = 175π mm² (≈ 550 mm²). Quem usa π·(40² − 30²) esqueceu que a fórmula com diâmetro leva /4, e acha 700π, 4 vezes mais. Quem calcula π/4·(40 − 30)² subtraiu antes de elevar ao quadrado, e acha 25π.",
     },
     {
       id: "cortes-e-secoes-q6",
@@ -401,7 +402,7 @@ Folga mínima positiva é ajuste com folga (o eixo gira). Se as duas saem negati
       nivel: 5,
       prompt: "A distância entre dois furos precisa ficar em 50 ±0,15 mm. O desenho cota os furos em paralelo a partir da borda: 30 ±t e 80 ±t. Qual é o maior t que garante a exigência?",
       answer: 0.075,
-      tolerance: 0.005,
+      tolerance: 0.002,
       unit: "mm",
       explanation:
         "A distância é a diferença das duas cotas, e no pior caso um furo erra para um lado e o outro para o outro: variação de 2t. Então 2t ≤ 0,15 e t ≤ 0,075 mm. Em paralelo a posição de cada furo não acumula erro, mas a distância ENTRE eles junta duas tolerâncias.",

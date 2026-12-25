@@ -332,11 +332,12 @@ A escala principal vai na legenda. Um detalhe ampliado leva a sua própria escal
       kind: "num",
       nivel: 4,
       prompt: "Um desenho em 1:5 feito numa folha A3 foi reduzido para A4 na copiadora, e a legenda continuou dizendo 1:5. Um traço sem cota mede 42 mm na cópia. Qual é a medida real?",
-      answer: 296.98,
+      answer: 296.985,
+      alternativas: ["210√2", "210", "105√2", "420"],
       tolerance: 0.005,
       unit: "mm",
       explanation:
-        "De um formato A para o seguinte, os lados são divididos por √2. No original, o traço tinha 42·√2 ≈ 59,4 mm, e o real é 59,4 × 5 ≈ 297 mm. Quem confia na legenda acha 210 mm. Por isso não se tira medida com régua de uma cópia: vale a cota escrita.",
+        "De um formato A para o seguinte, os lados são divididos por √2. No original, o traço tinha 42√2 mm, e o real é 5 × 42√2 = 210√2 mm (≈ 297 mm). Quem confia na legenda acha 210 mm, e quem pensa que o lado do A4 é metade do lado do A3 acha 420 mm. Por isso não se tira medida com régua de uma cópia: vale a cota escrita.",
     },
     {
       id: "vistas-ortograficas-q13",
